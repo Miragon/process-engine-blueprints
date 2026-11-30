@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="170" viewBox="0 0 660 170" role="img" aria-labelledby="t" font-family="Geist, Inter, system-ui, sans-serif" font-size="14">
+  <title id="t">Four questions lead to one example: which world, which fork, where the engine runs, which API</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#335DE5"/></marker>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1D1D1D"/></marker>
+  </defs>
+  <rect width="660" height="170" rx="8" fill="#FFFFFF"/>
+  <rect x="12" y="12" width="150" height="146" rx="8" fill="#F9F7F7"/>
+  <circle cx="34" cy="36" r="11" fill="#335DE5"/>
+  <text x="34" y="40.5" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">1</text>
+  <text x="52" y="41" text-anchor="start" fill="#1D1D1D" font-size="13" font-weight="600">Which world?</text>
+  <rect x="22" y="58" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="87" y="75" text-anchor="middle" fill="#1D1D1D" font-size="12">Camunda 7 world</text>
+  <rect x="22" y="90" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="87" y="107" text-anchor="middle" fill="#1D1D1D" font-size="12">Camunda 8 world</text>
+  <line x1="163" y1="85" x2="173" y2="85" stroke="#335DE5" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="174" y="12" width="150" height="146" rx="8" fill="#F9F7F7"/>
+  <circle cx="196" cy="36" r="11" fill="#335DE5"/>
+  <text x="196" y="40.5" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">2</text>
+  <text x="214" y="41" text-anchor="start" fill="#1D1D1D" font-size="13" font-weight="600">Which fork?</text>
+  <rect x="184" y="58" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="249" y="75" text-anchor="middle" fill="#1D1D1D" font-size="12">CIB seven</text>
+  <rect x="184" y="90" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="249" y="107" text-anchor="middle" fill="#1D1D1D" font-size="12">Operaton</text>
+  <rect x="184" y="122" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="249" y="139" text-anchor="middle" fill="#1D1D1D" font-size="12">Fluxnova</text>
+  <line x1="325" y1="85" x2="335" y2="85" stroke="#335DE5" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="336" y="12" width="150" height="146" rx="8" fill="#F9F7F7"/>
+  <circle cx="358" cy="36" r="11" fill="#335DE5"/>
+  <text x="358" y="40.5" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">3</text>
+  <text x="376" y="41" text-anchor="start" fill="#1D1D1D" font-size="13" font-weight="600">Runs where?</text>
+  <rect x="346" y="58" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="411" y="75" text-anchor="middle" fill="#1D1D1D" font-size="12">Embedded</text>
+  <rect x="346" y="90" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="411" y="107" text-anchor="middle" fill="#1D1D1D" font-size="12">Remote</text>
+  <line x1="487" y1="85" x2="497" y2="85" stroke="#335DE5" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="498" y="12" width="150" height="146" rx="8" fill="#F9F7F7"/>
+  <circle cx="520" cy="36" r="11" fill="#335DE5"/>
+  <text x="520" y="40.5" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">4</text>
+  <text x="538" y="41" text-anchor="start" fill="#1D1D1D" font-size="13" font-weight="600">Which API?</text>
+  <rect x="508" y="58" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="573" y="75" text-anchor="middle" fill="#1D1D1D" font-size="12">The engine's own</text>
+  <rect x="508" y="90" width="130" height="26" rx="13" fill="#FFFFFF" stroke="#335DE5" stroke-width="1.5"/>
+  <text x="573" y="107" text-anchor="middle" fill="#1D1D1D" font-size="12">An abstraction</text>
+</svg>

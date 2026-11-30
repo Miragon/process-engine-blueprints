@@ -1,0 +1,29 @@
+/* A list of entry points as cards. On GitHub the same Markdown is a plain list. */
+.vp-doc .entry-cards ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+.vp-doc .entry-cards li {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--cd-ui-linie);
+  border-top: 3px solid var(--cd-ui-interaktion);
+  border-radius: 8px;
+  background: var(--cd-ui-flaeche);
+}
+.entry-cards li strong:first-child {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+.entry-cards li em {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-style: normal;
+  color: var(--cd-ui-text-leise);
+}

@@ -12,25 +12,9 @@ assessment.
 
 ## 1. Where does the engine run?
 
-```mermaid
-flowchart LR
-    subgraph embedded["Embedded"]
-        direction TB
-        s1["Your service<br/>business logic + engine"]
-        d1[("One database")]
-        s1 --> d1
-    end
-    subgraph remote["Remote"]
-        direction TB
-        s2["Your service<br/>business logic"]
-        e2["Engine<br/>its own process or cluster"]
-        d2[("Service data")]
-        d3[("Engine data")]
-        s2 -- "network" --> e2
-        s2 --> d2
-        e2 --> d3
-    end
-```
+| Embedded | Remote |
+|---|---|
+| ![Embedded: logic and engine run inside one service and share one database](../images/engine-embedded.svg) | ![Remote: the service reaches the engine over the network, each has its own database](../images/engine-remote.svg) |
 
 - **Embedded:** the engine is a library inside your service. It starts and stops with the service and can use
   the same database and the same transaction.
@@ -54,18 +38,9 @@ better or the cheaper choice.
 
 There are two basic styles.
 
-```mermaid
-sequenceDiagram
-    participant E as Engine
-    participant C as Your code
-    Note over E,C: Push: the engine calls your code
-    E->>C: execute (in the engine's transaction)
-    C-->>E: return or throw
-    Note over E,C: Pull: your code fetches work
-    C->>E: fetch and lock jobs
-    E-->>C: job
-    C->>E: complete, or report a failure
-```
+| Push: the engine calls your code | Pull: your code fetches work |
+|---|---|
+| ![Push: the engine calls your code in the same JVM and transaction](../images/logic-push.svg) | ![Pull: your code fetches work from the engine over the network and reports the result](../images/logic-pull.svg) |
 
 - **Push (delegate):** the engine calls a class in the same JVM, in Camunda 7 terms a `JavaDelegate` `[S13]`.
   This only works with an embedded engine. The call runs inside the engine's transaction `[S11]`.

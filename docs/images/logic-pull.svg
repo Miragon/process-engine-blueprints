@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="134" viewBox="0 0 300 134" role="img" aria-labelledby="t" font-family="Geist, Inter, system-ui, sans-serif" font-size="14">
+  <title id="t">Pull: your code fetches work from the engine over the network and reports the result</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1D1D1D"/></marker>
+  </defs>
+  <rect width="300" height="134" rx="8" fill="#FFFFFF"/>
+  <rect x="10" y="34" width="84" height="48" rx="6" fill="#FFFFFF" stroke="#1D1D1D" stroke-width="1.5"/>
+  <text x="52.0" y="63.0" text-anchor="middle" fill="#1D1D1D">Your code</text>
+  <rect x="206" y="34" width="84" height="48" rx="6" fill="#FFFFFF" stroke="#1D1D1D" stroke-width="1.5"/>
+  <text x="248.0" y="63.0" text-anchor="middle" fill="#1D1D1D" font-weight="600">Engine</text>
+  <line x1="94" y1="48" x2="206" y2="48" stroke="#1D1D1D" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="150.0" y="41" text-anchor="middle" fill="#335DE5" font-size="12">1 fetch work</text>
+  <line x1="94" y1="70" x2="206" y2="70" stroke="#1D1D1D" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="150.0" y="87" text-anchor="middle" fill="#335DE5" font-size="12">2 report result</text>
+  <text x="150.0" y="124" text-anchor="middle" fill="#5F5F5F" font-size="12">network, a transaction on each side</text>
+</svg>

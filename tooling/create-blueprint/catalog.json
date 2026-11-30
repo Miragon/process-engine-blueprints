@@ -1,5 +1,5 @@
 {
-  "repository": "miragon-blueprints/process-engine-blueprints",
+  "repository": "Miragon/process-engine-blueprints",
   "examples": [
     {
       "name": "cibseven-embedded",

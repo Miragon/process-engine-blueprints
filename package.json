@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/miragon-blueprints/process-engine-blueprints.git"
+    "url": "git+https://github.com/Miragon/process-engine-blueprints.git"
   },
   "bin": {
     "create-miragon-blueprint": "tooling/create-blueprint/bin/create-miragon-blueprint.mjs"

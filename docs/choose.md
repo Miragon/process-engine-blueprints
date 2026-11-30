@@ -14,20 +14,20 @@ our assessment. New to the terms? Read [Architecture decisions](foundations/arch
 
 Checked against `examples/*/blueprint.yaml` and the examples' build files on 2026-11-30.
 
-| Example | Engine (version in the example) | Engine runs | Logic connects by | API | Languages | Status |
-|---|---|---|---|---|---|---|
-| [`cibseven-embedded`](../examples/cibseven-embedded/README.md) | CIB seven 2.2 | embedded | JavaDelegates | engine's own | Kotlin, Java | |
-| [`cibseven-remote`](../examples/cibseven-remote/README.md) | CIB seven 2.2 | remote engine host | external tasks | engine's own | Kotlin, Java | |
-| [`cibseven-process-engine-api`](../examples/cibseven-process-engine-api/README.md) | CIB seven 2.2 | embedded | process-engine-api workers | process-engine-api | Kotlin, Java | |
-| [`fullstack-cibseven-embedded`](../examples/fullstack-cibseven-embedded/README.md) | CIB seven | embedded | JavaDelegates | engine's own | Kotlin, plus a React frontend | |
-| [`operaton-embedded`](../examples/operaton-embedded/README.md) | Operaton 2.1 | embedded | JavaDelegates | engine's own | Kotlin, Java | |
-| [`operaton-remote`](../examples/operaton-remote/README.md) | Operaton 2.1 | remote engine host | external tasks | engine's own | Kotlin, Java | |
-| [`operaton-process-engine-api`](../examples/operaton-process-engine-api/README.md) | Operaton 2.2 | embedded | process-engine-api workers | process-engine-api | Java | |
-| [`fluxnova-embedded`](../examples/fluxnova-embedded/README.md) | Fluxnova 3.0 | embedded | JavaDelegates | engine's own | Kotlin, Java | experimental |
-| [`zeebe-native`](../examples/zeebe-native/README.md) | Camunda 8.10 | remote cluster | job workers | engine's own | Kotlin, Java | |
-| [`zeebe-process-engine-api`](../examples/zeebe-process-engine-api/README.md) | Camunda 8.10 | remote cluster | process-engine-api workers | process-engine-api | Kotlin, Java | |
-| [`zeebe-vanillabp`](../examples/zeebe-vanillabp/README.md) | Camunda 8.9 | remote cluster | VanillaBP | VanillaBP | Kotlin, Java | experimental |
-| [`temporal-native`](../examples/temporal-native/README.md) | Temporal (Java SDK 1.40) | remote | workflows and activities in code, no BPMN | engine's own | Kotlin | experimental |
+| Example | Engine | How it is built | Languages |
+|---|---|---|---|
+| [cibseven-embedded](../examples/cibseven-embedded/README.md) | CIB seven 2.2 | Embedded, JavaDelegates | Kotlin, Java |
+| [cibseven-remote](../examples/cibseven-remote/README.md) | CIB seven 2.2 | Remote engine host, external tasks | Kotlin, Java |
+| [cibseven-process-engine-api](../examples/cibseven-process-engine-api/README.md) | CIB seven 2.2 | Embedded, through the process-engine-api | Kotlin, Java |
+| [fullstack-cibseven-embedded](../examples/fullstack-cibseven-embedded/README.md) | CIB seven 2.2 | Embedded, JavaDelegates, plus a React frontend | Kotlin |
+| [operaton-embedded](../examples/operaton-embedded/README.md) | Operaton 2.1 | Embedded, JavaDelegates | Kotlin, Java |
+| [operaton-remote](../examples/operaton-remote/README.md) | Operaton 2.1 | Remote engine host, external tasks | Kotlin, Java |
+| [operaton-process-engine-api](../examples/operaton-process-engine-api/README.md) | Operaton 2.2 | Embedded, through the process-engine-api | Java |
+| [fluxnova-embedded](../examples/fluxnova-embedded/README.md) *(experimental)* | Fluxnova 3.0 | Embedded, JavaDelegates | Kotlin, Java |
+| [zeebe-native](../examples/zeebe-native/README.md) | Camunda 8.10 | Remote cluster, job workers | Kotlin, Java |
+| [zeebe-process-engine-api](../examples/zeebe-process-engine-api/README.md) | Camunda 8.10 | Remote cluster, through the process-engine-api | Kotlin, Java |
+| [zeebe-vanillabp](../examples/zeebe-vanillabp/README.md) *(experimental)* | Camunda 8.9 | Remote cluster, through VanillaBP | Kotlin, Java |
+| [temporal-native](../examples/temporal-native/README.md) *(experimental)* | Temporal (Java SDK 1.40) | Remote, workflows in code instead of BPMN | Kotlin |
 
 How to read the status:
 

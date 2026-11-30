@@ -113,7 +113,7 @@ project: `docs/package.json` and `docs/package-lock.json`, apart from the mainta
 | Navigation and sidebar | `docs/.vitepress/config.ts`. The owner comes from the root `package.json` |
 | Links to files outside `docs/` | written as relative paths, so they work on GitHub; the site turns them into links to GitHub (`docs/.vitepress/repository-links.ts`) |
 | Self-check | `<SelfCheck correct="B">` around a question, a list of options and a `<details>` with the answer (`docs/.vitepress/theme/SelfCheck.vue`). GitHub and a browser without JavaScript show that Markdown as it is |
-| Pictures of two variants | one small SVG per variant in `docs/images/`, on a white card so it reads in light and dark, placed next to each other in a two-column table. Mermaid is for single, wide diagrams (`flowchart LR`) |
+| Pictures of two variants | one small SVG per variant in `docs/images/`, on a white card so it reads in light and dark, with the engine in blue and a green bar for the reach of a transaction, placed next to each other in a two-column table. Mermaid is for single, wide diagrams (`flowchart LR`) |
 | Diagram of the simplified process | `docs/images/leasing-simplified.bpmn`, rendered to the PNG next to it with `bpmn render` |
 | Build and smoke test | `cd docs && npm ci && npm run build && npm test` |
 | Publishing | `.github/workflows/docs.yml` builds on every pull request that touches `docs/` and deploys to GitHub Pages from `main`. The Pages source of the repository must be set to "GitHub Actions" |

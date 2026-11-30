@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="definitions_miraVeloLeasingSimplified" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" id="definitions_miraVeloLeasingSimplified" targetNamespace="http://bpmn.io/schema/bpmn">
   <bpmn:process id="miraVeloLeasingSimplified" name="MiraVelo leasing, simplified" isExecutable="true">
     <bpmn:startEvent id="startEvent_leasingRequestReceived" name="Leasing request received">
       <bpmn:outgoing>flow_leasingRequestReceivedToCheckCreditRating</bpmn:outgoing>
@@ -65,60 +65,60 @@
   <bpmn:message id="message_contractSigned" name="Contract signed" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_miraVeloLeasingSimplified">
     <bpmndi:BPMNPlane id="BPMNPlane_miraVeloLeasingSimplified" bpmnElement="miraVeloLeasingSimplified">
-      <bpmndi:BPMNShape id="BPMNShape_startEvent_leasingRequestReceived" bpmnElement="startEvent_leasingRequestReceived">
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_leasingRequestReceived" bpmnElement="startEvent_leasingRequestReceived" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="80" y="121" width="36" height="36" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#0d4372">
           <dc:Bounds x="64" y="163" width="68" height="42" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_serviceTask_checkCreditRating" bpmnElement="serviceTask_checkCreditRating">
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_checkCreditRating" bpmnElement="serviceTask_checkCreditRating" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="176" y="99" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_gateway_solvent" bpmnElement="gateway_solvent" isMarkerVisible="true">
+      <bpmndi:BPMNShape id="BPMNShape_gateway_solvent" bpmnElement="gateway_solvent" isMarkerVisible="true" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="336" y="114" width="50" height="50" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#0d4372">
           <dc:Bounds x="327" y="94" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_userTask_approveApplication" bpmnElement="userTask_approveApplication">
+      <bpmndi:BPMNShape id="BPMNShape_userTask_approveApplication" bpmnElement="userTask_approveApplication" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="446" y="99" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_event_threeDays" bpmnElement="event_threeDays">
+      <bpmndi:BPMNShape id="BPMNShape_event_threeDays" bpmnElement="event_threeDays" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
         <dc:Bounds x="503" y="161" width="36" height="36" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#6b3c00">
           <dc:Bounds x="543" y="181" width="54" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendReminder" bpmnElement="serviceTask_sendReminder">
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendReminder" bpmnElement="serviceTask_sendReminder" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
         <dc:Bounds x="606" y="258" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_endEvent_approverReminded" bpmnElement="endEvent_approverReminded">
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_approverReminded" bpmnElement="endEvent_approverReminded" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2" color:background-color="#ffe0b2" color:border-color="#6b3c00">
         <dc:Bounds x="766" y="280" width="36" height="36" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#6b3c00">
           <dc:Bounds x="750" y="322" width="68" height="28" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendContract" bpmnElement="serviceTask_sendContract">
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendContract" bpmnElement="serviceTask_sendContract" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="606" y="99" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_event_contractSigned" bpmnElement="event_contractSigned">
+      <bpmndi:BPMNShape id="BPMNShape_event_contractSigned" bpmnElement="event_contractSigned" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="766" y="121" width="36" height="36" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#0d4372">
           <dc:Bounds x="750" y="163" width="68" height="28" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_endEvent_leasingActive" bpmnElement="endEvent_leasingActive">
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_leasingActive" bpmnElement="endEvent_leasingActive" bioc:stroke="#0d4372" bioc:fill="#bbdefb" color:background-color="#bbdefb" color:border-color="#0d4372">
         <dc:Bounds x="862" y="121" width="36" height="36" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#0d4372">
           <dc:Bounds x="850" y="163" width="61" height="28" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendRejection" bpmnElement="serviceTask_sendRejection">
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendRejection" bpmnElement="serviceTask_sendRejection" bioc:stroke="#831311" bioc:fill="#ffcdd2" color:background-color="#ffcdd2" color:border-color="#831311">
         <dc:Bounds x="446" y="398" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_endEvent_applicationRejected" bpmnElement="endEvent_applicationRejected">
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_applicationRejected" bpmnElement="endEvent_applicationRejected" bioc:stroke="#831311" bioc:fill="#ffcdd2" color:background-color="#ffcdd2" color:border-color="#831311">
         <dc:Bounds x="638" y="420" width="36" height="36" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#831311">
           <dc:Bounds x="612" y="462" width="89" height="28" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
@@ -131,22 +131,22 @@
         <di:waypoint x="521" y="298" />
         <di:waypoint x="606" y="298" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_contractSignedToLeasingActive" bpmnElement="flow_contractSignedToLeasingActive">
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_contractSignedToLeasingActive" bpmnElement="flow_contractSignedToLeasingActive" bioc:stroke="#0d4372" color:border-color="#0d4372">
         <di:waypoint x="802" y="139" />
         <di:waypoint x="862" y="139" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_sendContractToContractSigned" bpmnElement="flow_sendContractToContractSigned">
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_sendContractToContractSigned" bpmnElement="flow_sendContractToContractSigned" bioc:stroke="#0d4372" color:border-color="#0d4372">
         <di:waypoint x="706" y="139" />
         <di:waypoint x="766" y="139" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_approveApplicationToSendContract" bpmnElement="flow_approveApplicationToSendContract">
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_approveApplicationToSendContract" bpmnElement="flow_approveApplicationToSendContract" bioc:stroke="#0d4372" color:border-color="#0d4372">
         <di:waypoint x="546" y="139" />
         <di:waypoint x="606" y="139" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_solventToApproveApplication" bpmnElement="flow_solventToApproveApplication">
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_solventToApproveApplication" bpmnElement="flow_solventToApproveApplication" bioc:stroke="#0d4372" color:border-color="#0d4372">
         <di:waypoint x="386" y="139" />
         <di:waypoint x="446" y="139" />
-        <bpmndi:BPMNLabel>
+        <bpmndi:BPMNLabel color:color="#0d4372">
           <dc:Bounds x="394" y="121" width="33" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
@@ -162,11 +162,11 @@
           <dc:Bounds x="369" y="420" width="26" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_checkCreditRatingToSolvent" bpmnElement="flow_checkCreditRatingToSolvent">
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_checkCreditRatingToSolvent" bpmnElement="flow_checkCreditRatingToSolvent" bioc:stroke="#0d4372" color:border-color="#0d4372">
         <di:waypoint x="276" y="139" />
         <di:waypoint x="336" y="139" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow_leasingRequestReceivedToCheckCreditRating" bpmnElement="flow_leasingRequestReceivedToCheckCreditRating">
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_leasingRequestReceivedToCheckCreditRating" bpmnElement="flow_leasingRequestReceivedToCheckCreditRating" bioc:stroke="#0d4372" color:border-color="#0d4372">
         <di:waypoint x="116" y="139" />
         <di:waypoint x="176" y="139" />
       </bpmndi:BPMNEdge>

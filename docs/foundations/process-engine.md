@@ -14,6 +14,8 @@ contract goes out, and days later the signed contract comes back. Here is that f
 
 ![The simplified leasing process: a request arrives, the credit rating is checked, an approver decides with a reminder after three days, the contract is sent, and the process waits for the signature](../images/leasing-simplified.png)
 
+*Blue: the main path. Orange: the reminder after three days. Red: the rejection.*
+
 Nothing in this flow is hard to program. What makes it hard is **time**: the application waits three days for
 an approver and two weeks for a signature. During that time the service is restarted, deployed and scaled. A
 plain method call cannot wait that long. Something has to remember that application 4711 is waiting for a

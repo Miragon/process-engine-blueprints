@@ -9,6 +9,8 @@ MiraVelo process; you do not need to learn the whole standard.
 
 ![The simplified leasing process, used below to explain each symbol](../images/leasing-simplified.png)
 
+*Blue: the main path. Orange: the reminder after three days. Red: the rejection.*
+
 Read the diagram from left to right, along the arrows.
 
 | Symbol in the diagram | Name | Meaning |

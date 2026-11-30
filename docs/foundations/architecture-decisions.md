@@ -16,6 +16,8 @@ assessment.
 |---|---|
 | ![Embedded: logic and engine run inside one service and share one database](../images/engine-embedded.svg) | ![Remote: the service reaches the engine over the network, each has its own database](../images/engine-remote.svg) |
 
+In all four pictures on this page, blue is the engine and a green bar is the reach of one transaction.
+
 - **Embedded:** the engine is a library inside your service. It starts and stops with the service and can use
   the same database and the same transaction.
 - **Remote:** the engine is its own process, or a cluster. Your service talks to it over the network.

@@ -39,4 +39,4 @@ Each step pairs a concept with something to observe:
 
 This path covers the foundations and one example. Pages on each engine, on each integration style, and on
 testing, transactions and idempotency, versioning and migration, and operations are planned
-(see [issue #117](https://github.com/Miragon/process-engine-blueprints/issues/117)).
+(issue #117).

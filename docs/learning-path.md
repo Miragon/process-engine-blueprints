@@ -5,8 +5,6 @@ you can check yourself.
 
 Times are estimates and have not been measured with readers yet.
 
-![The learning path in six steps: process engine, reading BPMN, architecture, choose, read the code, run a case](images/learning-path.svg)
-
 ## The steps
 
 | # | Step | Afterwards you can … | Time |

@@ -4,22 +4,19 @@ This knowledge base explains the ideas behind the [examples](../README.md#exampl
 which decisions come with one, and which example shows each of them. It is not an engine manual and not a
 ranking of products.
 
-![One process, the MiraVelo bike leasing, built in 12 examples on 5 engines in 5 integration styles](images/start-one-process.svg)
-
-MiraVelo is a fictional bike brand; its leasing application runs from the first request to an active lease.
-Every example builds that one process as a complete service. Because the process, the REST API and the test
+**What you get in the repository:** one business process, the MiraVelo bike leasing, built as a complete
+service on several engines and in several integration styles. MiraVelo is a fictional bike brand; its leasing
+application runs from the first request to an active lease. Because the process, the REST API and the test
 scenarios stay the same, the engine and the integration style are the only things that change between two
 examples.
 
 ## Three ways in
 
-<div class="entry-cards">
-
-- **I am new to process engines.** Start with [A process engine in 10 minutes](foundations/process-engine.md), then [Reading BPMN](foundations/reading-bpmn.md). *15 minutes*
-- **I have to decide on an architecture.** Start with [Architecture decisions](foundations/architecture-decisions.md), then [Which example do I need?](choose.md) *25 minutes*
-- **I want to run code.** Go to the [Walkthrough](walkthrough.md): one example from the model to a running case. *35 minutes*
-
-</div>
+| You are | Start here | Time |
+|---|---|---|
+| **New to process engines** | [A process engine in 10 minutes](foundations/process-engine.md), then [Reading BPMN](foundations/reading-bpmn.md) | 15 min |
+| **Deciding on an architecture** | [Architecture decisions](foundations/architecture-decisions.md), then [Which example do I need?](choose.md) | 25 min |
+| **Here to run code** | [Walkthrough: one example end to end](walkthrough.md) | 35 min |
 
 The [learning path](learning-path.md) puts all pages in one order, with a one-hour route.
 

@@ -2,7 +2,6 @@
 import type { Theme } from "vitepress"
 import MiragonTheme from "@miragon/docs-starter/theme"
 import SelfCheck from "./SelfCheck.vue"
-import "./custom.css"
 
 export default {
   extends: MiragonTheme,

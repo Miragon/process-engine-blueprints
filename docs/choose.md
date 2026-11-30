@@ -6,8 +6,6 @@ All examples automate the same bike-leasing process with the same domain, REST A
 you can compare them line by line. This page is the one place where they are compared: first the examples side
 by side, then four questions that lead to one, then what each answer costs.
 
-![Four questions lead to one example: which world, which fork, where the engine runs, which API](images/four-questions.svg)
-
 There is no "best engine" at the end. The answers depend on your team, your existing systems and who will
 operate the result. Statements with a tag like `[S2]` are backed by a [source](sources.md); *Opinion* marks
 our assessment. New to the terms? Read [Architecture decisions](foundations/architecture-decisions.md) first.

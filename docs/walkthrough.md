@@ -6,8 +6,6 @@ This page follows [`cibseven-embedded`](../examples/cibseven-embedded/README.md)
 four stops in the code, then a running case. Reading takes about 15 minutes, running about 20. The other
 examples have the same stops under different names; the last section says where to look.
 
-![The four stops of the walkthrough: model, glue code, process test, a running case](images/walkthrough-stops.svg)
-
 **You need** for the running part: JDK 21, Docker or Podman, Node.js for the REST scenarios, and a clone of the
 repository. Paths below start in `examples/cibseven-embedded/`. The ports 5432 and 8081 must be free.
 
@@ -108,11 +106,6 @@ passed the credit rating, sent the contract and **waits** for the signature, at 
 [A process engine in 10 minutes](foundations/process-engine.md): nothing runs, the state is in the database, and
 you can restart the service without losing the case.
 
-![The CIB seven web client shows the instance: a token waits at the gateway in front of "Contract signed", and the variables of the application are listed below](images/cockpit-waiting.png)
-
-The small blue marker on the diagram is the instance: it sits at the gateway in front of "Contract signed". The
-variables below are all the engine knows about the case: ids and the inputs of the credit rating.
-
 To run the whole happy path, including the signature, the handover and the timer, use the REST scenarios:
 
 ```bash
@@ -132,11 +125,6 @@ dealer" fails, the engine retries it three times ten seconds apart, and then sto
 retries and the instance continues from that step, not from the start. The last request of the scenario does
 that. Because this simulated outage is permanent, the job fails again and the incident returns: a retry runs the
 work again, it does not repair the cause.
-
-![The web client shows the failed instance: a red marker at "Order bike from dealer" and the incidents tab with one resolved and one open incident of type failedJob](images/cockpit-incident.png)
-
-The red marker sits on "Order bike from dealer". The incidents tab shows the first incident as resolved by the
-retry and a new, open one, because the cause is still there.
 
 Compare this with the BPMN error in step 2: "bike unavailable" is an expected business outcome with a modelled
 path, "dealer is down" is a technical failure for operations.

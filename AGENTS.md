@@ -38,6 +38,7 @@ deliberate ([ADR-0001](docs/adr/0001-one-repository-with-self-contained-examples
 | Cross-example and cross-variant drift | `npm run drift` (after an intended change: `npm run drift:update`) |
 | Owner check | `scripts/check-owner.sh` |
 | Tooling tests | `npm test` |
+| Knowledge base (`docs/`, its own npm project) | `cd docs && npm ci && npm run build && npm test` (preview: `npm run dev`) |
 | Starter of one example | `tooling/starter/export.sh <example> <kotlin-gradle\|java-maven> <dir>` |
 | Starter CLI from this checkout | `node tooling/create-blueprint/bin/create-miragon-blueprint.mjs <dir> --from-checkout . --example <x> --lang <kotlin\|java>` |
 | Build an example | see its `AGENTS.md` (e.g. `cd examples/<x>/kotlin-gradle && ./gradlew build`) |

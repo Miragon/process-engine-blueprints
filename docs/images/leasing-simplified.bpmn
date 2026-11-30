@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="definitions_miraVeloLeasingSimplified" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="miraVeloLeasingSimplified" name="MiraVelo leasing, simplified" isExecutable="true">
+    <bpmn:startEvent id="startEvent_leasingRequestReceived" name="Leasing request received">
+      <bpmn:outgoing>flow_leasingRequestReceivedToCheckCreditRating</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="message_leasingRequestReceived" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="serviceTask_checkCreditRating" name="Check credit rating">
+      <bpmn:incoming>flow_leasingRequestReceivedToCheckCreditRating</bpmn:incoming>
+      <bpmn:outgoing>flow_checkCreditRatingToSolvent</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gateway_solvent" name="Solvent?">
+      <bpmn:incoming>flow_checkCreditRatingToSolvent</bpmn:incoming>
+      <bpmn:outgoing>flow_solventToApproveApplication</bpmn:outgoing>
+      <bpmn:outgoing>flow_solventToSendRejection</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="userTask_approveApplication" name="Approve application">
+      <bpmn:incoming>flow_solventToApproveApplication</bpmn:incoming>
+      <bpmn:outgoing>flow_approveApplicationToSendContract</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="event_threeDays" name="3 days" cancelActivity="false" attachedToRef="userTask_approveApplication">
+      <bpmn:outgoing>flow_threeDaysToSendReminder</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P3D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="serviceTask_sendReminder" name="Send reminder">
+      <bpmn:incoming>flow_threeDaysToSendReminder</bpmn:incoming>
+      <bpmn:outgoing>flow_sendReminderToApproverReminded</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="endEvent_approverReminded" name="Approver reminded">
+      <bpmn:incoming>flow_sendReminderToApproverReminded</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_sendReminderToApproverReminded" sourceRef="serviceTask_sendReminder" targetRef="endEvent_approverReminded" />
+    <bpmn:sequenceFlow id="flow_threeDaysToSendReminder" sourceRef="event_threeDays" targetRef="serviceTask_sendReminder" />
+    <bpmn:serviceTask id="serviceTask_sendContract" name="Send contract">
+      <bpmn:incoming>flow_approveApplicationToSendContract</bpmn:incoming>
+      <bpmn:outgoing>flow_sendContractToContractSigned</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="event_contractSigned" name="Contract signed">
+      <bpmn:incoming>flow_sendContractToContractSigned</bpmn:incoming>
+      <bpmn:outgoing>flow_contractSignedToLeasingActive</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="message_contractSigned" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="endEvent_leasingActive" name="Leasing active">
+      <bpmn:incoming>flow_contractSignedToLeasingActive</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_contractSignedToLeasingActive" sourceRef="event_contractSigned" targetRef="endEvent_leasingActive" />
+    <bpmn:sequenceFlow id="flow_sendContractToContractSigned" sourceRef="serviceTask_sendContract" targetRef="event_contractSigned" />
+    <bpmn:sequenceFlow id="flow_approveApplicationToSendContract" sourceRef="userTask_approveApplication" targetRef="serviceTask_sendContract" />
+    <bpmn:sequenceFlow id="flow_solventToApproveApplication" name="Yes" sourceRef="gateway_solvent" targetRef="userTask_approveApplication" />
+    <bpmn:serviceTask id="serviceTask_sendRejection" name="Send rejection">
+      <bpmn:incoming>flow_solventToSendRejection</bpmn:incoming>
+      <bpmn:outgoing>flow_sendRejectionToApplicationRejected</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="endEvent_applicationRejected" name="Application rejected">
+      <bpmn:incoming>flow_sendRejectionToApplicationRejected</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="flow_sendRejectionToApplicationRejected" sourceRef="serviceTask_sendRejection" targetRef="endEvent_applicationRejected" />
+    <bpmn:sequenceFlow id="flow_solventToSendRejection" name="No" sourceRef="gateway_solvent" targetRef="serviceTask_sendRejection" />
+    <bpmn:sequenceFlow id="flow_checkCreditRatingToSolvent" sourceRef="serviceTask_checkCreditRating" targetRef="gateway_solvent" />
+    <bpmn:sequenceFlow id="flow_leasingRequestReceivedToCheckCreditRating" sourceRef="startEvent_leasingRequestReceived" targetRef="serviceTask_checkCreditRating" />
+  </bpmn:process>
+  <bpmn:message id="message_leasingRequestReceived" name="Leasing request received" />
+  <bpmn:message id="message_contractSigned" name="Contract signed" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_miraVeloLeasingSimplified">
+    <bpmndi:BPMNPlane id="BPMNPlane_miraVeloLeasingSimplified" bpmnElement="miraVeloLeasingSimplified">
+      <bpmndi:BPMNShape id="BPMNShape_startEvent_leasingRequestReceived" bpmnElement="startEvent_leasingRequestReceived">
+        <dc:Bounds x="80" y="121" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="64" y="163" width="68" height="42" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_checkCreditRating" bpmnElement="serviceTask_checkCreditRating">
+        <dc:Bounds x="176" y="99" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_gateway_solvent" bpmnElement="gateway_solvent" isMarkerVisible="true">
+        <dc:Bounds x="336" y="114" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="327" y="94" width="68" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_userTask_approveApplication" bpmnElement="userTask_approveApplication">
+        <dc:Bounds x="446" y="99" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_threeDays" bpmnElement="event_threeDays">
+        <dc:Bounds x="503" y="161" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="543" y="181" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendReminder" bpmnElement="serviceTask_sendReminder">
+        <dc:Bounds x="606" y="258" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_approverReminded" bpmnElement="endEvent_approverReminded">
+        <dc:Bounds x="766" y="280" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="750" y="322" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendContract" bpmnElement="serviceTask_sendContract">
+        <dc:Bounds x="606" y="99" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_event_contractSigned" bpmnElement="event_contractSigned">
+        <dc:Bounds x="766" y="121" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="750" y="163" width="68" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_leasingActive" bpmnElement="endEvent_leasingActive">
+        <dc:Bounds x="862" y="121" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="850" y="163" width="61" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_serviceTask_sendRejection" bpmnElement="serviceTask_sendRejection">
+        <dc:Bounds x="446" y="398" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_endEvent_applicationRejected" bpmnElement="endEvent_applicationRejected">
+        <dc:Bounds x="638" y="420" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="612" y="462" width="89" height="28" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_sendReminderToApproverReminded" bpmnElement="flow_sendReminderToApproverReminded">
+        <di:waypoint x="706" y="298" />
+        <di:waypoint x="766" y="298" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_threeDaysToSendReminder" bpmnElement="flow_threeDaysToSendReminder">
+        <di:waypoint x="521" y="197" />
+        <di:waypoint x="521" y="298" />
+        <di:waypoint x="606" y="298" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_contractSignedToLeasingActive" bpmnElement="flow_contractSignedToLeasingActive">
+        <di:waypoint x="802" y="139" />
+        <di:waypoint x="862" y="139" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_sendContractToContractSigned" bpmnElement="flow_sendContractToContractSigned">
+        <di:waypoint x="706" y="139" />
+        <di:waypoint x="766" y="139" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_approveApplicationToSendContract" bpmnElement="flow_approveApplicationToSendContract">
+        <di:waypoint x="546" y="139" />
+        <di:waypoint x="606" y="139" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_solventToApproveApplication" bpmnElement="flow_solventToApproveApplication">
+        <di:waypoint x="386" y="139" />
+        <di:waypoint x="446" y="139" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="394" y="121" width="33" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_sendRejectionToApplicationRejected" bpmnElement="flow_sendRejectionToApplicationRejected">
+        <di:waypoint x="546" y="438" />
+        <di:waypoint x="638" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_solventToSendRejection" bpmnElement="flow_solventToSendRejection">
+        <di:waypoint x="361" y="164" />
+        <di:waypoint x="361" y="438" />
+        <di:waypoint x="446" y="438" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="369" y="420" width="26" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_checkCreditRatingToSolvent" bpmnElement="flow_checkCreditRatingToSolvent">
+        <di:waypoint x="276" y="139" />
+        <di:waypoint x="336" y="139" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow_leasingRequestReceivedToCheckCreditRating" bpmnElement="flow_leasingRequestReceivedToCheckCreditRating">
+        <di:waypoint x="116" y="139" />
+        <di:waypoint x="176" y="139" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

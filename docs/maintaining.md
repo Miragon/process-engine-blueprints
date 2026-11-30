@@ -101,3 +101,22 @@ The owner appears only in the root `package.json` (`scripts/check-owner.sh` enfo
 1. Transfer the repository on GitHub (old URLs redirect).
 2. Change `repository.url` in `package.json`, run `npm run generate`, commit.
 3. Re-create what does not move: the `claude-maintenance` environment and its secret, and the rulesets.
+
+## Knowledge base
+
+`docs/` is also a VitePress site, built with the Miragon docs kit (`@miragon/docs-starter`) as its own npm
+project: `docs/package.json` and `docs/package-lock.json`, apart from the maintainer tooling in the root.
+
+| What | Where |
+|---|---|
+| Pages | Markdown in `docs/`. `docs/README.md` is the index on GitHub and the start page of the site |
+| Navigation and sidebar | `docs/.vitepress/config.ts`. The owner comes from the root `package.json` |
+| Links to files outside `docs/` | written as relative paths, so they work on GitHub; the site turns them into links to GitHub (`docs/.vitepress/repository-links.ts`) |
+| Self-check | `<SelfCheck correct="B">` around a question, a list of options and a `<details>` with the answer (`docs/.vitepress/theme/SelfCheck.vue`). GitHub and a browser without JavaScript show that Markdown as it is |
+| Diagram of the simplified process | `docs/images/leasing-simplified.bpmn`, rendered to the PNG next to it with `bpmn render` |
+| Build and smoke test | `cd docs && npm ci && npm run build && npm test` |
+| Publishing | `.github/workflows/docs.yml` builds on every pull request that touches `docs/` and deploys to GitHub Pages from `main`. The Pages source of the repository must be set to "GitHub Actions" |
+
+A claim about a product gets a tag and an entry in [`sources.md`](sources.md) with the research date; an
+assessment is marked as an opinion. The matrix in [`choose.md`](choose.md) is written by hand from
+`examples/*/blueprint.yaml`: update it when an example is added or its status changes.

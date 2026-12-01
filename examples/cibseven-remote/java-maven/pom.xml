@@ -37,7 +37,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- CIB seven (Camunda 7 fork) — engine, starters, external-task client and the REST OpenAPI spec -->
-        <cibseven.version>3.0.0</cibseven.version>
+        <cibseven.version>2.2.0</cibseven.version>
         <cibseven-process-test-coverage.version>2.2.0</cibseven-process-test-coverage.version>
         <process-test-coverage.minimum>1.0</process-test-coverage.minimum>
         <!-- BPMN-to-code: generates the typed process API from the *.bpmn models; testing = model validation -->

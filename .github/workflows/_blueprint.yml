@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       variants: ${{ steps.read.outputs.variants }}
+      frontend: ${{ steps.read.outputs.frontend }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,6 +29,7 @@ jobs:
           BLUEPRINT: examples/${{ inputs.example }}/blueprint.yaml
         run: |
           echo "variants=$(yq -o=json -I=0 '.variants | keys' "$BLUEPRINT")" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(yq '.appPort != null' "$BLUEPRINT")" >> "$GITHUB_OUTPUT"
 
   starter:
     name: Starter builds on its own (${{ matrix.variant }})
@@ -88,3 +90,40 @@ jobs:
       - name: Verify no marker and no path of the blueprint layout is left
         run: |
           ! git grep -n -E '(#|<!--) /?variant:|${{ matrix.variant }}/' -- ':!docs/adr' ':!package-lock.json'
+
+  starter-with-frontend:
+    name: Starter with the frontend builds on its own (${{ matrix.variant }})
+    needs: describe
+    if: needs.describe.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.describe.outputs.variants) }}
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/../starter/frontend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: examples/frontend-react/.nvmrc
+
+      - name: Export the starter with the frontend next to the checkout, outside the monorepo
+        working-directory: ${{ github.workspace }}
+        run: tooling/starter/export.sh "${{ inputs.example }}" "${{ matrix.variant }}" ../starter --with-frontend
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify (format, eslint, steiger, knip, typecheck, vitest)
+        run: npm run verify
+
+      - name: Check the generated API client matches the contract of the backend
+        run: npm run api:check
+
+      - name: Build
+        run: npm run build

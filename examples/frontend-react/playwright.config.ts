@@ -1,4 +1,7 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+if (existsSync(".env")) process.loadEnvFile(".env");
 
 /**
  * End-to-end tests live in ./e2e and drive the real React app against a running backend + engine.

@@ -1,7 +1,7 @@
 import { defineConfig } from "orval";
 
 /**
- * Generates the frontend's typed client from the committed backend contract (`../openapi/openapi.json`).
+ * Generates the frontend's typed client from the committed backend contract (`openapi/openapi.json`).
  * Everything under `src/shared/api/generated/` is generated and committed; `npm run api:check`
  * regenerates it and `git diff --exit-code`s the result, so the client can never drift from the spec.
  *
@@ -12,9 +12,22 @@ import { defineConfig } from "orval";
  *  - `zod`        — zod schemas per operation; the submit form reuses the request-body schema as its
  *                   resolver, so the form and the wire format cannot drift.
  */
+const withSortedKeys = (node: unknown): unknown => {
+  if (Array.isArray(node)) return node.map(withSortedKeys);
+  if (node === null || typeof node !== "object") return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .sort(([left], [right]) => (left < right ? -1 : 1))
+      .map(([key, value]) => [key, withSortedKeys(value)]),
+  );
+};
+
 export default defineConfig({
   endpoints: {
-    input: { target: "openapi/openapi.json" },
+    input: {
+      target: "openapi/openapi.json",
+      override: { transformer: (spec) => withSortedKeys(spec) as typeof spec },
+    },
     output: {
       target: "src/shared/api/generated/endpoints.ts",
       schemas: "src/shared/api/generated/model",
@@ -32,7 +45,10 @@ export default defineConfig({
     },
   },
   zod: {
-    input: { target: "openapi/openapi.json" },
+    input: {
+      target: "openapi/openapi.json",
+      override: { transformer: (spec) => withSortedKeys(spec) as typeof spec },
+    },
     output: {
       target: "src/shared/api/generated/zod.ts",
       client: "zod",

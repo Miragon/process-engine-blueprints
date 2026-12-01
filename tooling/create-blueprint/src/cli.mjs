@@ -50,9 +50,10 @@ async function completeOptions(options) {
     const directory = options.directory ?? (prompt ? await prompt.ask('Directory of the new project', 'my-process-service') : 'my-process-service');
     const example = exampleNamed(options.example ?? (prompt ? await chooseExample(prompt) : catalog.examples[0].name));
     const lang = options.lang ?? (prompt ? await chooseLanguage(prompt, example) : example.variants[0] === 'java-maven' ? 'java' : 'kotlin');
+    const frontend = options.frontend ?? (prompt && example.frontend ? await prompt.confirm('Add the React frontend?') : false);
     const name = options.name ?? basename(resolve(directory));
     const basePackage = options.package ?? (prompt ? await prompt.ask('Base package', defaultPackage) : defaultPackage);
-    return { ...options, directory, example, lang, name, package: basePackage };
+    return { ...options, directory, example, lang, frontend, name, package: basePackage };
   } finally {
     prompt?.close();
   }
@@ -87,6 +88,9 @@ export async function main(argv) {
   if (!options.example.variants.includes(variant)) {
     errors.push(`${options.example.name} has no ${variant} variant (available: ${options.example.variants.join(', ')})`);
   }
+  if (options.frontend && !options.example.frontend) {
+    errors.push(`${options.example.name} has no frontend`);
+  }
   if (errors.length > 0) {
     throw new Error(errors.join('\n'));
   }
@@ -98,7 +102,7 @@ export async function main(argv) {
   mkdirSync(target, { recursive: true });
   try {
     const { ref } = materializeStarter(
-      { repository: catalog.repository, example: options.example.name, variant, ref: options.ref, fromCheckout: options.fromCheckout },
+      { repository: catalog.repository, example: options.example.name, variant, withFrontend: options.frontend, ref: options.ref, fromCheckout: options.fromCheckout },
       target,
     );
     renameProject(target, { fromPackage: defaultPackage, toPackage: options.package, toName: options.name });

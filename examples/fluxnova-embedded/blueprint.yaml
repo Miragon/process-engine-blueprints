@@ -6,6 +6,11 @@ summary: Fluxnova embedded in the Spring Boot service, service tasks as JavaDele
 stack: Postgres
 source: miragon-blueprints/fluxnova-example
 experimental: true
+appPort: 8080
+engineApi: http://localhost:8080/engine-rest
+engineUis:
+  - label: fluxnova
+    url: http://localhost:8080/fluxnova
 variants:
   kotlin-gradle:
     path: kotlin-gradle

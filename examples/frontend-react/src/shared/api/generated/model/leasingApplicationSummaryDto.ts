@@ -8,10 +8,10 @@
 
 export interface LeasingApplicationSummaryDto {
   applicationId: string;
-  customerName: string;
   bikeId: string;
   /** @nullable */
   bikeModel?: string | null;
-  status: string;
   createdAt: string;
+  customerName: string;
+  status: string;
 }

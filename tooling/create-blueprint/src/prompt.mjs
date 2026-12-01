@@ -23,5 +23,9 @@ export function createPrompt() {
     return answer || fallback;
   }
 
-  return { choose, ask, close: () => readline.close() };
+  async function confirm(question) {
+    return (await choose(question, [{ value: false, label: 'No' }, { value: true, label: 'Yes' }]));
+  }
+
+  return { choose, ask, confirm, close: () => readline.close() };
 }

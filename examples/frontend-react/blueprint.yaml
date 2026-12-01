@@ -1,0 +1,3 @@
+name: frontend-react
+kind: frontend
+summary: One React UI that works with the backend of every example; the backend and the engine UI links are configuration.

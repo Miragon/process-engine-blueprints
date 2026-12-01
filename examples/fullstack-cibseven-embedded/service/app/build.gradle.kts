@@ -36,10 +36,6 @@ springBoot {
     buildInfo()
 }
 
-configurations.all {
-    exclude(group = "org.cibseven.webapp", module = "cibseven-webclient-web")
-}
-
 dependencies {
     implementation(libs.bundles.defaultService)
     implementation(libs.bundles.database)

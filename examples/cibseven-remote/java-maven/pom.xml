@@ -13,7 +13,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -37,14 +37,14 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- CIB seven (Camunda 7 fork) — engine, starters, external-task client and the REST OpenAPI spec -->
-        <cibseven.version>2.2.0</cibseven.version>
+        <cibseven.version>3.0.0</cibseven.version>
         <cibseven-process-test-coverage.version>2.2.0</cibseven-process-test-coverage.version>
         <process-test-coverage.minimum>1.0</process-test-coverage.minimum>
         <!-- BPMN-to-code: generates the typed process API from the *.bpmn models; testing = model validation -->
         <bpmn-to-code.version>7.0.1</bpmn-to-code.version>
         <!-- OpenAPI: springdoc generates the worker's contract; the generator builds the engine client -->
-        <springdoc.version>3.2.0</springdoc.version>
-        <openapi-generator.version>7.27.0</openapi-generator.version>
+        <springdoc.version>3.2.1</springdoc.version>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
         <!-- Architecture (bytecode) and source-structure rules -->
         <archunit.version>1.5.1</archunit.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>

@@ -18,3 +18,4 @@ public class BikeLeasingApplication {
         SpringApplication.run(BikeLeasingApplication.class, args);
     }
 }
+

@@ -2,6 +2,7 @@ package io.miragon.blueprint.adapter.inbound.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.miragon.common.test.cluster.CamundaClusterTest;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -29,19 +30,16 @@ import tools.jackson.databind.node.ObjectNode;
  * keeps POSIX tools happy.
  *
  * <p>This is not really an assertion test — it is a code generator wearing a JUnit costume so it runs
- * inside {@code ./mvnw verify} with a live application context. Zeebe is not needed to publish the
- * contract, so the engine's client autoconfiguration is excluded, which keeps this gate fast and
- * broker-free. See ADR-0003
+ * inside {@code ./mvnw verify} with a live application context. The contract itself needs no engine, but the
+ * context starts VanillaBP, which deploys the models to a Camunda cluster, so the test runs on the cluster
+ * {@link CamundaClusterTest} provides: the one the process tests share, started once per build. See ADR-0003
  * (docs/adr/0003-openapi-as-the-checked-in-contract.md).
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-                "spring.main.web-application-type=servlet",
-                "spring.autoconfigure.exclude=io.camunda.client.spring.configuration.CamundaAutoConfiguration",
-        })
+        properties = "spring.main.web-application-type=servlet")
 @ActiveProfiles("test")
-class OpenApiSpecExportTest {
+class OpenApiSpecExportTest extends CamundaClusterTest {
 
     @Value("${local.server.port}")
     private int port;

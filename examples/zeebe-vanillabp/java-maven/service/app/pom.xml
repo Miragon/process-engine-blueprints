@@ -56,7 +56,7 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <!-- Zeebe glue: the Camunda client and the VanillaBP Camunda 8 adapter, at runtime only, so the
+        <!-- Zeebe glue: the VanillaBP Camunda 8 adapter (and with it the Camunda client), at runtime only, so the
              service cannot compile against an engine API -->
         <dependency>
             <groupId>io.miragon.blueprint</groupId>
@@ -65,10 +65,17 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- VanillaBP SPI — the only workflow API the service compiles against -->
+        <!-- VanillaBP SPI — the only workflow API the service compiles against (version from the VanillaBP BOM) -->
         <dependency>
             <groupId>io.vanillabp</groupId>
             <artifactId>spi-for-java</artifactId>
+        </dependency>
+        <!-- The SQL of the four tables VanillaBP owns (outbox, payloads, task deliveries, housekeeping). Flyway applies it
+             next to our own migrations, see VanillaBpSchemaConfiguration. -->
+        <dependency>
+            <groupId>io.vanillabp</groupId>
+            <artifactId>vanillabp-schema</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- OpenAPI contract (served at /v3/api-docs + Swagger UI) -->
@@ -118,13 +125,26 @@
         <!-- Camunda 8 process tests (in-container Zeebe) and their helpers -->
         <dependency>
             <groupId>io.camunda</groupId>
-            <artifactId>camunda-process-test-spring-4</artifactId>
+            <artifactId>camunda-process-test-spring</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.miragon.blueprint</groupId>
             <artifactId>common-zeebe-test</artifactId>
             <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- VanillaBP's BPMS double: an adapter which pretends to be a BPMS, so a context boots and a task is delivered without a
+             cluster; test-utils reads the outbox and the delivery log. Both versions come from the VanillaBP BOM. -->
+        <dependency>
+            <groupId>io.vanillabp</groupId>
+            <artifactId>bpms-double-spring-boot</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.vanillabp</groupId>
+            <artifactId>test-utils</artifactId>
             <scope>test</scope>
         </dependency>
 
@@ -244,6 +264,9 @@
                     <excludedTestClasses>
                         <param>io.miragon.blueprint.adapter.process.*</param>
                         <param>io.miragon.blueprint.ArchitectureTest*</param>
+                        <!-- these two start the application, and with it a Camunda cluster (ADR-0017); PIT mutates the domain only -->
+                        <param>io.miragon.blueprint.adapter.inbound.rest.ActuatorEndpointsTest</param>
+                        <param>io.miragon.blueprint.adapter.inbound.rest.OpenApiSpecExportTest</param>
                     </excludedTestClasses>
                     <avoidCallsTo>
                         <avoidCallsTo>org.slf4j</avoidCallsTo>

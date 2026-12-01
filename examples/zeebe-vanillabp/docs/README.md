@@ -28,14 +28,18 @@ copied from [`adr/0000-adr-template.md`](adr/0000-adr-template.md).
 | [0009](adr/0009-actuator-probes-and-prometheus-metrics.md) | Actuator health/liveness/readiness probes and Prometheus metrics, exposed out of the box. |
 | [0010](adr/0010-flyway-for-database-migrations.md) | Flyway for versioned schema migrations; Hibernate switches to `validate`. |
 | [0011](adr/0011-build-and-deployment-approach.md) | Build & deployment: `bootBuildImage` OCI image via buildpacks. |
+| [0012](adr/0012-polling-for-eventual-consistency-in-e2e-tests.md) | Poll for eventual consistency in end-to-end tests instead of sleeping. |
 | [0013](adr/0013-two-stack-variants-side-by-side-on-main.md) | Kotlin + Gradle (recommended) and Java + Maven side by side on `main`, each self-contained. |
 | [0014](adr/0014-user-tasks-without-forms.md) | User tasks without forms, completed through domain endpoints; other form types in process-engine-recipes. |
+| [0015](adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md) | VanillaBP 2.0: its outbox and delivery record, and the tables they need; Flyway applies their schema. |
+| [0016](adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md) | What the engine sees of the workflow aggregate: named values only, and the concurrency review. |
+| [0017](adr/0017-process-tests-start-their-own-camunda-cluster.md) | Process tests start their own Camunda cluster before the context, and never reset its clock. |
 
 ## Spikes
 
 - [`vanillabp-spike.md`](vanillabp-spike.md) — the VanillaBP rebuild on the branch
   `experiment/vanillabp`: what changed, what it cost, and how it compares to the plain integration
-  and the process-engine-api.
+  and the process-engine-api. A closing section records what VanillaBP 2.0 resolved of its limitations.
 
 ## Diagrams
 

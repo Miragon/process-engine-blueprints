@@ -13,7 +13,8 @@ repositories {
 }
 
 dependencies {
-    implementation(libs.zeebeSdk)
+    // the configuration classes need Spring types; the adapter (and with it the Camunda client) is a runtime concern only
+    implementation(libs.spring.context)
     runtimeOnly(libs.vanillabpCamunda8Adapter)
 }
 

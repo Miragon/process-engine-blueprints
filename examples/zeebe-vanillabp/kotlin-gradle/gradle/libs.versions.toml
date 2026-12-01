@@ -3,9 +3,9 @@ spring_version = "4.1.2"
 spring_dependency_version = "1.1.7"
 kotlin_version = "2.4.21"
 kotlin_logging_version = "3.0.5"
-zeebe_version = "8.8.44"   # the client line the VanillaBP Camunda 8 adapter 1.10.0 is built against; 8.9 clients break it
-vanillabp_spi_version = "1.1.0"
-vanillabp_camunda8_adapter_version = "1.10.0"
+vanillabp_version = "2.0.0"   # the VanillaBP platform: the SPI, the schema and the test tools of its BOM
+vanillabp_camunda8_adapter_version = "2.0.0-8.10"   # not in the BOM; the suffix is the Camunda minor of the cluster it needs
+camunda_version = "8.10.10"   # the Camunda client the adapter 2.0.0-8.10 is built against; Camunda Process Test follows it
 bpmn_to_code_version = "7.0.1"
 bpmn_to_code_testing_version = "7.0.1"
 archunit_version = "1.5.1"
@@ -31,6 +31,7 @@ flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin_version" }
 kotlin_logging = { module = "io.github.microutils:kotlin-logging-jvm", version.ref = "kotlin_logging_version" }
 jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+spring_context = { module = "org.springframework:spring-context" }   # version pinned by the Spring Boot BOM
 
 # OpenAPI — springdoc generates the contract served at /v3/api-docs and the Swagger UI
 springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc_version" }
@@ -39,12 +40,13 @@ springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", vers
 actuator = { module = "org.springframework.boot:spring-boot-starter-actuator", version.ref = "spring_version" }
 prometheus = { module = "io.micrometer:micrometer-registry-prometheus" }   # version pinned by the Spring Boot BOM
 
-# Camunda 8 / Zeebe
-zeebeSdk = { module = "io.camunda:camunda-spring-boot-4-starter", version.ref = "zeebe_version" }
-
-# VanillaBP — the application compiles against the SPI only; the Camunda 8 adapter is a runtime concern
-vanillabpSpi = { module = "io.vanillabp:spi-for-java", version.ref = "vanillabp_spi_version" }
-vanillabpCamunda8Adapter = { module = "org.camunda.community.vanillabp:camunda8-spring-boot-adapter", version.ref = "vanillabp_camunda8_adapter_version" }
+# VanillaBP — the application compiles against the SPI only; the Camunda 8 adapter is a runtime concern. The versions of the
+# platform artifacts are the ones of vanillabp-bom, which Gradle would otherwise have to import.
+vanillabpSpi = { module = "io.vanillabp:spi-for-java", version.ref = "vanillabp_version" }
+vanillabpSchema = { module = "io.vanillabp:vanillabp-schema", version.ref = "vanillabp_version" }   # the SQL of the four tables VanillaBP owns
+vanillabpCamunda8Adapter = { module = "io.vanillabp:camunda8-adapter-spring-boot", version.ref = "vanillabp_camunda8_adapter_version" }
+vanillabpBpmsDouble = { module = "io.vanillabp:bpms-double-spring-boot", version.ref = "vanillabp_version" }   # test: an adapter which pretends to be a BPMS
+vanillabpTestUtils = { module = "io.vanillabp:test-utils", version.ref = "vanillabp_version" }   # test: reads the outbox and the delivery log
 
 # BPMN-to-code (generates the typed process API from the *.bpmn models; testing = model validation)
 bpmnToCodeRuntime = { module = "io.miragon:bpmn-to-code-runtime", version.ref = "bpmn_to_code_version" }
@@ -55,7 +57,7 @@ archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit_v
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist_version" }
 
 # Testing
-zeebeProcessTest = { module = "io.camunda:camunda-process-test-spring-4", version.ref = "zeebe_version" }
+camundaProcessTest = { module = "io.camunda:camunda-process-test-spring", version.ref = "camunda_version" }   # the -spring-4 artifact ended at 8.8
 spring_test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "spring_version" }
 spring_webTest = { module = "org.springframework.boot:spring-boot-webmvc-test", version.ref = "spring_version" }
 spring_dataJpaTest = { module = "org.springframework.boot:spring-boot-starter-data-jpa-test", version.ref = "spring_version" }
@@ -73,7 +75,6 @@ database = ["jpa", "postgres", "flyway", "flyway-postgres"]
 test = ["spring_test", "spring_webTest", "spring_dataJpaTest", "mockito", "mockk", "spring_mockk", "kotlin_mockito", "testcontainers"]
 archunit = ["archunit"]
 konsist = ["konsist"]
-zeebeProcessTest = ["zeebeProcessTest", "h2"]
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin_version" }

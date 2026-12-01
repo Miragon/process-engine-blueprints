@@ -14,22 +14,23 @@
     <artifactId>common-zeebe-test</artifactId>
     <name>common-zeebe-test</name>
     <description>
-        camunda-process-test helper, consumed by services via a test-scoped dependency: the per-test
-        deployment of the VanillaBP workflows.
+        Process-test support, consumed by services via a test-scoped dependency: a Camunda 8 cluster in a container which
+        starts before the Spring context, the properties which point the VanillaBP adapter and Camunda Process Test at it,
+        and a base class which keeps the tests apart on that shared cluster.
     </description>
 
     <dependencies>
         <dependency>
             <groupId>io.camunda</groupId>
-            <artifactId>camunda-spring-boot-4-starter</artifactId>
+            <artifactId>camunda-process-test-spring</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.camunda</groupId>
-            <artifactId>camunda-process-test-spring-4</artifactId>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.camunda.community.vanillabp</groupId>
-            <artifactId>camunda8-spring-boot-adapter</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
         </dependency>
     </dependencies>
 </project>

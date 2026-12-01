@@ -14,18 +14,20 @@
     <artifactId>common-zeebe</artifactId>
     <name>common-zeebe</name>
     <description>
-        Zeebe glue: contributes the connection settings of the Camunda client and puts the VanillaBP
-        Camunda 8 adapter on the runtime classpath of the consuming service.
+        Zeebe glue: contributes the connection settings of the VanillaBP Camunda 8 adapter and puts that adapter on
+        the runtime classpath of the consuming service.
     </description>
 
     <dependencies>
+        <!-- The two configuration classes of this module need Spring types; the Camunda SDK, which used to bring them
+             along, is gone: the adapter builds its own plain Camunda client. -->
         <dependency>
-            <groupId>io.camunda</groupId>
-            <artifactId>camunda-spring-boot-4-starter</artifactId>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.camunda.community.vanillabp</groupId>
-            <artifactId>camunda8-spring-boot-adapter</artifactId>
+            <groupId>io.vanillabp</groupId>
+            <artifactId>camunda8-adapter-spring-boot</artifactId>
             <scope>runtime</scope>
         </dependency>
     </dependencies>

@@ -23,6 +23,9 @@ visible on the same example — not to be merged as is.
 >   completes it through `LeasingProcessAdapter`; `returnClarified` is gone. The open question on
 >   losing Camunda Forms (section 7) is decided by [ADR-0014](adr/0014-user-tasks-without-forms.md).
 
+This is the VanillaBP 1 spike. The example runs on VanillaBP 2.0 now ([ADR-0015](adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)),
+and [section 12](#12-after-vanillabp-20-december-2026) says which of its limitations that resolved.
+
 Every statement below is marked with where it comes from:
 
 - **[C]** observed in the code, the tests or a run of this repository (or of the sibling blueprint
@@ -393,3 +396,35 @@ changes where process state lives — that is its value and its price. It fits a
 treats one persistent record as the business case and does not need Tasklist forms. As a default for
 the Miragon blueprints it would need a released adapter for the engine line in use; for CIB seven that
 does not exist today.
+
+## 12. After VanillaBP 2.0 (December 2026)
+
+The example moved to VanillaBP 2.0 (platform 2.0.0, adapter `2.0.0-8.10`, Camunda 8.10) in
+[#123](https://github.com/Miragon/process-engine-blueprints/issues/123). Sections 1 to 11 are left as they were written;
+this section says what became of the limitations of section 7 and of the design decisions which depended on VanillaBP 1.
+The evidence is the same kind as above: **[C]** observed in the code, the tests or a run of this repository, **[D]** stated by
+VanillaBP's documentation or readable in its source.
+
+| Limitation (section 7) | Now |
+|---|---|
+| 1. Client version pin | **Resolved [C].** The adapter has a release line per Camunda minor and builds its own client (8.10.10); the 8.8 pin and the artifacts `camunda-spring-boot-4-starter` and `camunda-process-test-spring-4` are gone. The price moved: the adapter's version ends in the Camunda minor, which Dependabot sorts wrongly, so the Camunda line is held by hand. |
+| 2. No CIB seven adapter | Unchanged here. |
+| 3. Tasklist form path | Unchanged ([ADR-0014](adr/0014-user-tasks-without-forms.md)). |
+| 4. A user task cannot be completed the moment it appears | **Changed [D].** The completion is an outbox entry which is tried again until the cluster lists the task; what still fails at once is the probe before the commit while the cluster is unreachable. Not observed here: the Bruno steps still wait for the engine to list the task. |
+| 5. Engine commands run after the commit | **Resolved in the main point [C].** The call is an entry of an outbox in the transaction of the aggregate, sent at least once and retried; `OutboxResilienceTest` shows a start surviving a frozen cluster. A call which the cluster refuses for good, or which is out of attempts, stays as a `BLOCKED` entry for a person ([ADR-0015](adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)). |
+| 6. A snapshot of the whole released aggregate | **Changed [C].** The values are named with `@SyncWithBPMS` instead of whitelisted for Jackson, and the row is written with `@DynamicUpdate`; the concurrency review is recorded in [ADR-0016](adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md). |
+| 7. Message time-to-live is global | **Resolved [C].** `message-time-to-live` is set per message, ten minutes for the three catch messages. |
+| 8. Process tests need a bridge | **Resolved [C].** The bridge class is gone; the tests start the cluster before the context ([ADR-0017](adr/0017-process-tests-start-their-own-camunda-cluster.md)). |
+| 9. Defaults to switch off | **Changed [C].** `name-clash-avoidance: none` with `accept-unscoped-identifiers` replaces `use-tenants: false`, which VanillaBP 2 refuses. |
+| 10. ADRs untouched | **Resolved.** ADR-0015 to 0017 record the decisions; ADR-0009, 0010 and 0012 are refined. |
+| 11. Compensation without an order | Unchanged. |
+
+Of the design decisions of section 2, **5** changes: VanillaBP 2 owns the transaction of a task and commits it when the task
+reports a BPMN error, so `@Transactional(noRollbackFor = TaskException)` is gone from `BikeLeasingWorkflow`
+(`BikeUnavailableTransactionTest` proves the behaviour). **6** is replaced by the named values of ADR-0016. **8** stays, with a
+new reason: VanillaBP 2 answers a repeated delivery from a record, and the guards of `SendContractService` and `OrderBikeService`
+cover what that record cannot (effects outside the transaction, deliveries which overlap, the window of an upgrade). The
+`WORKER_ID` of section 3 and the `workerId` of section 6 do not exist any more; VanillaBP 2 names its workers itself.
+
+**Open question answered.** "Do we wait for VanillaBP 2?" — the example moved to it. It also adds what the spike missed:
+a start which survives an outage of the cluster, and a task which runs once however often the cluster delivers it.

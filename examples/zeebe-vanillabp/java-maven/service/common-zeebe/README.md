@@ -6,30 +6,32 @@ engine**. It is the only place that knows the engine: services that depend on it
 
 ## 🔧 What it contributes
 
-- **Zeebe connection defaults** — `zeebe-application.yaml` (self-managed, gRPC 26500 / REST 8080, auth
-  off for local dev, a 10s message time-to-live), imported by `EngineAutoConfiguration`.
-- **The VanillaBP Camunda 8 adapter** — on the runtime classpath only. It deploys the BPMN and DMN
-  models of the service's workflow module, opens the job workers behind the `@WorkflowTask` methods
-  and implements `ProcessService`.
+- **The connection to the cluster** — `zeebe-application.yaml` (`vanillabp.adapters.camunda8`: self-managed, REST
+  8080 / gRPC 26500, no authentication, for local dev), imported by `EngineAutoConfiguration`. The adapter talks REST.
+- **The VanillaBP Camunda 8 adapter** — `io.vanillabp:camunda8-adapter-spring-boot` on the runtime classpath only.
+  It builds its own Camunda client, deploys the BPMN and DMN models of the service's workflow module, opens the job
+  workers behind the `@WorkflowTask` methods and implements `ProcessService`.
 
 ## 🔍 Further details
 
-The adapter is built against the Camunda **8.8** client line (`camunda-spring-boot-4-starter`); an 8.9
-client breaks it at startup, so this module pins the client the adapter ships with. An 8.8 client
-against an 8.9 cluster is the upgrade order Camunda supports.
+The adapter's version ends in the Camunda minor it is built for (`2.0.0-8.10`): its client is 8.10.10, and the cluster
+has to be 8.10.10 or later, because `job-lease: use` needs it. Dependabot cannot order such versions, so the Camunda line
+is held by hand ([ADR-0015](../../../docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)).
 
-The service itself configures the workflow module in its `application.yaml`:
+The service names its workflow module in `META-INF/workflow-module` and configures it in its `application.yaml`:
 
 ```yaml
-workerId: ${WORKER_ID:local}
-
 vanillabp:
+  adapters:
+    camunda8:
+      job-lease: use
+      name-clash-avoidance: none
+      accept-unscoped-identifiers: true
   workflow-modules:
-    <spring.application.name>:
+    bike-leasing:
       adapters:
         camunda8:
           resources-location: classpath:/bpmn
-          use-tenants: false
 ```
 
 ## 📌 How to use

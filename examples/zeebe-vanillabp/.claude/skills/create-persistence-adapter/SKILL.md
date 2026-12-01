@@ -24,7 +24,8 @@ Copy the shape of the existing adapters:
 - **The leasing application is the workflow aggregate.** VanillaBP loads it by its id, so the table is
   keyed by text, and it also holds the state of the workflow (the open clarification task, the
   gateway decisions). `save` loads the existing aggregate and `adopt`s the domain's changes, so that
-  state survives; only the fields marked `@JsonProperty` reach the engine.
+  state survives; only the getters marked `@SyncWithBPMS` reach the engine, and a column which two parallel
+  branches write needs the concurrency review of [ADR-0016](../../../docs/adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md).
 - **Spring Data types stop at the adapter.** The port owns `Criteria`/`Page`; the adapter translates
   (`PageRequest`, `Sort`) and returns the port's types.
 - Columns are `snake_case`, enums `@Enumerated(EnumType.STRING)`, value objects are mapped to

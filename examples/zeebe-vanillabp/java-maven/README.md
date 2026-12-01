@@ -1,7 +1,7 @@
 # Java + Maven variant
 
 The bike-leasing service in **Java 21**, built with **Maven**, on Spring Boot 4 against a self-managed
-Camunda 8.9 cluster, bound through VanillaBP. It is the stack most enterprise teams and our trainings
+Camunda 8.10 cluster, bound through VanillaBP 2. It is the stack most enterprise teams and our trainings
 use, and needs no Kotlin or Gradle knowledge.
 
 <!-- variant:blueprint -->
@@ -56,19 +56,21 @@ The resources are kept identical to the other variant's; CI fails when they diff
   **Checkstyle** adds the two source rules. A service opts in with
   `class ArchitectureTest extends ServiceArchitectureTest`.
 - **A workflow aggregate instead of process variables.** The leasing application row is VanillaBP's
-  workflow aggregate: its id is the business key and the message correlation key, and it releases only
-  a whitelist of routing values to the engine.
+  workflow aggregate: its id is the business key and the message correlation key, and it names with
+  `@SyncWithBPMS` the few routing values the engine gets to see.
 - **Workflow tasks, not job workers.** Each BPMN task is a `@WorkflowTask` in `adapter/inbound/workflow`,
   bound to exactly one use case. `common-zeebe` is a runtime-scoped dependency, so the Zeebe client and
-  VanillaBP's Camunda 8 adapter are not on the compile classpath of the service. The client stays on
-  the 8.8 line the adapter is built against.
+  VanillaBP's Camunda 8 adapter are not on the compile classpath of the service. The adapter's version
+  ends in the Camunda minor it is built for (`2.0.0-8.10`).
 - **Generated process API.** The `bpmn-to-code` Maven plugin turns each `.bpmn` into a typed,
   node-centric `*ProcessApi` class on every build. Never hand-edit the generated files in
   `adapter/process`.
 - **Unit tests** (JUnit 5 + Mockito) cover every domain type, service, adapter and workflow task —
   controllers via `@WebMvcTest` with `@MockitoBean`, persistence via `@DataJpaTest`.
-- **Process tests** (`camunda-process-test`) drive the deployed model on a real in-container Camunda 8
-  engine and assert the walked path as a compile-checked `PathWalk` over the generated API.
+- **Process tests** (`camunda-process-test`) drive the deployed model on a real Camunda 8 cluster which the
+  tests start themselves, before the Spring context, and assert the walked path as a compile-checked `PathWalk`
+  over the generated API. `OutboxResilienceTest` freezes the cluster; `TaskDeliveryTest` has VanillaBP's BPMS
+  double deliver a task twice. Docker is needed for all of them.
 - **Model validation** (`bpmn-to-code-testing`) checks the models at build time for engine `ZEEBE`.
 - **Mutation testing** (PIT, gate 80) — nightly, on the domain only.
 - **OpenAPI contract.** A test exports the springdoc spec to [`../openapi/openapi.json`](../openapi/openapi.json);

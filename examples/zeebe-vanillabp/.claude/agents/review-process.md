@@ -56,8 +56,8 @@ aggregate and records its result on it (`adopt`, or a dedicated method). A user 
 
 ### 4. Error and escalation coverage
 For each `TaskException(…, Errors.<X>.code)` a task throws, confirm a boundary event with the same
-`errorCode` exists, and vice versa. `BikeLeasingWorkflow` is `@Transactional(noRollbackFor =
-TaskException)`, so the aggregate is saved when the error is reported; `BikeUnavailableTransactionTest`
+`errorCode` exists, and vice versa. VanillaBP owns the transaction a task runs in and commits it when the
+task reports a BPMN error, so the aggregate is saved with the error; `BikeUnavailableTransactionTest`
 proves it with the real services. For each escalation, confirm the throwing and the catching event use
 the same code.
 
@@ -69,9 +69,15 @@ adapter behind a domain endpoint; a form on a user task is a finding
 ([ADR-0014](../../docs/adr/0014-user-tasks-without-forms.md)). The process starts through the message start
 event (`startWorkflowByMessage`); every catch event correlates on `=applicationId`. The inbox
 (`adapter/outbound/db/TaskInboxAdapter`) reads the open clarification from the aggregate, not from
-the engine. The aggregate releases to the engine only the fields marked `@JsonProperty`: the id, the
-variables the DMN reads (`age`, `monthlyNetIncome`) and the gateway decisions; anything more is a
-finding.
+the engine. The aggregate is `@NoSyncWithBPMS` and releases to the engine only the getters marked
+`@SyncWithBPMS`: the variables the DMN reads (`age`, `monthlyNetIncome`) and the gateway decisions, next to
+the id, which always travels; anything more is a finding, and a value of another type than boolean or text
+must also be listed in `declared-aggregate-values` for **both** processes
+([ADR-0016](../../docs/adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md)).
+
+The concurrency review of ADR-0016 holds only while no two parallel branches write the same attribute of the
+aggregate (it carries `@DynamicUpdate`, and `concurrent-branches-reviewed` is set). A new or moved task, a new
+fork or a task which now writes another attribute is a finding unless the review is redone.
 
 Known and intended, not a finding: `serviceTask_orderBike` fails on purpose for the bike id
 `BIKE-FAIL` until its retries run out, to raise the incident of `bruno/06-incident-demo`.
@@ -79,8 +85,9 @@ The dealer refuses on purpose to cancel an order of the bike id `BIKE-CUSTOM`, s
 the clarify-return branch of `bruno/03-abort`.
 
 ### 6. Tests
-The process tests sit in the test tree under `adapter/process/` and run on an in-container engine
-(`@CamundaSpringProcessTest` with `WorkflowDeploymentTestConfiguration`). Confirm they assert each
+The process tests sit in the test tree under `adapter/process/` and run on the Camunda cluster of the JVM
+(`CamundaClusterTest` in `common-zeebe-test`, [ADR-0017](../../docs/adr/0017-process-tests-start-their-own-camunda-cluster.md)),
+each finding its instance by the application id it submitted. Confirm they assert each
 walked path as a typed path from the generated API (`ProcessPath` in Kotlin, `PathWalk` in Java), not
 hand-written element-id lists, and that every gateway outcome, boundary event (error, escalation,
 timer, compensation) and event subprocess has a path, in `bikeLeasingProcess` **and** in the called

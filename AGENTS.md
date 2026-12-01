@@ -36,6 +36,7 @@ deliberate ([ADR-0001](docs/adr/0001-one-repository-with-self-contained-examples
 | Install the maintainer tooling | `npm ci` |
 | Regenerate the root files | `npm run generate` (check: `npm run generate:check`) |
 | Cross-example and cross-variant drift | `npm run drift` (after an intended change: `npm run drift:update`) |
+| Same REST contract in every example | `npm run contract` |
 | Owner check | `scripts/check-owner.sh` |
 | Tooling tests | `npm test` |
 | Starter of one example | `tooling/starter/export.sh <example> <kotlin-gradle\|java-maven> <dir>` |

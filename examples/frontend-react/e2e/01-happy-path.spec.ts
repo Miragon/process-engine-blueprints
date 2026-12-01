@@ -1,6 +1,6 @@
-import { test } from "@playwright/test";
+import { test } from "./test";
 import { expectStatus, submitApplication } from "./helpers/ui";
-import { fireTimer } from "./helpers/engine-rest";
+import { engine } from "./engines";
 
 // Mirrors bruno/01-happy-path: submit -> sign -> report handover -> fire withdrawal timer -> aktiv.
 test("happy path: the leasing goes active after the withdrawal period", async ({
@@ -21,7 +21,7 @@ test("happy path: the leasing goes active after the withdrawal period", async ({
   await page.getByRole("button", { name: /übergabe melden/i }).click();
 
   // The 14-day withdrawal period is an engine timer, not a UI action.
-  await fireTimer(request, applicationId, "event_withdrawalPeriodElapsed");
+  await engine.fireTimer(request, applicationId, "event_withdrawalPeriodElapsed");
 
   await expectStatus(page, "aktiv");
 });

@@ -9,7 +9,7 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
-    location /api          { proxy_pass ${BACKEND_URL}; }
+    location /api/         { proxy_pass ${BACKEND_URL}; }
     location /v3/api-docs  { proxy_pass ${BACKEND_URL}; }
 
     location / {

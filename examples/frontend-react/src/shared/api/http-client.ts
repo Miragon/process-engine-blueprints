@@ -1,14 +1,3 @@
-/**
- * The single fetch mutator every generated TanStack Query hook goes through. orval calls it as
- * `httpClient<T>(url, requestInit)` and expects the parsed response body back.
- *
- * All requests are same-origin relative URLs — in dev the Vite proxy forwards `/api` to the backend,
- * in the single-jar demo the frontend is served from the backend itself, so there is no CORS on the
- * production path and no base URL to configure.
- *
- * Two seams a fork that adds auth would touch live here: inject an `Authorization` header below, and
- * guard routes in `app/providers`. See README.md.
- */
 export class HttpError extends Error {
   constructor(
     readonly status: number,

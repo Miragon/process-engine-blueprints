@@ -18,7 +18,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: examples/frontend-react/nvmrc
+          node-version-file: examples/frontend-react/.nvmrc
           cache: npm
           cache-dependency-path: examples/frontend-react/package-lock.json
 
@@ -64,7 +64,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: examples/frontend-react/nvmrc
+          node-version-file: examples/frontend-react/.nvmrc
           cache: npm
           cache-dependency-path: examples/frontend-react/package-lock.json
 
@@ -75,7 +75,7 @@ jobs:
         run: npm exec -- playwright install --with-deps chromium
 
       - name: Start the backend (cibseven-embedded)
-        working-directory: examples/frontend-react/./cibseven-embedded/kotlin-gradle
+        working-directory: examples/cibseven-embedded/kotlin-gradle
         run: (./gradlew :service:app:bootRun --no-daemon) > "$GITHUB_WORKSPACE/examples/frontend-react/app.log" 2>&1 &
 
       - name: Wait for the engine to be ready

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { isDocument, parse, parseDocument, stringify } from 'yaml';
 import { isFrontend } from './examples.mjs';
 
@@ -96,8 +96,7 @@ function prefixed(root, path) {
   if (path.startsWith('/') || path.startsWith('${{') || path.startsWith('$')) {
     return path;
   }
-  const relative = path.replace(/^\.\/?/, '');
-  return relative === '' ? root : `${root}/${relative}`;
+  return posix.normalize(posix.join(root, path)).replace(/\/$/, '');
 }
 
 export function renderWorkflow(header, workflow) {

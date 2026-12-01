@@ -8,6 +8,20 @@ export function repositorySlug() {
   return repository.url.match(/github\.com\/([^/]+\/[^/.]+)/)[1];
 }
 
+const engineFamilies = { cibseven: 'engine-rest', operaton: 'engine-rest', fluxnova: 'engine-rest', zeebe: 'zeebe' };
+
+function frontendOf(example) {
+  if (!example.appPort) {
+    return undefined;
+  }
+  return {
+    appPort: example.appPort,
+    engineFamily: engineFamilies[example.engine] ?? null,
+    engineApi: example.engineApi ?? null,
+    engineUis: example.engineUis ?? [],
+  };
+}
+
 export function starterCatalog(examples) {
   return {
     repository: repositorySlug(),
@@ -20,6 +34,7 @@ export function starterCatalog(examples) {
       topology: example.topology,
       summary: example.summary,
       variants: variantsOf(example).map(({ variant }) => variant),
+      frontend: frontendOf(example),
     })),
   };
 }

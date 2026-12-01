@@ -11,6 +11,7 @@ export const usage = `Usage: npx --allow-git=root github:<owner>/process-engine-
 Options:
   --example <name>     the blueprint, e.g. cibseven-embedded (see --list)
   --lang <kotlin|java> Kotlin + Gradle or Java + Maven
+  --frontend           add the React frontend in frontend/
   --name <name>        project name (default: the directory name)
   --package <name>     base package (default: ${defaultPackage})
   --ref <ref>          branch or tag of the blueprints to start from (default: main)
@@ -26,6 +27,7 @@ export function parseOptions(argv) {
     options: {
       example: { type: 'string' },
       lang: { type: 'string' },
+      frontend: { type: 'boolean' },
       name: { type: 'string' },
       package: { type: 'string' },
       ref: { type: 'string', default: 'main' },

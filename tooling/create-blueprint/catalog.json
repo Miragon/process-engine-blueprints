@@ -12,7 +12,22 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8081,
+        "engineFamily": "engine-rest",
+        "engineApi": "http://localhost:8081/engine-rest",
+        "engineUis": [
+          {
+            "label": "cockpit",
+            "url": "http://localhost:8081/webapp/#/seven/auth/start"
+          },
+          {
+            "label": "tasklist",
+            "url": "http://localhost:8081/camunda/app/tasklist/"
+          }
+        ]
+      }
     },
     {
       "name": "cibseven-process-engine-api",
@@ -25,7 +40,22 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8080,
+        "engineFamily": "engine-rest",
+        "engineApi": "http://localhost:8080/engine-rest",
+        "engineUis": [
+          {
+            "label": "cockpit",
+            "url": "http://localhost:8080/webapp/#/seven/auth/start"
+          },
+          {
+            "label": "tasklist",
+            "url": "http://localhost:8080/camunda/app/tasklist/"
+          }
+        ]
+      }
     },
     {
       "name": "cibseven-remote",
@@ -38,7 +68,22 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8082,
+        "engineFamily": "engine-rest",
+        "engineApi": "http://localhost:8081/engine-rest",
+        "engineUis": [
+          {
+            "label": "cockpit",
+            "url": "http://localhost:8081/webapp/#/seven/auth/start"
+          },
+          {
+            "label": "tasklist",
+            "url": "http://localhost:8081/camunda/app/tasklist/"
+          }
+        ]
+      }
     },
     {
       "name": "fluxnova-embedded",
@@ -51,7 +96,18 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8080,
+        "engineFamily": "engine-rest",
+        "engineApi": "http://localhost:8080/engine-rest",
+        "engineUis": [
+          {
+            "label": "fluxnova",
+            "url": "http://localhost:8080/fluxnova"
+          }
+        ]
+      }
     },
     {
       "name": "fullstack-cibseven-embedded",
@@ -76,7 +132,18 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8080,
+        "engineFamily": "engine-rest",
+        "engineApi": "http://localhost:8080/engine-rest",
+        "engineUis": [
+          {
+            "label": "operaton",
+            "url": "http://localhost:8080/operaton"
+          }
+        ]
+      }
     },
     {
       "name": "operaton-process-engine-api",
@@ -101,7 +168,18 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8082,
+        "engineFamily": "engine-rest",
+        "engineApi": "http://localhost:8081/engine-rest",
+        "engineUis": [
+          {
+            "label": "operaton",
+            "url": "http://localhost:8081/operaton"
+          }
+        ]
+      }
     },
     {
       "name": "temporal-native",
@@ -113,7 +191,18 @@
       "summary": "Temporal workflows in code, the same flow without BPMN (beta).",
       "variants": [
         "kotlin-gradle"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8081,
+        "engineFamily": null,
+        "engineApi": null,
+        "engineUis": [
+          {
+            "label": "temporal",
+            "url": "http://localhost:8233"
+          }
+        ]
+      }
     },
     {
       "name": "zeebe-native",
@@ -126,7 +215,22 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8081,
+        "engineFamily": "zeebe",
+        "engineApi": "http://localhost:8080/v2",
+        "engineUis": [
+          {
+            "label": "operate",
+            "url": "http://localhost:8080/operate"
+          },
+          {
+            "label": "tasklist",
+            "url": "http://localhost:8080/tasklist"
+          }
+        ]
+      }
     },
     {
       "name": "zeebe-process-engine-api",
@@ -139,7 +243,22 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8081,
+        "engineFamily": "zeebe",
+        "engineApi": "http://localhost:8080/v2",
+        "engineUis": [
+          {
+            "label": "operate",
+            "url": "http://localhost:8080/operate"
+          },
+          {
+            "label": "tasklist",
+            "url": "http://localhost:8080/tasklist"
+          }
+        ]
+      }
     },
     {
       "name": "zeebe-vanillabp",
@@ -152,7 +271,22 @@
       "variants": [
         "kotlin-gradle",
         "java-maven"
-      ]
+      ],
+      "frontend": {
+        "appPort": 8081,
+        "engineFamily": "zeebe",
+        "engineApi": "http://localhost:8080/v2",
+        "engineUis": [
+          {
+            "label": "operate",
+            "url": "http://localhost:8080/operate"
+          },
+          {
+            "label": "tasklist",
+            "url": "http://localhost:8080/tasklist"
+          }
+        ]
+      }
     }
   ]
 }

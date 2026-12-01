@@ -62,7 +62,8 @@ export function quickStart(repository) {
     '```',
     '',
     '`--allow-git=root` lets npm 12 and later run a package from git, which they refuse by default. `--ref <branch or tag>`',
-    'starts from another state of the examples than `main`, `--list` shows the examples.',
+    'starts from another state of the examples than `main`, `--list` shows the examples. `--frontend` adds the React frontend in `frontend/`,',
+    'configured for the blueprint you chose.',
   ].join('\n');
 }
 

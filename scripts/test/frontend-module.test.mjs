@@ -4,7 +4,7 @@ import { selectChanges } from '../changed-examples.mjs';
 import { starterCatalog } from '../lib/catalog.mjs';
 import { backendsOf, loadExamples } from '../lib/examples.mjs';
 import { examplesTable } from '../lib/readme.mjs';
-import { ciWorkflow } from '../lib/workflows.mjs';
+import { ciWorkflow, exampleWorkflows, reusableWorkflow } from '../lib/workflows.mjs';
 
 const frontend = { name: 'frontend-react', kind: 'frontend', variants: {} };
 const backend = { name: 'zeebe-native', engine: 'zeebe', integration: 'native', topology: 'engine cluster', summary: 's', variants: { 'kotlin-gradle': { path: 'kotlin-gradle' } } };
@@ -27,4 +27,14 @@ test('the repository has a frontend module that CI runs without starter build', 
 
   assert.match(jobs['frontend-react--pre-merge'].if, /outputs\.examples/);
   assert.equal(jobs['frontend-react--blueprint'], undefined);
+});
+
+test('paths of the module workflow are relocated into the monorepo, dotfiles and sibling examples included', () => {
+  const example = loadExamples().find(({ name }) => name === 'frontend-react');
+  const [preMerge] = exampleWorkflows(example);
+
+  const generated = reusableWorkflow(example, preMerge).toString();
+
+  assert.ok(generated.includes('node-version-file: examples/frontend-react/.nvmrc'));
+  assert.ok(generated.includes('working-directory: examples/cibseven-embedded/kotlin-gradle'));
 });

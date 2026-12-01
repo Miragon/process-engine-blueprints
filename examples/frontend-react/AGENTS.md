@@ -83,6 +83,10 @@ What the UI cannot drive (14-day timers, waiting for the engine to reach a state
 | `zeebe`                 | Camunda 8 (Zeebe)             | the Orchestration Cluster REST API, `PUT /v2/clock` to pin the clock past the timer | `http://localhost:8080/v2`          |
 
 Zeebe needs the controlled clock (`ZEEBE_CLOCK_CONTROLLED=true`, set in the Zeebe stacks). Pinning moves the clock
-of the whole cluster, so the tests run in one worker and every test resets the clock afterwards. Temporal is not
+of the whole cluster, so the tests run in one worker. 8.10 has no way to add time to a running clock, and resetting
+it backwards leaves the broker's schedulers (exporter flush) waiting in the future, so the helper only moves it
+forward and re-pins it every second to keep it ticking. The clock stays ahead after a run, and the offset is kept
+in a file in the temp folder so the next run on the same stack continues from it: recreate the stack
+(`docker compose down -v`) to get a real clock back. Temporal is not
 covered yet. The nightly workflow runs one example per family; locally start a backend and run
 `ENGINE_FAMILY=zeebe npm run e2e`.

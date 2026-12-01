@@ -22,7 +22,6 @@ services:
       - "8080:8080"
     restart: always
     environment:
-      # Lets the frontend e2e tests pin the clock to fire timers (PUT /v2/clock); dev only.
       ZEEBE_CLOCK_CONTROLLED: "true"
     healthcheck:
       test: [ "CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9600 && echo -e \"GET /actuator/health/status HTTP/1.1\r\nHost: localhost\r\n\r\n\" >&3 && head -n 1 <&3'" ]

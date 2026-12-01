@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test } from "./test";
 import { expectStatus, submitApplication } from "./helpers/ui";
 
 // Mirrors bruno/04-not-solvent: an under-age applicant is rejected by the DMN with no further action.

@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { expectStatus, submitApplication } from "./helpers/ui";
-import { fireTimer } from "./helpers/engine-rest";
+import { engine } from "./engines";
 
 // Mirrors bruno/05-bike-unavailable: submit BIKE-OOS -> sign -> resolve via the /aufgaben inbox
 // choosing an available bike -> report handover -> fire withdrawal timer -> aktiv, and the bike is
@@ -21,6 +21,7 @@ test("bike unavailable: resolve the clarification from the inbox and go active",
 
   // The order finds BIKE-OOS unavailable and parks on the clarify-alternative task. Resolve it from
   // the back-office inbox by choosing an available bike.
+  await engine.waitForTask(request, applicationId, "userTask_clarifyAlternative");
   await page.goto("/aufgaben");
   // Scope to our own row (the inbox may hold other pending cases) via the unique customer name.
   await page
@@ -36,7 +37,7 @@ test("bike unavailable: resolve the clarification from the inbox and go active",
   await page.goto(`/antraege/${applicationId}`);
   await expectStatus(page, "bestellt");
   await page.getByRole("button", { name: /übergabe melden/i }).click();
-  await fireTimer(request, applicationId, "event_withdrawalPeriodElapsed");
+  await engine.fireTimer(request, applicationId, "event_withdrawalPeriodElapsed");
 
   await expectStatus(page, "aktiv");
   // ...and the case now carries the chosen alternative bike.

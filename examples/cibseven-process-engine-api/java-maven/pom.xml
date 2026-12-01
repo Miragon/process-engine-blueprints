@@ -10,7 +10,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
 
@@ -28,7 +28,7 @@
     <properties>
         <java.version>21</java.version>
         <!-- Must equal the parent version above; re-imported first in <dependencyManagement> (see there). -->
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.1.2</spring-boot.version>
 
         <!-- Overrides the kotlin-bom version the Spring Boot parent manages. The code base is Java, but
              the process-engine-api / worker / adapter and bpmn-to-code libraries are written in Kotlin
@@ -37,7 +37,7 @@
         <kotlin.version>2.4.21</kotlin.version>
 
         <!-- CIB seven (Camunda 7 fork) — Spring Boot 4 starters -->
-        <cib7.version>3.0.0</cib7.version>
+        <cib7.version>2.2.0</cib7.version>
         <cib7-process-test-coverage.version>2.2.0</cib7-process-test-coverage.version>
         <process-test-coverage.minimum>1.0</process-test-coverage.minimum>
 
@@ -48,7 +48,7 @@
         <process-engine-adapter-cib7.version>2026.11.2</process-engine-adapter-cib7.version>
 
         <!-- OpenAPI — 3.x = the Spring Boot 4 line; 3.1.0 is built against SB 4.1.0 -->
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.2.0</springdoc.version>
 
         <!-- BPMN-to-code (generates the typed process API from the *.bpmn models; testing = model
              validation). The Maven plugin, the runtime and the testing library share one version. -->

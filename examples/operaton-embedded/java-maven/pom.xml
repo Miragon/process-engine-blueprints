@@ -30,7 +30,7 @@
 
         <!-- Third-party versions not managed by the Spring Boot BOM -->
         <operaton.version>2.2.2</operaton.version>
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.2.0</springdoc.version>
         <bpmn-to-code.version>7.0.1</bpmn-to-code.version>
         <archunit.version>1.5.1</archunit.version>
         <postgresql.version>42.7.15</postgresql.version>

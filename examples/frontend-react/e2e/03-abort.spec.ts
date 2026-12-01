@@ -1,16 +1,15 @@
 import { test } from "@playwright/test";
-import { expectStatus, submitApplication } from "./helpers/ui";
+import { expectStatus, submitCustomBuildThroughApi } from "./helpers/ui";
 import { waitForTask, waitForWaitState } from "./helpers/engine-rest";
 
-// Mirrors bruno/03-abort: submit a custom build -> sign -> withdraw -> the dealer cannot cancel the order
+// Mirrors bruno/03-abort: submit a custom build (not in the bike picker of every backend) -> sign -> withdraw -> the dealer cannot cancel the order
 // -> confirm the return clarified -> storniert.
 test("abort: withdrawing after signing cancels the leasing", async ({ page, request }) => {
-  const applicationId = await submitApplication(page, {
+  const applicationId = await submitCustomBuildThroughApi(page, request, {
     name: "Wanda Withdraw",
     email: "wanda@example.com",
     age: 33,
     income: 3200,
-    bikeModel: "Custom Build",
   });
 
   await page.getByRole("button", { name: /vertrag unterschreiben/i }).click();

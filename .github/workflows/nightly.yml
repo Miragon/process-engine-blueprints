@@ -104,6 +104,11 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: fluxnova-embedded
+  frontend-react--nightly:
+    name: frontend-react · Nightly Checks
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.examples), 'frontend-react')
+    uses: ./.github/workflows/frontend-react.nightly.yml
   fullstack-cibseven-embedded--nightly:
     name: fullstack-cibseven-embedded · Nightly Checks
     needs: changes

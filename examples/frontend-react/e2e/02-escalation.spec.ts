@@ -1,6 +1,6 @@
-import { test } from "@playwright/test";
+import { test } from "./test";
 import { expectStatus, submitApplication } from "./helpers/ui";
-import { fireTimer } from "./helpers/engine-rest";
+import { engine } from "./engines";
 
 // Mirrors bruno/02-escalation: submit, do NOT sign, fire the signature deadline -> abgelehnt.
 test("escalation: an unsigned contract is rejected at the signature deadline", async ({
@@ -16,7 +16,7 @@ test("escalation: an unsigned contract is rejected at the signature deadline", a
   });
 
   // Deliberately do not sign — let the deadline timer fire.
-  await fireTimer(request, applicationId, "event_signatureDeadline");
+  await engine.fireTimer(request, applicationId, "event_signatureDeadline");
 
   await expectStatus(page, "abgelehnt");
 });

@@ -1,6 +1,6 @@
-import { test } from "@playwright/test";
+import { test } from "./test";
 import { expectStatus, submitCustomBuildThroughApi } from "./helpers/ui";
-import { waitForTask, waitForWaitState } from "./helpers/engine-rest";
+import { engine } from "./engines";
 
 // Mirrors bruno/03-abort: submit a custom build (not in the bike picker of every backend) -> sign -> withdraw -> the dealer cannot cancel the order
 // -> confirm the return clarified -> storniert.
@@ -19,10 +19,10 @@ test("abort: withdrawing after signing cancels the leasing", async ({ page, requ
   // committing the order and registering its compensation boundary. Withdraw only once the instance
   // is parked at the post-order wait state, otherwise cancelBikeOrder — and the clarify-return task
   // this test completes below — is skipped and the case cancels straight to "storniert".
-  await waitForWaitState(request, applicationId, "event_handoverReported");
+  await engine.waitForWaitState(request, applicationId, "event_handoverReported");
   await page.getByRole("button", { name: /antrag zurückziehen/i }).click();
 
-  await waitForTask(request, applicationId, "userTask_clarifyReturn");
+  await engine.waitForTask(request, applicationId, "userTask_clarifyReturn");
   await page.getByRole("button", { name: /rücknahme geklärt/i }).click();
 
   await expectStatus(page, "storniert");

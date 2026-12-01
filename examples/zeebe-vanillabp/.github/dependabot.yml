@@ -16,6 +16,12 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
+    # The Camunda line is held by hand, see docs/adr/0015: VanillaBP's adapter versions end in the Camunda minor (2.0.0-8.10),
+    # which Dependabot sorts as a plain version, so 2.2.0-8.8 would look newer than 2.1.0-8.10. The Camunda client, Camunda
+    # Process Test and the cluster image have to stay in step with the adapter, so none of them is bumped on its own.
+    ignore:
+      - dependency-name: "io.vanillabp:camunda8-adapter-spring-boot"
+      - dependency-name: "io.camunda:*"
   # /variant:kotlin-gradle
 
   # variant:java-maven
@@ -24,6 +30,12 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
+    # The Camunda line is held by hand, see docs/adr/0015: VanillaBP's adapter versions end in the Camunda minor (2.0.0-8.10),
+    # which Dependabot sorts as a plain version, so 2.2.0-8.8 would look newer than 2.1.0-8.10. The Camunda client, Camunda
+    # Process Test and the cluster image have to stay in step with the adapter, so none of them is bumped on its own.
+    ignore:
+      - dependency-name: "io.vanillabp:camunda8-adapter-spring-boot"
+      - dependency-name: "io.camunda:*"
   # /variant:java-maven
 
   - package-ecosystem: "docker-compose"
@@ -31,6 +43,11 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
+    # The Camunda line is held by hand, see docs/adr/0015: VanillaBP's adapter versions end in the Camunda minor (2.0.0-8.10),
+    # which Dependabot sorts as a plain version, so 2.2.0-8.8 would look newer than 2.1.0-8.10. The Camunda client, Camunda
+    # Process Test and the cluster image have to stay in step with the adapter, so none of them is bumped on its own.
+    ignore:
+      - dependency-name: "camunda/camunda"
 
   # Dev tooling (bpmnlint)
   - package-ecosystem: "npm"

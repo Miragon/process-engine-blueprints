@@ -59,6 +59,14 @@ jobs:
       - name: Start the stack of ${{ matrix.example }}
         run: docker compose -f ../${{ matrix.example }}/stack/docker-compose.yml up -d
 
+      - name: Wait for Postgres
+        run: |
+          for i in $(seq 1 30); do
+            if (echo > /dev/tcp/localhost/5432) 2>/dev/null; then echo "Postgres is up"; exit 0; fi
+            sleep 2
+          done
+          echo "Postgres did not start in time"; exit 1
+
       - name: Wait for Zeebe to be ready
         if: matrix.family == 'zeebe'
         run: |

@@ -25,3 +25,19 @@ test('names the examples whose contract has another field', () => {
 
   assert.deepEqual(diverging, ['zeebe-native']);
 });
+
+test('reports the odd one out even when it sorts first', () => {
+  const diverging = findDivergingExamples({
+    'a-example': contract(),
+    'b-example': contract({ properties: { age: { type: 'integer' } } }),
+    'c-example': contract({ properties: { age: { type: 'integer' } } }),
+  });
+
+  assert.deepEqual(diverging, ['a-example']);
+});
+
+test('keeps a schema property named content', () => {
+  const withProperty = { ...contract(), components: { schemas: { Dto: { properties: { content: {} } } } } };
+
+  assert.notEqual(normalizeContract(withProperty), normalizeContract(contract()));
+});

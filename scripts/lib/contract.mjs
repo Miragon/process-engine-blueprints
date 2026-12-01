@@ -3,12 +3,13 @@ import { join } from 'node:path';
 import { loadExamples } from './examples.mjs';
 
 export function normalizeContract(contract) {
-  return JSON.stringify(withoutIrrelevantParts(contract));
+  const withoutInfoDescription = { ...contract, info: { ...contract.info, description: undefined } };
+  return JSON.stringify(sortedKeys(withoutInfoDescription, []));
 }
 
-function withoutIrrelevantParts(node, key) {
+function sortedKeys(node, path) {
   if (Array.isArray(node)) {
-    return node.map((item) => withoutIrrelevantParts(item));
+    return node.map((item) => sortedKeys(item, path));
   }
   if (node === null || typeof node !== 'object') {
     return node;
@@ -16,28 +17,37 @@ function withoutIrrelevantParts(node, key) {
   return Object.fromEntries(
     Object.keys(node)
       .sort()
-      .filter((childKey) => !isIrrelevant(key, childKey, node[childKey]))
-      .map((childKey) => [childKey, withoutIrrelevantParts(node[childKey], childKey)]),
+      .filter((key) => !isEmptyResponseContent(path, key, node[key]))
+      .map((key) => [key, sortedKeys(node[key], [...path, key])]),
   );
 }
 
-function isIrrelevant(parentKey, key, value) {
-  const isInfoDescription = parentKey === 'info' && key === 'description';
-  const isEmptyContent = key === 'content' && value !== null && typeof value === 'object' && Object.keys(value).length === 0;
-  return isInfoDescription || isEmptyContent;
+function isEmptyResponseContent(path, key, value) {
+  const isResponseContent = path[0] === 'paths' && path.length === 5 && path[3] === 'responses' && key === 'content';
+  return isResponseContent && Object.keys(value).length === 0;
+}
+
+export function mostCommonContractOwner(contractsByExample) {
+  const counts = new Map();
+  const ownerByContract = new Map();
+  for (const [name, contract] of Object.entries(contractsByExample)) {
+    const normalized = normalizeContract(contract);
+    counts.set(normalized, (counts.get(normalized) ?? 0) + 1);
+    if (!ownerByContract.has(normalized)) ownerByContract.set(normalized, name);
+  }
+  const [reference] = [...counts.entries()].sort((left, right) => right[1] - left[1])[0];
+  return ownerByContract.get(reference);
 }
 
 export function findDivergingExamples(contractsByExample) {
-  const entries = Object.entries(contractsByExample);
-  const [, reference] = entries[0];
-  const expected = normalizeContract(reference);
-  return entries.filter(([, contract]) => normalizeContract(contract) !== expected).map(([name]) => name);
+  const expected = normalizeContract(contractsByExample[mostCommonContractOwner(contractsByExample)]);
+  return Object.entries(contractsByExample)
+    .filter(([, contract]) => normalizeContract(contract) !== expected)
+    .map(([name]) => name);
 }
 
 export function loadContracts() {
   return Object.fromEntries(
-    loadExamples()
-      .filter((example) => example.kind !== 'frontend')
-      .map((example) => [example.name, JSON.parse(readFileSync(join(example.dir, 'openapi', 'openapi.json'), 'utf8'))]),
+    loadExamples().map((example) => [example.name, JSON.parse(readFileSync(join(example.dir, 'openapi', 'openapi.json'), 'utf8'))]),
   );
 }

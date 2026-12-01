@@ -5,6 +5,11 @@ topology: remote
 summary: A generic Operaton engine host plus a worker service that owns the model and runs its logic as external tasks.
 stack: Postgres with one database per service
 source: miragon-blueprints/operaton-remote-example
+appPort: 8082
+engineApi: http://localhost:8081/engine-rest
+engineUis:
+  - label: operaton
+    url: http://localhost:8081/operaton
 variants:
   kotlin-gradle:
     path: kotlin-gradle

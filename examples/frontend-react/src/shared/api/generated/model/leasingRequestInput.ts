@@ -7,10 +7,10 @@
  */
 
 export interface LeasingRequestInput {
-  customerName: string;
-  email: string;
   age: number;
-  monthlyNetIncome: number;
   bikeId: string;
   bikeModel: string;
+  customerName: string;
+  email: string;
+  monthlyNetIncome: number;
 }

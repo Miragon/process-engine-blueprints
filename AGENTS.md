@@ -42,7 +42,7 @@ any backend over HTTP, is no starter and is not compared by drift
 | Same REST contract in every example | `npm run contract` |
 | Owner check | `scripts/check-owner.sh` |
 | Tooling tests | `npm test` |
-| Starter of one example | `tooling/starter/export.sh <example> <kotlin-gradle\|java-maven> <dir>` |
+| Starter of one example | `tooling/starter/export.sh <example> <kotlin-gradle\|java-maven> <dir> [--with-frontend]` |
 | Starter CLI from this checkout | `node tooling/create-blueprint/bin/create-miragon-blueprint.mjs <dir> --from-checkout . --example <x> --lang <kotlin\|java>` |
 | Build an example | see its `AGENTS.md` (e.g. `cd examples/<x>/kotlin-gradle && ./gradlew build`) |
 

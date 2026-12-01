@@ -19,5 +19,8 @@ describe("parseEngineLinks", () => {
   it("rejects a value that is not a list of labelled links", () => {
     expect(() => parseEngineLinks("not json")).toThrow(/VITE_ENGINE_LINKS/);
     expect(() => parseEngineLinks('[{"label":"cockpit"}]')).toThrow(/VITE_ENGINE_LINKS/);
+    expect(() => parseEngineLinks('[{"label":"x","href":"javascript:alert(1)"}]')).toThrow(
+      /VITE_ENGINE_LINKS/,
+    );
   });
 });

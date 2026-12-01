@@ -22,6 +22,12 @@ test('a change inside a frontend module selects the module but no variant', () =
   assert.deepEqual(selectChanges([backend, frontend], ['examples/frontend-react/src/app/main.tsx']), { examples: ['frontend-react'], variants: [] });
 });
 
+test('a change in the backend a frontend module tests against selects the module too', () => {
+  const tested = { ...frontend, testsAgainst: 'zeebe-native' };
+
+  assert.deepEqual(selectChanges([backend, tested], ['examples/zeebe-native/README.md']).examples, ['zeebe-native', 'frontend-react']);
+});
+
 test('the repository has a frontend module that CI runs without starter build', () => {
   const jobs = ciWorkflow(loadExamples()).jobs;
 

@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-const EngineLinksSchema = z.array(z.object({ label: z.string().min(1), href: z.string().min(1) }));
+const EngineLinksSchema = z.array(
+  z.object({ label: z.string().min(1), href: z.string().regex(/^https?:\/\//) }),
+);
 
 export type EngineLink = z.infer<typeof EngineLinksSchema>[number];
 

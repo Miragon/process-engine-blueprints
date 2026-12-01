@@ -1,4 +1,4 @@
-# Serves the built SPA and forwards the backend paths to ${BACKEND_URL}. The nginx image fills in the
+# Serves the built SPA and forwards the backend paths to ${BACKEND_URL}, a bare origin without a path or a trailing slash. The nginx image fills in the
 # variable from the container's environment at start. The proxied prefixes are the ones the Vite dev
 # proxy forwards (vite.config.ts), so the browser sees one origin and no CORS is involved.
 

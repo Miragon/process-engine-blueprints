@@ -18,7 +18,15 @@ function loadExample(name) {
   if (blueprint.name !== name) {
     throw new Error(`examples/${name}/blueprint.yaml names itself "${blueprint.name}"`);
   }
-  return { ...blueprint, dir, missingVariants: blueprint.missingVariants ?? {}, identicalResources: blueprint.identicalResources ?? [] };
+  return { ...blueprint, dir, variants: blueprint.variants ?? {}, missingVariants: blueprint.missingVariants ?? {}, identicalResources: blueprint.identicalResources ?? [] };
+}
+
+export function isFrontend(example) {
+  return example.kind === 'frontend';
+}
+
+export function backendsOf(examples) {
+  return examples.filter((example) => !isFrontend(example));
 }
 
 export function variantsOf(example) {

@@ -1,0 +1,23 @@
+# Serves the built SPA and forwards the backend paths to ${BACKEND_URL}. The nginx image fills in the
+# variable from the container's environment at start. The proxied prefixes are the ones the Vite dev
+# proxy forwards (vite.config.ts), so the browser sees one origin and no CORS is involved.
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /api          { proxy_pass ${BACKEND_URL}; }
+    location /v3/api-docs  { proxy_pass ${BACKEND_URL}; }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    proxy_set_header Host              $http_host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}

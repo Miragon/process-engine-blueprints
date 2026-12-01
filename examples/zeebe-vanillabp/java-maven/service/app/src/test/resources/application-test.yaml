@@ -20,3 +20,11 @@ spring:
 camunda:
   process-test:
     camunda-docker-image-version: 8.9.18
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.springframework.orm.jpa: DEBUG
+    org.springframework.transaction: TRACE
+    io.vanillabp: DEBUG

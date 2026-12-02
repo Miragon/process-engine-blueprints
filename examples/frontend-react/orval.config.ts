@@ -1,5 +1,20 @@
 import { defineConfig } from "orval";
 
+const withSortedKeys = (node: unknown): unknown => {
+  if (Array.isArray(node)) return node.map(withSortedKeys);
+  if (node === null || typeof node !== "object") return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .sort(([left], [right]) => (left < right ? -1 : 1))
+      .map(([key, value]) => [key, withSortedKeys(value)]),
+  );
+};
+
+const contract = {
+  target: "openapi/openapi.json",
+  override: { transformer: (spec: object) => withSortedKeys(spec) as typeof spec },
+};
+
 /**
  * Generates the frontend's typed client from the committed backend contract (`openapi/openapi.json`).
  * Everything under `src/shared/api/generated/` is generated and committed; `npm run api:check`
@@ -12,16 +27,6 @@ import { defineConfig } from "orval";
  *  - `zod`        — zod schemas per operation; the submit form reuses the request-body schema as its
  *                   resolver, so the form and the wire format cannot drift.
  */
-const withSortedKeys = (node: unknown): unknown => {
-  if (Array.isArray(node)) return node.map(withSortedKeys);
-  if (node === null || typeof node !== "object") return node;
-  return Object.fromEntries(
-    Object.entries(node)
-      .sort(([left], [right]) => (left < right ? -1 : 1))
-      .map(([key, value]) => [key, withSortedKeys(value)]),
-  );
-};
-
 export default defineConfig({
   endpoints: {
     input: {

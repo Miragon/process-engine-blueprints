@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const skippedInTheStarter = ['.github', 'openapi', 'blueprint.yaml'];
-const fileMentioningTheEngine = /from "\.\/engines"/;
+const fileMentioningTheEngine = /from ['"]\.{1,2}\/engines/;
 
 const [example, target] = process.argv.slice(2);
-const root = resolve(dirname(new URL(import.meta.url).pathname), '..', '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const catalog = JSON.parse(readFileSync(join(root, 'tooling', 'create-blueprint', 'catalog.json'), 'utf8'));
 const frontend = catalog.examples.find((candidate) => candidate.name === example)?.frontend;
 
@@ -65,7 +66,7 @@ function writeConfiguration() {
   const links = frontend.engineUis.map(({ label, url }) => ({ label, href: url }));
   const lines = [
     `BACKEND_URL=http://localhost:${frontend.appPort}`,
-    `VITE_ENGINE_LINKS=${JSON.stringify(links)}`,
+    `VITE_ENGINE_LINKS='${JSON.stringify(links)}'`,
   ];
   if (frontend.engineFamily) {
     lines.push(`ENGINE_FAMILY=${frontend.engineFamily}`, `ENGINE_URL=${frontend.engineApi}`);

@@ -1,4 +1,4 @@
-import { variantsOf } from './examples.mjs';
+import { backendsOf, variantsOf } from './examples.mjs';
 
 const engines = {
   cibseven: 'CIB seven',
@@ -28,7 +28,7 @@ function markersOf(block) {
 }
 
 export function examplesTable(examples) {
-  const rows = examples.filter((example) => !example.experimental).map((example) => {
+  const rows = backendsOf(examples).filter((example) => !example.experimental).map((example) => {
     const link = `[\`${example.name}\`](examples/${example.name}/README.md)`;
     return `| ${link} | ${engines[example.engine]} | ${example.topology} | ${languagesCell(example)} |`;
   });

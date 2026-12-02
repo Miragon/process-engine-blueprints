@@ -66,14 +66,14 @@ stack/                         Postgres dev stack (docker compose)
 .github/                       pre-merge + nightly pipelines + Dependabot
 .githooks/                     pre-commit hook (bpmnlint on staged .bpmn)
 .claude/                       Claude Code skills, review agent, guards on generated files, hook, plugins
-.pulse-cli.json                pulse-cli's engine profile: the local engine on :8080
+.pulse-cli.json                pulse-cli's engine profile: the local engine on :8104
 scripts/create-starter.sh      strips the repo down to one variant (docs/starter.md)
 package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli + git-hook installer
 ```
 
 ## Development Setup
 
-Two commands to a running service — Postgres, then the backend + engine on :8080:
+Two commands to a running service — Postgres, then the backend + engine on :8104:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -94,11 +94,11 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + `/engine-rest`) | 8080 |
-| Fluxnova Monitoring / Tasklist / Admin webapps | 8080/fluxnova (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health/liveness/readiness · prometheus) | 8080/actuator |
+| Postgres | 5444 |
+| Backend (REST + `/engine-rest`) | 8104 |
+| Fluxnova Monitoring / Tasklist / Admin webapps | 8104/fluxnova (admin/admin) |
+| OpenAPI spec · Swagger UI | 8104/v3/api-docs · 8104/swagger-ui.html |
+| Actuator (health/liveness/readiness · prometheus) | 8104/actuator |
 
 The ports are fixed
 (see [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).

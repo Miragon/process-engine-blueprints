@@ -6,7 +6,7 @@ engine**. It is the only place that knows the engine: services that depend on it
 
 ## 🔧 What it contributes
 
-- **Zeebe connection defaults** — `zeebe-application.yaml` (self-managed, gRPC 26500 / REST 8080, auth
+- **Zeebe connection defaults** — `zeebe-application.yaml` (self-managed, gRPC 26511 / REST 8211, auth
   off for local dev, a 10s message time-to-live), imported by `EngineAutoConfiguration`.
 - **The VanillaBP Camunda 8 adapter** — on the runtime classpath only. It deploys the BPMN and DMN
   models of the service's workflow module, opens the job workers behind the `@WorkflowTask` methods

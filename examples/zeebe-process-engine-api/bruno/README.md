@@ -34,7 +34,7 @@ tests, not by this collection.
 
 ## 📮 Start a case by hand
 
-`POST http://localhost:8081/api/bike-leasing`
+`POST http://localhost:8110/api/bike-leasing`
 
 ```json
 { "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }

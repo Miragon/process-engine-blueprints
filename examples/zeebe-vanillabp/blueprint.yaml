@@ -6,13 +6,13 @@ summary: Camunda 8 / Zeebe broker, wired through VanillaBP.
 stack: Postgres plus a Camunda 8 cluster (Zeebe, Operate, Tasklist, Elasticsearch)
 source: miragon-blueprints/zeebe-vanilla-bp-example
 experimental: true
-appPort: 8081
-engineApi: http://localhost:8080/v2
+appPort: 8111
+engineApi: http://localhost:8211/v2
 engineUis:
   - label: operate
-    url: http://localhost:8080/operate
+    url: http://localhost:8211/operate
   - label: tasklist
-    url: http://localhost:8080/tasklist
+    url: http://localhost:8211/tasklist
 containers:
   - module: app
     image: miravelo/zeebe-example

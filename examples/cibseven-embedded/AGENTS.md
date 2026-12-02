@@ -66,7 +66,7 @@ stack/                         Postgres dev stack (docker compose)
 .github/                       pre-merge + nightly pipelines + Dependabot
 .githooks/                     pre-commit hook (bpmnlint on staged .bpmn)
 .claude/                       Claude Code skills, review agent, guards on generated files, hook, plugins
-.pulse-cli.json                pulse-cli's engine profile: the local engine on :8081
+.pulse-cli.json                pulse-cli's engine profile: the local engine on :8101
 scripts/create-starter.sh      strips the repo down to one variant (docs/starter.md)
 package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli + git-hook installer
 ```
@@ -84,7 +84,7 @@ package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli +
 
 ## Development Setup
 
-Two commands to a running service — Postgres, then the backend + engine on :8081:
+Two commands to a running service — Postgres, then the backend + engine on :8101:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -105,12 +105,12 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + `/engine-rest`) | 8081 |
-| CIB seven Cockpit / Tasklist / Admin | 8081/camunda (admin/admin) |
-| CIB seven webclient (new UI, cockpit entry point) | 8081/webapp/#/seven/auth/start (admin/admin) |
-| OpenAPI spec · Swagger UI | 8081/v3/api-docs · 8081/swagger-ui.html |
-| Actuator (health/liveness/readiness · prometheus) | 8081/actuator |
+| Postgres | 5441 |
+| Backend (REST + `/engine-rest`) | 8101 |
+| CIB seven Cockpit / Tasklist / Admin | 8101/camunda (admin/admin) |
+| CIB seven webclient (new UI, cockpit entry point) | 8101/webapp/#/seven/auth/start (admin/admin) |
+| OpenAPI spec · Swagger UI | 8101/v3/api-docs · 8101/swagger-ui.html |
+| Actuator (health/liveness/readiness · prometheus) | 8101/actuator |
 
 The ports are fixed
 (see [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).

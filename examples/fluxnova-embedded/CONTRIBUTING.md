@@ -20,7 +20,7 @@ and [`java-maven/`](java-maven/README.md). Run either one.
 <!-- /variant:blueprint -->
 
 The build wrapper is included, so nothing else needs installing. Start Postgres, then the backend and
-engine on :8080:
+engine on :8104:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -41,11 +41,11 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + `/engine-rest`) | 8080 |
-| Fluxnova Monitoring / Tasklist / Admin webapps | 8080/fluxnova (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8080/actuator |
+| Postgres | 5444 |
+| Backend (REST + `/engine-rest`) | 8104 |
+| Fluxnova Monitoring / Tasklist / Admin webapps | 8104/fluxnova (admin/admin) |
+| OpenAPI spec · Swagger UI | 8104/v3/api-docs · 8104/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8104/actuator |
 
 The ports are fixed (see
 [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -60,8 +60,8 @@ cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=de
 
 The happy path submits an application, signs the contract, and reports the handover; the other numbered
 folders cover escalation, abort, not-solvent, bike-unavailable, the incident demo, the list/inbox
-endpoints, a declined alternative and an invalid request. Confirm <http://localhost:8080/fluxnova> (admin/admin), <http://localhost:8080/swagger-ui.html>
-and <http://localhost:8080/actuator/health> (status `UP`) all load.
+endpoints, a declined alternative and an invalid request. Confirm <http://localhost:8104/fluxnova> (admin/admin), <http://localhost:8104/swagger-ui.html>
+and <http://localhost:8104/actuator/health> (status `UP`) all load.
 
 ## Run it in containers
 
@@ -89,14 +89,14 @@ Then run it against the compose Postgres:
 docker compose -f stack/docker-compose.yml up -d
 
 # 2. run the image against it (host networking; point it at the compose Postgres)
-docker run --rm -p 8080:8080 \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/bikeleasing \
+docker run --rm -p 8104:8104 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5444/bikeleasing \
   -e SPRING_DATASOURCE_USERNAME=admin -e SPRING_DATASOURCE_PASSWORD=admin \
   miravelo/fluxnova-embedded-example:1.0-SNAPSHOT
 ```
 
-Then open <http://localhost:8080/fluxnova> (admin/admin), <http://localhost:8080/swagger-ui.html> and
-<http://localhost:8080/actuator/health>.
+Then open <http://localhost:8104/fluxnova> (admin/admin), <http://localhost:8104/swagger-ui.html> and
+<http://localhost:8104/actuator/health>.
 
 **Podman:** the image build needs a Docker-API socket. Expose podman's, then build the image as above:
 
@@ -110,7 +110,7 @@ values are read from the environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5444/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** The image carries the admin/admin credentials from `application.yaml`

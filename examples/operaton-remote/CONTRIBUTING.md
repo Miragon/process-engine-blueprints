@@ -29,15 +29,15 @@ docker compose -f stack/docker-compose.yml up -d   # Postgres (bikeleasing_engin
 
 <!-- variant:kotlin-gradle -->
 ```bash
-cd kotlin-gradle && ./gradlew :service:engine-service:bootRun     # engine host + Cockpit on :8081
-cd kotlin-gradle && ./gradlew :service:example-service:bootRun    # worker on :8082, in a second shell
+cd kotlin-gradle && ./gradlew :service:engine-service:bootRun     # engine host + Cockpit on :8207
+cd kotlin-gradle && ./gradlew :service:example-service:bootRun    # worker on :8107, in a second shell
 ```
 <!-- /variant:kotlin-gradle -->
 <!-- variant:java-maven -->
 ```bash
 cd java-maven && ./mvnw -DskipTests install                            # once: the shared modules
-cd java-maven && ./mvnw -pl service/engine-service spring-boot:run     # engine host + Cockpit on :8081
-cd java-maven && ./mvnw -pl service/example-service spring-boot:run    # worker on :8082, in a second shell
+cd java-maven && ./mvnw -pl service/engine-service spring-boot:run     # engine host + Cockpit on :8207
+cd java-maven && ./mvnw -pl service/example-service spring-boot:run    # worker on :8107, in a second shell
 ```
 <!-- /variant:java-maven -->
 
@@ -45,11 +45,11 @@ cd java-maven && ./mvnw -pl service/example-service spring-boot:run    # worker 
 
 | What | Port |
 |---|---|
-| Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5432 |
-| Engine host (`/engine-rest`) | 8081 |
-| Operaton Cockpit / webapps | 8081/operaton (admin/admin) |
-| Worker REST · OpenAPI spec · Swagger UI | 8082/api · 8082/v3/api-docs · 8082/swagger-ui.html |
-| Worker actuator (health · liveness/readiness · prometheus) | 8082/actuator |
+| Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5447 |
+| Engine host (`/engine-rest`) | 8207 |
+| Operaton Cockpit / webapps | 8207/operaton (admin/admin) |
+| Worker REST · OpenAPI spec · Swagger UI | 8107/api · 8107/v3/api-docs · 8107/swagger-ui.html |
+| Worker actuator (health · liveness/readiness · prometheus) | 8107/actuator |
 
 The ports are fixed (see
 [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -59,15 +59,15 @@ The ports are fixed (see
 Start a case against the worker:
 
 ```bash
-curl -X POST http://localhost:8082/api/bike-leasing \
+curl -X POST http://localhost:8107/api/bike-leasing \
   -H 'Content-Type: application/json' \
   -d '{ "customerName": "Ada", "email": "ada@example.com", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }'
 ```
 
 Watch the external-task workers auto-complete `sendContract`, `orderBike`, … in the
 `example-service` log, and inspect the running instance in the Operaton Cockpit at
-<http://localhost:8081/operaton> (admin/admin). Confirm <http://localhost:8082/swagger-ui.html> and
-<http://localhost:8082/actuator/health> (status `UP`) load. To exercise incidents/retries, submit the
+<http://localhost:8207/operaton> (admin/admin). Confirm <http://localhost:8107/swagger-ui.html> and
+<http://localhost:8107/actuator/health> (status `UP`) load. To exercise incidents/retries, submit the
 poison bike `BIKE-FAIL` and watch the *Order bike from dealer* task fail and raise an incident in
 Cockpit.
 
@@ -116,7 +116,7 @@ environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | worker JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing_app` |
+| `SPRING_DATASOURCE_URL` | worker JDBC URL | `jdbc:postgresql://localhost:5447/bikeleasing_app` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** The images carry the example credentials from `application.yaml`.

@@ -10,19 +10,19 @@ Requirements: Node 24 and a running backend of any example (its README tells how
 ```bash
 cd examples/frontend-react
 npm ci
-BACKEND_URL=http://localhost:8081 npm run dev   # UI on http://localhost:5173
+BACKEND_URL=http://localhost:8101 npm run dev   # UI on http://localhost:5173
 ```
 
 | Setting             | Meaning                                                                              | Default                 |
 | ------------------- | ------------------------------------------------------------------------------------ | ----------------------- |
-| `BACKEND_URL`       | where `/api` is forwarded                                                            | `http://localhost:8081` |
+| `BACKEND_URL`       | where `/api` is forwarded                                                            | `http://localhost:8101` |
 | `VITE_ENGINE_LINKS` | links to the engine's own UI in the header, JSON `[{"label": "...", "href": "..."}]` | none                    |
 
 `.env.example` has both for CIB seven. Examples of `VITE_ENGINE_LINKS` for the others:
 
 | Engine            | Value                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Camunda 8 (Zeebe) | `[{"label":"operate","href":"http://localhost:8080/operate"},{"label":"tasklist","href":"http://localhost:8080/tasklist"}]` |
+| Camunda 8 (Zeebe) | `[{"label":"operate","href":"http://localhost:8209/operate"},{"label":"tasklist","href":"http://localhost:8209/tasklist"}]` |
 | Temporal          | `[{"label":"temporal","href":"http://localhost:8233"}]`                                                                     |
 
 ## Commands
@@ -38,7 +38,7 @@ BACKEND_URL=http://localhost:8081 npm run dev   # UI on http://localhost:5173
 
 ```bash
 docker build -t miravelo-frontend --build-arg VITE_ENGINE_LINKS='[...]' .
-docker run -p 5173:80 -e BACKEND_URL=http://host.docker.internal:8081 miravelo-frontend
+docker run -p 5173:80 -e BACKEND_URL=http://host.docker.internal:8101 miravelo-frontend
 ```
 
 ## Why does the detail page poll?

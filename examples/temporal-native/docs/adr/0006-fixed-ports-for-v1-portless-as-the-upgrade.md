@@ -23,21 +23,21 @@ ports never clash. The port set (also published in `AGENTS.md` — see
 
 | Component                              | Port         |
 | -------------------------------------- | ------------ |
-| Spring Boot app                        | 8081         |
-| Temporal (gRPC)                        | 7233         |
-| Temporal UI                            | 8233         |
-| Postgres (app read-model)              | 5432         |
+| Spring Boot app                        | 8108         |
+| Temporal (gRPC)                        | 7241         |
+| Temporal UI                            | 8241         |
+| Postgres (app read-model)              | 5448         |
 
-The app runs on **8081**, like every blueprint of this family.
+The app runs on **8108**, like every blueprint of this family.
 
 **Portless is deferred, deliberately.** Portless only slugs a JS dev server, and this stack has none —
 so it wraps **none** of the collision sources:
 
 | Collision source                        | Port         | Wrapped by portless? |
 | --------------------------------------- | ------------ | -------------------- |
-| Spring Boot app                         | 8081         | ❌ no |
-| Temporal dev server (gRPC / UI)         | 7233 / 8233  | ❌ no |
-| Postgres                                | 5432         | ❌ no |
+| Spring Boot app                         | 8108         | ❌ no |
+| Temporal dev server (gRPC / UI)         | 7241 / 8241  | ❌ no |
+| Postgres                                | 5448         | ❌ no |
 
 Every collision here is a backend process or a container in `stack/docker-compose.yml`, **outside what
 portless wraps.** Adopting it now would buy nothing and still force `nonconcurrent`, so it is added

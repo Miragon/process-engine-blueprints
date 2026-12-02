@@ -2,8 +2,8 @@
 
 A [Bruno](https://www.usebruno.com) collection that drives the bike-leasing process end to end against
 a **running** engine host and worker — either variant, they expose the same API. The worker's domain
-endpoints (:8082) trigger the business actions and complete the user tasks; the CIB seven `/engine-rest`
-API of the engine host (:8081) fires timer jobs, so the whole flow runs without real 14-day waits. CI
+endpoints (:8103) trigger the business actions and complete the user tasks; the CIB seven `/engine-rest`
+API of the engine host (:8203) fires timer jobs, so the whole flow runs without real 14-day waits. CI
 runs the collection against both variants on every pull request.
 
 ```bash
@@ -38,7 +38,7 @@ majors.
 
 ## 📮 Start a case by hand
 
-`POST http://localhost:8082/api/bike-leasing`
+`POST http://localhost:8103/api/bike-leasing`
 
 ```json
 { "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }
@@ -51,7 +51,7 @@ the *only* bike attribute the engine ever carries: the descriptive `bikeModel` l
 `BikeDealerPort` outbound adapter, whose small out-of-stock deny-list drives the branch.
 
 Watch the external-task workers complete `sendContract`, `orderBike`, … in the worker's log and
-inspect the running instance in the Cockpit at <http://localhost:8081/camunda> (admin/admin).
+inspect the running instance in the Cockpit at <http://localhost:8203/camunda> (admin/admin).
 
 The worker also exposes a small read surface: `GET /api/bikes` (the seeded catalogue),
 `GET /api/bike-leasing` (a paged, status-filterable list) and `GET /api/tasks/clarify-alternative` (the

@@ -15,7 +15,7 @@ database is not part of the check.
 ## 1. Check the prerequisites, don't assume them
 
 ```bash
-curl -fs localhost:8081/actuator/health                   # the backend of any example, on BACKEND_URL
+curl -fs localhost:8101/actuator/health                   # the backend of any example, on BACKEND_URL
 curl -fs -o /dev/null -w "%{http_code}" localhost:5173    # 200, this module's dev server
 ```
 

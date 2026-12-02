@@ -35,8 +35,8 @@ cd kotlin-gradle && ./gradlew :service:app:bootRun
 
 | What | URL |
 |---|---|
-| Temporal UI | <http://localhost:8233> |
-| Swagger UI | <http://localhost:8081/swagger-ui.html> |
+| Temporal UI | <http://localhost:8241> |
+| Swagger UI | <http://localhost:8108/swagger-ui.html> |
 
 Drive the process over REST with the [Bruno](bruno/README.md) scenarios: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Setup, ports and containers are in [`CONTRIBUTING.md`](CONTRIBUTING.md).

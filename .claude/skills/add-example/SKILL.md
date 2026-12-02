@@ -24,7 +24,8 @@ description: Add a new example to this monorepo, or import an existing standalon
    `missingVariants` with a reason when it has only one. New engine or integration values also need a label in
    `scripts/lib/readme.mjs`. `appPort` (the backend's port), `engineApi` (the engine's REST API, for the e2e timer helpers) and
    `engineUis` (label and URL of the engine's own UIs) tell the starter with the frontend how to configure it; an
-   example without `appPort` offers no frontend. `containers` lists the backend images (`module` and `image`, as
+   example without `appPort` offers no frontend. Give the example its own host ports (the next free number, see
+   docs/maintaining.md "Host ports") and a `name:` in its compose file; `npm run drift` fails on a clash. `containers` lists the backend images (`module` and `image`, as
    configured in the build files, plus `env` where the dev defaults do not reach the stack from the host network).
 5. **Regenerate and check:** `npm run generate`, `npm run drift:update`, then `npm run drift`: every file
    the new example does not share with another one must get a reason in `drift.yml` (`differs`), and sources

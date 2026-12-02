@@ -5,11 +5,11 @@ topology: embedded
 summary: Operaton embedded in the Spring Boot service, service tasks as JavaDelegates.
 stack: Postgres
 source: miragon-blueprints/operaton-embedded-example
-appPort: 8080
-engineApi: http://localhost:8080/engine-rest
+appPort: 8105
+engineApi: http://localhost:8105/engine-rest
 engineUis:
   - label: operaton
-    url: http://localhost:8080/operaton
+    url: http://localhost:8105/operaton
 containers:
   - module: app
     image: miravelo/app

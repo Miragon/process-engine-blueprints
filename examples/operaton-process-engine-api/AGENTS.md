@@ -24,7 +24,7 @@ Two commands to a running backend:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d   # Postgres
-./mvnw -pl service/app spring-boot:run             # backend + embedded engine on :8080
+./mvnw -pl service/app spring-boot:run             # backend + embedded engine on :8106
 ```
 
 On a **fresh clone** (or after changing `common-architecture-tests`), run `./mvnw -DskipTests
@@ -35,11 +35,11 @@ repository.
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + engine-rest) | 8080 |
-| Operaton Cockpit / webapps | 8080/operaton (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health/liveness/readiness · prometheus) | 8080/actuator |
+| Postgres | 5446 |
+| Backend (REST + engine-rest) | 8106 |
+| Operaton Cockpit / webapps | 8106/operaton (admin/admin) |
+| OpenAPI spec · Swagger UI | 8106/v3/api-docs · 8106/swagger-ui.html |
+| Actuator (health/liveness/readiness · prometheus) | 8106/actuator |
 
 ## Build Commands
 
@@ -118,7 +118,7 @@ Two CLIs come as Claude Code plugins (`.claude/settings.json`) and are pinned in
 - **bpmn-cli** (`npx bpmn`, skill `bpmn-cli:bpmn`) for every change to a `.bpmn`: semantic edits, no
   XML by hand, so the diagram (BPMNDI) stays intact. `BPMN_KEEP_FLOW_IDS=1` keeps flow ids stable.
 - **pulse-cli** (`npx pulse-cli`, skill `pulse-cli:pulse-cli`, `/pulse-cli:status`) for the local engine, via
-  `.pulse-cli.json` (the engine on :8080). Run `npx pulse-cli guide` before using it. It reads and repairs
+  `.pulse-cli.json` (the engine on :8106). Run `npx pulse-cli guide` before using it. It reads and repairs
   (`inspect --business-key <applicationId>`, `status`, `incident`, history, `retry`). It never
   deploys: the service deploys the models from its classpath, and a hand deploy is a version the
   generated process API does not know. It never moves a case either (correlating a message,

@@ -39,21 +39,21 @@ Requires JDK 21 and Docker (or Podman).
 ```bash
 docker compose -f stack/docker-compose.yml up -d   # Postgres + EnterpriseGlue The Bridge
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8080
+cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8105
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service + embedded engine on :8080
+cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service + embedded engine on :8105
 # /variant:java-maven
 ```
 
 | What | URL | Login |
 |---|---|---|
-| Operaton Cockpit / Tasklist | <http://localhost:8080/operaton> | admin / admin |
-| Swagger UI | <http://localhost:8080/swagger-ui.html> | |
-| [EnterpriseGlue The Bridge](https://github.com/EnterpriseGlue/enterpriseglue-the-bridge-oss) (additional UI) | <http://localhost:8081> | admin@enterpriseglue.com / adminadmin |
+| Operaton Cockpit / Tasklist | <http://localhost:8105/operaton> | admin / admin |
+| Swagger UI | <http://localhost:8105/swagger-ui.html> | |
+| [EnterpriseGlue The Bridge](https://github.com/EnterpriseGlue/enterpriseglue-the-bridge-oss) (additional UI) | <http://localhost:8305> | admin@enterpriseglue.com / adminadmin |
 
 In The Bridge, register the engine under Platform Settings → Engines with base URL
-`http://host.docker.internal:8080/engine-rest`.
+`http://host.docker.internal:8105/engine-rest`.
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md).
 

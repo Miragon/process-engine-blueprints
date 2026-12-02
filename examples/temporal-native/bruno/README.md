@@ -36,7 +36,7 @@ costs; it cancels every other order right away (`11-abort-order-cancelled`).
 
 ## 📮 Start a case by hand
 
-`POST http://localhost:8081/api/bike-leasing`
+`POST http://localhost:8108/api/bike-leasing`
 
 ```json
 { "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }
@@ -57,4 +57,4 @@ alternative clarification). The full contract is
 
 Submit a request for the bike `BIKE-FAIL`: the simulated dealer outage fails the `orderBike` activity, which
 retries every 10 seconds without limit. See it as a pending activity in the Temporal UI on
-<http://localhost:8233>; the application can still be withdrawn.
+<http://localhost:8241>; the application can still be withdrawn.

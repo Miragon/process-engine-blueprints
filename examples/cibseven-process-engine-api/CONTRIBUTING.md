@@ -20,7 +20,7 @@ and [`java-maven/`](java-maven/README.md). Run either one.
 <!-- /variant:blueprint -->
 
 The build wrapper is included, so nothing else needs installing. Start Postgres, then the backend and
-embedded engine on :8080:
+embedded engine on :8102:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -41,12 +41,12 @@ cd java-maven && ./mvnw -pl service/app -am spring-boot:run
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + `/engine-rest`) | 8080 |
-| CIB seven webclient (new UI, entry point) | 8080/webapp (admin/admin) |
-| CIB seven Cockpit / webapps | 8080/camunda (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8080/actuator |
+| Postgres | 5442 |
+| Backend (REST + `/engine-rest`) | 8102 |
+| CIB seven webclient (new UI, entry point) | 8102/webapp (admin/admin) |
+| CIB seven Cockpit / webapps | 8102/camunda (admin/admin) |
+| OpenAPI spec · Swagger UI | 8102/v3/api-docs · 8102/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8102/actuator |
 
 The ports are fixed (see
 [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -63,8 +63,8 @@ They start a case over the domain REST endpoints, complete user tasks and fire t
 CIB seven `/engine-rest` API, and assert the whole flow — happy path, escalation, abort, DMN
 rejection, the bike-unavailable → alternative-selection loop, and the incident demo.
 
-Confirm <http://localhost:8080/webapp>, <http://localhost:8080/camunda> (both admin/admin), <http://localhost:8080/swagger-ui.html> and
-<http://localhost:8080/actuator/health> (status `UP`) all load.
+Confirm <http://localhost:8102/webapp>, <http://localhost:8102/camunda> (both admin/admin), <http://localhost:8102/swagger-ui.html> and
+<http://localhost:8102/actuator/health> (status `UP`) all load.
 
 ## Run it in containers
 
@@ -103,7 +103,7 @@ environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://postgres:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5442/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** The image carries the example `jwtSecret` and admin/admin credentials

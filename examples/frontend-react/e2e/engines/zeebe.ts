@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Engine } from "./engine";
 
-const ORCHESTRATION_CLUSTER = process.env.ENGINE_URL ?? "http://localhost:8080/v2";
+const ORCHESTRATION_CLUSTER = process.env.ENGINE_URL ?? "http://localhost:8209/v2";
 const TIMER_JUMP_MILLIS = 15 * 24 * 60 * 60 * 1000;
 const PROCESS_DEFINITION_ID = "bikeLeasingProcess";
 const CLOCK_TICK_MILLIS = 1_000;

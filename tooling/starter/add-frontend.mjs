@@ -96,7 +96,7 @@ function imageBuildCommand(module) {
 }
 
 function writeContainerStack() {
-  const environment = (env) => (env ? `    environment:\n${Object.entries(env).map(([key, value]) => `      ${key}: ${value}`).join('\n')}\n` : '');
+  const environment = (env) => (env ? `    environment:\n${Object.entries(env).map(([key, value]) => `      ${key}: ${JSON.stringify(value)}`).join('\n')}\n` : '');
   const backends = frontend.containers
     .map(({ module, image, env }) => `  ${module}:\n    image: ${image}:${imageTag}\n    network_mode: host\n    restart: on-failure\n${environment(env)}`)
     .join('');

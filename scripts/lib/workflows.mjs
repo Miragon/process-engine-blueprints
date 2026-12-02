@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { isDocument, parse, parseDocument, stringify } from 'yaml';
+import { isFrontend } from './examples.mjs';
 
 const exampleWorkflowPattern = /^(pre-merge|nightly)(-[a-z-]+)?\.yml$/;
 const workspacePathInputs = ['cache-dependency-path', 'node-version-file', 'java-version-file', 'build-root-directory'];
@@ -95,8 +96,7 @@ function prefixed(root, path) {
   if (path.startsWith('/') || path.startsWith('${{') || path.startsWith('$')) {
     return path;
   }
-  const relative = path.replace(/^\.\/?/, '');
-  return relative === '' ? root : `${root}/${relative}`;
+  return posix.normalize(posix.join(root, path)).replace(/\/$/, '');
 }
 
 export function renderWorkflow(header, workflow) {
@@ -111,6 +111,12 @@ function withVersionComments(text) {
 function variantOf(example, workflow) {
   const variants = Object.keys(example.variants);
   return variants.find((variant) => workflow.file.includes(variant)) ?? variants[0];
+}
+
+function selectedVariantOrFrontend(example, workflow) {
+  return isFrontend(example)
+    ? `contains(fromJSON(needs.changes.outputs.examples), '${example.name}')`
+    : `contains(fromJSON(needs.changes.outputs.variants), '${example.name}/${variantOf(example, workflow)}')`;
 }
 
 function jobId(example, workflow) {
@@ -135,10 +141,11 @@ export function ciWorkflow(examples) {
       exampleJobs[jobId(example, workflow)] = {
         name: `${example.name} · ${workflow.source.name}`,
         needs: 'changes',
-        if: `contains(fromJSON(needs.changes.outputs.variants), '${example.name}/${variantOf(example, workflow)}')`,
+        if: selectedVariantOrFrontend(example, workflow),
         uses: `./.github/workflows/${workflow.generatedFile}`,
       };
     }
+    if (isFrontend(example)) continue;
     exampleJobs[`${example.name}--blueprint`] = {
       name: `${example.name} · Blueprint checks`,
       needs: 'changes',
@@ -217,6 +224,7 @@ export function nightlyWorkflow(examples) {
         uses: `./.github/workflows/${workflow.generatedFile}`,
       };
     }
+    if (isFrontend(example)) continue;
     exampleJobs[`${example.name}--blueprint`] = {
       name: `${example.name} · Blueprint checks`,
       needs: 'changes',

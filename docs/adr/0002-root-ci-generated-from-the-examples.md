@@ -24,7 +24,7 @@ We **generate** the root CI from the examples (`npm run generate`, checked by `n
   - A path of a variant selects that variant, any other path of an example its first variant, and a
     Markdown-only change no variant. `_blueprint.yml` still builds every starter of a selected example.
   - A path outside `examples/`, except docs, selects `operaton-remote`, `zeebe-native` and
-    `fullstack-cibseven-embedded`, which cover remote workers, Zeebe and a frontend, on their first variant.
+    `frontend-react`, which cover remote workers, Zeebe and the frontend, on their first variant.
   - The generated pre-merge workflows leave out the `backend` job, because the starter build runs the same
     lint, build and contract checks. An example's own workflow keeps it, since a starter has no other build.
 - `nightly.yml` runs the nightly checks (domain mutation testing, Bruno) and `_blueprint.yml` of the examples

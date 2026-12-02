@@ -39,9 +39,9 @@ This is the **stack option** (the *Setup* column in the [README](../README.md#ex
 
 ## And the UI?
 
-[`fullstack-cibseven-embedded`](../examples/fullstack-cibseven-embedded/README.md) adds a React front office and
-back office and the most complete agent tooling. It is the reference the other examples follow, in
-Kotlin/Gradle only.
+[`frontend-react`](../examples/frontend-react/README.md) is one React front office and back office that works with
+the backend of every example. Add `--frontend` when you start a project and it comes along, configured for the
+blueprint you chose, in `frontend/`.
 
 ## Kotlin or Java?
 

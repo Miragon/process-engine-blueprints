@@ -83,7 +83,7 @@ updates:
     schedule:
       interval: monthly
     cooldown:
-      semver-major-days: 7
+      default-days: 7
     labels:
       - dependencies
     commit-message:

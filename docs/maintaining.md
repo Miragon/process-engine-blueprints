@@ -67,8 +67,9 @@ README table and no entry in the starter catalog. Drift does not compare it with
 One entry per example, build tool and ecosystem; groups and multi-ecosystem groups are prefixed with the example
 and pull requests are labelled `example:<name>`, so an update of one example never waits for another. GitHub
 Actions are bumped once for the root and all examples. Patch and minor updates are auto-merged once `CI gate` is
-green (`dependabot-automerge.yml`), majors only when they touch nothing but workflow files, after a seven-day
-cooldown; a red Dependabot pull request waits for a human.
+green (`dependabot-automerge.yml`), majors only when they touch nothing but workflow files; a red Dependabot pull
+request waits for a human. A GitHub Action is bumped only seven days after its release (`cooldown.default-days`):
+Dependabot has no per-semver cooldown for GitHub Actions, so the wait covers every Actions update, not just majors.
 
 ## Host ports
 

@@ -75,3 +75,11 @@ test('leaves out the e2e specs that need an engine API for Temporal', async () =
   assert.deepEqual(readdirSync(join(target, 'frontend/e2e')).filter((file) => file.endsWith('.spec.ts')), ['04-not-solvent.spec.ts']);
   assert.doesNotMatch(readFileSync(join(target, 'frontend/.env'), 'utf8'), /ENGINE_FAMILY/);
 });
+
+test('writes engine links with a hash in their URL so a dotenv parser reads them back', async () => {
+  const target = newProjectDirectory();
+  await main([target, '--example', 'cibseven-embedded', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']);
+
+  const links = JSON.parse(parseEnv(readFileSync(join(target, 'frontend/.env'), 'utf8')).VITE_ENGINE_LINKS);
+  assert.equal(links[0].href, 'http://localhost:8081/webapp/#/seven/auth/start');
+});

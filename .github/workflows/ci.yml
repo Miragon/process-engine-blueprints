@@ -143,6 +143,11 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: fluxnova-embedded
+  frontend-react--pre-merge:
+    name: frontend-react · Pre-Merge Checks
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.examples), 'frontend-react')
+    uses: ./.github/workflows/frontend-react.pre-merge.yml
   fullstack-cibseven-embedded--pre-merge:
     name: fullstack-cibseven-embedded · Pre-Merge Checks
     needs: changes
@@ -283,6 +288,7 @@ jobs:
       - fluxnova-embedded--pre-merge-java-maven
       - fluxnova-embedded--pre-merge-kotlin-gradle
       - fluxnova-embedded--blueprint
+      - frontend-react--pre-merge
       - fullstack-cibseven-embedded--pre-merge
       - fullstack-cibseven-embedded--blueprint
       - operaton-embedded--pre-merge-java-maven

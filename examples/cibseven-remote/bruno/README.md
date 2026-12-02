@@ -51,7 +51,7 @@ the *only* bike attribute the engine ever carries: the descriptive `bikeModel` l
 `BikeDealerPort` outbound adapter, whose small out-of-stock deny-list drives the branch.
 
 Watch the external-task workers complete `sendContract`, `orderBike`, … in the worker's log and
-inspect the running instance in the Cockpit at <http://localhost:8203/camunda> (admin/admin).
+inspect the running instance in the Cockpit at <http://localhost:8203/webapp> (admin/admin).
 
 The worker also exposes a small read surface: `GET /api/bikes` (the seeded catalogue),
 `GET /api/bike-leasing` (a paged, status-filterable list) and `GET /api/tasks/clarify-alternative` (the

@@ -5,11 +5,11 @@
 
 ## Context
 
-The stack sits on the newest major of nearly everything at once — Spring Boot 4 and Kotlin 2.x on the
-CIB seven Spring-Boot-4 line. That is a real choice with a real cost: newest majors have smaller
-ecosystems, more breaking-change churn, and occasionally force an integration workaround (e.g.
-excluding the non-SB4 CIB seven webclient so the app starts on Spring 7). A fork left untouched for
-months may need an upgrade pass before it builds again.
+The stack sits on the newest major of nearly everything at once — Spring Boot 4 and Kotlin 2.x on the CIB
+seven Spring-Boot-4 line. That is a real choice with a real cost: newest majors have smaller ecosystems,
+more breaking-change churn, and occasionally force an integration workaround (e.g. holding Spring Boot on
+4.1 until CIB seven supports 4.2). A fork left untouched for months may need an upgrade pass before it
+builds again.
 
 Left unwritten, this is indistinguishable from *drift* — a reader can't tell whether being on the bleeding
 edge is a stance or an accident. This ADR makes it a stance.
@@ -26,10 +26,10 @@ OpenAPI contract, linting) are meant to enable. A template pinned to yesterday's
 misrepresent both the capabilities and the starting point we actually recommend.
 
 Mechanics that make this safe rather than reckless: dependency updates are automated (Dependabot), every
-version is exact-pinned, and each bump runs the full gate set (build, architecture tests,
-contract drift), so updates can be taken continuously instead of in a scary big-bang. Bleeding-edge
-workarounds are documented at the point of use — notably the CIB seven webclient exclusion needed for the
-app to start on the Spring-Boot-4 line.
+version is exact-pinned, and each bump runs the full gate set (build, architecture tests, contract drift),
+so updates can be taken continuously instead of in a scary big-bang. Bleeding-edge workarounds are
+documented at the point of use — notably Spring Boot held on 4.1, because CIB seven 3.0 does not
+support Spring Boot 4.2 yet (Dependabot keeps proposing 4.2; those pull requests fail until it does).
 
 ## Consequences
 
@@ -37,7 +37,7 @@ app to start on the Spring-Boot-4 line.
   modern instead of mid-migration; AI-assisted development is exercised against today's tooling and
   guardrails, which is the whole point.
 - **Negative / trade-offs:** a higher maintenance cadence and occasional early-adopter friction (thinner
-  community answers, integration hacks such as the webclient exclusion); a long-dormant fork may need an
+  community answers, integration hacks such as holding a version back); a long-dormant fork may need an
   upgrade pass before it builds. We accept these as the price of the stance.
 - **Neutral:** "latest **stable** major" — we track releases, not RCs/pre-releases, and the CI gates, not a
   calendar, decide whether a given bump lands.

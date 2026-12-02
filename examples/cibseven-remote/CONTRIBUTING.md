@@ -45,8 +45,7 @@ cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # work
 |---|---|
 | Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5443 |
 | Engine host (`/engine-rest`) | 8203 |
-| CIB seven webclient (new UI, entry point) | 8203/webapp (admin/admin) |
-| CIB seven Cockpit / Tasklist (classic) | 8203/camunda (admin/admin) |
+| CIB seven webclient (Cockpit, Tasklist, Admin) | 8203/webapp (admin/admin) |
 | Worker REST · OpenAPI spec · Swagger UI | 8103/api · 8103/v3/api-docs · 8103/swagger-ui.html |
 | Worker actuator (health · liveness/readiness · prometheus) | 8103/actuator |
 
@@ -65,7 +64,7 @@ curl -X POST http://localhost:8103/api/bike-leasing \
 
 Watch the external-task workers auto-complete `sendContract`, `orderBike`, … in the
 worker's log, and inspect the running instance in the CIB seven Cockpit at
-<http://localhost:8203/camunda> (admin/admin). Confirm <http://localhost:8103/swagger-ui.html> and
+<http://localhost:8203/webapp> (admin/admin). Confirm <http://localhost:8103/swagger-ui.html> and
 <http://localhost:8103/actuator/health> (status `UP`) load. To exercise incidents/retries, submit the
 poison bike `BIKE-FAIL` and watch the *Order bike from dealer* task fail and raise an incident in
 Cockpit.

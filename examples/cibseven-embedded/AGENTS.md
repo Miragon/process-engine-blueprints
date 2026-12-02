@@ -9,7 +9,7 @@ A headless **MiraVelo bike-leasing** blueprint: a BPMN process running on an emb
 engine, behind an enforced hexagonal architecture. There is **no frontend** — the service is driven
 over REST, user tasks included: each one is completed through a domain endpoint.
 
-- **Backend** — Spring Boot 4, hexagonal, CIB seven 2.2 embedded engine (JavaDelegates invoked by
+- **Backend** — Spring Boot 4, hexagonal, CIB seven 3.0 embedded engine (JavaDelegates invoked by
   expression, **not** Zeebe workers). Package root `io.miragon.blueprint`.
   <!-- variant:blueprint -->
 - **Two equivalent variants on `main`** — `kotlin-gradle/` (Kotlin, **the recommended stack**) and
@@ -107,8 +107,7 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 |---|---|
 | Postgres | 5441 |
 | Backend (REST + `/engine-rest`) | 8101 |
-| CIB seven Cockpit / Tasklist / Admin | 8101/camunda (admin/admin) |
-| CIB seven webclient (new UI, cockpit entry point) | 8101/webapp/#/seven/auth/start (admin/admin) |
+| CIB seven webclient (Cockpit, Tasklist, Admin) | 8101/webapp/#/seven/auth/start (admin/admin) |
 | OpenAPI spec · Swagger UI | 8101/v3/api-docs · 8101/swagger-ui.html |
 | Actuator (health/liveness/readiness · prometheus) | 8101/actuator |
 

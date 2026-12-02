@@ -9,7 +9,7 @@ A headless **MiraVelo bike-leasing** example: one complete, runnable BPMN proces
 CIB seven embedded engine, driven through the **process-engine-api** (bpm-crafters) abstraction, with
 an architecture enforced by tests.
 
-- **Backend** — Spring Boot 4, hexagonal, CIB seven 2.2.0 embedded engine. Package root
+- **Backend** — Spring Boot 4, hexagonal, CIB seven 3.0.0 embedded engine. Package root
   `io.miragon.blueprint`.
 - **Process-engine-api, not embedded delegates** — BPMN service tasks are `camunda:type="external"`
   topics consumed by `@ProcessEngineWorker` beans in `adapter/inbound/cibseven`; the engine is driven
@@ -99,8 +99,7 @@ cd java-maven && ./mvnw -pl service/app -am spring-boot:run
 |---|---|
 | Postgres | 5442 |
 | Backend (REST + engine-rest) | 8102 |
-| CIB seven webclient (new UI, entry point) | 8102/webapp (admin/admin) |
-| CIB seven Cockpit / webapps | 8102/camunda (admin/admin) |
+| CIB seven webclient (Cockpit, Tasklist, Admin) | 8102/webapp (admin/admin) |
 | OpenAPI spec · Swagger UI | 8102/v3/api-docs · 8102/swagger-ui.html |
 | Actuator (health/liveness/readiness · prometheus) | 8102/actuator |
 

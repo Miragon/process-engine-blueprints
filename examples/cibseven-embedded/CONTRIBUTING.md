@@ -43,8 +43,7 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 |---|---|
 | Postgres | 5441 |
 | Backend (REST + `/engine-rest`) | 8101 |
-| CIB seven Cockpit / Tasklist / Admin | 8101/camunda (admin/admin) |
-| CIB seven webclient (new UI, cockpit entry point) | 8101/webapp/#/seven/auth/start (admin/admin) |
+| CIB seven webclient (Cockpit, Tasklist, Admin) | 8101/webapp/#/seven/auth/start (admin/admin) |
 | OpenAPI spec · Swagger UI | 8101/v3/api-docs · 8101/swagger-ui.html |
 | Actuator (health · liveness/readiness · prometheus) | 8101/actuator |
 
@@ -61,8 +60,8 @@ cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=de
 
 The happy path submits an application, signs the contract, and reports the handover; the other numbered
 folders cover escalation, abort, not-solvent, bike-unavailable, the incident demo, the list/inbox
-endpoints, a declined alternative and an invalid request. Confirm <http://localhost:8101/camunda> and
-<http://localhost:8101/webapp/#/seven/auth/start> (both admin/admin), <http://localhost:8101/swagger-ui.html> and
+endpoints, a declined alternative and an invalid request. Confirm
+<http://localhost:8101/webapp/#/seven/auth/start> (admin/admin), <http://localhost:8101/swagger-ui.html> and
 <http://localhost:8101/actuator/health> (status `UP`) all load.
 
 ## Run it in containers
@@ -97,7 +96,7 @@ docker run --rm -p 8101:8101 \
   miravelo/cibseven-embedded-example:1.0-SNAPSHOT
 ```
 
-Then open <http://localhost:8101/camunda> and <http://localhost:8101/webapp/#/seven/auth/start> (both admin/admin),
+Then open <http://localhost:8101/webapp/#/seven/auth/start> (admin/admin),
 <http://localhost:8101/swagger-ui.html> and <http://localhost:8101/actuator/health>.
 
 **Podman:** the image build needs a Docker-API socket. Expose podman's, then build the image as above:

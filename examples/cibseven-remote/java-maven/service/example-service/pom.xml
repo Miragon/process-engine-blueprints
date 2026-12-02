@@ -84,7 +84,7 @@
         <!-- External-task client (+ JAXB, which it needs for typed variables in a standalone worker) -->
         <dependency>
             <groupId>org.cibseven.bpm.springboot</groupId>
-            <artifactId>cibseven-bpm-spring-boot-starter-external-task-client-4</artifactId>
+            <artifactId>cibseven-bpm-spring-boot-starter-external-task-client</artifactId>
         </dependency>
         <dependency>
             <groupId>jakarta.xml.bind</groupId>

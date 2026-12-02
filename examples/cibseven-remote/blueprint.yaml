@@ -11,7 +11,7 @@ engineUis:
   - label: cockpit
     url: http://localhost:8203/webapp/#/seven/auth/start
   - label: tasklist
-    url: http://localhost:8203/camunda/app/tasklist/
+    url: http://localhost:8203/webapp/#/seven/auth/tasks
 containers:
   - module: engine-service
     image: miravelo/engine-service

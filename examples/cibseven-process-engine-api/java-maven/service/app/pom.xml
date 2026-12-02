@@ -65,25 +65,11 @@
              API used by the Bruno e2e scenarios; the process-engine-api layer is added on top of it. -->
         <dependency>
             <groupId>org.cibseven.bpm.springboot</groupId>
-            <artifactId>cibseven-bpm-spring-boot-starter-webapp-4</artifactId>
-            <exclusions>
-                <!-- CIB seven 2.2.0 pulls in both the generic `cibseven-webclient-web` and the Spring-Boot-4
-                     variant `cibseven-webclient-web-spring-boot-4`. The generic one calls
-                     PathMatchConfigurer.setUseSuffixPatternMatch(...), which was removed in Spring 7 / Spring
-                     Boot 4, and crashes the app on start-up. Drop it so only the SB4 variant remains.
-                     Maven has no global exclude: this is the only dependency that drags it in, verify with
-                     `./mvnw -pl service/app -am test-compile dependency:tree
-                     -Dincludes=org.cibseven.webapp:cibseven-webclient-web` (must print nothing), and add the
-                     same exclusion to any new dependency that does. -->
-                <exclusion>
-                    <groupId>org.cibseven.webapp</groupId>
-                    <artifactId>cibseven-webclient-web</artifactId>
-                </exclusion>
-            </exclusions>
+            <artifactId>cibseven-bpm-spring-boot-starter-webapp</artifactId>
         </dependency>
         <dependency>
             <groupId>org.cibseven.bpm.springboot</groupId>
-            <artifactId>cibseven-bpm-spring-boot-starter-rest-4</artifactId>
+            <artifactId>cibseven-bpm-spring-boot-starter-rest</artifactId>
         </dependency>
 
         <!-- process-engine-api: the abstraction used to drive the engine (start/correlate/complete) and to
@@ -99,6 +85,12 @@
         <dependency>
             <groupId>dev.bpm-crafters.process-engine-worker</groupId>
             <artifactId>process-engine-worker-spring-boot-starter</artifactId>
+        </dependency>
+        <!-- process-engine-worker 0.8 converts variables with a Jackson 2 ObjectMapper bean. CIB seven 2.2 brought
+             its auto-configuration along, 3.0 no longer does. Drop this with process-engine-worker 0.9 (Jackson 3). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
         </dependency>
 
         <dependency>

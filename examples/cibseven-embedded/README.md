@@ -47,7 +47,6 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 | What | URL | Login |
 |---|---|---|
 | CIB seven webclient (Cockpit, Tasklist) | <http://localhost:8101/webapp/#/seven/auth/start> | admin / admin |
-| Classic Cockpit / Tasklist | <http://localhost:8101/camunda> | admin / admin |
 | Swagger UI | <http://localhost:8101/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.

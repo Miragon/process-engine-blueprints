@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { appPortMismatch, composeHostPorts, portClashes, serverPortOf } from '../lib/ports.mjs';
 
 test('reads the host side of every port mapping of a compose file', () => {
-  const compose = ['services:', '  db:', '    ports:', '      - "5441:5432"', '      - 9209:9200', '      - "8305:8080"   # the bridge', '    expose:', '      - "8787"'].join('\n');
+  const compose = ['services:', '  db:', '    ports:', '      - "5441:5432"', '      - 9209:9200', '      - "127.0.0.1:5451:5432"', '      - "${PORT:-8111}:8080"', '      - "8305:8080"   # the bridge', '    expose:', '      - "8787"'].join('\n');
 
-  assert.deepEqual(composeHostPorts(compose), [5441, 9209, 8305]);
+  assert.deepEqual(composeHostPorts(compose), [5441, 9209, 5451, 8111, 8305]);
 });
 
 test('reads server.port of an application.yaml', () => {

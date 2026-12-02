@@ -91,6 +91,9 @@ number `n` picks the ports (1 `cibseven-embedded`, 2 `cibseven-process-engine-ap
 `server.port` in an `application.yaml`), or when `appPort` in `blueprint.yaml` is not the port of any of the example's
 services. A new example takes the next free number.
 
+A stack that was started before the ports changed runs under the old compose project `stack` (and the container names
+`bikeleasing-postgres`, `bikeleasing-zeebe`, `elasticsearch`): stop it once with `docker compose -p stack down`.
+
 ## Drift between examples
 
 Every file of every example must be accounted for. `npm run drift` (in CI and in the pre-commit hook) fails

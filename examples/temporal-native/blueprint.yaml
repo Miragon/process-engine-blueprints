@@ -9,6 +9,9 @@ appPort: 8081
 engineUis:
   - label: temporal
     url: http://localhost:8233
+containers:
+  - module: app
+    image: miravelo/temporal-example
 variants:
   kotlin-gradle:
     path: kotlin-gradle

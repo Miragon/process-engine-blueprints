@@ -11,6 +11,9 @@ engineUis:
     url: http://localhost:8080/operate
   - label: tasklist
     url: http://localhost:8080/tasklist
+containers:
+  - module: app
+    image: miravelo/zeebe-process-engine-api-example
 variants:
   kotlin-gradle:
     path: kotlin-gradle

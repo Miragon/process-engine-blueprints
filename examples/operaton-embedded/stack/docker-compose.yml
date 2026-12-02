@@ -9,7 +9,7 @@
 #                         Platform Settings -> Engines). All secrets below are throwaway dev values.
 services:
   postgres:
-    image: postgres:18.6
+    image: postgres:19.0
     container_name: bikeleasing-postgres
     ports:
       - "5432:5432"
@@ -22,7 +22,7 @@ services:
   # --- EnterpriseGlue "The Bridge" — additional Operaton UI (http://localhost:8081) ---
 
   enterpriseglue-db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     container_name: enterpriseglue-db
     restart: always
     # No host port published: the Bridge's own database stays internal (no clash with 5432).
@@ -41,7 +41,7 @@ services:
       - enterpriseglue-network
 
   enterpriseglue-backend:
-    image: ghcr.io/enterpriseglue/enterpriseglue-the-bridge-oss-backend:v0.35.4
+    image: ghcr.io/enterpriseglue/enterpriseglue-the-bridge-oss-backend:v0.40.13
     container_name: enterpriseglue-backend
     restart: always
     init: true
@@ -102,7 +102,7 @@ services:
       - enterpriseglue-network
 
   enterpriseglue-frontend:
-    image: ghcr.io/enterpriseglue/enterpriseglue-the-bridge-oss-frontend:v0.35.4
+    image: ghcr.io/enterpriseglue/enterpriseglue-the-bridge-oss-frontend:v0.40.13
     container_name: enterpriseglue-frontend
     restart: always
     depends_on:

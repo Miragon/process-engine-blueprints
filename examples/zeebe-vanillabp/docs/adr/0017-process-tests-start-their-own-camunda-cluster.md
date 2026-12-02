@@ -1,7 +1,7 @@
 # 0017 — Process tests start their own Camunda cluster
 
 - **Status:** Accepted
-- **Date:** 2026-12-01
+- **Date:** 2026-12-02
 
 ## Context
 
@@ -52,6 +52,10 @@ twice. `OutboxResilienceTest` freezes the cluster with `docker pause`.
   ten seconds when its context closes, because the REST long poll of the workers ends only then; a second cluster in one JVM next
   to a kept delivery log would make the application refuse to start, so there is one; the image tag is written in
   `CamundaCluster` and in `stack/docker-compose.yml`, and only the second is bumped by Dependabot.
+- **Negative, from the build's fork setting:** the build runs every test class in its own JVM (Maven `reuseForks=false`, Gradle
+  `forkEvery = 1`, set for the static repository cache of VanillaBP 1, which VanillaBP 2 no longer has). Every class which starts
+  the application therefore starts a cluster of its own, about half a minute each, and the cluster is shared only by the tests of
+  one class. A build which let several classes share a JVM would start one cluster for all of them.
 - **Neutral:** the engine's clock runs ahead of the wall clock after the first test which moves it, and the broker logs a
   negative-latency warning once.
 

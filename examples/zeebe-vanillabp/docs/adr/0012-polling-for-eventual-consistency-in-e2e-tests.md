@@ -70,8 +70,8 @@ never by sleeping a guessed duration.
   can call them.
 - Message commands correlate by `applicationId` with a time-to-live of **ten minutes** for the three catch messages
   (`message-time-to-live` in `application.yaml`) — an early publish is buffered and correlates when the
-  subscription opens, so gating on the read-model precondition (rather than exact timing) is sufficient. `clarify-alternative` is a user-task **completion** and returns **409** if the
-  task is not yet searchable, hence gating on the inbox.
+  subscription opens, so gating on the read-model precondition (rather than exact timing) is sufficient. `clarify-alternative` is a user-task **completion** and returns **409** while the
+  application has not yet received the task from VanillaBP (the inbox lists it only then), hence gating on the inbox.
 - **Deferred, not adopted:** a test-only endpoint exposing the last-processed Zeebe export position
   (letting a test assert "read model ≥ my command's position" deterministically) would be the strongest
   guarantee, but it leaks engine internals into the API surface for test convenience. Revisit only if

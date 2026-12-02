@@ -32,7 +32,7 @@ import tools.jackson.databind.node.ObjectNode;
  * <p>This is not really an assertion test — it is a code generator wearing a JUnit costume so it runs
  * inside {@code ./mvnw verify} with a live application context. The contract itself needs no engine, but the
  * context starts VanillaBP, which deploys the models to a Camunda cluster, so the test runs on the cluster
- * {@link CamundaClusterTest} provides: the one the process tests share, started once per build. See ADR-0003
+ * {@link CamundaClusterTest} starts for it, before the context. See ADR-0003
  * (docs/adr/0003-openapi-as-the-checked-in-contract.md).
  */
 @SpringBootTest(

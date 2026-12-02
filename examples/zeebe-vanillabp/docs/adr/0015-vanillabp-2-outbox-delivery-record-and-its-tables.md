@@ -46,7 +46,7 @@ We run the example on VanillaBP 2.0 (`vanillabp-bom` 2.0.0, SPI 2.0.0, the Camun
   cluster whether the process exists and fail at once; the two user-task completions fail at the commit. We do not map
   VanillaBP's new exceptions in the REST layer (⚠ reconstructed, to be confirmed): the election probe throws an
   `IllegalStateException`, which `GlobalExceptionConfiguration` answers with 404, and the completions answer 500. A domain
-  exception for "the engine is not reachable", answered with 503, is the follow-up.
+  exception for "the engine is not reachable", answered with 503, would close the gap and is not part of this decision.
 - **`@WorkflowEnded`**, VanillaBP's hook for a process which has ended, is available and not used: the process has no
   end-of-process effect to hang on it.
 

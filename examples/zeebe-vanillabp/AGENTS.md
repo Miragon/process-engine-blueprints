@@ -88,6 +88,9 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 | API scenarios (running stack) | `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data` |
 | BPMN lint | `npm run lint:bpmn` |
 
+The backend build and the OpenAPI export start a Camunda cluster with Testcontainers, so Docker has to run
+([ADR-0017](docs/adr/0017-process-tests-start-their-own-camunda-cluster.md)).
+
 The OCI image decision is [ADR-0011](docs/adr/0011-build-and-deployment-approach.md); the how-to is
 CONTRIBUTING "Run it in containers".
 

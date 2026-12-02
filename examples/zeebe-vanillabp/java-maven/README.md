@@ -31,7 +31,7 @@ config/checkstyle/             the two source rules (no wildcard imports, one to
 service/
   common-architecture-tests/   reusable ArchUnit rule suite (src/main)
   common-zeebe/                Zeebe glue: connection config + the VanillaBP Camunda 8 adapter
-  common-zeebe-test/           camunda-process-test helper (per-test workflow deployment)
+  common-zeebe-test/           the Camunda cluster of the process tests (CamundaCluster, CamundaClusterTest)
   app/                         the service, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / CORS / problem-details config
     adapter/inbound/workflow    VanillaBP @WorkflowTask bindings for the BPMN tasks
@@ -70,7 +70,7 @@ The resources are kept identical to the other variant's; CI fails when they diff
 - **Process tests** (`camunda-process-test`) drive the deployed model on a real Camunda 8 cluster which the
   tests start themselves, before the Spring context, and assert the walked path as a compile-checked `PathWalk`
   over the generated API. `OutboxResilienceTest` freezes the cluster; `TaskDeliveryTest` has VanillaBP's BPMS
-  double deliver a task twice. Docker is needed for all of them.
+  double deliver a task twice, without a cluster. The other process tests need Docker.
 - **Model validation** (`bpmn-to-code-testing`) checks the models at build time for engine `ZEEBE`.
 - **Mutation testing** (PIT, gate 80) — nightly, on the domain only.
 - **OpenAPI contract.** A test exports the springdoc spec to [`../openapi/openapi.json`](../openapi/openapi.json);

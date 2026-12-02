@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -74,4 +75,12 @@ test('refuses a frontend for an example that has none', async () => {
   const target = newProjectDirectory();
   await assert.rejects(main([target, '--example', 'fullstack-cibseven-embedded', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']), /has no frontend/);
   assert.equal(existsSync(target), false);
+});
+
+test('writes engine links with a hash in their URL so a dotenv parser reads them back', async () => {
+  const target = newProjectDirectory();
+  await main([target, '--example', 'cibseven-embedded', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']);
+
+  const links = JSON.parse(parseEnv(readFileSync(join(target, 'frontend/.env'), 'utf8')).VITE_ENGINE_LINKS);
+  assert.equal(links[0].href, 'http://localhost:8081/webapp/#/seven/auth/start');
 });

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
-import { loadExamples, repoRoot } from './lib/examples.mjs';
+import { backendsOf, loadExamples, repoRoot } from './lib/examples.mjs';
 import { DriftContext } from './drift/drift-context.mjs';
 import { DriftSnapshot } from './drift/drift-snapshot.mjs';
 import { DriftValidator } from './drift/drift-validator.mjs';
@@ -35,7 +35,7 @@ function variantFilesOf(example, files) {
 }
 
 function run() {
-  const examples = loadExamples();
+  const examples = backendsOf(loadExamples());
   const tracked = trackedFilesByExample();
   const manifest = parse(readFileSync(manifestFile, 'utf8')) ?? {};
   const realPaths = new Map(examples.map((example) => [example.name,

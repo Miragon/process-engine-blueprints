@@ -1,0 +1,4 @@
+name: frontend-react
+kind: frontend
+testsAgainst: cibseven-embedded
+summary: One React UI that works with the backend of every example; the backend and the engine UI links are configuration.

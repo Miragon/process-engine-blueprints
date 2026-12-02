@@ -26,6 +26,7 @@ function frontendOf(example) {
     engineFamily,
     engineApi: example.engineApi ?? null,
     engineUis: example.engineUis ?? [],
+    containers: example.containers ?? [],
   };
 }
 

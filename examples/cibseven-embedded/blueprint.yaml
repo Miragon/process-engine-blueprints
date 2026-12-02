@@ -12,6 +12,9 @@ engineUis:
     url: http://localhost:8081/webapp/#/seven/auth/start
   - label: tasklist
     url: http://localhost:8081/camunda/app/tasklist/
+containers:
+  - module: app
+    image: miravelo/cibseven-embedded-example
 variants:
   kotlin-gradle:
     path: kotlin-gradle

@@ -41,7 +41,7 @@ if [[ -x "$target/scripts/create-starter.sh" ]]; then
 fi
 
 if [[ -n "$with_frontend" ]]; then
-  node "$root/tooling/starter/add-frontend.mjs" "$example" "$target"
+  node "$root/tooling/starter/add-frontend.mjs" "$example" "$variant" "$target"
 fi
 
 rm -rf "$target/.git"

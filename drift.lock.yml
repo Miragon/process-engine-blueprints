@@ -1179,7 +1179,6 @@
     - cibseven-embedded
     - operaton-embedded
   files:
-    - blueprint.yaml
     - bruno/06-incident-demo/06-retry-job.bru
     - java-maven/service/app/src/main/resources/bpmn/bike-leasing.bpmn
     - java-maven/service/app/src/main/resources/bpmn/cancel-bike-order.bpmn
@@ -1268,7 +1267,6 @@
     - .claude/skills/create-rest-controller/SKILL.md
     - .claude/skills/implement-issue/SKILL.md
     - .claude/skills/review-change/SKILL.md
-    - blueprint.yaml
     - bruno/01-happy-path/06-get-withdrawal-timer.bru
     - bruno/02-escalation/03-get-signature-deadline-timer.bru
     - bruno/03-abort/05-get-clarify-return-task.bru

@@ -7,7 +7,7 @@
  */
 
 export interface BikeDto {
+  available: boolean;
   bikeId: string;
   model: string;
-  available: boolean;
 }

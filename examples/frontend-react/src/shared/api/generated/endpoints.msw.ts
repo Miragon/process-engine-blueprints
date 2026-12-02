@@ -30,15 +30,15 @@ import type {
 } from './model';
 
 
-export const getListLeasingApplicationsResponseMock = (overrideResponse: Partial<Extract<LeasingApplicationPageDto, object>> = {}): LeasingApplicationPageDto => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({applicationId: faker.string.alpha({length: {min: 10, max: 20}}), customerName: faker.string.alpha({length: {min: 10, max: 20}}), bikeId: faker.string.alpha({length: {min: 10, max: 20}}), bikeModel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), status: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), size: faker.number.int(), totalElements: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getListLeasingApplicationsResponseMock = (overrideResponse: Partial<Extract<LeasingApplicationPageDto, object>> = {}): LeasingApplicationPageDto => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({applicationId: faker.string.alpha({length: {min: 10, max: 20}}), bikeId: faker.string.alpha({length: {min: 10, max: 20}}), bikeModel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', customerName: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}})})), page: faker.number.int(), size: faker.number.int(), totalElements: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSubmitLeasingRequestResponseMock = (overrideResponse: Partial<Extract<LeasingApplicationCreatedDto, object>> = {}): LeasingApplicationCreatedDto => ({applicationId: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
+export const getGetLeasingApplicationResponseMock = (overrideResponse: Partial<Extract<LeasingApplicationDto, object>> = {}): LeasingApplicationDto => ({age: faker.number.int(), applicationId: faker.string.alpha({length: {min: 10, max: 20}}), bikeId: faker.string.alpha({length: {min: 10, max: 20}}), bikeModel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), contractId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', customerName: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), monthlyNetIncome: faker.number.float({fractionDigits: 2}), orderId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), status: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getListBikesResponseMock = (): BikeDto[] => (Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({available: faker.datatype.boolean(), bikeId: faker.string.alpha({length: {min: 10, max: 20}}), model: faker.string.alpha({length: {min: 10, max: 20}})})))
+
 export const getListPendingClarificationsResponseMock = (): PendingClarificationDto[] => (Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({applicationId: faker.string.alpha({length: {min: 10, max: 20}}), customerName: faker.string.alpha({length: {min: 10, max: 20}}), requestedBikeId: faker.string.alpha({length: {min: 10, max: 20}}), requestedBikeModel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), waitingSince: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
-
-export const getListBikesResponseMock = (): BikeDto[] => (Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({bikeId: faker.string.alpha({length: {min: 10, max: 20}}), model: faker.string.alpha({length: {min: 10, max: 20}}), available: faker.datatype.boolean()})))
-
-export const getGetLeasingApplicationResponseMock = (overrideResponse: Partial<Extract<LeasingApplicationDto, object>> = {}): LeasingApplicationDto => ({applicationId: faker.string.alpha({length: {min: 10, max: 20}}), customerName: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.string.alpha({length: {min: 10, max: 20}}), age: faker.number.int(), monthlyNetIncome: faker.number.float({fractionDigits: 2}), bikeId: faker.string.alpha({length: {min: 10, max: 20}}), bikeModel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), status: faker.string.alpha({length: {min: 10, max: 20}}), orderId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), contractId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 
 export const getListLeasingApplicationsMockHandler = (overrideResponse?: LeasingApplicationPageDto | ((info: Parameters<HttpResponseResolver>[0]) => Promise<LeasingApplicationPageDto> | LeasingApplicationPageDto), options?: RequestHandlerOptions) => {
@@ -65,28 +65,20 @@ export const getSubmitLeasingRequestMockHandler = (overrideResponse?: LeasingApp
   }, options)
 }
 
-export const getWithdrawApplicationMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ applicationId: string }>('*/api/bike-leasing/:applicationId/withdraw', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+export const getGetLeasingApplicationMockHandler = (overrideResponse?: LeasingApplicationDto | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<LeasingApplicationDto> | LeasingApplicationDto), options?: RequestHandlerOptions) => {
+  return http.get<{ applicationId: string }>('*/api/bike-leasing/:applicationId', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
 
-    return new HttpResponse(null,
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetLeasingApplicationResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getSignContractMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ applicationId: string }>('*/api/bike-leasing/:applicationId/sign-contract', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
-
-    return new HttpResponse(null,
-      { status: 200
-      })
-  }, options)
-}
-
-export const getReportHandoverMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ applicationId: string }>('*/api/bike-leasing/:applicationId/report-handover', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
+export const getSelectAlternativeMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }, AlternativeDecisionInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ applicationId: string }, AlternativeDecisionInput>('*/api/bike-leasing/:applicationId/clarify-alternative', async (info: Parameters<HttpResponseResolver<{ applicationId: string }, AlternativeDecisionInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -105,8 +97,8 @@ export const getClarifyReturnMockHandler = (overrideResponse?: void | ((info: Pa
   }, options)
 }
 
-export const getSelectAlternativeMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }, AlternativeDecisionInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ applicationId: string }, AlternativeDecisionInput>('*/api/bike-leasing/:applicationId/clarify-alternative', async (info: Parameters<HttpResponseResolver<{ applicationId: string }, AlternativeDecisionInput>>[0]) => {
+export const getReportHandoverMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ applicationId: string }>('*/api/bike-leasing/:applicationId/report-handover', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -115,13 +107,21 @@ export const getSelectAlternativeMockHandler = (overrideResponse?: void | ((info
   }, options)
 }
 
-export const getListPendingClarificationsMockHandler = (overrideResponse?: PendingClarificationDto[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<PendingClarificationDto[]> | PendingClarificationDto[]), options?: RequestHandlerOptions) => {
-  return http.get('*/api/tasks/clarify-alternative', async (info: Parameters<HttpResponseResolver>[0]) => {
+export const getSignContractMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ applicationId: string }>('*/api/bike-leasing/:applicationId/sign-contract', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
+    return new HttpResponse(null,
+      { status: 200
+      })
+  }, options)
+}
 
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getListPendingClarificationsResponseMock(),
+export const getWithdrawApplicationMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ applicationId: string }>('*/api/bike-leasing/:applicationId/withdraw', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
       { status: 200
       })
   }, options)
@@ -139,13 +139,13 @@ export const getListBikesMockHandler = (overrideResponse?: BikeDto[] | ((info: P
   }, options)
 }
 
-export const getGetLeasingApplicationMockHandler = (overrideResponse?: LeasingApplicationDto | ((info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => Promise<LeasingApplicationDto> | LeasingApplicationDto), options?: RequestHandlerOptions) => {
-  return http.get<{ applicationId: string }>('*/api/bike-leasing/:applicationId', async (info: Parameters<HttpResponseResolver<{ applicationId: string }>>[0]) => {
+export const getListPendingClarificationsMockHandler = (overrideResponse?: PendingClarificationDto[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<PendingClarificationDto[]> | PendingClarificationDto[]), options?: RequestHandlerOptions) => {
+  return http.get('*/api/tasks/clarify-alternative', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getGetLeasingApplicationResponseMock(),
+    : getListPendingClarificationsResponseMock(),
       { status: 200
       })
   }, options)
@@ -153,12 +153,12 @@ export const getGetLeasingApplicationMockHandler = (overrideResponse?: LeasingAp
 export const getMiraVeloBikeLeasingAPIMock = () => [
   getListLeasingApplicationsMockHandler(),
   getSubmitLeasingRequestMockHandler(),
-  getWithdrawApplicationMockHandler(),
-  getSignContractMockHandler(),
-  getReportHandoverMockHandler(),
-  getClarifyReturnMockHandler(),
+  getGetLeasingApplicationMockHandler(),
   getSelectAlternativeMockHandler(),
-  getListPendingClarificationsMockHandler(),
+  getClarifyReturnMockHandler(),
+  getReportHandoverMockHandler(),
+  getSignContractMockHandler(),
+  getWithdrawApplicationMockHandler(),
   getListBikesMockHandler(),
-  getGetLeasingApplicationMockHandler()
+  getListPendingClarificationsMockHandler()
 ]

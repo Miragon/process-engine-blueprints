@@ -11,12 +11,11 @@ export function selectChanges(examples, changedPaths, { sharedToolingSelectsAll 
   const selected = examples
     .map((example) => ({ example, paths: pathsInside(example, changedPaths) }))
     .filter(({ example, paths }) => paths.length > 0 || (touchesSharedTooling && (sharedToolingSelectsAll || representativeExamples.includes(example.name))));
-  const testedBackends = selected.map(({ example }) => example.name);
-  const frontendsOfSelectedBackends = examples.filter(
-    (example) => isFrontend(example) && testedBackends.includes(example.testsAgainst) && !testedBackends.includes(example.name),
-  );
+  const selectedNames = selected.map(({ example }) => example.name);
+  const partnersOf = (example) => (isFrontend(example) ? [example.testsAgainst] : examples.filter((other) => isFrontend(other) && other.testsAgainst === example.name).map((other) => other.name));
+  const partners = [...new Set(selected.flatMap(({ example }) => partnersOf(example)))].filter((name) => name && !selectedNames.includes(name));
   return {
-    examples: [...testedBackends, ...frontendsOfSelectedBackends.map((example) => example.name)],
+    examples: [...selectedNames, ...partners],
     variants: selected.flatMap(({ example, paths }) => changedVariants(example, paths, touchesSharedTooling).map((variant) => `${example.name}/${variant}`)),
   };
 }

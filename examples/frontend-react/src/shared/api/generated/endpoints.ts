@@ -239,20 +239,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getSubmitLeasingRequestMutationOptions(options), queryClient);
     }
 
-export const getWithdrawApplicationUrl = (applicationId: string,) => {
+export const getGetLeasingApplicationUrl = (applicationId: string,) => {
 
 
 
 
-  return `/api/bike-leasing/${applicationId}/withdraw`
+  return `/api/bike-leasing/${applicationId}`
 }
 
-export const withdrawApplication = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
+export const getLeasingApplication = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<LeasingApplicationDto> => {
 
-  return httpClient<void>(getWithdrawApplicationUrl(applicationId),
+  return httpClient<LeasingApplicationDto>(getGetLeasingApplicationUrl(applicationId),
   {
     ...options,
-    method: 'POST'
+    method: 'GET'
 
 
   }
@@ -262,254 +262,77 @@ export const withdrawApplication = async (applicationId: string, options?: Param
 
 
 
-export const getWithdrawApplicationMutationKey = () => ['withdrawApplication'] as const;
-
-export const getWithdrawApplicationMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawApplication>>, TError,WithdrawApplicationMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof withdrawApplication>>, TError,WithdrawApplicationMutationVariables, TContext> => {
-
-const mutationKey = getWithdrawApplicationMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawApplication>>, WithdrawApplicationMutationVariables> = (props) => {
-          const {applicationId} = props ?? {};
-
-          return  withdrawApplication(applicationId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type WithdrawApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawApplication>>>
-
-    export type WithdrawApplicationMutationError = unknown
-    export type WithdrawApplicationMutationVariables = {applicationId: string}
-
-    export const useWithdrawApplication = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawApplication>>, TError,WithdrawApplicationMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof withdrawApplication>>,
-        TError,
-        WithdrawApplicationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getWithdrawApplicationMutationOptions(options), queryClient);
+export const getGetLeasingApplicationQueryKey = (applicationId: string,) => {
+    return [
+    `/api/bike-leasing/${applicationId}`
+    ] as const;
     }
 
-export const getSignContractUrl = (applicationId: string,) => {
+
+export const getGetLeasingApplicationQueryOptions = <TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLeasingApplicationQueryKey(applicationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLeasingApplication>>> = ({ signal }) => getLeasingApplication(applicationId, { signal, ...requestOptions });
 
 
 
 
-  return `/api/bike-leasing/${applicationId}/sign-contract`
+
+   return  { queryKey, queryFn, enabled: applicationId !== null && applicationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export const signContract = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
-
-  return httpClient<void>(getSignContractUrl(applicationId),
-  {
-    ...options,
-    method: 'POST'
+export type GetLeasingApplicationQueryResult = NonNullable<Awaited<ReturnType<typeof getLeasingApplication>>>
+export type GetLeasingApplicationQueryError = unknown
 
 
-  }
-);}
+export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
+ applicationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLeasingApplication>>,
+          TError,
+          Awaited<ReturnType<typeof getLeasingApplication>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
+ applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLeasingApplication>>,
+          TError,
+          Awaited<ReturnType<typeof getLeasingApplication>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
+ applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
+export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
+ applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
+  const queryOptions = getGetLeasingApplicationQueryOptions(applicationId,options)
 
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-
-export const getSignContractMutationKey = () => ['signContract'] as const;
-
-export const getSignContractMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signContract>>, TError,SignContractMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof signContract>>, TError,SignContractMutationVariables, TContext> => {
-
-const mutationKey = getSignContractMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof signContract>>, SignContractMutationVariables> = (props) => {
-          const {applicationId} = props ?? {};
-
-          return  signContract(applicationId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SignContractMutationResult = NonNullable<Awaited<ReturnType<typeof signContract>>>
-
-    export type SignContractMutationError = unknown
-    export type SignContractMutationVariables = {applicationId: string}
-
-    export const useSignContract = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signContract>>, TError,SignContractMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof signContract>>,
-        TError,
-        SignContractMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSignContractMutationOptions(options), queryClient);
-    }
-
-export const getReportHandoverUrl = (applicationId: string,) => {
-
-
-
-
-  return `/api/bike-leasing/${applicationId}/report-handover`
+  return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const reportHandover = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
-
-  return httpClient<void>(getReportHandoverUrl(applicationId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
 
 
 
 
 
-export const getReportHandoverMutationKey = () => ['reportHandover'] as const;
-
-export const getReportHandoverMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHandover>>, TError,ReportHandoverMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof reportHandover>>, TError,ReportHandoverMutationVariables, TContext> => {
-
-const mutationKey = getReportHandoverMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportHandover>>, ReportHandoverMutationVariables> = (props) => {
-          const {applicationId} = props ?? {};
-
-          return  reportHandover(applicationId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ReportHandoverMutationResult = NonNullable<Awaited<ReturnType<typeof reportHandover>>>
-
-    export type ReportHandoverMutationError = unknown
-    export type ReportHandoverMutationVariables = {applicationId: string}
-
-    export const useReportHandover = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHandover>>, TError,ReportHandoverMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof reportHandover>>,
-        TError,
-        ReportHandoverMutationVariables,
-        TContext
-      > => {
-      return useMutation(getReportHandoverMutationOptions(options), queryClient);
-    }
-
-export const getClarifyReturnUrl = (applicationId: string,) => {
-
-
-
-
-  return `/api/bike-leasing/${applicationId}/clarify-return`
-}
-
-export const clarifyReturn = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
-
-  return httpClient<void>(getClarifyReturnUrl(applicationId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-
-export const getClarifyReturnMutationKey = () => ['clarifyReturn'] as const;
-
-export const getClarifyReturnMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clarifyReturn>>, TError,ClarifyReturnMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof clarifyReturn>>, TError,ClarifyReturnMutationVariables, TContext> => {
-
-const mutationKey = getClarifyReturnMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clarifyReturn>>, ClarifyReturnMutationVariables> = (props) => {
-          const {applicationId} = props ?? {};
-
-          return  clarifyReturn(applicationId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClarifyReturnMutationResult = NonNullable<Awaited<ReturnType<typeof clarifyReturn>>>
-
-    export type ClarifyReturnMutationError = unknown
-    export type ClarifyReturnMutationVariables = {applicationId: string}
-
-    export const useClarifyReturn = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clarifyReturn>>, TError,ClarifyReturnMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof clarifyReturn>>,
-        TError,
-        ClarifyReturnMutationVariables,
-        TContext
-      > => {
-      return useMutation(getClarifyReturnMutationOptions(options), queryClient);
-    }
 
 export const getSelectAlternativeUrl = (applicationId: string,) => {
 
@@ -594,20 +417,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getSelectAlternativeMutationOptions(options), queryClient);
     }
 
-export const getListPendingClarificationsUrl = () => {
+export const getClarifyReturnUrl = (applicationId: string,) => {
 
 
 
 
-  return `/api/tasks/clarify-alternative`
+  return `/api/bike-leasing/${applicationId}/clarify-return`
 }
 
-export const listPendingClarifications = async ( options?: Parameters<typeof httpClient>[1]): Promise<PendingClarificationDto[]> => {
+export const clarifyReturn = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
 
-  return httpClient<PendingClarificationDto[]>(getListPendingClarificationsUrl(),
+  return httpClient<void>(getClarifyReturnUrl(applicationId),
   {
     ...options,
-    method: 'GET'
+    method: 'POST'
 
 
   }
@@ -617,77 +440,254 @@ export const listPendingClarifications = async ( options?: Parameters<typeof htt
 
 
 
-export const getListPendingClarificationsQueryKey = () => {
-    return [
-    `/api/tasks/clarify-alternative`
-    ] as const;
+export const getClarifyReturnMutationKey = () => ['clarifyReturn'] as const;
+
+export const getClarifyReturnMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clarifyReturn>>, TError,ClarifyReturnMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof clarifyReturn>>, TError,ClarifyReturnMutationVariables, TContext> => {
+
+const mutationKey = getClarifyReturnMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clarifyReturn>>, ClarifyReturnMutationVariables> = (props) => {
+          const {applicationId} = props ?? {};
+
+          return  clarifyReturn(applicationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClarifyReturnMutationResult = NonNullable<Awaited<ReturnType<typeof clarifyReturn>>>
+
+    export type ClarifyReturnMutationError = unknown
+    export type ClarifyReturnMutationVariables = {applicationId: string}
+
+    export const useClarifyReturn = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clarifyReturn>>, TError,ClarifyReturnMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof clarifyReturn>>,
+        TError,
+        ClarifyReturnMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClarifyReturnMutationOptions(options), queryClient);
     }
 
-
-export const getListPendingClarificationsQueryOptions = <TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getListPendingClarificationsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPendingClarifications>>> = ({ signal }) => listPendingClarifications({ signal, ...requestOptions });
+export const getReportHandoverUrl = (applicationId: string,) => {
 
 
 
 
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+  return `/api/bike-leasing/${applicationId}/report-handover`
 }
 
-export type ListPendingClarificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listPendingClarifications>>>
-export type ListPendingClarificationsQueryError = unknown
+export const reportHandover = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
+
+  return httpClient<void>(getReportHandoverUrl(applicationId),
+  {
+    ...options,
+    method: 'POST'
 
 
-export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPendingClarifications>>,
-          TError,
-          Awaited<ReturnType<typeof listPendingClarifications>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPendingClarifications>>,
-          TError,
-          Awaited<ReturnType<typeof listPendingClarifications>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  }
+);}
 
-export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListPendingClarificationsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return withQueryKey(query, queryOptions.queryKey);
+
+export const getReportHandoverMutationKey = () => ['reportHandover'] as const;
+
+export const getReportHandoverMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHandover>>, TError,ReportHandoverMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportHandover>>, TError,ReportHandoverMutationVariables, TContext> => {
+
+const mutationKey = getReportHandoverMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportHandover>>, ReportHandoverMutationVariables> = (props) => {
+          const {applicationId} = props ?? {};
+
+          return  reportHandover(applicationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportHandoverMutationResult = NonNullable<Awaited<ReturnType<typeof reportHandover>>>
+
+    export type ReportHandoverMutationError = unknown
+    export type ReportHandoverMutationVariables = {applicationId: string}
+
+    export const useReportHandover = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHandover>>, TError,ReportHandoverMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportHandover>>,
+        TError,
+        ReportHandoverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportHandoverMutationOptions(options), queryClient);
+    }
+
+export const getSignContractUrl = (applicationId: string,) => {
+
+
+
+
+  return `/api/bike-leasing/${applicationId}/sign-contract`
 }
 
+export const signContract = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
+
+  return httpClient<void>(getSignContractUrl(applicationId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
 
 
 
 
 
+export const getSignContractMutationKey = () => ['signContract'] as const;
+
+export const getSignContractMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signContract>>, TError,SignContractMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof signContract>>, TError,SignContractMutationVariables, TContext> => {
+
+const mutationKey = getSignContractMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof signContract>>, SignContractMutationVariables> = (props) => {
+          const {applicationId} = props ?? {};
+
+          return  signContract(applicationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SignContractMutationResult = NonNullable<Awaited<ReturnType<typeof signContract>>>
+
+    export type SignContractMutationError = unknown
+    export type SignContractMutationVariables = {applicationId: string}
+
+    export const useSignContract = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signContract>>, TError,SignContractMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof signContract>>,
+        TError,
+        SignContractMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSignContractMutationOptions(options), queryClient);
+    }
+
+export const getWithdrawApplicationUrl = (applicationId: string,) => {
+
+
+
+
+  return `/api/bike-leasing/${applicationId}/withdraw`
+}
+
+export const withdrawApplication = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
+
+  return httpClient<void>(getWithdrawApplicationUrl(applicationId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getWithdrawApplicationMutationKey = () => ['withdrawApplication'] as const;
+
+export const getWithdrawApplicationMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawApplication>>, TError,WithdrawApplicationMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawApplication>>, TError,WithdrawApplicationMutationVariables, TContext> => {
+
+const mutationKey = getWithdrawApplicationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawApplication>>, WithdrawApplicationMutationVariables> = (props) => {
+          const {applicationId} = props ?? {};
+
+          return  withdrawApplication(applicationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawApplication>>>
+
+    export type WithdrawApplicationMutationError = unknown
+    export type WithdrawApplicationMutationVariables = {applicationId: string}
+
+    export const useWithdrawApplication = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawApplication>>, TError,WithdrawApplicationMutationVariables, TContext>, request?: SecondParameter<typeof httpClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawApplication>>,
+        TError,
+        WithdrawApplicationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWithdrawApplicationMutationOptions(options), queryClient);
+    }
 
 export const getListBikesUrl = () => {
 
@@ -784,17 +784,17 @@ export function useListBikes<TData = Awaited<ReturnType<typeof listBikes>>, TErr
 
 
 
-export const getGetLeasingApplicationUrl = (applicationId: string,) => {
+export const getListPendingClarificationsUrl = () => {
 
 
 
 
-  return `/api/bike-leasing/${applicationId}`
+  return `/api/tasks/clarify-alternative`
 }
 
-export const getLeasingApplication = async (applicationId: string, options?: Parameters<typeof httpClient>[1]): Promise<LeasingApplicationDto> => {
+export const listPendingClarifications = async ( options?: Parameters<typeof httpClient>[1]): Promise<PendingClarificationDto[]> => {
 
-  return httpClient<LeasingApplicationDto>(getGetLeasingApplicationUrl(applicationId),
+  return httpClient<PendingClarificationDto[]>(getListPendingClarificationsUrl(),
   {
     ...options,
     method: 'GET'
@@ -807,66 +807,66 @@ export const getLeasingApplication = async (applicationId: string, options?: Par
 
 
 
-export const getGetLeasingApplicationQueryKey = (applicationId: string,) => {
+export const getListPendingClarificationsQueryKey = () => {
     return [
-    `/api/bike-leasing/${applicationId}`
+    `/api/tasks/clarify-alternative`
     ] as const;
     }
 
 
-export const getGetLeasingApplicationQueryOptions = <TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+export const getListPendingClarificationsQueryOptions = <TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetLeasingApplicationQueryKey(applicationId);
+  const queryKey =  queryOptions?.queryKey ?? getListPendingClarificationsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLeasingApplication>>> = ({ signal }) => getLeasingApplication(applicationId, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPendingClarifications>>> = ({ signal }) => listPendingClarifications({ signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: applicationId !== null && applicationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetLeasingApplicationQueryResult = NonNullable<Awaited<ReturnType<typeof getLeasingApplication>>>
-export type GetLeasingApplicationQueryError = unknown
+export type ListPendingClarificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listPendingClarifications>>>
+export type ListPendingClarificationsQueryError = unknown
 
 
-export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
- applicationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>> & Pick<
+export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getLeasingApplication>>,
+          Awaited<ReturnType<typeof listPendingClarifications>>,
           TError,
-          Awaited<ReturnType<typeof getLeasingApplication>>
+          Awaited<ReturnType<typeof listPendingClarifications>>
         > , 'initialData'
       >, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
- applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>> & Pick<
+export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getLeasingApplication>>,
+          Awaited<ReturnType<typeof listPendingClarifications>>,
           TError,
-          Awaited<ReturnType<typeof getLeasingApplication>>
+          Awaited<ReturnType<typeof listPendingClarifications>>
         > , 'initialData'
       >, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
- applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
- applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
+export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetLeasingApplicationQueryOptions(applicationId,options)
+  const queryOptions = getListPendingClarificationsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

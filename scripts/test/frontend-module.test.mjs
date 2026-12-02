@@ -28,6 +28,12 @@ test('a change in the backend a frontend module tests against selects the module
   assert.deepEqual(selectChanges([backend, tested], ['examples/zeebe-native/README.md']).examples, ['zeebe-native', 'frontend-react']);
 });
 
+test('a change in a frontend module selects the backend it is built into starters of', () => {
+  const tested = { ...frontend, testsAgainst: 'zeebe-native' };
+
+  assert.deepEqual(selectChanges([backend, tested], ['examples/frontend-react/src/app/main.tsx']), { examples: ['frontend-react', 'zeebe-native'], variants: [] });
+});
+
 test('the repository has a frontend module that CI runs without starter build', () => {
   const jobs = ciWorkflow(loadExamples()).jobs;
 
@@ -43,4 +49,14 @@ test('paths of the module workflow are relocated into the monorepo, dotfiles and
 
   assert.ok(generated.includes('node-version-file: examples/frontend-react/.nvmrc'));
   assert.ok(generated.includes('working-directory: examples/cibseven-embedded/kotlin-gradle'));
+});
+
+test('the catalog tells what the frontend of an example needs', () => {
+  const zeebe = { ...backend, appPort: 8081, engineApi: 'http://localhost:8080/v2', engineUis: [{ label: 'operate', url: 'http://localhost:8080/operate' }] };
+  const temporal = { ...backend, name: 'temporal-native', engine: 'temporal', appPort: 8081, engineUis: [] };
+  const [zeebeEntry, temporalEntry, withoutFrontend] = starterCatalog([zeebe, temporal, { ...backend, name: 'old' }]).examples;
+
+  assert.deepEqual(zeebeEntry.frontend, { appPort: 8081, engineFamily: 'zeebe', engineApi: 'http://localhost:8080/v2', engineUis: zeebe.engineUis });
+  assert.equal(temporalEntry.frontend.engineFamily, null);
+  assert.equal(withoutFrontend.frontend, undefined);
 });

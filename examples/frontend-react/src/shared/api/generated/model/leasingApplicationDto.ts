@@ -7,18 +7,18 @@
  */
 
 export interface LeasingApplicationDto {
-  applicationId: string;
-  customerName: string;
-  email: string;
   age: number;
-  monthlyNetIncome: number;
+  applicationId: string;
   bikeId: string;
   /** @nullable */
   bikeModel?: string | null;
-  status: string;
-  /** @nullable */
-  orderId?: string | null;
   /** @nullable */
   contractId?: string | null;
   createdAt: string;
+  customerName: string;
+  email: string;
+  monthlyNetIncome: number;
+  /** @nullable */
+  orderId?: string | null;
+  status: string;
 }

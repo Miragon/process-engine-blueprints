@@ -4,6 +4,13 @@ integration: process-engine-api
 topology: remote
 summary: Camunda 8 / Zeebe broker, wired through the bpm-crafters process-engine-api.
 stack: Postgres plus a Camunda 8 cluster (Zeebe, Operate, Tasklist, Elasticsearch)
+appPort: 8081
+engineApi: http://localhost:8080/v2
+engineUis:
+  - label: operate
+    url: http://localhost:8080/operate
+  - label: tasklist
+    url: http://localhost:8080/tasklist
 variants:
   kotlin-gradle:
     path: kotlin-gradle

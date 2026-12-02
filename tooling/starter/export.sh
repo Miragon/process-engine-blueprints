@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Exports one example in one variant as a flat, self-contained project with a fresh git history.
 #
-#   tooling/starter/export.sh <example> <kotlin-gradle|java-maven> <target-dir>
+#   tooling/starter/export.sh <example> <kotlin-gradle|java-maven> <target-dir> [--with-frontend]
 #
 # Examples that carry both variants are turned into a single-variant starter by their own
 # scripts/create-starter.sh --flat; single-variant examples are copied as they are.
+# --with-frontend adds the React frontend of examples/frontend-react in frontend/, configured for the example.
 set -euo pipefail
 
-usage() { echo "usage: $0 <example> <kotlin-gradle|java-maven> <target-dir>" >&2; exit 1; }
-[[ $# -eq 3 ]] || usage
+usage() { echo "usage: $0 <example> <kotlin-gradle|java-maven> <target-dir> [--with-frontend]" >&2; exit 1; }
+[[ $# -eq 3 || ( $# -eq 4 && $4 == --with-frontend ) ]] || usage
 
-example=$1 variant=$2 target=$3
+example=$1 variant=$2 target=$3 with_frontend=${4:-}
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 source_dir="$root/examples/$example"
 
@@ -37,6 +38,10 @@ commit_all "chore: export $example"
 
 if [[ -x "$target/scripts/create-starter.sh" ]]; then
   (cd "$target" && scripts/create-starter.sh "$variant" --flat > /dev/null)
+fi
+
+if [[ -n "$with_frontend" ]]; then
+  node "$root/tooling/starter/add-frontend.mjs" "$example" "$target"
 fi
 
 rm -rf "$target/.git"

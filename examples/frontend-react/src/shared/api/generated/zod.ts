@@ -20,43 +20,22 @@ export const ListLeasingApplicationsResponse = zod.unknown()
 
 
 export const SubmitLeasingRequestBody = zod.object({
+  "age": zod.int(),
+  "bikeId": zod.string(),
+  "bikeModel": zod.string(),
   "customerName": zod.string(),
   "email": zod.string(),
-  "age": zod.int(),
-  "monthlyNetIncome": zod.number(),
-  "bikeId": zod.string(),
-  "bikeModel": zod.string()
+  "monthlyNetIncome": zod.number()
 })
 
 export const SubmitLeasingRequestResponse = zod.unknown()
 
 
-export const WithdrawApplicationParams = zod.object({
+export const GetLeasingApplicationParams = zod.object({
   "applicationId": zod.string()
 })
 
-export const WithdrawApplicationResponse = zod.unknown()
-
-
-export const SignContractParams = zod.object({
-  "applicationId": zod.string()
-})
-
-export const SignContractResponse = zod.unknown()
-
-
-export const ReportHandoverParams = zod.object({
-  "applicationId": zod.string()
-})
-
-export const ReportHandoverResponse = zod.unknown()
-
-
-export const ClarifyReturnParams = zod.object({
-  "applicationId": zod.string()
-})
-
-export const ClarifyReturnResponse = zod.unknown()
+export const GetLeasingApplicationResponse = zod.unknown()
 
 
 export const SelectAlternativeParams = zod.object({
@@ -72,14 +51,35 @@ export const SelectAlternativeBody = zod.object({
 export const SelectAlternativeResponse = zod.unknown()
 
 
-export const ListPendingClarificationsResponse = zod.unknown()
+export const ClarifyReturnParams = zod.object({
+  "applicationId": zod.string()
+})
+
+export const ClarifyReturnResponse = zod.unknown()
+
+
+export const ReportHandoverParams = zod.object({
+  "applicationId": zod.string()
+})
+
+export const ReportHandoverResponse = zod.unknown()
+
+
+export const SignContractParams = zod.object({
+  "applicationId": zod.string()
+})
+
+export const SignContractResponse = zod.unknown()
+
+
+export const WithdrawApplicationParams = zod.object({
+  "applicationId": zod.string()
+})
+
+export const WithdrawApplicationResponse = zod.unknown()
 
 
 export const ListBikesResponse = zod.unknown()
 
 
-export const GetLeasingApplicationParams = zod.object({
-  "applicationId": zod.string()
-})
-
-export const GetLeasingApplicationResponse = zod.unknown()
+export const ListPendingClarificationsResponse = zod.unknown()

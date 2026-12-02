@@ -5,6 +5,8 @@
 
 > **Note (2026-11-04):** We no longer use Conductor and have switched to Orca. The `.conductor/settings.toml` mentioned below has been removed; the fixed ports still apply.
 
+> **Note (2026-12-02):** Since then each example has its own port range (app `8100 + n`, engine `8200 + n`, Postgres `5440 + n`, see `docs/maintaining.md` in the repository root), so any two examples run side by side. The ports below are the ones of this example; `npm run drift` fails when two examples bind the same host port.
+
 ## Context
 
 This repo is developed with [Conductor](https://conductor.build), which runs each task in its own git

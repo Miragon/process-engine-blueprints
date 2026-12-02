@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const composeHostPort = /^\s*-\s*["']?(\d+):\d+(?:\/\w+)?["']?\s*(?:#.*)?$/;
+const composeHostPort = /^\s*-\s*["']?(?:[\d.]+:)?(?:\$\{\w+:-(\d+)\}|(\d+)):\d+(?:\/\w+)?["']?\s*(?:#.*)?$/;
 const serverPort = /^server:\s*\n\s+port:\s*(\d+)/m;
 const skippedDirectories = new Set(['node_modules', 'build', 'target', '.gradle', '.git']);
 
 export function composeHostPorts(composeText) {
   return composeText.split('\n').flatMap((line) => {
     const match = line.match(composeHostPort);
-    return match ? [Number(match[1])] : [];
+    return match ? [Number(match[1] ?? match[2])] : [];
   });
 }
 

@@ -24,7 +24,6 @@ services:
 
   enterpriseglue-db:
     image: postgres:18-alpine
-    container_name: enterpriseglue-db
     restart: always
     # No host port published: the Bridge's own database stays internal (no clash with 5432).
     environment:
@@ -43,7 +42,6 @@ services:
 
   enterpriseglue-backend:
     image: ghcr.io/enterpriseglue/enterpriseglue-the-bridge-oss-backend:v0.35.4
-    container_name: enterpriseglue-backend
     restart: always
     init: true
     # Lets the backend reach the Operaton engine running on the host (Linux + Docker Desktop).
@@ -104,7 +102,6 @@ services:
 
   enterpriseglue-frontend:
     image: ghcr.io/enterpriseglue/enterpriseglue-the-bridge-oss-frontend:v0.35.4
-    container_name: enterpriseglue-frontend
     restart: always
     depends_on:
       enterpriseglue-backend:

@@ -58,7 +58,7 @@ jobs:
       - name: Wait for Zeebe to be ready
         run: |
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:9600/actuator/health > /dev/null; then
+            if curl -sf http://localhost:9611/actuator/health > /dev/null; then
               echo "Zeebe is up"; exit 0
             fi
             sleep 5
@@ -72,7 +72,7 @@ jobs:
       - name: Wait for the application to be ready
         run: |
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:8081/actuator/health/readiness > /dev/null; then
+            if curl -sf http://localhost:8111/actuator/health/readiness > /dev/null; then
               echo "Application is up"; exit 0
             fi
             sleep 3

@@ -19,18 +19,18 @@ Run the app locally:
 ```bash
 docker compose -f stack/docker-compose.yml up -d   # Postgres
 ./mvnw -DskipTests install                         # once on a fresh clone — installs the arch-tests jar into the local repo
-./mvnw -pl service/app spring-boot:run             # backend + embedded engine on :8080
+./mvnw -pl service/app spring-boot:run             # backend + embedded engine on :8106
 ```
 
 ### Ports
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + `/engine-rest`) | 8080 |
-| Operaton Cockpit / webapps | 8080/operaton (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8080/actuator |
+| Postgres | 5446 |
+| Backend (REST + `/engine-rest`) | 8106 |
+| Operaton Cockpit / webapps | 8106/operaton (admin/admin) |
+| OpenAPI spec · Swagger UI | 8106/v3/api-docs · 8106/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8106/actuator |
 
 The ports are fixed (see
 [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -60,8 +60,8 @@ waiting in the inbox, withdrawn with the return clarification open). The run abo
 cd bruno && npx --yes @usebruno/cli@4.0.0 run 00-demo-data --env local -r
 ```
 
-Confirm <http://localhost:8080/operaton> (admin/admin), <http://localhost:8080/swagger-ui.html> and
-<http://localhost:8080/actuator/health> (status `UP`) all load.
+Confirm <http://localhost:8106/operaton> (admin/admin), <http://localhost:8106/swagger-ui.html> and
+<http://localhost:8106/actuator/health> (status `UP`) all load.
 
 ## Run it in containers
 
@@ -90,7 +90,7 @@ environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://postgres:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5446/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** The image carries the example admin/admin credentials

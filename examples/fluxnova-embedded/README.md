@@ -40,19 +40,19 @@ withdrawal message event sub-process and a terminate end event.
 Requires JDK 21 and Docker (or Podman).
 
 ```bash
-docker compose -f stack/docker-compose.yml up -d   # Postgres on :5432
+docker compose -f stack/docker-compose.yml up -d   # Postgres on :5444
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8080
+cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8104
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service + embedded engine on :8080
+cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service + embedded engine on :8104
 # /variant:java-maven
 ```
 
 | What | URL | Login |
 |---|---|---|
-| Fluxnova Monitoring / Tasklist / Admin webapps | <http://localhost:8080/fluxnova> | admin / admin |
-| Swagger UI | <http://localhost:8080/swagger-ui.html> | |
+| Fluxnova Monitoring / Tasklist / Admin webapps | <http://localhost:8104/fluxnova> | admin / admin |
+| Swagger UI | <http://localhost:8104/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md); the known limitations (Spring Boot line,

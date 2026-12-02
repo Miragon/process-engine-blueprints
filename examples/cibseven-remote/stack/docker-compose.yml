@@ -4,12 +4,13 @@
 #   - `bikeleasing_engine` — the CIB seven engine host (engine-service, port 8081)
 #   - `bikeleasing_app`    — the worker's domain store (example-service, port 8082)
 # Both are created on first start by the init script below.
+name: cibseven-remote
+
 services:
   postgres:
     image: postgres:19.0
-    container_name: bikeleasing-postgres
     ports:
-      - "5432:5432"
+      - "5443:5432"
     restart: always
     environment:
       POSTGRES_DB: bikeleasing_engine

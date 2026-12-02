@@ -31,7 +31,7 @@ implement, on Camunda 8 / Zeebe, with an enforced hexagonal architecture and a R
 ## Development Setup
 
 Two commands to a running stack — Camunda 8 (Zeebe + Operate/Tasklist) with Postgres, then the backend
-on :8081, which connects to Zeebe on :26500:
+on :8111, which connects to Zeebe on :26511:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -52,12 +52,12 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 | What | Port |
 |---|---|
-| Postgres (app read-model DB) | 5432 |
-| Backend REST | 8081 |
-| Zeebe gRPC · REST | 26500 · 8080/v2 |
-| Camunda 8 web apps (Operate / Tasklist) | 8080 |
-| OpenAPI spec · Swagger UI | 8081/v3/api-docs · 8081/swagger-ui.html |
-| Actuator (health/liveness/readiness · prometheus) | 8081/actuator |
+| Postgres (app read-model DB) | 5451 |
+| Backend REST | 8111 |
+| Zeebe gRPC · REST | 26511 · 8211/v2 |
+| Camunda 8 web apps (Operate / Tasklist) | 8211 |
+| OpenAPI spec · Swagger UI | 8111/v3/api-docs · 8111/swagger-ui.html |
+| Actuator (health/liveness/readiness · prometheus) | 8111/actuator |
 
 ## Build Commands
 
@@ -199,8 +199,8 @@ repo uses:
   check a model after an edit: `verify-model-visually` (bpmnlint plus a look at the rendered image),
   `fix-model-layout`, and the style-guide skills.
 
-No engine CLI comes with the repo. Diagnose a running case in Operate (<http://localhost:8080>) or over
-the Zeebe REST API on `:8080/v2` (process-instance and incident search, as in `bruno/06-incident-demo`).
+No engine CLI comes with the repo. Diagnose a running case in Operate (<http://localhost:8211>) or over
+the Zeebe REST API on `:8211/v2` (process-instance and incident search, as in `bruno/06-incident-demo`).
 Moving a case on (correlating a message, completing a user task) is a business action, taken by a
 client of the app's API, not by an agent.
 

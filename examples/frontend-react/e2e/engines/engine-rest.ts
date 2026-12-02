@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext } from "@playwright/test";
 import type { Engine } from "./engine";
 
-const ENGINE_REST = process.env.ENGINE_URL ?? "http://localhost:8081/engine-rest";
+const ENGINE_REST = process.env.ENGINE_URL ?? "http://localhost:8101/engine-rest";
 
 async function processInstanceId(
   request: APIRequestContext,

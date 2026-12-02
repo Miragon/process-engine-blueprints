@@ -67,7 +67,7 @@ stack/                         Postgres + EnterpriseGlue The Bridge dev stack (d
 .github/                       pre-merge + nightly pipelines + Dependabot
 .githooks/                     pre-commit hook (bpmnlint on staged .bpmn)
 .claude/                       Claude Code skills, review agent, guards on generated files, hook, plugins
-.pulse-cli.json                pulse-cli's engine profile: the local engine on :8080
+.pulse-cli.json                pulse-cli's engine profile: the local engine on :8105
 scripts/create-starter.sh      strips the repo down to one variant (docs/starter.md)
 package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli + git-hook installer
 ```
@@ -75,7 +75,7 @@ package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli +
 ## Development Setup
 
 Two commands to a running stack — Postgres + EnterpriseGlue The Bridge, then the backend + engine on
-:8080:
+:8105:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -92,20 +92,20 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 ```
 <!-- /variant:java-maven -->
 
-The stack also starts **EnterpriseGlue The Bridge** (an additional Operaton UI on `:8081`); register
+The stack also starts **EnterpriseGlue The Bridge** (an additional Operaton UI on `:8305`); register
 the engine in it under Platform Settings → Engines with base URL
-`http://host.docker.internal:8080/engine-rest`.
+`http://host.docker.internal:8105/engine-rest`.
 
 ### Ports (one source of truth — keep README and this file in sync)
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + engine-rest) | 8080 |
-| Operaton Cockpit / webapps | 8080/operaton (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health/liveness/readiness · prometheus) | 8080/actuator |
-| EnterpriseGlue The Bridge (additional UI) | 8081 (admin@enterpriseglue.com/adminadmin) |
+| Postgres | 5445 |
+| Backend (REST + engine-rest) | 8105 |
+| Operaton Cockpit / webapps | 8105/operaton (admin/admin) |
+| OpenAPI spec · Swagger UI | 8105/v3/api-docs · 8105/swagger-ui.html |
+| Actuator (health/liveness/readiness · prometheus) | 8105/actuator |
+| EnterpriseGlue The Bridge (additional UI) | 8305 (admin@enterpriseglue.com/adminadmin) |
 
 ## Build Commands
 

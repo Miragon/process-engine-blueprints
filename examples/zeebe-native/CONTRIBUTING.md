@@ -20,7 +20,7 @@ and [`java-maven/`](java-maven/README.md). Run either one.
 <!-- /variant:blueprint -->
 
 The build wrapper is included, so nothing else needs installing. Start Camunda 8 (Zeebe +
-Operate/Tasklist) and Postgres, then the backend on :8081, which connects to Zeebe on :26500:
+Operate/Tasklist) and Postgres, then the backend on :8109, which connects to Zeebe on :26509:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -41,12 +41,12 @@ cd java-maven && ./mvnw -pl service/app -am spring-boot:run
 
 | What | Port |
 |---|---|
-| Postgres (app read-model DB) | 5432 |
-| Backend REST | 8081 |
-| Zeebe gRPC · REST | 26500 · 8080/v2 |
-| Camunda 8 web apps (Operate / Tasklist) | 8080 |
-| OpenAPI spec · Swagger UI | 8081/v3/api-docs · 8081/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8081/actuator |
+| Postgres (app read-model DB) | 5449 |
+| Backend REST | 8109 |
+| Zeebe gRPC · REST | 26509 · 8209/v2 |
+| Camunda 8 web apps (Operate / Tasklist) | 8209 |
+| OpenAPI spec · Swagger UI | 8109/v3/api-docs · 8109/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8109/actuator |
 
 The backend serves its `/api` surface on a single origin, so no CORS code runs on the production path
 (a dev-only escape hatch exists under the `dev` profile). The ports are fixed (see [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -59,8 +59,8 @@ With the stack and backend running, drive the API scenarios and confirm the oper
 cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data   # the end-to-end API scenarios
 ```
 
-Confirm <http://localhost:8081/swagger-ui.html>, <http://localhost:8081/actuator/health> (status
-`UP`) and the Camunda 8 Operate app at <http://localhost:8080> all load. The 14-day withdrawal-period
+Confirm <http://localhost:8109/swagger-ui.html>, <http://localhost:8109/actuator/health> (status
+`UP`) and the Camunda 8 Operate app at <http://localhost:8209> all load. The 14-day withdrawal-period
 timer (ORDERED/HANDED_OVER → ACTIVE) cannot be fast-forwarded over REST on a running broker, so that
 final transition is covered by the in-container process test (`increaseTime`) rather than by Bruno.
 
@@ -88,7 +88,7 @@ Then run it against the local Camunda 8 + Postgres stack:
 ```bash
 docker compose -f stack/docker-compose.yml up -d
 docker run --rm --network host \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/bikeleasing \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5449/bikeleasing \
   -e SPRING_DATASOURCE_USERNAME=admin -e SPRING_DATASOURCE_PASSWORD=admin \
   miravelo/zeebe-example:1.0-SNAPSHOT
 ```
@@ -105,7 +105,7 @@ environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5449/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** Override the DB credentials (and point the Camunda client at your own

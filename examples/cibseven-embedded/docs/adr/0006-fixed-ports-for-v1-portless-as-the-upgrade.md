@@ -23,16 +23,16 @@ ports never clash. The port set (also published in `AGENTS.md` — see
 
 | Component                              | Port         |
 | -------------------------------------- | ------------ |
-| Spring Boot app (REST, webapps, `/engine-rest`) | 8081         |
-| Postgres (app tables + engine schema)  | 5432         |
+| Spring Boot app (REST, webapps, `/engine-rest`) | 8101         |
+| Postgres (app tables + engine schema)  | 5441         |
 
 **Portless is deferred, deliberately.** Portless only slugs a JS dev server, and this stack has none —
 so it wraps **none** of the collision sources:
 
 | Collision source                        | Port         | Wrapped by portless? |
 | --------------------------------------- | ------------ | -------------------- |
-| Spring Boot app                         | 8081         | ❌ no |
-| Postgres                                | 5432         | ❌ no |
+| Spring Boot app                         | 8101         | ❌ no |
+| Postgres                                | 5441         | ❌ no |
 | Engine schema                           | (shared DB)  | ❌ no |
 
 Every collision here is a backend process or a container in `stack/docker-compose.yml`, **outside what

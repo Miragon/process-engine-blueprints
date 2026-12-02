@@ -23,18 +23,18 @@ ports never clash. The port set (also published in `AGENTS.md` — see
 
 | Component                              | Port         |
 | -------------------------------------- | ------------ |
-| Spring Boot app (REST, webapps, `/engine-rest`) | 8080         |
-| EnterpriseGlue The Bridge (additional UI) | 8081         |
-| Postgres (app tables + engine schema)  | 5432         |
+| Spring Boot app (REST, webapps, `/engine-rest`) | 8105         |
+| EnterpriseGlue The Bridge (additional UI) | 8305         |
+| Postgres (app tables + engine schema)  | 5445         |
 
 **Portless is deferred, deliberately.** Portless only slugs a JS dev server, and this stack has none —
 so it wraps **none** of the collision sources:
 
 | Collision source                        | Port         | Wrapped by portless? |
 | --------------------------------------- | ------------ | -------------------- |
-| Spring Boot app                         | 8080         | ❌ no |
-| EnterpriseGlue The Bridge               | 8081         | ❌ no |
-| Postgres                                | 5432         | ❌ no |
+| Spring Boot app                         | 8105         | ❌ no |
+| EnterpriseGlue The Bridge               | 8305         | ❌ no |
+| Postgres                                | 5445         | ❌ no |
 | Engine schema                           | (shared DB)  | ❌ no |
 
 Every collision here is a backend process or a container in `stack/docker-compose.yml`, **outside what

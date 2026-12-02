@@ -23,18 +23,18 @@ ports never clash. The port set (also published in `AGENTS.md` — see
 
 | Component                              | Port         |
 | -------------------------------------- | ------------ |
-| engine-service (engine host)           | 8081         |
-| example-service (worker)               | 8082         |
-| Postgres (engine DB + app DB)          | 5432         |
+| engine-service (engine host)           | 8203         |
+| example-service (worker)               | 8103         |
+| Postgres (engine DB + app DB)          | 5443         |
 
 **Portless is deferred, deliberately.** Portless only slugs a JS dev server, and this stack has none —
 so it wraps **none** of the collision sources:
 
 | Collision source                        | Port         | Wrapped by portless? |
 | --------------------------------------- | ------------ | -------------------- |
-| engine-service                          | 8081         | ❌ no |
-| example-service                         | 8082         | ❌ no |
-| Postgres                                | 5432         | ❌ no |
+| engine-service                          | 8203         | ❌ no |
+| example-service                         | 8103         | ❌ no |
+| Postgres                                | 5443         | ❌ no |
 | Engine schema                           | (shared DB)  | ❌ no |
 
 Every collision here is a backend process or a container in `stack/docker-compose.yml`, **outside what

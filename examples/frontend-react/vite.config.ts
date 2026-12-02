@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
-  const backendUrl = loadEnv(mode, process.cwd(), "").BACKEND_URL ?? "http://localhost:8081";
+  const backendUrl = loadEnv(mode, process.cwd(), "").BACKEND_URL ?? "http://localhost:8101";
   return {
     plugins: [
       tanstackRouter({

@@ -11,9 +11,9 @@ enforced hexagonal architecture in the worker. There is **no frontend** — this
 remote/external-task blueprint.
 
 - **Engine host** (`service/engine-service`) — a generic, model-agnostic CIB seven 2.2.0 engine host
-  on **:8081** (`/engine-rest` + Cockpit/Tasklist). It deploys no model; it only hosts the in-engine
+  on **:8203** (`/engine-rest` + Cockpit/Tasklist). It deploys no model; it only hosts the in-engine
   execution/task listener beans. Package root `io.miragon.blueprint`.
-- **Worker** (`service/example-service`) — Spring Boot 4, hexagonal, on **:8082**. It owns
+- **Worker** (`service/example-service`) — Spring Boot 4, hexagonal, on **:8103**. It owns
   the domain, use cases and adapters, **owns and deploys** the BPMN/DMN models, and drives the
   remote engine through the generated REST client. Service tasks are `camunda:type="external"`; the
   worker subscribes to their topics (`bikeLeasing.<task>`) via external-task workers under
@@ -55,8 +55,8 @@ The modules:
 service/
   common-architecture-tests/   reusable architecture rule suite
   common-cibseven-client/      generated CIB seven /engine-rest client
-  engine-service/              the engine host (:8081), hosts the in-engine listeners
-  example-service/             the worker (:8082), hexagonal
+  engine-service/              the engine host (:8203), hosts the in-engine listeners
+  example-service/             the worker (:8103), hexagonal
     adapter/inbound/rest        domain REST controllers + OpenAPI / problem-details config
     adapter/inbound/cibseven    external-task workers, one per BPMN topic
     adapter/outbound/engine     deploys the model + drives the remote engine via the generated client
@@ -79,7 +79,7 @@ stack/                         Postgres dev stack (docker compose)
 .github/                       pre-merge + nightly pipelines + Dependabot
 .githooks/                     pre-commit hook (bpmnlint on staged .bpmn)
 .claude/                       Claude Code skills, review agents, guards on generated files, hook, plugins
-.pulse-cli.json                pulse-cli's engine profile: the local engine host on :8081
+.pulse-cli.json                pulse-cli's engine profile: the local engine host on :8203
 package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli + git-hook installer
 ```
 
@@ -94,14 +94,14 @@ docker compose -f stack/docker-compose.yml up -d   # Postgres (creates bikeleasi
 
 <!-- variant:kotlin-gradle -->
 ```bash
-cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host + Cockpit on :8081
-cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker (REST + external-task workers) on :8082
+cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host + Cockpit on :8203
+cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker (REST + external-task workers) on :8103
 ```
 <!-- /variant:kotlin-gradle -->
 <!-- variant:java-maven -->
 ```bash
-cd java-maven && ./mvnw -pl service/engine-service spring-boot:run        # engine host + Cockpit on :8081
-cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # worker (REST + external-task workers) on :8082
+cd java-maven && ./mvnw -pl service/engine-service spring-boot:run        # engine host + Cockpit on :8203
+cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # worker (REST + external-task workers) on :8103
 ```
 <!-- /variant:java-maven -->
 
@@ -109,12 +109,12 @@ cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # work
 
 | What | Port |
 |---|---|
-| Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5432 |
-| Engine host (`/engine-rest`) | 8081 |
-| CIB seven webclient (new UI, entry point) | 8081/webapp (admin/admin) |
-| CIB seven Cockpit / Tasklist (classic) | 8081/camunda (admin/admin) |
-| Worker REST · OpenAPI spec · Swagger UI | 8082/api · 8082/v3/api-docs · 8082/swagger-ui.html |
-| Worker actuator (health/liveness/readiness · prometheus) | 8082/actuator |
+| Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5443 |
+| Engine host (`/engine-rest`) | 8203 |
+| CIB seven webclient (new UI, entry point) | 8203/webapp (admin/admin) |
+| CIB seven Cockpit / Tasklist (classic) | 8203/camunda (admin/admin) |
+| Worker REST · OpenAPI spec · Swagger UI | 8103/api · 8103/v3/api-docs · 8103/swagger-ui.html |
+| Worker actuator (health/liveness/readiness · prometheus) | 8103/actuator |
 
 ## Build Commands
 
@@ -247,7 +247,7 @@ root `package.json`:
   Edit one variant's model, then copy the file to the other variant.
   <!-- /variant:blueprint -->
 - **pulse-cli** (`npx pulse-cli`, skill `pulse-cli:pulse-cli`, `/pulse-cli:status`) for the engine host
-  on :8081, via `.pulse-cli.json`. Run `npx pulse-cli guide` before using it. It reads and repairs
+  on :8203, via `.pulse-cli.json`. Run `npx pulse-cli guide` before using it. It reads and repairs
   (`inspect --business-key <applicationId>`, `status`, `incident`, history, `retry`). It never
   deploys: the worker deploys the models from its classpath at start-up, and a hand deploy is a
   version the generated process API does not know. It never moves a case either (correlating a

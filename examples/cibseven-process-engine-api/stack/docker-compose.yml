@@ -1,10 +1,11 @@
 # Local development stack. Not intended for production use.
+name: cibseven-process-engine-api
+
 services:
   postgres:
     image: postgres:19.0
-    container_name: bikeleasing-postgres
     ports:
-      - "5432:5432"
+      - "5442:5432"
     restart: always
     environment:
       POSTGRES_DB: bikeleasing

@@ -64,7 +64,7 @@ in `AGENTS.md`. When the plan turns out wrong, stop and say what changed instead
 Run the checks of "Before opening a PR" in `CONTRIBUTING.md` for every variant you touched, plus
 `npm run lint:bpmn` if a model changed. A targeted run proves nothing about tests you did not touch.
 If the stack runs, drive the new path with Bruno and diagnose a stuck case in Operate
-(<http://localhost:8080>) or over the Zeebe REST API on `:8080/v2`: `POST /process-instances/search`
+(<http://localhost:8209>) or over the Zeebe REST API on `:8209/v2`: `POST /process-instances/search`
 filtered on the `applicationId` variable, then `POST /incidents/search` for its `processInstanceKey`
 (the requests in `bruno/06-incident-demo` show both). Then let the agent `review-vertical-slice` walk
 the feature and run skill `review-change` on the working tree (it covers staged and new files); fix

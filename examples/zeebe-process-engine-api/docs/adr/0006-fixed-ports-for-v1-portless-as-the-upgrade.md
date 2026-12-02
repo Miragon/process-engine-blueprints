@@ -23,21 +23,21 @@ ports never clash. The port set (also published in `AGENTS.md` — see
 
 | Component                              | Port         |
 | -------------------------------------- | ------------ |
-| Spring Boot app                        | 8081         |
-| Zeebe (gRPC / REST)                    | 26500 / 8080 |
-| Operate / Tasklist (Camunda 8 web apps)| 8080         |
-| Postgres (app read-model)              | 5432         |
+| Spring Boot app                        | 8110         |
+| Zeebe (gRPC / REST)                    | 26510 / 8210 |
+| Operate / Tasklist (Camunda 8 web apps)| 8210         |
+| Postgres (app read-model)              | 5450         |
 
-The app runs on **8081** because the Camunda 8 web apps hold **8080**.
+The app runs on **8110** because the Camunda 8 web apps hold **8210**.
 
 **Portless is deferred, deliberately.** Portless only slugs a JS dev server, and this stack has none —
 so it wraps **none** of the collision sources:
 
 | Collision source                        | Port         | Wrapped by portless? |
 | --------------------------------------- | ------------ | -------------------- |
-| Spring Boot app                         | 8081         | ❌ no |
-| Camunda 8 dev stack (Zeebe/Operate/Tasklist/Elasticsearch) | 26500 / 8080 | ❌ no |
-| Postgres                                | 5432         | ❌ no |
+| Spring Boot app                         | 8110         | ❌ no |
+| Camunda 8 dev stack (Zeebe/Operate/Tasklist/Elasticsearch) | 26510 / 8210 | ❌ no |
+| Postgres                                | 5450         | ❌ no |
 
 Every collision here is a backend process or a container in `stack/docker-compose.yml`, **outside what
 portless wraps.** Adopting it now would buy nothing and still force `nonconcurrent`, so it is added

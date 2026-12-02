@@ -44,7 +44,7 @@ test('adds the frontend, configured for the example, next to the backend', async
   await main([target, '--example', 'zeebe-native', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']);
 
   const env = readFileSync(join(target, 'frontend/.env'), 'utf8');
-  assert.match(env, /^BACKEND_URL=http:\/\/localhost:8081$/m);
+  assert.match(env, /^BACKEND_URL=http:\/\/localhost:8109$/m);
   assert.match(env, /^ENGINE_FAMILY=zeebe$/m);
   assert.match(env, /"label":"operate"/);
   assert.match(readFileSync(join(target, 'frontend/orval.config.ts'), 'utf8'), /target: "\.\.\/openapi\/openapi\.json"/);
@@ -54,7 +54,7 @@ test('adds the frontend, configured for the example, next to the backend', async
   const compose = readFileSync(join(target, 'stack/docker-compose.full.yml'), 'utf8');
   assert.match(compose, /image: miravelo\/leasing-service:1\.0-SNAPSHOT/);
   assert.match(readFileSync(join(target, 'service/app/build.gradle.kts'), "utf8"), /miravelo\/leasing-service:/);
-  assert.match(compose, /BACKEND_URL: http:\/\/host\.docker\.internal:8081/);
+  assert.match(compose, /BACKEND_URL: http:\/\/host\.docker\.internal:8109/);
   assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /gradlew :service:app:bootBuildImage/);
   assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /## Frontend/);
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: target, encoding: 'utf8' }).trim(), '');
@@ -81,5 +81,5 @@ test('writes engine links with a hash in their URL so a dotenv parser reads them
   await main([target, '--example', 'cibseven-embedded', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']);
 
   const links = JSON.parse(parseEnv(readFileSync(join(target, 'frontend/.env'), 'utf8')).VITE_ENGINE_LINKS);
-  assert.equal(links[0].href, 'http://localhost:8081/webapp/#/seven/auth/start');
+  assert.equal(links[0].href, 'http://localhost:8101/webapp/#/seven/auth/start');
 });

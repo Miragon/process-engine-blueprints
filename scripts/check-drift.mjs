@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { backendsOf, loadExamples, repoRoot } from './lib/examples.mjs';
+import { appPortMismatch, hostPortsOf, portClashes } from './lib/ports.mjs';
 import { DriftContext } from './drift/drift-context.mjs';
 import { DriftSnapshot } from './drift/drift-snapshot.mjs';
 import { DriftValidator } from './drift/drift-validator.mjs';
@@ -60,7 +61,12 @@ function run() {
       manifest,
     ))
     .filter(Boolean);
-  const found = new DriftValidator().validate(new DriftContext({ ...input, lock, variantPairs }));
+  const hostPorts = Object.fromEntries(examples.map((example) => [example.name, hostPortsOf(example)]));
+  const found = [
+    ...new DriftValidator().validate(new DriftContext({ ...input, lock, variantPairs })),
+    ...portClashes(hostPorts),
+    ...examples.map((example) => appPortMismatch(example, hostPorts[example.name])).filter(Boolean),
+  ];
   if (found.length > 0) {
     console.error(`The examples drifted apart (${found.length}):\n  ${found.join('\n  ')}`);
     console.error('Bring the copies back in step, or record why they differ in drift.yml; then npm run drift:update.');

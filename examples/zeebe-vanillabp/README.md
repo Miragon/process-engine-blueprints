@@ -41,17 +41,17 @@ Requires JDK 21 and Docker or Podman.
 ```bash
 docker compose -f stack/docker-compose.yml up -d   # Zeebe, Operate, Tasklist, Elasticsearch, Postgres
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:app:bootRun   # service on :8081
+cd kotlin-gradle && ./gradlew :service:app:bootRun   # service on :8111
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service on :8081
+cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service on :8111
 # /variant:java-maven
 ```
 
 | What | URL | Login |
 |---|---|---|
-| Operate / Tasklist | <http://localhost:8080> | demo / demo |
-| Swagger UI | <http://localhost:8081/swagger-ui.html> | |
+| Operate / Tasklist | <http://localhost:8211> | demo / demo |
+| Swagger UI | <http://localhost:8111/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md).

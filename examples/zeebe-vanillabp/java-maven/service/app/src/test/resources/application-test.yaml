@@ -20,16 +20,14 @@ spring:
 
 vanillabp:
   outbox:
-    # Flyway is off here, so VanillaBP creates its four tables itself (production applies its Flyway script instead, see
-    # VanillaBpSchemaConfiguration).
+    # No Flyway in tests: VanillaBP creates its four tables itself.
     create-schema: true
-    # A call to the engine which races a task that is still being created is tried again after this long (30 s by default),
-    # and no retry waits longer than the maximum, so a test does not sit through the production backoff.
+    # Short retries, so a test does not sit through the production backoff (30 s, up to five minutes).
     attempt-frequency: PT1S
     max-attempt-frequency: PT2S
 
 camunda:
   process-test:
     assertion:
-      # Every call to the engine leaves through the outbox, which adds a hop to each step an assertion waits for.
+      # Every call to the engine goes through the outbox, one more hop for each step an assertion waits for.
       timeout: PT30S

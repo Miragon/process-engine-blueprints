@@ -1,7 +1,7 @@
 # Kotlin + Gradle variant
 
 The bike-leasing service in **Kotlin 2.4**, built with **Gradle** and a `libs.versions.toml` version
-catalog, on Spring Boot 4 and an embedded CIB seven 2.2 engine driven through the process-engine-api.
+catalog, on Spring Boot 4 and an embedded CIB seven 3.0 engine driven through the process-engine-api.
 
 <!-- variant:blueprint -->
 > [!TIP]

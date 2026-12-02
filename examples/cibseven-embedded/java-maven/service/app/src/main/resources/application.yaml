@@ -54,9 +54,7 @@ camunda:
       - classpath*:**/*.bpmn
       - classpath*:**/*.dmn
     webapp:
-      # Pins the starter default for the new CIB seven webclient; Cockpit / Tasklist / Admin stay on
-      # /camunda. Never set /camunda here: the classic /camunda/assets/** handler would hide the new
-      # UI's bundles.
+      # Pins the starter default for the CIB seven webclient (Cockpit, Tasklist, Admin).
       application-path: /webapp
     database:
       type: postgres

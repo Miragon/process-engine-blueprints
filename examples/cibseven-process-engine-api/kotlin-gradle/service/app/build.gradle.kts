@@ -36,14 +36,6 @@ springBoot {
     buildInfo()
 }
 
-configurations.all {
-    // CIB seven 2.2.0 pulls in both the generic `cibseven-webclient-web` and the Spring-Boot-4
-    // variant `cibseven-webclient-web-spring-boot-4`. The generic one calls
-    // PathMatchConfigurer.setUseSuffixPatternMatch(...), which was removed in Spring 7 / Spring
-    // Boot 4, and crashes the app on start-up. Drop it so only the SB4 variant remains.
-    exclude(group = "org.cibseven.webapp", module = "cibseven-webclient-web")
-}
-
 dependencies {
     // The process-engine-adapter BOM aligns the process-engine-api / adapter / worker versions.
     implementation(platform(libs.process.engine.adapter.cib7.bom))
@@ -55,6 +47,9 @@ dependencies {
     // process-engine-api: the abstraction used to drive the engine (start/correlate/complete) and to
     // implement the BPMN service tasks as `@ProcessEngineWorker` beans consuming external tasks.
     implementation(libs.bundles.processEngineApi)
+    // process-engine-worker 0.8 converts variables with a Jackson 2 ObjectMapper bean. CIB seven 2.2 brought
+    // its auto-configuration along, 3.0 no longer does. Drop this with process-engine-worker 0.9 (Jackson 3).
+    implementation(libs.spring.jackson2)
     implementation(libs.springdoc)
     implementation(libs.bpmn.to.code.runtime)
     testImplementation(libs.bundles.test)

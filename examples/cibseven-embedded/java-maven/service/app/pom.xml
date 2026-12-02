@@ -59,17 +59,11 @@
         <!-- CIB seven (Camunda 7 fork) — embedded engine + webapps + REST -->
         <dependency>
             <groupId>org.cibseven.bpm.springboot</groupId>
-            <artifactId>cibseven-bpm-spring-boot-starter-webapp-4</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.cibseven.webapp</groupId>
-                    <artifactId>cibseven-webclient-web</artifactId>
-                </exclusion>
-            </exclusions>
+            <artifactId>cibseven-bpm-spring-boot-starter-webapp</artifactId>
         </dependency>
         <dependency>
             <groupId>org.cibseven.bpm.springboot</groupId>
-            <artifactId>cibseven-bpm-spring-boot-starter-rest-4</artifactId>
+            <artifactId>cibseven-bpm-spring-boot-starter-rest</artifactId>
         </dependency>
 
         <!-- OpenAPI contract (served at /v3/api-docs + Swagger UI) -->

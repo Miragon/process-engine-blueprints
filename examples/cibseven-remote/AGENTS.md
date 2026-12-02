@@ -10,8 +10,8 @@ process the sibling engine blueprints implement, split across two Spring Boot ap
 enforced hexagonal architecture in the worker. There is **no frontend** — this is a headless
 remote/external-task blueprint.
 
-- **Engine host** (`service/engine-service`) — a generic, model-agnostic CIB seven 2.2.0 engine host
-  on **:8203** (`/engine-rest` + Cockpit/Tasklist). It deploys no model; it only hosts the in-engine
+- **Engine host** (`service/engine-service`) — a generic, model-agnostic CIB seven 3.0.0 engine host
+  on **:8203** (`/engine-rest` + the CIB seven webclient). It deploys no model; it only hosts the in-engine
   execution/task listener beans. Package root `io.miragon.blueprint`.
 - **Worker** (`service/example-service`) — Spring Boot 4, hexagonal, on **:8103**. It owns
   the domain, use cases and adapters, **owns and deploys** the BPMN/DMN models, and drives the
@@ -111,8 +111,7 @@ cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # work
 |---|---|
 | Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5443 |
 | Engine host (`/engine-rest`) | 8203 |
-| CIB seven webclient (new UI, entry point) | 8203/webapp (admin/admin) |
-| CIB seven Cockpit / Tasklist (classic) | 8203/camunda (admin/admin) |
+| CIB seven webclient (Cockpit, Tasklist, Admin) | 8203/webapp (admin/admin) |
 | Worker REST · OpenAPI spec · Swagger UI | 8103/api · 8103/v3/api-docs · 8103/swagger-ui.html |
 | Worker actuator (health/liveness/readiness · prometheus) | 8103/actuator |
 

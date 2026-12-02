@@ -51,7 +51,7 @@ so they never need a running backend to build, and every API change is visible i
 
 - **Swagger UI vs. the CIB seven webclient.** The webapp registers its own resource handlers *and* its
   own `OpenAPI` bean. `OpenApiConfiguration`'s bean is marked `@Primary` so springdoc serves ours for
-  `/api/**` (the spec export checks this at build time). `/camunda`, `/webapp`, `/swagger-ui.html` and
+  `/api/**` (the spec export checks this at build time). `/webapp`, `/swagger-ui.html` and
   `/v3/api-docs` coexist on the running app; the test profile disables the webapps, so that part is
   checked by hand. If a future upgrade breaks it, swap to `springdoc-openapi-starter-webmvc-api` (spec
   only, no UI) — a consumer only needs `/v3/api-docs`.

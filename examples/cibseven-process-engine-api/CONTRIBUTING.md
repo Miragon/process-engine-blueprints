@@ -43,8 +43,7 @@ cd java-maven && ./mvnw -pl service/app -am spring-boot:run
 |---|---|
 | Postgres | 5442 |
 | Backend (REST + `/engine-rest`) | 8102 |
-| CIB seven webclient (new UI, entry point) | 8102/webapp (admin/admin) |
-| CIB seven Cockpit / webapps | 8102/camunda (admin/admin) |
+| CIB seven webclient (Cockpit, Tasklist, Admin) | 8102/webapp (admin/admin) |
 | OpenAPI spec · Swagger UI | 8102/v3/api-docs · 8102/swagger-ui.html |
 | Actuator (health · liveness/readiness · prometheus) | 8102/actuator |
 
@@ -63,7 +62,7 @@ They start a case over the domain REST endpoints, complete user tasks and fire t
 CIB seven `/engine-rest` API, and assert the whole flow — happy path, escalation, abort, DMN
 rejection, the bike-unavailable → alternative-selection loop, and the incident demo.
 
-Confirm <http://localhost:8102/webapp>, <http://localhost:8102/camunda> (both admin/admin), <http://localhost:8102/swagger-ui.html> and
+Confirm <http://localhost:8102/webapp> (admin/admin), <http://localhost:8102/swagger-ui.html> and
 <http://localhost:8102/actuator/health> (status `UP`) all load.
 
 ## Run it in containers

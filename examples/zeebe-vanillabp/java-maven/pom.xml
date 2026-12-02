@@ -38,7 +38,7 @@
         <!-- The Camunda client the adapter line 2.0.0-8.10 is built against; Camunda Process Test (test scope) follows it.
              The cluster itself (stack/docker-compose.yml, CamundaCluster) may run a newer 8.10 patch. -->
         <camunda.version>8.10.10</camunda.version>
-        <springdoc.version>3.2.0</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <bpmn-to-code.version>7.0.1</bpmn-to-code.version>
         <archunit.version>1.5.1</archunit.version>
         <testcontainers.version>2.0.5</testcontainers.version>

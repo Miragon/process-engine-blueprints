@@ -11,7 +11,7 @@ bpmn_to_code_version = "7.0.1"
 bpmn_to_code_testing_version = "7.0.1"
 archunit_version = "1.5.1"
 konsist_version = "0.18.1"
-springdoc_version = "3.2.0"   # 3.x = the Spring Boot 4 line; 3.0.x tracks Spring Boot 4.0.x
+springdoc_version = "3.2.1"   # 3.x = the Spring Boot 4 line; 3.0.x tracks Spring Boot 4.0.x
 mockk_version = "1.14.11"
 spring_mockk_version = "5.0.1"
 mockito_version = "5.2.0"
@@ -31,6 +31,8 @@ flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin_version" }
 kotlin_logging = { module = "io.github.microutils:kotlin-logging-jvm", version.ref = "kotlin_logging_version" }
 jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+# Jackson 3 (Spring Boot 4) Kotlin module: springdoc reads non-null Kotlin properties as `required` through it
+jackson3-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 
 # OpenAPI — springdoc generates the contract served at /v3/api-docs and the Swagger UI
 springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc_version" }
@@ -72,7 +74,7 @@ h2 = { module = "com.h2database:h2", version.ref = "h2_version" }
 junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher", version = "6.1.3" }
 
 [bundles]
-defaultService = ["kotlin-reflect", "kotlin_logging", "jackson-kotlin", "devtools", "web", "zeebeSdk", "actuator", "prometheus"]
+defaultService = ["kotlin-reflect", "kotlin_logging", "jackson-kotlin", "jackson3-kotlin", "devtools", "web", "zeebeSdk", "actuator", "prometheus"]
 database = ["jpa", "postgres", "flyway", "flyway-postgres"]
 processEngineApi = ["process-engine-api", "process-engine-adapter-c8", "process-engine-worker", "spring-boot-jackson2"]
 test = ["spring_test", "spring_webTest", "spring_dataJpaTest", "mockito", "mockk", "spring_mockk", "kotlin_mockito", "testcontainers"]

@@ -1,9 +1,9 @@
 [versions]
-spring_version = "4.2.0"
+spring_version = "4.1.3"
 spring_dependency_version = "1.1.7"
 kotlin_version = "2.4.21"
 kotlin_logging_version = "3.0.5"
-cib7_version = "2.2.0"
+cib7_version = "3.0.0"
 bpmn_to_code_version = "7.0.1"
 bpmn_to_code_testing_version = "7.0.1"
 archunit_version = "1.5.1"
@@ -12,7 +12,7 @@ cib7_jgiven_version = "2.2.0"
 cib7_process_test_coverage_version = "2.2.0"
 jgiven_kotlin_version = "2.0.2.1"
 openapi_generator_version = "7.28.0"
-springdoc_version = "3.2.0"   # 3.x = the Spring Boot 4 line; 3.1.0 is built against SB 4.1.0
+springdoc_version = "3.2.1"   # 3.x = the Spring Boot 4 line; 3.1.0 is built against SB 4.1.0
 pitest_version = "1.19.0"
 
 [libraries]
@@ -25,6 +25,8 @@ flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin_version" }
 kotlin_logging = { module = "io.github.microutils:kotlin-logging", version.ref = "kotlin_logging_version" }
 jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+# Jackson 3 (Spring Boot 4) Kotlin module: springdoc reads non-null Kotlin properties as `required` through it
+jackson3-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 
 # OpenAPI — springdoc generates the contract served at /v3/api-docs and the Swagger UI
 springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc_version" }
@@ -34,12 +36,12 @@ actuator = { module = "org.springframework.boot:spring-boot-starter-actuator", v
 prometheus = { module = "io.micrometer:micrometer-registry-prometheus" }   # version pinned by the Spring Boot BOM
 
 # CIB seven (Camunda 7 fork) — Spring Boot 4 starters
-cib7-webapp = { module = "org.cibseven.bpm.springboot:cibseven-bpm-spring-boot-starter-webapp-4", version.ref = "cib7_version" }
-cib7-rest = { module = "org.cibseven.bpm.springboot:cibseven-bpm-spring-boot-starter-rest-4", version.ref = "cib7_version" }
+cib7-webapp = { module = "org.cibseven.bpm.springboot:cibseven-bpm-spring-boot-starter-webapp", version.ref = "cib7_version" }
+cib7-rest = { module = "org.cibseven.bpm.springboot:cibseven-bpm-spring-boot-starter-rest", version.ref = "cib7_version" }
 
 # CIB seven external-task client — used by the remote worker (example-service) to fetch/lock/complete
 # the engine's external service-tasks over /engine-rest.
-cib7-external-task-client = { module = "org.cibseven.bpm.springboot:cibseven-bpm-spring-boot-starter-external-task-client-4", version.ref = "cib7_version" }
+cib7-external-task-client = { module = "org.cibseven.bpm.springboot:cibseven-bpm-spring-boot-starter-external-task-client", version.ref = "cib7_version" }
 
 # CIB seven engine REST OpenAPI document — the official spec (bundled openapi.json), consumed only as the
 # input for client generation in common-cibseven-client. Pinned to the engine version so client and
@@ -87,7 +89,7 @@ jgiven-kotlin = { module = "io.toolisticon.testing:jgiven-kotlin", version.ref =
 jgiven-junit5 = { module = "com.tngtech.jgiven:jgiven-junit5", version = "3.0.0" }
 
 [bundles]
-defaultService = ["kotlin-reflect", "kotlin_logging", "jackson-kotlin", "devtools", "web", "actuator", "prometheus"]
+defaultService = ["kotlin-reflect", "kotlin_logging", "jackson-kotlin", "jackson3-kotlin", "devtools", "web", "actuator", "prometheus"]
 database = ["jpa", "postgres", "flyway", "flyway-postgres"]
 cibseven = ["cib7-webapp", "cib7-rest"]
 externalTaskClient = ["cib7-external-task-client", "jakarta-xml-bind-api"]

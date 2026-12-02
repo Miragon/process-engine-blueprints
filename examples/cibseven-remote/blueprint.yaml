@@ -5,13 +5,18 @@ topology: remote
 summary: A generic CIB seven engine host plus a worker service that owns the model and runs its logic as external tasks.
 stack: Postgres with one database per service
 source: miragon-blueprints/cibseven-remote-example
-appPort: 8082
-engineApi: http://localhost:8081/engine-rest
+appPort: 8103
+engineApi: http://localhost:8203/engine-rest
 engineUis:
   - label: cockpit
-    url: http://localhost:8081/webapp/#/seven/auth/start
+    url: http://localhost:8203/webapp/#/seven/auth/start
   - label: tasklist
-    url: http://localhost:8081/camunda/app/tasklist/
+    url: http://localhost:8203/camunda/app/tasklist/
+containers:
+  - module: engine-service
+    image: miravelo/engine-service
+  - module: example-service
+    image: miravelo/example-service
 variants:
   kotlin-gradle:
     path: kotlin-gradle

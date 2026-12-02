@@ -40,11 +40,11 @@ squashed or signed.
 - `scripts/changed-examples.mjs` selects examples and variants. A path of a variant selects that variant, any other
   path of an example its first variant, and a Markdown-only change no variant.
 - A change outside `examples/` (except `README.md`, `docs/`, `.claude/`) checks `operaton-remote`, `zeebe-native`
-  and `fullstack-cibseven-embedded` on their first variant, plus every example it touches directly.
+  and `frontend-react` on their first variant, plus every example it touches directly.
 - The pre-merge workflow of a selected variant runs without its `backend` job: the starter build covers it.
   Mutation testing does not run on pull requests at all.
 - `_blueprint.yml` per selected example: every starter exported to a folder outside the checkout, linted, built and compared with the committed OpenAPI contract and process API.
-- Nightly: the nightly checks (mutation testing of the domain, Bruno, cross-browser e2e for fullstack) and
+- Nightly: the nightly checks (mutation testing of the domain, Bruno, e2e of the frontend against one example per engine family) and
   `_blueprint.yml` of the examples changed in the last 25 hours, every example if a change outside `examples/`
   landed; on Sundays and on demand all of them. Nightly failures only reach GitHub's default notifications.
 
@@ -69,6 +69,30 @@ and pull requests are labelled `example:<name>`, so an update of one example nev
 Actions are bumped once for the root and all examples. Patch and minor updates are auto-merged once `CI gate` is
 green (`dependabot-automerge.yml`), majors only when they touch nothing but workflow files, after a seven-day
 cooldown; a red Dependabot pull request waits for a human.
+
+## Host ports
+
+Every example binds its own host ports, so the stacks and apps of any two examples run side by side without
+overrides. Each stack has its own compose project name (`name:` in `stack/docker-compose.yml`), and the example's
+number `n` picks the ports (1 `cibseven-embedded`, 2 `cibseven-process-engine-api`, 3 `cibseven-remote`,
+4 `fluxnova-embedded`, 5 `operaton-embedded`, 6 `operaton-process-engine-api`, 7 `operaton-remote`, 8 `temporal-native`,
+9 `zeebe-native`, 10 `zeebe-process-engine-api`, 11 `zeebe-vanillabp`):
+
+| What | Port |
+|---|---|
+| App (REST; the worker in the remote examples) | `8100 + n` |
+| Engine host (remote examples), Camunda 8 web apps and REST API | `8200 + n` |
+| Postgres | `5440 + n` |
+| Zeebe gRPC · management · Elasticsearch HTTP · transport | `26500 + n` · `9600 + n` · `9200 + n` · `9300 + n` |
+| Temporal gRPC · UI | `7240 + n` · `8240 + n` |
+| EnterpriseGlue (`operaton-embedded`) | `8300 + n` |
+
+`npm run drift` fails when two examples bind the same host port (a `ports:` mapping in a compose file or a
+`server.port` in an `application.yaml`), or when `appPort` in `blueprint.yaml` is not the port of any of the example's
+services. A new example takes the next free number.
+
+A stack that was started before the ports changed runs under the old compose project `stack` (and the container names
+`bikeleasing-postgres`, `bikeleasing-zeebe`, `elasticsearch`): stop it once with `docker compose -p stack down`.
 
 ## Drift between examples
 

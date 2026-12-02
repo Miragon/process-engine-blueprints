@@ -41,10 +41,10 @@ Requires JDK 21 and Docker or Podman.
 ```bash
 docker compose -f stack/docker-compose.yml up -d --wait   # Zeebe, Operate, Tasklist, Elasticsearch, Postgres
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:app:bootRun   # service on :8081
+cd kotlin-gradle && ./gradlew :service:app:bootRun   # service on :8111
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service on :8081
+cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service on :8111
 # /variant:java-maven
 ```
 
@@ -53,8 +53,8 @@ is started with `--wait`.
 
 | What | URL | Login |
 |---|---|---|
-| Operate / Tasklist | <http://localhost:8080> | demo / demo |
-| Swagger UI | <http://localhost:8081/swagger-ui.html> | |
+| Operate / Tasklist | <http://localhost:8211> | demo / demo |
+| Swagger UI | <http://localhost:8111/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -68,12 +68,12 @@ answers a task which the cluster delivers twice without running the handler agai
 service running:
 
 ```bash
-docker pause bikeleasing-zeebe          # the cluster stops answering
-curl -s localhost:8081/api/bike-leasing -H 'Content-Type: application/json' -d '{"customerName":"Alice Rider","email":"alice@example.com","age":35,"monthlyNetIncome":3500.0,"bikeId":"BIKE-900","bikeModel":"Gravel Explorer 900"}'
+docker compose -f stack/docker-compose.yml pause orchestration      # the cluster stops answering
+curl -s localhost:8111/api/bike-leasing -H 'Content-Type: application/json' -d '{"customerName":"Alice Rider","email":"alice@example.com","age":35,"monthlyNetIncome":3500.0,"bikeId":"BIKE-900","bikeModel":"Gravel Explorer 900"}'
                                         # 200 and an applicationId: the application is stored
-docker exec bikeleasing-postgres psql -U admin bikeleasing -c "select status, attempts from vanillabp_phase_two_outbox where status <> 'DONE'"
+docker compose -f stack/docker-compose.yml exec postgres psql -U admin bikeleasing -c "select status, attempts from vanillabp_phase_two_outbox where status <> 'DONE'"
                                         # the start of its process waits in the outbox
-docker unpause bikeleasing-zeebe        # the cluster is back: the process starts, the entry is DONE
+docker compose -f stack/docker-compose.yml unpause orchestration    # the cluster is back: the process starts, the entry is DONE
 ```
 
 Only the start survives an outage. Signing, the handover report and the withdrawal first ask the cluster whether the process

@@ -5,6 +5,8 @@
 
 > **Note (2026-11-04):** We no longer use Conductor and have switched to Orca. The `.conductor/settings.toml` mentioned below has been removed; the fixed ports still apply.
 
+> **Note (2026-12-02):** Since then each example has its own port range (app `8100 + n`, engine `8200 + n`, Postgres `5440 + n`, see `docs/maintaining.md` in the repository root), so any two examples run side by side. The ports below are the ones of this example; `npm run drift` fails when two examples bind the same host port.
+
 ## Context
 
 This repo is developed with [Conductor](https://conductor.build), which runs each task in its own git
@@ -23,16 +25,16 @@ ports never clash. The port set (also published in `AGENTS.md` — see
 
 | Component                              | Port         |
 | -------------------------------------- | ------------ |
-| Spring Boot app (REST, webapps, `/engine-rest`) | 8080         |
-| Postgres (app tables + engine schema)  | 5432         |
+| Spring Boot app (REST, webapps, `/engine-rest`) | 8104         |
+| Postgres (app tables + engine schema)  | 5444         |
 
 **Portless is deferred, deliberately.** Portless only slugs a JS dev server, and this stack has none —
 so it wraps **none** of the collision sources:
 
 | Collision source                        | Port         | Wrapped by portless? |
 | --------------------------------------- | ------------ | -------------------- |
-| Spring Boot app                         | 8080         | ❌ no |
-| Postgres                                | 5432         | ❌ no |
+| Spring Boot app                         | 8104         | ❌ no |
+| Postgres                                | 5444         | ❌ no |
 | Engine schema                           | (shared DB)  | ❌ no |
 
 Every collision here is a backend process or a container in `stack/docker-compose.yml`, **outside what

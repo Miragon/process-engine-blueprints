@@ -45,7 +45,7 @@ jobs:
           POSTGRES_USER: admin
           POSTGRES_PASSWORD: admin
         ports:
-          - 5432:5432
+          - 5446:5432
         options: >-
           --health-cmd "pg_isready -U admin -d bikeleasing"
           --health-interval 5s
@@ -78,7 +78,7 @@ jobs:
       - name: Wait for the engine to be ready
         run: |
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:8080/engine-rest/engine > /dev/null; then
+            if curl -sf http://localhost:8106/engine-rest/engine > /dev/null; then
               echo "Engine is up"; exit 0
             fi
             sleep 3

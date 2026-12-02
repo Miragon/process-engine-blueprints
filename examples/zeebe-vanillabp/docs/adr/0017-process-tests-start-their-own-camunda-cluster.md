@@ -66,4 +66,4 @@ twice. `OutboxResilienceTest` freezes the cluster with `docker pause`.
   `@AfterEach`, which runs before the cleanup of the base class.
 - The BPMS double needs a few things the application's own configuration does not give it: a `resources-location` for the
   adapter id `test`, a `DummyTaskWiringSource` which names the processes and tasks (it parses no BPMN), the Camunda 8 adapter
-  ranked below it with a dead address (so a developer's stack on `localhost:8080` is never touched), and a database of its own.
+  ranked below it with a dead address (so a developer's stack on `localhost:8211` is never touched), and a database of its own.

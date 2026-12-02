@@ -8,7 +8,7 @@ root `AGENTS.md` has the rules for the monorepo.
 
 | Setting             | Meaning                                                                                   | Default                 |
 | ------------------- | ----------------------------------------------------------------------------------------- | ----------------------- |
-| `BACKEND_URL`       | where the dev server forwards `/api` and `/v3/api-docs` (the container: where nginx does) | `http://localhost:8081` |
+| `BACKEND_URL`       | where the dev server forwards `/api` and `/v3/api-docs` (the container: where nginx does) | `http://localhost:8101` |
 | `VITE_ENGINE_LINKS` | JSON list of `{label, href}` shown in the header: Cockpit, Operate, Tasklist, Temporal UI | none                    |
 
 Set them in the shell or in `.env.local` (see `.env.example`). Every example's README names its backend port.
@@ -79,8 +79,8 @@ What the UI cannot drive (14-day timers, waiting for the engine to reach a state
 
 | `ENGINE_FAMILY`         | Engines                       | Talks to                                                                            | `ENGINE_URL` default                |
 | ----------------------- | ----------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------- |
-| `engine-rest` (default) | CIB seven, Operaton, Fluxnova | `/engine-rest` of the backend                                                       | `http://localhost:8081/engine-rest` |
-| `zeebe`                 | Camunda 8 (Zeebe)             | the Orchestration Cluster REST API, `PUT /v2/clock` to pin the clock past the timer | `http://localhost:8080/v2`          |
+| `engine-rest` (default) | CIB seven, Operaton, Fluxnova | `/engine-rest` of the backend                                                       | `http://localhost:8101/engine-rest` |
+| `zeebe`                 | Camunda 8 (Zeebe)             | the Orchestration Cluster REST API, `PUT /v2/clock` to pin the clock past the timer | `http://localhost:8209/v2`          |
 
 Zeebe needs the controlled clock (`ZEEBE_CLOCK_CONTROLLED=true`, set in the Zeebe stacks). Pinning moves the clock
 of the whole cluster, so the tests run in one worker. 8.10 has no way to add time to a running clock, and resetting

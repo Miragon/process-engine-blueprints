@@ -48,7 +48,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * <p>No cluster can be made to hand out a task twice on request, so VanillaBP's BPMS double plays the BPMS: the test
  * delivers tasks to the real handlers of the application, with delivery ids it chooses. The double ranks above the Camunda 8
  * adapter, which stays configured but has no cluster to reach (its address is one nobody listens at, so that a developer's
- * stack on {@code localhost:8080} is never touched). The double parses no model: {@link BpmsDouble} names the tasks of
+ * stack on {@code localhost:8211} is never touched). The double parses no model: {@link BpmsDouble} names the tasks of
  * the two processes.
  */
 @SpringBootTest(

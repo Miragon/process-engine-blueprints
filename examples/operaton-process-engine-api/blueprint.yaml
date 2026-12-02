@@ -5,11 +5,14 @@ topology: embedded
 summary: Operaton embedded, wired through the bpm-crafters process-engine-api.
 stack: Postgres
 source: miragon-blueprints/operaton-process-engine-api-example
-appPort: 8080
-engineApi: http://localhost:8080/engine-rest
+appPort: 8106
+engineApi: http://localhost:8106/engine-rest
 engineUis:
   - label: operaton
-    url: http://localhost:8080/operaton
+    url: http://localhost:8106/operaton
+containers:
+  - module: app
+    image: operaton-process-engine-api-example/app
 variants:
   java-maven:
     path: .

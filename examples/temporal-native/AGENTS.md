@@ -66,8 +66,8 @@ The BPMN examples carry these; they have nothing to work on here:
 
 ## Development Setup
 
-Two commands to a running stack — Temporal and Postgres, then the backend on :8081, which connects to
-Temporal on :7233:
+Two commands to a running stack — Temporal and Postgres, then the backend on :8108, which connects to
+Temporal on :7241:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -81,12 +81,12 @@ cd kotlin-gradle && ./gradlew :service:app:bootRun
 
 | What | Port |
 |---|---|
-| Postgres (app read-model DB) | 5432 |
-| Backend REST | 8081 |
-| Temporal gRPC | 7233 |
-| Temporal UI | 8233 |
-| OpenAPI spec · Swagger UI | 8081/v3/api-docs · 8081/swagger-ui.html |
-| Actuator (health/liveness/readiness · prometheus) | 8081/actuator |
+| Postgres (app read-model DB) | 5448 |
+| Backend REST | 8108 |
+| Temporal gRPC | 7241 |
+| Temporal UI | 8241 |
+| OpenAPI spec · Swagger UI | 8108/v3/api-docs · 8108/swagger-ui.html |
+| Actuator (health/liveness/readiness · prometheus) | 8108/actuator |
 
 ## Build Commands
 
@@ -162,7 +162,7 @@ From the repo root:
 
 ## Agent Tooling
 
-Diagnose a running case in the Temporal UI (<http://localhost:8233>): the workflow id is the application
+Diagnose a running case in the Temporal UI (<http://localhost:8241>): the workflow id is the application
 id, the child workflow is `<applicationId>-cancel-order`. Moving a case on (signalling a workflow) is a
 business action, taken by a client of the app's API or by a human, not by an agent.
 

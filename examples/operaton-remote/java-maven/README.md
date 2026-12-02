@@ -19,8 +19,8 @@ worker deploys its process into the engine at start-up.
 | Task | Command |
 |---|---|
 | Install the shared modules once, so a single app can run | `./mvnw -DskipTests install` |
-| Run the engine host on :8081 | `./mvnw -pl service/engine-service spring-boot:run` |
-| Run the worker on :8082 | `./mvnw -pl service/example-service spring-boot:run` |
+| Run the engine host on :8207 | `./mvnw -pl service/engine-service spring-boot:run` |
+| Run the worker on :8107 | `./mvnw -pl service/example-service spring-boot:run` |
 | Full build (arch + Checkstyle + unit + process + model validation + spec export) | `./mvnw verify` |
 | Mutation testing of the worker (gate 80) | `./mvnw -pl service/example-service -am test-compile org.pitest:pitest-maven:mutationCoverage` |
 | Regenerate the typed process API after editing a `.bpmn` | `./mvnw -pl service/example-service generate-sources` |
@@ -34,9 +34,9 @@ config/checkstyle/             the two source rules (no wildcard imports, one to
 service/
   common-architecture-tests/   reusable ArchUnit rule suite (src/main)
   common-operaton-client/      generated Operaton /engine-rest client (from the official OpenAPI spec)
-  engine-service/              Operaton engine host on :8081 — /engine-rest + Cockpit, deploys no model,
+  engine-service/              Operaton engine host on :8207 — /engine-rest + Cockpit, deploys no model,
                                hosts the in-engine execution and task listeners
-  example-service/             the worker on :8082, package root io.miragon.blueprint
+  example-service/             the worker on :8107, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / problem-details config
     adapter/inbound/operaton    external-task workers (subscribe to the BPMN topics)
     adapter/outbound/engine     deploys the model + drives the remote engine via the generated client

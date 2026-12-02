@@ -63,7 +63,7 @@ Tasklist in one container), Elasticsearch as its secondary storage and the servi
 docker compose -f stack/docker-compose.yml up -d --wait   # returns once the stack is healthy
 ```
 
-Then start the service. It connects to Zeebe on `:26500`, deploys the models and listens on `:8081`:
+Then start the service. It connects to Zeebe on `:26510`, deploys the models and listens on `:8110`:
 
 ```bash
 # variant:kotlin-gradle
@@ -76,8 +76,8 @@ cd java-maven && ./mvnw -pl service/app -am spring-boot:run
 
 | What | URL | Login |
 |---|---|---|
-| Operate / Tasklist | <http://localhost:8080> | demo / demo |
-| Swagger UI | <http://localhost:8081/swagger-ui.html> | — |
+| Operate / Tasklist | <http://localhost:8210> | demo / demo |
+| Swagger UI | <http://localhost:8110/swagger-ui.html> | — |
 
 Stop the stack with `docker compose -f stack/docker-compose.yml down`, and add `-v` to delete its data.
 

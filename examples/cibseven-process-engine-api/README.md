@@ -35,20 +35,20 @@ activity, a withdrawal message event sub-process and a terminate end event.
 Requires JDK 21 and Docker (or Podman).
 
 ```bash
-docker compose -f stack/docker-compose.yml up -d   # Postgres on :5432
+docker compose -f stack/docker-compose.yml up -d   # Postgres on :5442
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8080
+cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8102
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -pl service/app -am spring-boot:run   # service + embedded engine on :8080
+cd java-maven && ./mvnw -pl service/app -am spring-boot:run   # service + embedded engine on :8102
 # /variant:java-maven
 ```
 
 | What | URL | Login |
 |---|---|---|
-| CIB seven webclient | <http://localhost:8080/webapp> | admin / admin |
-| Classic Cockpit / Tasklist | <http://localhost:8080/camunda> | admin / admin |
-| Swagger UI | <http://localhost:8080/swagger-ui.html> | |
+| CIB seven webclient | <http://localhost:8102/webapp> | admin / admin |
+| Classic Cockpit / Tasklist | <http://localhost:8102/camunda> | admin / admin |
+| Swagger UI | <http://localhost:8102/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Setup, ports, containers and tests are in [CONTRIBUTING.md](CONTRIBUTING.md).

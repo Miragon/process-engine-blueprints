@@ -7,7 +7,7 @@ engine**. It is the only place that knows the engine: services that depend on it
 ## 🔧 What it contributes
 
 - **The connection to the cluster** — `zeebe-application.yaml` (`vanillabp.adapters.camunda8`: self-managed, REST
-  8080 / gRPC 26500, no authentication, for local dev), imported by `EngineAutoConfiguration`. The adapter talks REST.
+  8211 / gRPC 26511, no authentication, for local dev), imported by `EngineAutoConfiguration`. The adapter talks REST.
 - **The VanillaBP Camunda 8 adapter** — `io.vanillabp:camunda8-adapter-spring-boot` on the runtime classpath only.
   It builds its own Camunda client, deploys the BPMN and DMN models of the service's workflow module, opens the job
   workers behind the `@WorkflowTask` methods and implements `ProcessService`.

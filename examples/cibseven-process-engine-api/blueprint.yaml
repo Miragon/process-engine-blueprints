@@ -5,13 +5,16 @@ topology: embedded
 summary: CIB seven embedded, wired through the bpm-crafters process-engine-api.
 stack: Postgres
 source: miragon-blueprints/cibseven-process-engine-api-example
-appPort: 8080
-engineApi: http://localhost:8080/engine-rest
+appPort: 8102
+engineApi: http://localhost:8102/engine-rest
 engineUis:
   - label: cockpit
-    url: http://localhost:8080/webapp/#/seven/auth/start
+    url: http://localhost:8102/webapp/#/seven/auth/start
   - label: tasklist
-    url: http://localhost:8080/camunda/app/tasklist/
+    url: http://localhost:8102/camunda/app/tasklist/
+containers:
+  - module: app
+    image: cibseven-process-engine-api-example/app
 variants:
   kotlin-gradle:
     path: kotlin-gradle

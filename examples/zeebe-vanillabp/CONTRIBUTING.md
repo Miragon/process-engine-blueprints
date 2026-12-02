@@ -20,8 +20,8 @@ and [`java-maven/`](java-maven/README.md). Run either one.
 <!-- /variant:blueprint -->
 
 The build wrapper is included, so nothing else needs installing. Start the Camunda 8 stack (Zeebe with
-Operate and Tasklist, Elasticsearch, Postgres), then the backend on :8081, which connects to the cluster
-on :8080 (REST). The backend does not start without the cluster, it waits up to ten minutes for it, so the
+Operate and Tasklist, Elasticsearch, Postgres), then the backend on :8111, which connects to the cluster
+on :8211 (REST). The backend does not start without the cluster, it waits up to ten minutes for it, so the
 stack is started with `--wait`:
 
 ```bash
@@ -43,12 +43,12 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 | What | Port |
 |---|---|
-| Postgres (app read-model DB) | 5432 |
-| Backend REST | 8081 |
-| Zeebe REST (the backend) · gRPC | 8080/v2 · 26500 |
-| Camunda 8 web apps (Operate / Tasklist) | 8080 |
-| OpenAPI spec · Swagger UI | 8081/v3/api-docs · 8081/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8081/actuator |
+| Postgres (app read-model DB) | 5451 |
+| Backend REST | 8111 |
+| Zeebe REST (the backend) · gRPC | 8211/v2 · 26511 |
+| Camunda 8 web apps (Operate / Tasklist) | 8211 |
+| OpenAPI spec · Swagger UI | 8111/v3/api-docs · 8111/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8111/actuator |
 
 The backend serves its `/api` surface on a single origin, so no CORS code runs on the production path
 (a dev-only escape hatch exists under the `dev` profile). The ports are fixed (see [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -61,12 +61,12 @@ With the stack and backend running, drive the API scenarios and confirm the oper
 cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data   # the end-to-end API scenarios
 ```
 
-Confirm <http://localhost:8081/swagger-ui.html>, <http://localhost:8081/actuator/health> (status
-`UP`) and the Camunda 8 Operate app at <http://localhost:8080> all load. The 14-day withdrawal-period
+Confirm <http://localhost:8111/swagger-ui.html>, <http://localhost:8111/actuator/health> (status
+`UP`) and the Camunda 8 Operate app at <http://localhost:8211> all load. The 14-day withdrawal-period
 timer (ORDERED/HANDED_OVER → ACTIVE) cannot be fast-forwarded over REST on a running broker, so that
 final transition is covered by the process test (`increaseTime`) rather than by Bruno.
 
-To see what survives an outage of the cluster, pause it (`docker pause bikeleasing-zeebe`), submit a request and
+To see what survives an outage of the cluster, pause it (`docker compose -f stack/docker-compose.yml pause orchestration`), submit a request and
 look at the outbox; the recipe is in the [README](README.md#calls-to-camunda-survive-an-outage).
 
 ### Tests need Docker
@@ -102,7 +102,7 @@ Then run it against the local Camunda 8 + Postgres stack:
 ```bash
 docker compose -f stack/docker-compose.yml up -d
 docker run --rm --network host \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/bikeleasing \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5451/bikeleasing \
   -e SPRING_DATASOURCE_USERNAME=admin -e SPRING_DATASOURCE_PASSWORD=admin \
   miravelo/zeebe-example:1.0-SNAPSHOT
 ```
@@ -119,9 +119,9 @@ environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5451/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
-| `VANILLABP_ADAPTERS_CAMUNDA8_REST_ADDRESS` / `_GRPC_ADDRESS` | the Camunda 8 cluster | `http://localhost:8080` / `http://localhost:26500` |
+| `VANILLABP_ADAPTERS_CAMUNDA8_REST_ADDRESS` / `_GRPC_ADDRESS` | the Camunda 8 cluster | `http://localhost:8211` / `http://localhost:26511` |
 
 A mistyped `VANILLABP_*` variable ends the start: VanillaBP refuses a setting it does not read.
 

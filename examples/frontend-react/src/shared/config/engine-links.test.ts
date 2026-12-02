@@ -9,8 +9,8 @@ describe("parseEngineLinks", () => {
 
   it("reads the configured links in order", () => {
     const raw = JSON.stringify([
-      { label: "cockpit", href: "http://localhost:8081/camunda/app/cockpit/" },
-      { label: "tasklist", href: "http://localhost:8081/camunda/app/tasklist/" },
+      { label: "cockpit", href: "http://localhost:8101/camunda/app/cockpit/" },
+      { label: "tasklist", href: "http://localhost:8101/camunda/app/tasklist/" },
     ]);
 
     expect(parseEngineLinks(raw).map((link) => link.label)).toEqual(["cockpit", "tasklist"]);

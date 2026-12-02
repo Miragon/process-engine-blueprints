@@ -20,7 +20,7 @@ and [`java-maven/`](java-maven/README.md). Run either one.
 <!-- /variant:blueprint -->
 
 The build wrapper is included, so nothing else needs installing. Start Postgres and EnterpriseGlue The
-Bridge, then the backend and engine on :8080:
+Bridge, then the backend and engine on :8105:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -41,18 +41,18 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + `/engine-rest`) | 8080 |
-| Operaton Cockpit / webapps | 8080/operaton (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8080/actuator |
-| EnterpriseGlue The Bridge (additional UI) | 8081 (admin@enterpriseglue.com/adminadmin) |
+| Postgres | 5445 |
+| Backend (REST + `/engine-rest`) | 8105 |
+| Operaton Cockpit / webapps | 8105/operaton (admin/admin) |
+| OpenAPI spec · Swagger UI | 8105/v3/api-docs · 8105/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8105/actuator |
+| EnterpriseGlue The Bridge (additional UI) | 8305 (admin@enterpriseglue.com/adminadmin) |
 
 The ports are fixed (see
 [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
 
 To use The Bridge, register the engine under **Platform Settings → Engines** with base URL
-`http://host.docker.internal:8080/engine-rest`.
+`http://host.docker.internal:8105/engine-rest`.
 
 ### Smoke test
 
@@ -64,8 +64,8 @@ cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=de
 
 The happy path submits an application, signs the contract, and reports the handover; the other numbered
 folders cover escalation, abort, not-solvent, bike-unavailable, the incident demo, the list/inbox
-endpoints, a declined alternative and an invalid request. Confirm <http://localhost:8080/operaton> (admin/admin), <http://localhost:8080/swagger-ui.html>
-and <http://localhost:8080/actuator/health> (status `UP`) all load.
+endpoints, a declined alternative and an invalid request. Confirm <http://localhost:8105/operaton> (admin/admin), <http://localhost:8105/swagger-ui.html>
+and <http://localhost:8105/actuator/health> (status `UP`) all load.
 
 ## Run it in containers
 
@@ -93,14 +93,14 @@ Then run it against the compose Postgres:
 docker compose -f stack/docker-compose.yml up -d
 
 # 2. run the image against it (dev defaults are baked in; override for anything real)
-docker run --rm -p 8080:8080 \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/bikeleasing \
+docker run --rm -p 8105:8105 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5445/bikeleasing \
   -e SPRING_DATASOURCE_USERNAME=admin -e SPRING_DATASOURCE_PASSWORD=admin \
   miravelo/app:1.0-SNAPSHOT
 ```
 
-Then open <http://localhost:8080/operaton> (admin/admin), <http://localhost:8080/swagger-ui.html> and
-<http://localhost:8080/actuator/health>.
+Then open <http://localhost:8105/operaton> (admin/admin), <http://localhost:8105/swagger-ui.html> and
+<http://localhost:8105/actuator/health>.
 
 **Podman:** the image build needs a Docker-API socket. Expose podman's, then build the image as above:
 
@@ -114,7 +114,7 @@ values are read from the environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5445/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** The image carries the example admin/admin credentials from

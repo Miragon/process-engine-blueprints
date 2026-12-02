@@ -28,14 +28,14 @@ docker compose -f stack/docker-compose.yml up -d   # Postgres (bikeleasing_engin
 
 <!-- variant:kotlin-gradle -->
 ```bash
-cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host + Cockpit on :8081
-cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker (REST + external-task workers) on :8082
+cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host + Cockpit on :8203
+cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker (REST + external-task workers) on :8103
 ```
 <!-- /variant:kotlin-gradle -->
 <!-- variant:java-maven -->
 ```bash
-cd java-maven && ./mvnw -pl service/engine-service spring-boot:run        # engine host + Cockpit on :8081
-cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # worker (REST + external-task workers) on :8082
+cd java-maven && ./mvnw -pl service/engine-service spring-boot:run        # engine host + Cockpit on :8203
+cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # worker (REST + external-task workers) on :8103
 ```
 <!-- /variant:java-maven -->
 
@@ -43,12 +43,12 @@ cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # work
 
 | What | Port |
 |---|---|
-| Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5432 |
-| Engine host (`/engine-rest`) | 8081 |
-| CIB seven webclient (new UI, entry point) | 8081/webapp (admin/admin) |
-| CIB seven Cockpit / Tasklist (classic) | 8081/camunda (admin/admin) |
-| Worker REST · OpenAPI spec · Swagger UI | 8082/api · 8082/v3/api-docs · 8082/swagger-ui.html |
-| Worker actuator (health · liveness/readiness · prometheus) | 8082/actuator |
+| Postgres (`bikeleasing_engine`, `bikeleasing_app`) | 5443 |
+| Engine host (`/engine-rest`) | 8203 |
+| CIB seven webclient (new UI, entry point) | 8203/webapp (admin/admin) |
+| CIB seven Cockpit / Tasklist (classic) | 8203/camunda (admin/admin) |
+| Worker REST · OpenAPI spec · Swagger UI | 8103/api · 8103/v3/api-docs · 8103/swagger-ui.html |
+| Worker actuator (health · liveness/readiness · prometheus) | 8103/actuator |
 
 The ports are fixed (see
 [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -58,15 +58,15 @@ The ports are fixed (see
 Start a case against the worker:
 
 ```bash
-curl -X POST http://localhost:8082/api/bike-leasing \
+curl -X POST http://localhost:8103/api/bike-leasing \
   -H 'Content-Type: application/json' \
   -d '{ "customerName": "Ada", "email": "ada@example.com", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }'
 ```
 
 Watch the external-task workers auto-complete `sendContract`, `orderBike`, … in the
 worker's log, and inspect the running instance in the CIB seven Cockpit at
-<http://localhost:8081/camunda> (admin/admin). Confirm <http://localhost:8082/swagger-ui.html> and
-<http://localhost:8082/actuator/health> (status `UP`) load. To exercise incidents/retries, submit the
+<http://localhost:8203/camunda> (admin/admin). Confirm <http://localhost:8103/swagger-ui.html> and
+<http://localhost:8103/actuator/health> (status `UP`) load. To exercise incidents/retries, submit the
 poison bike `BIKE-FAIL` and watch the *Order bike from dealer* task fail and raise an incident in
 Cockpit.
 
@@ -109,7 +109,7 @@ environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | worker JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing_app` |
+| `SPRING_DATASOURCE_URL` | worker JDBC URL | `jdbc:postgresql://localhost:5443/bikeleasing_app` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** The images carry the example credentials from `application.yaml`.

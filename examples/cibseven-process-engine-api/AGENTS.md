@@ -69,14 +69,14 @@ stack/                         Postgres dev stack (docker compose)
 .github/                       pre-merge + nightly pipelines + Dependabot
 .githooks/                     pre-commit hook (bpmnlint on staged .bpmn)
 .claude/                       Claude Code skills, review agents, guards on generated files, hook, plugins
-.pulse-cli.json                pulse-cli's engine profile: the local engine on :8080
+.pulse-cli.json                pulse-cli's engine profile: the local engine on :8102
 scripts/create-starter.sh      strips the repo down to one variant (docs/starter.md)
 package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli + git-hook installer (npm run lint:bpmn)
 ```
 
 ## Development Setup
 
-Two commands to a running backend — Postgres, then the backend + embedded engine on :8080:
+Two commands to a running backend — Postgres, then the backend + embedded engine on :8102:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -97,12 +97,12 @@ cd java-maven && ./mvnw -pl service/app -am spring-boot:run
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + engine-rest) | 8080 |
-| CIB seven webclient (new UI, entry point) | 8080/webapp (admin/admin) |
-| CIB seven Cockpit / webapps | 8080/camunda (admin/admin) |
-| OpenAPI spec · Swagger UI | 8080/v3/api-docs · 8080/swagger-ui.html |
-| Actuator (health/liveness/readiness · prometheus) | 8080/actuator |
+| Postgres | 5442 |
+| Backend (REST + engine-rest) | 8102 |
+| CIB seven webclient (new UI, entry point) | 8102/webapp (admin/admin) |
+| CIB seven Cockpit / webapps | 8102/camunda (admin/admin) |
+| OpenAPI spec · Swagger UI | 8102/v3/api-docs · 8102/swagger-ui.html |
+| Actuator (health/liveness/readiness · prometheus) | 8102/actuator |
 
 ## Build Commands
 

@@ -5,13 +5,16 @@ topology: remote
 summary: Camunda 8 / Zeebe broker, service tasks as Spring job workers.
 stack: Postgres plus a Camunda 8 cluster (Zeebe, Operate, Tasklist, Elasticsearch)
 source: miragon-blueprints/zeebe-example
-appPort: 8081
-engineApi: http://localhost:8080/v2
+appPort: 8109
+engineApi: http://localhost:8209/v2
 engineUis:
   - label: operate
-    url: http://localhost:8080/operate
+    url: http://localhost:8209/operate
   - label: tasklist
-    url: http://localhost:8080/tasklist
+    url: http://localhost:8209/tasklist
+containers:
+  - module: app
+    image: miravelo/zeebe-example
 variants:
   kotlin-gradle:
     path: kotlin-gradle

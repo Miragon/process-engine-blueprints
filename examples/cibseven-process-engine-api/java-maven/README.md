@@ -17,7 +17,7 @@ Run them from this directory; the Maven wrapper is included. Postgres comes from
 
 | Task | Command |
 |---|---|
-| Run the service on :8080 | `./mvnw -pl service/app -am spring-boot:run` |
+| Run the service on :8102 | `./mvnw -pl service/app -am spring-boot:run` |
 | Full build (arch + Checkstyle + unit + process + model validation + spec export) | `./mvnw verify` |
 | Mutation testing (gate 80) | `./mvnw -pl service/app -am test-compile pitest:mutationCoverage` |
 | Regenerate the typed process API after editing a `.bpmn` | `./mvnw -pl service/app generate-sources` |

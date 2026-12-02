@@ -123,7 +123,7 @@ the *what*.
 # 1. start Postgres
 docker compose -f stack/docker-compose.yml up -d
 
-# 2. run the app (Operaton Cockpit/Tasklist at http://localhost:8080/operaton, admin/admin)
+# 2. run the app (Operaton Cockpit/Tasklist at http://localhost:8106/operaton, admin/admin)
 #    fresh clone? run `./mvnw -DskipTests install` once first
 ./mvnw -pl service/app spring-boot:run
 
@@ -140,7 +140,7 @@ Prefer containers? `./mvnw -DskipTests install && ./mvnw -pl service/app spring-
 (`operaton-process-engine-api-example/app:…`) with Spring's buildpacks — no Dockerfile — to run
 against the Postgres dev stack. See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 
-Start a case with `POST http://localhost:8080/api/bike-leasing`
+Start a case with `POST http://localhost:8106/api/bike-leasing`
 (`{ "customerName": …, "email": …, "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }`).
 
 The `age` and `monthlyNetIncome` feed the `checkCreditRating` DMN; the `bikeId` identifies the bike and

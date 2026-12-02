@@ -35,7 +35,7 @@ test('creates a renamed single-variant project with its own repository', async (
 
 test('refuses a language the example does not have and leaves nothing behind', async () => {
   const target = newProjectDirectory();
-  await assert.rejects(main([target, '--example', 'fullstack-cibseven-embedded', '--lang', 'java', '--from-checkout', checkout, '--yes']), /has no java-maven variant/);
+  await assert.rejects(main([target, '--example', 'operaton-process-engine-api', '--lang', 'kotlin', '--from-checkout', checkout, '--yes']), /has no kotlin-gradle variant/);
   assert.equal(existsSync(target), false);
 });
 
@@ -44,13 +44,18 @@ test('adds the frontend, configured for the example, next to the backend', async
   await main([target, '--example', 'zeebe-native', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']);
 
   const env = readFileSync(join(target, 'frontend/.env'), 'utf8');
-  assert.match(env, /^BACKEND_URL=http:\/\/localhost:8081$/m);
+  assert.match(env, /^BACKEND_URL=http:\/\/localhost:8109$/m);
   assert.match(env, /^ENGINE_FAMILY=zeebe$/m);
   assert.match(env, /"label":"operate"/);
   assert.match(readFileSync(join(target, 'frontend/orval.config.ts'), 'utf8'), /target: "\.\.\/openapi\/openapi\.json"/);
   assert.equal(existsSync(join(target, 'frontend/e2e/engines/zeebe.ts')), true);
   assert.equal(existsSync(join(target, 'frontend/docs/adr')), true);
   assert.equal(existsSync(join(target, 'frontend/.github')), false);
+  const compose = readFileSync(join(target, 'stack/docker-compose.full.yml'), 'utf8');
+  assert.match(compose, /image: miravelo\/leasing-service:1\.0-SNAPSHOT/);
+  assert.match(readFileSync(join(target, 'service/app/build.gradle.kts'), "utf8"), /miravelo\/leasing-service:/);
+  assert.match(compose, /BACKEND_URL: http:\/\/host\.docker\.internal:8109/);
+  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /gradlew :service:app:bootBuildImage/);
   assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /## Frontend/);
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: target, encoding: 'utf8' }).trim(), '');
 });
@@ -71,16 +76,10 @@ test('leaves out the e2e specs that need an engine API for Temporal', async () =
   assert.doesNotMatch(readFileSync(join(target, 'frontend/.env'), 'utf8'), /ENGINE_FAMILY/);
 });
 
-test('refuses a frontend for an example that has none', async () => {
-  const target = newProjectDirectory();
-  await assert.rejects(main([target, '--example', 'fullstack-cibseven-embedded', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']), /has no frontend/);
-  assert.equal(existsSync(target), false);
-});
-
 test('writes engine links with a hash in their URL so a dotenv parser reads them back', async () => {
   const target = newProjectDirectory();
   await main([target, '--example', 'cibseven-embedded', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']);
 
   const links = JSON.parse(parseEnv(readFileSync(join(target, 'frontend/.env'), 'utf8')).VITE_ENGINE_LINKS);
-  assert.equal(links[0].href, 'http://localhost:8081/webapp/#/seven/auth/start');
+  assert.equal(links[0].href, 'http://localhost:8101/webapp/#/seven/auth/start');
 });

@@ -18,8 +18,8 @@ Start the engine host before the worker: the worker deploys its process into the
 
 | Task | Command |
 |---|---|
-| Run the engine host on :8081 | `./gradlew :service:engine-service:bootRun` |
-| Run the worker on :8082 | `./gradlew :service:example-service:bootRun` |
+| Run the engine host on :8207 | `./gradlew :service:engine-service:bootRun` |
+| Run the worker on :8107 | `./gradlew :service:example-service:bootRun` |
 | Full build (arch + unit + process + model validation + spec export) | `./gradlew build` |
 | Mutation testing of the worker (gate 80) | `./gradlew :service:example-service:pitest` |
 | Regenerate the typed process API after editing a `.bpmn` | `./gradlew generateBpmnModels` |
@@ -31,9 +31,9 @@ Start the engine host before the worker: the worker deploys its process into the
 service/
   common-architecture-tests/   reusable ArchUnit + Konsist rule suite (src/main)
   common-operaton-client/      generated Operaton /engine-rest client (from the official OpenAPI spec)
-  engine-service/              Operaton engine host on :8081 — /engine-rest + Cockpit, deploys no model,
+  engine-service/              Operaton engine host on :8207 — /engine-rest + Cockpit, deploys no model,
                                hosts the in-engine execution and task listeners
-  example-service/             the worker on :8082, package root io.miragon.blueprint
+  example-service/             the worker on :8107, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / problem-details config
     adapter/inbound/operaton    external-task workers (subscribe to the BPMN topics)
     adapter/outbound/engine     deploys the model + drives the remote engine via the generated client

@@ -10,7 +10,7 @@ Run them from this directory. Temporal and Postgres come from
 
 | Task | Command |
 |---|---|
-| Run the service on :8081 | `./gradlew :service:app:bootRun` |
+| Run the service on :8108 | `./gradlew :service:app:bootRun` |
 | Full build (arch + unit + process + spec export) | `./gradlew build` |
 | Mutation testing (gate 80) | `./gradlew :service:app:pitest` |
 | Build the OCI image | `./gradlew :service:app:bootBuildImage` |

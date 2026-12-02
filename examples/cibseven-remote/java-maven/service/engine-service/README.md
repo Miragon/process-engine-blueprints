@@ -1,7 +1,7 @@
 # engine-service — the remote CIB seven engine host
 
 A near **model-agnostic** CIB seven engine. It boots the engine, exposes the REST API at `/engine-rest`
-and the Cockpit/Tasklist at `/camunda` (admin/admin, port **8081**), and provides the shared
+and the Cockpit/Tasklist at `/camunda` (admin/admin, port **8203**), and provides the shared
 Postgres-backed engine database. It deploys **no** process model of its own — the `example-service` owns
 and deploys the process. The one thing it *does* carry is the process's **execution/task-listener
 beans** (see below).

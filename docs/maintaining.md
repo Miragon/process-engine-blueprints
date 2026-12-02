@@ -68,8 +68,7 @@ One entry per example, build tool and ecosystem; groups and multi-ecosystem grou
 and pull requests are labelled `example:<name>`, so an update of one example never waits for another. GitHub
 Actions are bumped once for the root and all examples. Patch and minor updates are auto-merged once `CI gate` is
 green (`dependabot-automerge.yml`), majors only when they touch nothing but workflow files, after a seven-day
-cooldown; a red Dependabot pull request is handed to `dependency-repair.yml` (needs the
-`claude-maintenance` environment and `CLAUDE_CODE_OAUTH_TOKEN`).
+cooldown; a red Dependabot pull request waits for a human.
 
 ## Drift between examples
 
@@ -114,4 +113,4 @@ The owner appears only in the root `package.json` (`scripts/check-owner.sh` enfo
 
 1. Transfer the repository on GitHub (old URLs redirect).
 2. Change `repository.url` in `package.json`, run `npm run generate`, commit.
-3. Re-create what does not move: the `claude-maintenance` environment and its secret, and the rulesets.
+3. Re-create what does not move: the rulesets.

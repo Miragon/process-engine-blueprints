@@ -2,7 +2,7 @@
 # (set it when running the container), so the browser sees one origin and no CORS is involved.
 # VITE_ENGINE_LINKS is read at build time: pass it with --build-arg.
 
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./

@@ -15,9 +15,6 @@
         <option name="externalProjectPath" value="$PROJECT_DIR$/examples/fluxnova-embedded/kotlin-gradle" />
       </GradleProjectSettings>
       <GradleProjectSettings>
-        <option name="externalProjectPath" value="$PROJECT_DIR$/examples/fullstack-cibseven-embedded" />
-      </GradleProjectSettings>
-      <GradleProjectSettings>
         <option name="externalProjectPath" value="$PROJECT_DIR$/examples/operaton-embedded/kotlin-gradle" />
       </GradleProjectSettings>
       <GradleProjectSettings>

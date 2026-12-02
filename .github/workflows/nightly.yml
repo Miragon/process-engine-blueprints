@@ -109,18 +109,6 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.examples), 'frontend-react')
     uses: ./.github/workflows/frontend-react.nightly.yml
-  fullstack-cibseven-embedded--nightly:
-    name: fullstack-cibseven-embedded · Nightly Checks
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.examples), 'fullstack-cibseven-embedded')
-    uses: ./.github/workflows/fullstack-cibseven-embedded.nightly.yml
-  fullstack-cibseven-embedded--blueprint:
-    name: fullstack-cibseven-embedded · Blueprint checks
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.examples), 'fullstack-cibseven-embedded')
-    uses: ./.github/workflows/_blueprint.yml
-    with:
-      example: fullstack-cibseven-embedded
   operaton-embedded--nightly-java-maven:
     name: operaton-embedded · Nightly Checks · Java/Maven
     needs: changes

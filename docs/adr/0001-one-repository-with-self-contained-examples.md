@@ -48,8 +48,7 @@ decision and does not become drift.
 
 ## Implementation notes
 
-- Two examples carry one variant: `fullstack-cibseven-embedded` is Kotlin/Gradle only by decision,
-  `operaton-process-engine-api` is Java/Maven only until a Kotlin variant is built. `blueprint.yaml` records
-  both under `missingVariants`, and the README matrix shows it.
+- `operaton-process-engine-api` carries one variant, Java/Maven, until a Kotlin variant is built. `blueprint.yaml`
+  records it under `missingVariants`, and the README matrix shows it.
 - The owner of the repository is written once, in the root `package.json`; `scripts/check-owner.sh` fails CI on
   any other hard-coded owner, so a move to another organisation is a one-line change.

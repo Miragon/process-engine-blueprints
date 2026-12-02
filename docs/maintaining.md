@@ -40,11 +40,11 @@ squashed or signed.
 - `scripts/changed-examples.mjs` selects examples and variants. A path of a variant selects that variant, any other
   path of an example its first variant, and a Markdown-only change no variant.
 - A change outside `examples/` (except `README.md`, `docs/`, `.claude/`) checks `operaton-remote`, `zeebe-native`
-  and `fullstack-cibseven-embedded` on their first variant, plus every example it touches directly.
+  and `frontend-react` on their first variant, plus every example it touches directly.
 - The pre-merge workflow of a selected variant runs without its `backend` job: the starter build covers it.
   Mutation testing does not run on pull requests at all.
 - `_blueprint.yml` per selected example: every starter exported to a folder outside the checkout, linted, built and compared with the committed OpenAPI contract and process API.
-- Nightly: the nightly checks (mutation testing of the domain, Bruno, cross-browser e2e for fullstack) and
+- Nightly: the nightly checks (mutation testing of the domain, Bruno, e2e of the frontend against one example per engine family) and
   `_blueprint.yml` of the examples changed in the last 25 hours, every example if a change outside `examples/`
   landed; on Sundays and on demand all of them. Nightly failures only reach GitHub's default notifications.
 

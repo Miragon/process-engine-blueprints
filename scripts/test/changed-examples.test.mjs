@@ -8,7 +8,7 @@ const oneVariant = (name, variant) => ({ name, variants: { [variant]: { path: '.
 const examples = [
   twoVariants('cibseven-embedded'),
   twoVariants('cibseven-remote'),
-  oneVariant('fullstack-cibseven-embedded', 'kotlin-gradle'),
+  { name: 'frontend-react', kind: 'frontend', variants: {} },
   oneVariant('operaton-process-engine-api', 'java-maven'),
   twoVariants('operaton-remote'),
   twoVariants('zeebe-native'),
@@ -56,8 +56,8 @@ test('a mixed change selects by its non-Markdown paths', () => {
 
 test('shared tooling selects the representative subset on the first variant', () => {
   const expected = {
-    examples: ['fullstack-cibseven-embedded', 'operaton-remote', 'zeebe-native'],
-    variants: ['fullstack-cibseven-embedded/kotlin-gradle', 'operaton-remote/kotlin-gradle', 'zeebe-native/kotlin-gradle'],
+    examples: ['frontend-react', 'operaton-remote', 'zeebe-native'],
+    variants: ['operaton-remote/kotlin-gradle', 'zeebe-native/kotlin-gradle'],
   };
   assert.deepEqual(selectChanges(examples, ['tooling/starter/export.sh']), expected);
   assert.deepEqual(selectChanges(examples, ['.github/workflows/_blueprint.yml']), expected);
@@ -65,7 +65,7 @@ test('shared tooling selects the representative subset on the first variant', ()
 
 test('shared tooling keeps the examples that were touched directly', () => {
   const { examples: selected, variants } = selectChanges(examples, ['tooling/starter/export.sh', 'examples/cibseven-remote/java-maven/pom.xml']);
-  assert.deepEqual(selected, ['cibseven-remote', 'fullstack-cibseven-embedded', 'operaton-remote', 'zeebe-native']);
+  assert.deepEqual(selected, ['cibseven-remote', 'frontend-react', 'operaton-remote', 'zeebe-native']);
   assert.ok(variants.includes('cibseven-remote/java-maven'));
 });
 

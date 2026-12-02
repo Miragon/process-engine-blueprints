@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { isFrontend, loadExamples } from './lib/examples.mjs';
 
 const pathsWithoutEffectOnExamples = [/^README\.md$/, /^docs\//, /^CONTRIBUTING\.md$/, /^LICENSE$/, /^\.claude\//, /^\.claude-plugin\//, /^plugins\//];
-const representativeExamples = ['fullstack-cibseven-embedded', 'operaton-remote', 'zeebe-native'];
+const representativeExamples = ['frontend-react', 'operaton-remote', 'zeebe-native'];
 
 export function selectChanges(examples, changedPaths, { sharedToolingSelectsAll = false } = {}) {
   const touchesSharedTooling = changedPaths.some(

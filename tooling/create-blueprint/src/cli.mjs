@@ -88,9 +88,6 @@ export async function main(argv) {
   if (!options.example.variants.includes(variant)) {
     errors.push(`${options.example.name} has no ${variant} variant (available: ${options.example.variants.join(', ')})`);
   }
-  if (options.frontend && !options.example.frontend) {
-    errors.push(`${options.example.name} has no frontend`);
-  }
   if (errors.length > 0) {
     throw new Error(errors.join('\n'));
   }

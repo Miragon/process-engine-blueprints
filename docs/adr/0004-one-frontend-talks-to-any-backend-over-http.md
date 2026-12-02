@@ -32,3 +32,6 @@ thing it shares with the examples is the contract, as a committed copy checked b
 - **Negative / trade-offs:** a contract change reaches the frontend in a second step, the copy of `openapi.json`.
 - **Neutral:** nothing is shared at build time, so ADR-0001 still holds: an example builds without the frontend, the
   frontend builds without an example.
+- **Neutral:** `fullstack-cibseven-embedded`, which this replaces, is gone. Its folder keeps a note that points to
+  `frontend-react` and `cibseven-embedded`, because trainings link to the path; its backend was an older copy of
+  `cibseven-embedded`.

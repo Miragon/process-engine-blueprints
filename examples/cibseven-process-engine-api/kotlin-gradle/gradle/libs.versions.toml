@@ -1,9 +1,9 @@
 [versions]
-spring_version = "4.1.2"
+spring_version = "4.2.0"
 spring_dependency_version = "1.1.7"
 kotlin_version = "2.4.21"
 kotlin_logging_version = "3.0.5"
-cib7_version = "2.2.0"
+cib7_version = "3.0.0"
 process_engine_api_version = "1.8"
 process_engine_worker_version = "0.8.5"
 process_engine_adapter_cib7_version = "2026.11.2"

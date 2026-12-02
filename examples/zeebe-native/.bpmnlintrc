@@ -2,7 +2,7 @@
   "extends": [
     "bpmnlint:recommended",
     "plugin:camunda-compat/camunda-cloud-8-10",
-    "plugin:@miragon/rules/all"
+    "plugin:@miragon/rules/strict"
   ],
   "rules": {
     "camunda-compat/user-task-definition": "off"

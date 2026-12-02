@@ -13,7 +13,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -44,7 +44,7 @@
         <bpmn-to-code.version>7.0.1</bpmn-to-code.version>
         <!-- OpenAPI: springdoc generates the worker's contract; the generator builds the engine client -->
         <springdoc.version>3.2.0</springdoc.version>
-        <openapi-generator.version>7.27.0</openapi-generator.version>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
         <!-- Architecture (bytecode) and source-structure rules -->
         <archunit.version>1.5.1</archunit.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>

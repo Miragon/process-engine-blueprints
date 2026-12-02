@@ -48,14 +48,27 @@ squashed or signed.
   `_blueprint.yml` of the examples changed in the last 25 hours, every example if a change outside `examples/`
   landed; on Sundays and on demand all of them. Nightly failures only reach GitHub's default notifications.
 
+## REST contract
+
+Every example exposes the same REST API, so one frontend works with any of them. `npm run contract` (in CI) fails
+unless the `openapi/openapi.json` of all examples is equal after sorting keys and ignoring `info.description` and
+empty response `content`. The committed copy in
+`examples/frontend-react/openapi/` counts as one of them. After a change to a controller, regenerate the contract in
+every example (skill `fan-out-change`) and take it over in the frontend (its skill `sync-api-client`).
+
+## The frontend module
+
+`examples/frontend-react` has `kind: frontend` in its `blueprint.yaml` and no variants. The generator gives it a
+pre-merge job (selected by its folder, no variant) and its Dependabot entries, but no starter build, no row in the
+README table and no entry in the starter catalog. Drift does not compare it with the examples.
+
 ## Dependabot
 
 One entry per example, build tool and ecosystem; groups and multi-ecosystem groups are prefixed with the example
 and pull requests are labelled `example:<name>`, so an update of one example never waits for another. GitHub
 Actions are bumped once for the root and all examples. Patch and minor updates are auto-merged once `CI gate` is
 green (`dependabot-automerge.yml`), majors only when they touch nothing but workflow files, after a seven-day
-cooldown; a red Dependabot pull request is handed to `dependency-repair.yml` (needs the
-`claude-maintenance` environment and `CLAUDE_CODE_OAUTH_TOKEN`).
+cooldown; a red Dependabot pull request waits for a human.
 
 ## Drift between examples
 
@@ -100,4 +113,4 @@ The owner appears only in the root `package.json` (`scripts/check-owner.sh` enfo
 
 1. Transfer the repository on GitHub (old URLs redirect).
 2. Change `repository.url` in `package.json`, run `npm run generate`, commit.
-3. Re-create what does not move: the `claude-maintenance` environment and its secret, and the rulesets.
+3. Re-create what does not move: the rulesets.

@@ -22,7 +22,9 @@ description: Add a new example to this monorepo, or import an existing standalon
 4. **Describe it** in `examples/<name>/blueprint.yaml` (copy one): `engine`, `integration`, `topology`
    (`embedded` or `remote`), `summary`, `stack`, `variants` with their paths, `identicalResources`, and
    `missingVariants` with a reason when it has only one. New engine or integration values also need a label in
-   `scripts/lib/readme.mjs`.
+   `scripts/lib/readme.mjs`. `appPort` (the backend's port), `engineApi` (the engine's REST API, for the e2e timer helpers) and
+   `engineUis` (label and URL of the engine's own UIs) tell the starter with the frontend how to configure it; an
+   example without `appPort` offers no frontend.
 5. **Regenerate and check:** `npm run generate`, `npm run drift:update`, then `npm run drift`: every file
    the new example does not share with another one must get a reason in `drift.yml` (`differs`), and sources
    in one variant only go to `languageOnly`;

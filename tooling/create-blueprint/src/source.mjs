@@ -19,19 +19,20 @@ function shallowClone(repository, ref) {
   throw new Error(`could not clone ${repository} at "${ref}" over https or ssh; check the ref and your git access to the repository`);
 }
 
-function exportStarter(checkout, example, variant, target) {
-  execFileSync(join(checkout, 'tooling', 'starter', 'export.sh'), [example, variant, target], { stdio: ['ignore', 'ignore', 'inherit'] });
+function exportStarter(checkout, example, variant, withFrontend, target) {
+  const frontendArgument = withFrontend ? ['--with-frontend'] : [];
+  execFileSync(join(checkout, 'tooling', 'starter', 'export.sh'), [example, variant, target, ...frontendArgument], { stdio: ['ignore', 'ignore', 'inherit'] });
   rmSync(join(target, '.git'), { recursive: true, force: true });
 }
 
-export function materializeStarter({ repository, example, variant, ref, fromCheckout }, target) {
+export function materializeStarter({ repository, example, variant, withFrontend, ref, fromCheckout }, target) {
   if (fromCheckout) {
-    exportStarter(resolve(fromCheckout), example, variant, target);
+    exportStarter(resolve(fromCheckout), example, variant, withFrontend, target);
     return { ref: `checkout ${resolve(fromCheckout)}` };
   }
   const checkout = shallowClone(repository, ref);
   try {
-    exportStarter(checkout, example, variant, target);
+    exportStarter(checkout, example, variant, withFrontend, target);
     return { ref };
   } finally {
     rmSync(join(checkout, '..'), { recursive: true, force: true });

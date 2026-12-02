@@ -5,6 +5,13 @@ topology: embedded
 summary: CIB seven embedded in the Spring Boot service, service tasks as JavaDelegates.
 stack: Postgres
 source: miragon-blueprints/cibseven-embedded-example
+appPort: 8081
+engineApi: http://localhost:8081/engine-rest
+engineUis:
+  - label: cockpit
+    url: http://localhost:8081/webapp/#/seven/auth/start
+  - label: tasklist
+    url: http://localhost:8081/camunda/app/tasklist/
 variants:
   kotlin-gradle:
     path: kotlin-gradle

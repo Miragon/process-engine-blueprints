@@ -290,6 +290,51 @@ updates:
     ignore:
       - dependency-name: "@miragon/bpmn-cli"
       - dependency-name: "@miragon/pulse-cli"
+  - package-ecosystem: npm
+    directory: /examples/frontend-react
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - example:frontend-react
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      frontend-react-frontend-dependencies:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      frontend-react-frontend-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+  - package-ecosystem: docker
+    directory: /examples/frontend-react
+    schedule:
+      interval: monthly
+    labels:
+      - dependencies
+      - example:frontend-react
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      frontend-react-frontend-docker:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      frontend-react-frontend-docker-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
   - package-ecosystem: gradle
     directory: /examples/fullstack-cibseven-embedded
     schedule:

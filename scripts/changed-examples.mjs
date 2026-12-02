@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { loadExamples } from './lib/examples.mjs';
+import { isFrontend, loadExamples } from './lib/examples.mjs';
 
 const pathsWithoutEffectOnExamples = [/^README\.md$/, /^docs\//, /^CONTRIBUTING\.md$/, /^LICENSE$/, /^\.claude\//, /^\.claude-plugin\//, /^plugins\//];
 const representativeExamples = ['fullstack-cibseven-embedded', 'operaton-remote', 'zeebe-native'];
@@ -11,8 +11,11 @@ export function selectChanges(examples, changedPaths, { sharedToolingSelectsAll 
   const selected = examples
     .map((example) => ({ example, paths: pathsInside(example, changedPaths) }))
     .filter(({ example, paths }) => paths.length > 0 || (touchesSharedTooling && (sharedToolingSelectsAll || representativeExamples.includes(example.name))));
+  const selectedNames = selected.map(({ example }) => example.name);
+  const partnersOf = (example) => (isFrontend(example) ? [example.testsAgainst] : examples.filter((other) => isFrontend(other) && other.testsAgainst === example.name).map((other) => other.name));
+  const partners = [...new Set(selected.flatMap(({ example }) => partnersOf(example)))].filter((name) => name && !selectedNames.includes(name));
   return {
-    examples: selected.map(({ example }) => example.name),
+    examples: [...selectedNames, ...partners],
     variants: selected.flatMap(({ example, paths }) => changedVariants(example, paths, touchesSharedTooling).map((variant) => `${example.name}/${variant}`)),
   };
 }

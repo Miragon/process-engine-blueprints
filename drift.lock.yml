@@ -492,6 +492,17 @@
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
+    - fullstack-cibseven-embedded
+    - operaton-embedded
+    - temporal-native
+    - zeebe-native
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.kt
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
     - cibseven-remote
     - fluxnova-embedded
     - fullstack-cibseven-embedded
@@ -595,6 +606,16 @@
   files:
     - designiq.yml
     - scripts/create-starter.sh
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - operaton-embedded
+    - operaton-process-engine-api
+    - zeebe-native
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.java
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -756,7 +777,6 @@
     - fullstack-cibseven-embedded
     - operaton-embedded
   files:
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.kt
     - kotlin-gradle/service/app/src/main/resources/dmn/check-credit-rating.dmn
 - examples:
     - cibseven-embedded
@@ -764,7 +784,6 @@
     - operaton-embedded
     - operaton-process-engine-api
   files:
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.java
     - java-maven/service/app/src/main/resources/dmn/check-credit-rating.dmn
 - examples:
@@ -880,6 +899,13 @@
   files:
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/Messages.kt
 - examples:
+    - cibseven-remote
+    - fluxnova-embedded
+    - operaton-embedded
+    - operaton-remote
+  files:
+    - openapi/openapi.json
+- examples:
     - temporal-native
     - zeebe-native
     - zeebe-process-engine-api
@@ -921,7 +947,6 @@
     - docs/assets/bike-leasing.png
     - kotlin-gradle/gradle.properties
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/BikeLeasingApplication.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt
@@ -1107,7 +1132,6 @@
     - docs/adr/0005-agents-md-as-the-single-source.md
     - docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md
     - docs/adr/0008-track-the-latest-major-versions.md
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
@@ -1153,7 +1177,6 @@
     - cibseven-embedded
     - operaton-embedded
   files:
-    - blueprint.yaml
     - bruno/06-incident-demo/06-retry-job.bru
     - java-maven/service/app/src/main/resources/bpmn/bike-leasing.bpmn
     - java-maven/service/app/src/main/resources/bpmn/cancel-bike-order.bpmn
@@ -1242,7 +1265,6 @@
     - .claude/skills/create-rest-controller/SKILL.md
     - .claude/skills/implement-issue/SKILL.md
     - .claude/skills/review-change/SKILL.md
-    - blueprint.yaml
     - bruno/01-happy-path/06-get-withdrawal-timer.bru
     - bruno/02-escalation/03-get-signature-deadline-timer.bru
     - bruno/03-abort/05-get-clarify-return-task.bru
@@ -1589,7 +1611,6 @@
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/domain/leasing/TestObjectBuilder.kt
     - kotlin-gradle/service/example-service/src/test/resources/application-test.yaml
     - kotlin-gradle/service/example-service/src/test/resources/sql/leasing-application.sql
-    - openapi/openapi.json
     - stack/init-databases.sql
 - examples:
     - fluxnova-embedded
@@ -1597,7 +1618,6 @@
   files:
     - .claude/skills/create-delegate/SKILL.md
     - docs/adr/0010-flyway-for-database-migrations.md
-    - openapi/openapi.json
 - examples:
     - fullstack-cibseven-embedded
     - operaton-process-engine-api

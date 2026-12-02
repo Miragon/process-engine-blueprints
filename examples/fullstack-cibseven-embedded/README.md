@@ -8,7 +8,7 @@ This example is gone. Its two halves live on as:
 To get backend and frontend together as a starter, add `--frontend`:
 
 ```bash
-npx --allow-git=root github:Miragon/process-engine-blueprints my-service --example cibseven-embedded --lang kotlin --frontend
+npx --allow-git=root github:<owner>/process-engine-blueprints my-service --example cibseven-embedded --lang kotlin --frontend
 ```
 
 The folder only keeps this note, because trainings link to the old path.

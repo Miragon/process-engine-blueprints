@@ -37,7 +37,7 @@ test('the repository has a frontend module that CI runs without starter build', 
 
 test('paths of the module workflow are relocated into the monorepo, dotfiles and sibling examples included', () => {
   const example = loadExamples().find(({ name }) => name === 'frontend-react');
-  const [preMerge] = exampleWorkflows(example);
+  const preMerge = exampleWorkflows(example).find(({ kind }) => kind === 'pre-merge');
 
   const generated = reusableWorkflow(example, preMerge).toString();
 

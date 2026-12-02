@@ -69,6 +69,24 @@ Icons: Lucide, `strokeWidth={1.75}`.
 ## Commands
 
 `npm run verify` runs `format:check → lint → lint:fsd → lint:deadcode → typecheck → test`. Other
-scripts: `dev build typecheck test api:generate api:check e2e`. e2e specs are in `e2e/`
-they drive the real app against a running backend, with `e2e/helpers/engine-rest.ts` for timers and waits on
-the engine (CIB seven, Operaton, Fluxnova).
+scripts: `dev build typecheck test api:generate api:check e2e`. e2e specs are in `e2e/`; they drive the real app
+against a running backend.
+
+## E2E against an engine
+
+What the UI cannot drive (14-day timers, waiting for the engine to reach a state) goes through `e2e/engines/`: the
+`Engine` interface, one implementation per engine family, chosen with `ENGINE_FAMILY`.
+
+| `ENGINE_FAMILY`         | Engines                       | Talks to                                                                            | `ENGINE_URL` default                |
+| ----------------------- | ----------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------- |
+| `engine-rest` (default) | CIB seven, Operaton, Fluxnova | `/engine-rest` of the backend                                                       | `http://localhost:8081/engine-rest` |
+| `zeebe`                 | Camunda 8 (Zeebe)             | the Orchestration Cluster REST API, `PUT /v2/clock` to pin the clock past the timer | `http://localhost:8080/v2`          |
+
+Zeebe needs the controlled clock (`ZEEBE_CLOCK_CONTROLLED=true`, set in the Zeebe stacks). Pinning moves the clock
+of the whole cluster, so the tests run in one worker. 8.10 has no way to add time to a running clock, and resetting
+it backwards leaves the broker's schedulers (exporter flush) waiting in the future, so the helper only moves it
+forward and re-pins it every second to keep it ticking. The clock stays ahead after a run, and the offset is kept
+in a file in the temp folder so the next run on the same stack continues from it: recreate the stack
+(`docker compose down -v`) to get a real clock back. Temporal is not
+covered yet. The nightly workflow runs one example per family; locally start a backend and run
+`ENGINE_FAMILY=zeebe npm run e2e`.

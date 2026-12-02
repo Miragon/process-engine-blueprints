@@ -407,7 +407,7 @@ VanillaBP's documentation or readable in its source.
 
 | Limitation (section 7) | Now |
 |---|---|
-| 1. Client version pin | **Resolved [C].** The adapter has a release line per Camunda minor and builds its own client (8.10.10); the 8.8 pin and the artifacts `camunda-spring-boot-4-starter` and `camunda-process-test-spring-4` are gone. The price moved: the adapter's version ends in the Camunda minor, which Dependabot sorts wrongly, so the Camunda line is held by hand. |
+| 1. Client version pin | **Resolved [C].** The adapter has a release line per Camunda minor and builds its own client (8.10.10); the 8.8 pin and the artifacts `camunda-spring-boot-4-starter` and `camunda-process-test-spring-4` are gone. The price moved: the adapter's version ends in the Camunda minor, which Dependabot does not read, so its proposals for the Camunda line are checked by hand. |
 | 2. No CIB seven adapter | Unchanged here. |
 | 3. Tasklist form path | Unchanged ([ADR-0014](adr/0014-user-tasks-without-forms.md)). |
 | 4. A user task cannot be completed the moment it appears | **Changed [D].** The completion is an outbox entry which is tried again until the cluster lists the task; what still fails at once is the probe before the commit while the cluster is unreachable. Not observed here: the Bruno steps still wait for the engine to list the task. |

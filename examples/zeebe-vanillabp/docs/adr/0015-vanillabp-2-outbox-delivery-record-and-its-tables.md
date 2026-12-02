@@ -1,7 +1,7 @@
 # 0015 — VanillaBP 2.0: its outbox and delivery record, and the tables they need
 
 - **Status:** Accepted
-- **Date:** 2026-12-01
+- **Date:** 2026-12-02
 
 ## Context
 
@@ -60,8 +60,11 @@ We run the example on VanillaBP 2.0 (`vanillabp-bom` 2.0.0, SPI 2.0.0, the Camun
   cluster (it waits `startup-wait`, ten minutes) and `/actuator/health` shows DOWN while the cluster is gone
   ([ADR-0009](0009-actuator-probes-and-prometheus-metrics.md)); our database holds four more tables and a second Flyway
   history; the delivery log belongs to one cluster, so a new cluster next to an old log ends the start of the application on
-  purpose, and both are reset together (`docker compose down -v`); the Camunda line is held by hand in Dependabot, because the
-  adapter's versions end in the Camunda minor (`2.0.0-8.10`), which Dependabot sorts as a plain version.
+  purpose, and both are reset together (`docker compose down -v`).
+- **Negative, for Dependabot:** it does not read the Camunda minor at the end of the adapter's version (`2.0.0-8.10`), so a
+  proposal may name another Camunda line, and the client, Camunda Process Test and the cluster image have to move with the
+  adapter. The pull request of the monthly group is read for that. No `ignore` rule holds the line, because such rules are not
+  cleaned up again.
 - **Neutral:** a startup block lists what VanillaBP found. One notice stays on purpose: the BPMN location is configured for the
   Camunda 8 adapter, which is accurate because the models carry Zeebe extensions.
 

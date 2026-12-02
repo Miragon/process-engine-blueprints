@@ -15,8 +15,9 @@ engine**. It is the only place that knows the engine: services that depend on it
 ## 🔍 Further details
 
 The adapter's version ends in the Camunda minor it is built for (`2.0.0-8.10`): its client is 8.10.10, and the cluster
-has to be 8.10.10 or later, because `job-lease: use` needs it. Dependabot cannot order such versions, so the Camunda line
-is held by hand ([ADR-0015](../../../docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)).
+has to be 8.10.10 or later, because `job-lease: use` needs it. Dependabot does not read that suffix, so a proposed adapter
+version is checked against the minor of the cluster
+([ADR-0015](../../../docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)).
 
 The service names its workflow module in `META-INF/workflow-module` and configures it in its `application.yaml`:
 

@@ -114,7 +114,9 @@ writing code. The hard rules:
 - **No engine API in the service.** Production code must not depend on `io.camunda` (or any other
   engine API); the VanillaBP SPI is only allowed in `adapter.inbound.workflow`,
   `adapter.outbound.workflow` and `adapter.process` (the aggregate's `@SyncWithBPMS`). The adapter and the
-  Camunda client are runtime dependencies of `common-zeebe`, and the Camunda line is held by hand in Dependabot.
+  Camunda client are runtime dependencies of `common-zeebe`. Dependabot does not read the Camunda minor at the end of the
+  adapter's version, so check its proposals for the adapter, the client and the cluster image against each other
+  ([ADR-0015](docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)).
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
   `adapter.inbound.workflow` `Task|Workflow`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository`.

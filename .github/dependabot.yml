@@ -695,9 +695,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-vanillabp-backend
-    ignore:
-      - dependency-name: io.vanillabp:camunda8-adapter-spring-boot
-      - dependency-name: io.camunda:*
     labels:
       - example:zeebe-vanillabp
   - package-ecosystem: maven
@@ -705,9 +702,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-vanillabp-backend
-    ignore:
-      - dependency-name: io.vanillabp:camunda8-adapter-spring-boot
-      - dependency-name: io.camunda:*
     labels:
       - example:zeebe-vanillabp
   - package-ecosystem: docker-compose
@@ -715,8 +709,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-vanillabp-backend
-    ignore:
-      - dependency-name: camunda/camunda
     labels:
       - example:zeebe-vanillabp
   - package-ecosystem: npm

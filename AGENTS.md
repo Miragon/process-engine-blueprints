@@ -8,6 +8,9 @@ example's own `AGENTS.md` is the authority: `examples/<example>/AGENTS.md`.
 Twelve self-contained examples of the same MiraVelo bike-leasing process under `examples/<engine>-<integration>/`,
 each with a Kotlin/Gradle and/or a Java/Maven variant. Nothing is shared at build or run time; the duplication is
 deliberate ([ADR-0001](docs/adr/0001-one-repository-with-self-contained-examples.md)).
+`examples/frontend-react` is the one React frontend for all of them (`kind: frontend` in its `blueprint.yaml`): it talks to
+any backend over HTTP, is no starter and is not compared by drift
+([ADR-0004](docs/adr/0004-one-frontend-talks-to-any-backend-over-http.md)).
 
 ## Ground rules
 
@@ -36,6 +39,7 @@ deliberate ([ADR-0001](docs/adr/0001-one-repository-with-self-contained-examples
 | Install the maintainer tooling | `npm ci` |
 | Regenerate the root files | `npm run generate` (check: `npm run generate:check`) |
 | Cross-example and cross-variant drift | `npm run drift` (after an intended change: `npm run drift:update`) |
+| Same REST contract in every example | `npm run contract` |
 | Owner check | `scripts/check-owner.sh` |
 | Tooling tests | `npm test` |
 | Starter of one example | `tooling/starter/export.sh <example> <kotlin-gradle\|java-maven> <dir>` |

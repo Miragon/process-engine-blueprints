@@ -322,7 +322,7 @@
       <bpmndi:BPMNShape id="Event_1jwut8h_di" bpmnElement="endEvent_applicationRejected">
         <dc:Bounds x="962" y="452" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="956" y="495" width="49" height="27" />
+          <dc:Bounds x="952" y="495" width="56" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0isjdvd_di" bpmnElement="event_handoverReported">
@@ -541,7 +541,7 @@
       <bpmndi:BPMNShape id="Event_0xb7poa_di" bpmnElement="event_contractNotSigned">
         <dc:Bounds x="632" y="380" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="655" y="421" width="73" height="27" />
+          <dc:Bounds x="572" y="421" width="73" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0w2fnun_di" bpmnElement="event_compensateContract">

@@ -48,6 +48,13 @@ squashed or signed.
   `_blueprint.yml` of the examples changed in the last 25 hours, every example if a change outside `examples/`
   landed; on Sundays and on demand all of them. Nightly failures only reach GitHub's default notifications.
 
+## REST contract
+
+Every example exposes the same REST API, so one frontend works with any of them. `npm run contract` (in CI) fails
+unless the `openapi/openapi.json` of all examples is equal after sorting keys and ignoring `info.description` and
+empty response `content`. After a change to a controller, regenerate the contract in every example (skill
+`fan-out-change`).
+
 ## Dependabot
 
 One entry per example, build tool and ecosystem; groups and multi-ecosystem groups are prefixed with the example

@@ -16,13 +16,12 @@ import io.miragon.blueprint.domain.leasing.CustomerName
 import io.miragon.blueprint.domain.leasing.Email
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.common.test.assertions.hasCompletedElements
-import io.miragon.common.test.config.WorkflowDeploymentTestConfiguration
+import io.miragon.common.test.cluster.CamundaClusterTest
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
 import java.time.Duration
 
@@ -37,8 +36,7 @@ import java.time.Duration
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @CamundaSpringProcessTest
 @ActiveProfiles("test")
-@Import(WorkflowDeploymentTestConfiguration::class)
-class BikeUnavailableTransactionTest {
+class BikeUnavailableTransactionTest : CamundaClusterTest() {
 
     @Autowired
     private lateinit var camundaClient: CamundaClient
@@ -59,7 +57,7 @@ class BikeUnavailableTransactionTest {
     fun `bike unavailable - the BPMN error raised by the real order service reaches the engine`() {
         // BIKE-OOS is on the simulated dealer's out-of-stock list
         val id = submitOutOfStockRequest()
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
@@ -103,18 +101,23 @@ class BikeUnavailableTransactionTest {
     private fun aggregateOf(id: ApplicationId): LeasingApplicationAggregate =
         aggregates.findById(id.value.toString()).orElseThrow()
 
-    private fun awaitProcessInstance(): Long {
+    /** The instance this application started: the cluster keeps the instances of earlier tests, so the id selects it. */
+    private fun awaitProcessInstance(id: ApplicationId): Long {
         var instanceKey = 0L
         Awaitility.await()
             .atMost(Duration.ofSeconds(30))
             .pollInterval(Duration.ofMillis(200))
             .untilAsserted {
                 val instances = camundaClient.newProcessInstanceSearchRequest()
-                    .filter { it.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.value) }
+                    .filter {
+                        it.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.value)
+                        // the engine keeps a text variable as JSON, and the filter compares that spelling
+                        it.variables(mapOf("applicationId" to "\"${id.value}\""))
+                    }
                     .send()
                     .join()
                     .items()
-                assert(instances.isNotEmpty()) { "no bike-leasing process instance was started" }
+                assert(instances.size == 1) { "no bike-leasing process instance was started for ${id.value}" }
                 instanceKey = instances.first().processInstanceKey
             }
         return instanceKey

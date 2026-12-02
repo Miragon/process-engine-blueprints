@@ -20,7 +20,9 @@ import org.junit.jupiter.api.TestInstance;
  * <p>The {@code adapter.process} package holds the <strong>generated</strong> BPMN process API and the
  * VanillaBP workflow aggregate, which the inbound workflow tasks and the outbound persistence both
  * work on. It is a technical seam that does not fit the inbound/outbound split, so it is excluded from
- * the adapter-location rule and ignored by the layered-architecture completeness check.
+ * the adapter-location rule and ignored by the layered-architecture completeness check. It is also the one
+ * place besides the workflow adapters which may use the VanillaBP SPI: the aggregate declares what the BPMS
+ * gets to see with {@code @SyncWithBPMS} and {@code @NoSyncWithBPMS}.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class HexagonalArchitectureTest {
@@ -32,8 +34,9 @@ public abstract class HexagonalArchitectureTest {
             "org.cibseven..",
             "org.operaton..",
             "dev.bpmcrafters..",
+            // the adapter, and the platform integration which VanillaBP 2 keeps in io.vanillabp.integration
             "io.vanillabp.camunda8..",
-            "io.vanillabp.springboot..",
+            "io.vanillabp.integration..",
     };
 
     /** Packages the domain layer is allowed to depend on — pure language, no infrastructure. */
@@ -223,9 +226,11 @@ public abstract class HexagonalArchitectureTest {
     @Test
     void vanillaBpIsOnlyBoundInTheWorkflowAdapters() {
         ArchRuleDefinition.noClasses()
-                .that().resideOutsideOfPackages("..adapter.inbound.workflow..", "..adapter.outbound.workflow..")
+                .that().resideOutsideOfPackages(
+                        "..adapter.inbound.workflow..", "..adapter.outbound.workflow..", "..adapter.process..")
                 .should().dependOnClassesThat().resideInAPackage("io.vanillabp..")
-                .because("Workflow tasks and the process service are bound in the workflow adapters only")
+                .because("Workflow tasks and the process service are bound in the workflow adapters; the workflow aggregate "
+                        + "in adapter.process only declares what the BPMS gets to see")
                 .check(productionClasses());
     }
 }

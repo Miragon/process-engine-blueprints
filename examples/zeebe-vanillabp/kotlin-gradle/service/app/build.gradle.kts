@@ -35,11 +35,18 @@ dependencies {
     implementation(libs.bundles.database)
     implementation(project(":service:common-zeebe"))
     implementation(libs.vanillabpSpi)
+    // The SQL of the four tables VanillaBP owns (outbox, payloads, task deliveries, housekeeping). Flyway applies it next to
+    // our own migrations, see VanillaBpSchemaConfiguration.
+    runtimeOnly(libs.vanillabpSchema)
     implementation(libs.bpmnToCodeRuntime)
     implementation(libs.springdoc)
     testImplementation(libs.bundles.test)
-    testImplementation(libs.zeebeSdk)
-    testImplementation(libs.bundles.zeebeProcessTest)
+    testImplementation(libs.camundaProcessTest)
+    testImplementation(libs.h2)
+    // VanillaBP's BPMS double (an adapter which pretends to be a BPMS, so a task can be delivered without a cluster) and the
+    // reader of the outbox and the delivery log
+    testImplementation(libs.vanillabpBpmsDouble)
+    testImplementation(libs.vanillabpTestUtils)
     testImplementation(libs.bpmnToCodeTesting)
     testImplementation(project(":service:common-zeebe-test"))
     testImplementation(project(":service:common-architecture-tests"))
@@ -81,6 +88,9 @@ pitest {
         listOf(
             "io.miragon.blueprint.adapter.process.*",
             "io.miragon.blueprint.ArchitectureTest*",
+            // these two start the application, and with it a Camunda cluster (ADR-0017); PIT mutates the domain only
+            "io.miragon.blueprint.adapter.inbound.rest.ActuatorEndpointsTest",
+            "io.miragon.blueprint.adapter.inbound.rest.OpenApiSpecExportTest",
         ),
     )
     threads.set(Runtime.getRuntime().availableProcessors())

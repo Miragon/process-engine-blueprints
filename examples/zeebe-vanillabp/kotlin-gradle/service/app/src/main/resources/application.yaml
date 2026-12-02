@@ -11,6 +11,9 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:admin}
     password: ${SPRING_DATASOURCE_PASSWORD:admin}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # VanillaBP's outbox and worker threads need connections too; the default of ten is too tight.
+      maximum-pool-size: 20
   jpa:
     hibernate:
       # Flyway owns the schema (resources/db/migration); Hibernate only validates the entities against it.
@@ -22,19 +25,57 @@ spring:
     problemdetails:
       enabled: true
 
-# The Zeebe connection (self-managed, gRPC 26511 / REST 8211, auth none) is contributed by the
-# common-zeebe module (zeebe-application.yaml + EngineAutoConfiguration). VanillaBP's Camunda 8
-# adapter deploys the BPMN and DMN models of the workflow module, which is named after
-# spring.application.name.
-workerId: ${WORKER_ID:local}
-
+# The cluster connection comes from common-zeebe (zeebe-application.yaml), the workflow module from
+# META-INF/workflow-module.
 vanillabp:
+  adapters:
+    camunda8:
+      # Mandatory on the 8.10 line, needs a cluster of 8.10.10 or later.
+      job-lease: use
+      # The dev cluster has no multi-tenancy: neither a tenant nor a prefix scopes the workflow module.
+      name-clash-avoidance: none
+      accept-unscoped-identifiers: true
+      # Operate shows the cause chain of a failed job (bruno/06-incident-demo).
+      report-errors-as-stack-trace: true
+      # How long a message waits for its workflow to become visible (default PT10S).
+      workflow-visibility-timeout: PT2S
   workflow-modules:
     bike-leasing:
       adapters:
         camunda8:
           resources-location: classpath:/bpmn
-          use-tenants: false
+      workflows:
+        bikeLeasingProcess:
+          # The aggregate values the models read; the rest stays in the service (ADR-0016).
+          declared-aggregate-values: [age, monthlyNetIncome, alternativeFound, cancellationPossible]
+          # No two parallel branches write the same attribute (ADR-0016).
+          concurrent-branches-reviewed: true
+          accept-expressions-in-the-model: true
+          messages:
+            # May arrive before the workflow waits for it; the start message keeps the default hour (ADR-0015).
+            "[miravelo.contractSigned]":
+              message-time-to-live: PT10M
+            "[miravelo.handoverReported]":
+              message-time-to-live: PT10M
+            "[miravelo.applicationWithdrawn]":
+              message-time-to-live: PT10M
+        cancelBikeOrder:
+          # A call activity: it shares the aggregate of its caller, so the same names.
+          declared-aggregate-values: [age, monthlyNetIncome, alternativeFound, cancellationPossible]
+          accept-expressions-in-the-model: true
+  delivery:
+    # Has to outlive the job timeout (PT5M) by far: a redelivery is answered from the record within it.
+    retention: P7D
+  outbox:
+    # Flyway owns the four tables (VanillaBpSchemaConfiguration); VanillaBP only checks that they exist.
+    create-schema: false
+    # Shorter than delivery.retention on purpose; VanillaBP would otherwise make that one follow this one.
+    retention: P3D
+    # First retry of a failed dispatch (default 30 s), doubling up to five minutes.
+    attempt-frequency: PT5S
+    housekeeping:
+      # Zone of the nightly cleanup window (04:00-05:00).
+      zone: UTC
 
 # A minimal, deploy/ops-ready surface. Everything else stays disabled.
 management:
@@ -61,7 +102,3 @@ springdoc:
     path: /swagger-ui.html
   # Only the application's own /api/** surface is part of the published contract.
   paths-to-match: /api/**
-
-logging:
-  level:
-    io.camunda.zeebe.client.impl.ZeebeCallCredentials: ERROR

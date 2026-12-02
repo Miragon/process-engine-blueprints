@@ -64,7 +64,8 @@ tests. Given/when/then comments, as in the existing tests.
 3. **Write the test first**, then the controller; for an existing file add only what is missing. Run
    it by name (`AGENTS.md` → Verify After Each Task).
 4. **Carry the contract through:** regenerate `openapi/openapi.json` with the `OpenApiSpecExportTest`
-   (`AGENTS.md` → Build Commands) and review `git diff -- openapi/openapi.json`: the new path with its
+   (`AGENTS.md` → Build Commands; it starts the tests' Camunda cluster, so Docker has to run) and review
+   `git diff -- openapi/openapi.json`: the new path with its
    operationId and schemas. Never hand-edit the file.
 5. **Add the request to `bruno/`**: in the scenario folder of the flow, numbered in order, with
    assertions on the status and the body; a new flow gets a new folder and a row in

@@ -1,13 +1,15 @@
 # 0012 — Poll for eventual consistency in end-to-end tests
 
 - **Status:** Accepted
-- **Date:** 2026-08-21
+- **Date:** 2026-12-01
 
 ## Context
 
 Every write endpoint in this API is **asynchronous**. A command controller hands a message or a
-task-completion to Zeebe and returns **`202 Accepted`** immediately (`ProcessEngineApi` only waits for
-the publish ack, not for correlation). The observable effect lands some unbounded time later: the
+task-completion to VanillaBP and returns **`202 Accepted`** immediately: VanillaBP writes the call as an entry of its
+outbox in the transaction and sends it to Zeebe after the commit, so even the publish is a moment away, and
+correlation comes later still ([ADR-0015](0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)). The observable
+effect lands some unbounded time later: the
 process reaches its next wait state, a job worker runs and writes the read model
 (`leasing_application`), and the Camunda v2 **search APIs read from Elasticsearch**, which indexes with
 its own lag. The gap between "the command returned" and "its effect is visible" is real, and it is
@@ -66,10 +68,10 @@ never by sleeping a guessed duration.
 - The Bruno script sandbox exposes **no global `fetch`**; `require('axios')` works and is what the
   helpers use. Helpers are attached to `globalThis` in the collection script so request-level scripts
   can call them.
-- Message commands correlate by `applicationId` with a **10 s TTL** — an early publish is buffered and
-  correlates when the subscription opens, so gating on the read-model precondition (rather than exact
-  timing) is sufficient. `clarify-alternative` is a user-task **completion** and returns **409** if the
-  task is not yet searchable, hence gating on the inbox.
+- Message commands correlate by `applicationId` with a time-to-live of **ten minutes** for the three catch messages
+  (`message-time-to-live` in `application.yaml`) — an early publish is buffered and correlates when the
+  subscription opens, so gating on the read-model precondition (rather than exact timing) is sufficient. `clarify-alternative` is a user-task **completion** and returns **409** while the
+  application has not yet received the task from VanillaBP (the inbox lists it only then), hence gating on the inbox.
 - **Deferred, not adopted:** a test-only endpoint exposing the last-processed Zeebe export position
   (letting a test assert "read model ≥ my command's position" deterministically) would be the strongest
   guarantee, but it leaks engine internals into the API surface for test convenience. Revisit only if

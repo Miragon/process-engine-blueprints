@@ -39,7 +39,7 @@ import io.miragon.bpmn.runtime.path.then
 import io.miragon.bpmn.runtime.path.throwingCompensation
 import io.miragon.common.test.assertions.hasCompletedElements
 import io.miragon.common.test.assertions.hasCompletedElementsInOrder
-import io.miragon.common.test.config.WorkflowDeploymentTestConfiguration
+import io.miragon.common.test.cluster.CamundaClusterTest
 import io.mockk.every
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
@@ -48,27 +48,28 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Duration
 import java.time.LocalDateTime
 
 /**
- * Process test for the MiraVelo Bike-Leasing process on a real (in-container) Camunda 8 engine.
- * `@CamundaSpringProcessTest` starts the engine, VanillaBP deploys the models and binds the
- * `@WorkflowTask` methods, and the use cases are mocked so we assert the *process* behaviour together
- * with what VanillaBP persists on the workflow aggregate. Because Zeebe drives itself asynchronously,
- * `CamundaAssert` (which polls until a timeout) doubles as the synchronisation mechanism: asserting a
- * wait-state element has completed is how we wait for it. Timers are advanced with
- * `processTestContext.increaseTime` and messages and the user tasks go through the real process
- * adapter, inside a transaction like the application services provide.
+ * Process test for the MiraVelo Bike-Leasing process on a real (in-container) Camunda 8 cluster.
+ * [CamundaClusterTest] starts the cluster before the context; VanillaBP deploys the models to it and binds the
+ * `@WorkflowTask` methods, `@CamundaSpringProcessTest` reads and asserts on the same cluster, and the use
+ * cases are mocked so we assert the *process* behaviour together with what VanillaBP persists on the workflow
+ * aggregate. Because Zeebe drives itself asynchronously, `CamundaAssert` (which polls until a timeout) doubles as
+ * the synchronisation mechanism: asserting a wait-state element has completed is how we wait for it.
+ * Timers are advanced with `processTestContext.increaseTime` and messages and the user tasks go
+ * through the real process adapter, inside a transaction like the application services provide.
+ * Every call to the engine leaves through VanillaBP's outbox, so it reaches the cluster a moment after the commit, and the
+ * cluster keeps its data between the tests of a class: a test finds its instance by the application id it submitted,
+ * never as "the" instance of the process.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @CamundaSpringProcessTest
 @ActiveProfiles("test")
-@Import(WorkflowDeploymentTestConfiguration::class)
-class BikeLeasingProcessTest {
+class BikeLeasingProcessTest : CamundaClusterTest() {
 
     @Autowired
     private lateinit var camundaClient: CamundaClient
@@ -133,7 +134,7 @@ class BikeLeasingProcessTest {
     @Test
     fun `happy path - contract signed, bike available, leasing becomes active`() {
         val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         // wait until the contract was sent and the process parks on the await-signature gateway
@@ -204,7 +205,7 @@ class BikeLeasingProcessTest {
     @Test
     fun `the engine only ever sees the routing values the workflow aggregate releases`() {
         val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
@@ -212,16 +213,18 @@ class BikeLeasingProcessTest {
         CamundaAssert.assertThatProcessInstance(instance)
             .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
 
+        // the id, the four values @SyncWithBPMS names on the aggregate, and what the DMN added: no name, e-mail, bike,
+        // order, contract or status
         val variables = awaitVariable(instanceKey, name = "solvent", value = "true")
         assertThat(variables.map { it.first })
-            .containsOnly("applicationId", "age", "monthlyNetIncome", "solvent")
+            .containsOnly("applicationId", "age", "monthlyNetIncome", "alternativeFound", "cancellationPossible", "solvent")
         assertThat(variables).contains("applicationId" to "\"${id.value}\"")
     }
 
     @Test
     fun `escalation - contract not signed in time is escalated and rejected`() {
         val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         // park on the await-signature gateway, then let the 14-day signature deadline elapse
@@ -258,7 +261,7 @@ class BikeLeasingProcessTest {
     fun `not solvent - the DMN routes the application straight to rejection`() {
         // age below 18 cannot sign a leasing contract, so the DMN returns solvent = false
         val id = submit(age = 15, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         CamundaAssert.assertThatProcessInstance(instance).isCompleted()
@@ -277,7 +280,7 @@ class BikeLeasingProcessTest {
     @Test
     fun `reminder - an unsigned contract gets one reminder before the deadline rejects it`() {
         val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         // park on the await-signature gateway, then let the 7-day reminder elapse
@@ -311,7 +314,7 @@ class BikeLeasingProcessTest {
         every { requestOrderCancellationUseCase.requestCancellation(any()) } returns false
 
         val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         // drive to the handover wait state (contract signed, bike ordered, insured)
@@ -321,9 +324,12 @@ class BikeLeasingProcessTest {
             .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
 
         // withdraw -> compensation. The cancelBikeOrder call activity runs in its own (child)
-        // process instance and parks on its clarify-return task, so we look it up by element id only.
+        // process instance and parks on its clarify-return task.
         inTransaction { process.correlateApplicationWithdrawn(id) }
-        awaitUserTaskCreated(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID)
+        awaitUserTaskCreated(
+            CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID,
+            awaitOrderCancellation(instanceKey),
+        )
         assertThat(aggregateOf(id).clarifyReturnTaskId).isNotNull()
         inTransaction { process.completeReturnClarification(id) }
 
@@ -556,7 +562,7 @@ class BikeLeasingProcessTest {
         every { orderBikeUseCase.orderBike(any()) } throws IllegalStateException("Bike dealer API unavailable")
 
         val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
@@ -587,7 +593,7 @@ class BikeLeasingProcessTest {
         every { orderBikeUseCase.orderBike(any()) } throws BikeUnavailableException(BikeId("BIKE-TEST"))
 
         val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
+        val instanceKey = awaitProcessInstance(id)
         val instance = ProcessInstanceSelectors.byKey(instanceKey)
 
         CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
@@ -664,18 +670,48 @@ class BikeLeasingProcessTest {
         return variables
     }
 
-    private fun awaitProcessInstance(): Long {
+    /**
+     * The instance the application started. The start leaves through the outbox, so it takes a moment, and the cluster
+     * keeps the instances of earlier tests: the instance is selected by the id of the application this test submitted,
+     * which VanillaBP hands to the engine as the variable `applicationId`.
+     */
+    private fun awaitProcessInstance(id: ApplicationId): Long {
         var instanceKey = 0L
         Awaitility.await()
             .atMost(Duration.ofSeconds(30))
             .pollInterval(Duration.ofMillis(200))
             .untilAsserted {
                 val instances = camundaClient.newProcessInstanceSearchRequest()
-                    .filter { it.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.value) }
+                    .filter {
+                        it.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.value)
+                        // the engine keeps a text variable as JSON, and the filter compares that spelling
+                        it.variables(mapOf("applicationId" to "\"${id.value}\""))
+                    }
                     .send()
                     .join()
                     .items()
-                assert(instances.isNotEmpty()) { "no bike-leasing process instance was started" }
+                assert(instances.size == 1) { "no bike-leasing process instance was started for ${id.value}" }
+                instanceKey = instances.first().processInstanceKey
+            }
+        return instanceKey
+    }
+
+    /** The instance of the cancel-order process: the call activity starts it as a child of the application's instance. */
+    private fun awaitOrderCancellation(processInstanceKey: Long): Long {
+        var instanceKey = 0L
+        Awaitility.await()
+            .atMost(Duration.ofSeconds(30))
+            .pollInterval(Duration.ofMillis(200))
+            .untilAsserted {
+                val instances = camundaClient.newProcessInstanceSearchRequest()
+                    .filter {
+                        it.processDefinitionId(CancelBikeOrderProcessApi.PROCESS_ID.value)
+                        it.parentProcessInstanceKey(processInstanceKey)
+                    }
+                    .send()
+                    .join()
+                    .items()
+                assert(instances.size == 1) { "the order cancellation was not started" }
                 instanceKey = instances.first().processInstanceKey
             }
         return instanceKey

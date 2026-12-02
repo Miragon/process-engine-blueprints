@@ -3,9 +3,9 @@
 
 A solution template to fork for automating a business process on [Camunda 8](https://camunda.com)
 (Zeebe, self-managed): one complete, production-shaped BPMN service with Spring Boot that targets an
-external Zeebe broker and binds each BPMN task to a use case through [VanillaBP](https://www.vanillabp.io).
-This branch is a spike comparing VanillaBP with the plain Zeebe integration, written up in
-[docs/vanillabp-spike.md](docs/vanillabp-spike.md), and still a work in progress.
+external Zeebe broker and binds each BPMN task to a use case through [VanillaBP](https://www.vanillabp.io)
+2.0 (adapter `2.0.0-8.10`, Camunda 8.10). The first rebuild on VanillaBP 1 is written up in
+[docs/vanillabp-spike.md](docs/vanillabp-spike.md), together with what 2.0 changed.
 
 > [!WARNING]
 > **Experimental.** This example is only a test for now: it is not listed in the overview of this
@@ -39,7 +39,7 @@ activity, a withdrawal event sub-process and a terminate end event.
 Requires JDK 21 and Docker or Podman.
 
 ```bash
-docker compose -f stack/docker-compose.yml up -d   # Zeebe, Operate, Tasklist, Elasticsearch, Postgres
+docker compose -f stack/docker-compose.yml up -d --wait   # Zeebe, Operate, Tasklist, Elasticsearch, Postgres
 # variant:kotlin-gradle
 cd kotlin-gradle && ./gradlew :service:app:bootRun   # service on :8111
 # /variant:kotlin-gradle
@@ -48,6 +48,9 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 # /variant:java-maven
 ```
 
+The service does not start without the cluster: VanillaBP waits up to ten minutes for it (`startup-wait`), which is why the stack
+is started with `--wait`.
+
 | What | URL | Login |
 |---|---|---|
 | Operate / Tasklist | <http://localhost:8211> | demo / demo |
@@ -55,6 +58,28 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Calls to Camunda survive an outage
+
+VanillaBP 2 writes every call to the cluster as an entry of its **outbox**, in the transaction of the request, and sends it after
+the commit: at least once, in order per aggregate, retried with backoff. It also records every task it hands to a handler, and
+answers a task which the cluster delivers twice without running the handler again
+([ADR-0015](docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)). To see the outbox work, with the stack and the
+service running:
+
+```bash
+docker compose -f stack/docker-compose.yml pause orchestration      # the cluster stops answering
+curl -s localhost:8111/api/bike-leasing -H 'Content-Type: application/json' -d '{"customerName":"Alice Rider","email":"alice@example.com","age":35,"monthlyNetIncome":3500.0,"bikeId":"BIKE-900","bikeModel":"Gravel Explorer 900"}'
+                                        # 200 and an applicationId: the application is stored
+docker compose -f stack/docker-compose.yml exec postgres psql -U admin bikeleasing -c "select status, attempts from vanillabp_phase_two_outbox where status <> 'DONE'"
+                                        # the start of its process waits in the outbox
+docker compose -f stack/docker-compose.yml unpause orchestration    # the cluster is back: the process starts, the entry is DONE
+```
+
+Only the start survives an outage. Signing, the handover report and the withdrawal first ask the cluster whether the process
+exists and fail at once while it does not answer. Keep the pause short (seconds): a broker which was frozen for more than
+ten seconds reports itself unhealthy for up to a minute after it runs again. Reset the cluster **and** the database together (`docker compose -f stack/docker-compose.yml down -v`):
+a new cluster next to the delivery log of the old one ends the start of the service on purpose.
 
 ## What's inside
 

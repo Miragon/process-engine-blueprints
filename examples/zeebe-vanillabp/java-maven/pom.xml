@@ -31,10 +31,13 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Third-party versions not managed by the Spring Boot BOM -->
-        <!-- The client line the VanillaBP Camunda 8 adapter 1.10.0 is built against; 8.9 clients break it -->
-        <zeebe.version>8.8.48</zeebe.version>
-        <vanillabp-spi.version>1.1.0</vanillabp-spi.version>
-        <vanillabp-camunda8-adapter.version>1.10.1</vanillabp-camunda8-adapter.version>
+        <!-- VanillaBP 2: the BOM manages the platform artifacts (spi-for-java, vanillabp-schema, the BPMS double, ...) -->
+        <vanillabp.version>2.0.0</vanillabp.version>
+        <!-- An adapter is not in the BOM; the suffix of its version is the Camunda minor of the cluster it needs -->
+        <vanillabp-camunda8-adapter.version>2.0.0-8.10</vanillabp-camunda8-adapter.version>
+        <!-- The Camunda client the adapter line 2.0.0-8.10 is built against; Camunda Process Test (test scope) follows it.
+             The cluster itself (stack/docker-compose.yml, CamundaCluster) may run a newer 8.10 patch. -->
+        <camunda.version>8.10.10</camunda.version>
         <springdoc.version>3.2.1</springdoc.version>
         <bpmn-to-code.version>7.0.1</bpmn-to-code.version>
         <archunit.version>1.5.1</archunit.version>
@@ -51,28 +54,27 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Camunda 8 / Zeebe -->
-            <dependency>
-                <groupId>io.camunda</groupId>
-                <artifactId>camunda-spring-boot-4-starter</artifactId>
-                <version>${zeebe.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.camunda</groupId>
-                <artifactId>camunda-process-test-spring-4</artifactId>
-                <version>${zeebe.version}</version>
-            </dependency>
-
-            <!-- VanillaBP — the application compiles against the SPI only; the Camunda 8 adapter is a runtime concern -->
+            <!-- VanillaBP 2 — the BOM manages spi-for-java, vanillabp-schema and the test tools, and must never be older than the
+                 adapter: a version the build manages wins over the one an adapter needs. -->
             <dependency>
                 <groupId>io.vanillabp</groupId>
-                <artifactId>spi-for-java</artifactId>
-                <version>${vanillabp-spi.version}</version>
+                <artifactId>vanillabp-bom</artifactId>
+                <version>${vanillabp.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
+            <!-- The application compiles against the SPI only; the Camunda 8 adapter is a runtime concern -->
             <dependency>
-                <groupId>org.camunda.community.vanillabp</groupId>
-                <artifactId>camunda8-spring-boot-adapter</artifactId>
+                <groupId>io.vanillabp</groupId>
+                <artifactId>camunda8-adapter-spring-boot</artifactId>
                 <version>${vanillabp-camunda8-adapter.version}</version>
+            </dependency>
+
+            <!-- Camunda Process Test, test scope only: it starts no cluster here, it talks to the one CamundaCluster starts -->
+            <dependency>
+                <groupId>io.camunda</groupId>
+                <artifactId>camunda-process-test-spring</artifactId>
+                <version>${camunda.version}</version>
             </dependency>
 
             <!-- OpenAPI — springdoc (3.x = the Spring Boot 4 line) -->

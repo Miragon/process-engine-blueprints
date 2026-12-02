@@ -1,8 +1,5 @@
 package io.miragon.blueprint.adapter.process
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect
-import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.annotation.JsonProperty
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
@@ -11,25 +8,38 @@ import io.miragon.blueprint.domain.leasing.CustomerName
 import io.miragon.blueprint.domain.leasing.Email
 import io.miragon.blueprint.domain.leasing.LeasingApplication
 import io.miragon.blueprint.domain.leasing.LeasingStatus
+import io.vanillabp.spi.service.NoSyncWithBPMS
+import io.vanillabp.spi.service.SyncWithBPMS
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
+import org.hibernate.annotations.DynamicUpdate
 import java.time.LocalDateTime
 
+/**
+ * The leasing application as VanillaBP's workflow aggregate: the row the workflow tasks and the persistence share.
+ *
+ * **What the engine sees.** VanillaBP hands the BPMS the readable properties of the aggregate at every sync point (the
+ * start, the end of each task, a message, a user task completion). Nothing is shared by default here: the class is
+ * [NoSyncWithBPMS], and the properties the models read are named with [SyncWithBPMS]. They are the DMN inputs `age` and
+ * `monthlyNetIncome` and the two gateway decisions `alternativeFound` and `cancellationPossible`; the id always travels as
+ * the technical key. Customer name, e-mail, bike, order, contract and status never leave the service. The types of the four
+ * values also have to be declared in `application.yaml` (`declared-aggregate-values`), because only booleans and text
+ * travel unasked.
+ *
+ * **Concurrent branches.** The model can run tasks next to each other on this row. No two of them write the same
+ * attribute, and [DynamicUpdate] writes only the columns a transaction changed, so branches which touch different
+ * attributes do not overwrite each other (ADR-0016 has the review and the way out with a version attribute).
+ */
 @Entity(name = "leasing_application")
-@JsonAutoDetect(
-    fieldVisibility = JsonAutoDetect.Visibility.NONE,
-    getterVisibility = JsonAutoDetect.Visibility.NONE,
-    isGetterVisibility = JsonAutoDetect.Visibility.NONE,
-)
-@JsonInclude(JsonInclude.Include.NON_NULL)
+@DynamicUpdate
+@NoSyncWithBPMS
 class LeasingApplicationAggregate(
 
     @Id
     @Column(name = "application_id", nullable = false)
-    @get:JsonProperty
     val applicationId: String,
 
     @Column(name = "customer_name", nullable = false)
@@ -39,11 +49,11 @@ class LeasingApplicationAggregate(
     val email: String,
 
     @Column(name = "age", nullable = false)
-    @get:JsonProperty
+    @get:SyncWithBPMS
     val age: Int,
 
     @Column(name = "monthly_net_income", nullable = false)
-    @get:JsonProperty
+    @get:SyncWithBPMS
     val monthlyNetIncome: Double,
 
     @Column(name = "bike_id", nullable = false)
@@ -72,11 +82,11 @@ class LeasingApplicationAggregate(
     var clarifyReturnTaskId: String? = null,
 
     @Column(name = "alternative_found")
-    @get:JsonProperty
+    @get:SyncWithBPMS
     var alternativeFound: Boolean? = null,
 
     @Column(name = "cancellation_possible")
-    @get:JsonProperty
+    @get:SyncWithBPMS
     var cancellationPossible: Boolean? = null,
 ) {
 

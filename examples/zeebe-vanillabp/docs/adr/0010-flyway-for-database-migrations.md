@@ -1,7 +1,7 @@
 # 0010 — Flyway for database schema migrations
 
 - **Status:** Accepted
-- **Date:** 2026-08-20
+- **Date:** 2026-12-01
 
 ## Context
 
@@ -13,9 +13,11 @@ way: no history of how the schema evolved, no reviewable diff for a column chang
 destroys the data. Production needs schema changes that are **versioned, reviewable in a PR,
 repeatable, and non-destructive**.
 
-The app's Postgres holds **only our application tables** (`bike_portfolio`, `leasing_application`); the
-Camunda 8 engine keeps its own state externally (the Zeebe broker plus Elasticsearch), so nothing else
-shares this database and a migration tool can own it outright.
+The app's Postgres holds **our application tables** (`bike_portfolio`, `leasing_application`) and the four
+tables VanillaBP 2 owns (its outbox, the payloads, the record of delivered tasks, the housekeeping lease, see
+[ADR-0015](0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)); the Camunda 8 engine keeps its own state
+externally (the Zeebe broker plus Elasticsearch), so nothing else shares this database and a migration tool can own it
+outright.
 
 ## Decision
 
@@ -29,6 +31,9 @@ schema and never creates or drops a table.
   `spring-boot-autoconfigure`, so `flyway-core` alone puts Flyway on the classpath but never wires it
   to the datasource (migrations silently don't run). Postgres additionally needs the separate
   `flyway-database-postgresql` module. Versions come from the Spring Boot BOM.
+- **VanillaBP's tables** are created by the SQL which ships with `io.vanillabp:vanillabp-schema`, applied by a second
+  Flyway run with a history table of its own (`flyway_schema_history_vanillabp`), so its versions never meet ours;
+  `VanillaBpSchemaConfiguration` runs it right after our migrations.
 - **Migrations** live in `service/app/src/main/resources/db/migration/`, named `V{n}__description.sql`,
   **forward-only** (an applied migration is checksummed and never edited — fix it with a new one).
   Flyway applies pending migrations on start-up, before Hibernate validates, and records each in its
@@ -39,8 +44,9 @@ schema and never creates or drops a table.
   not be baked into a fork's real database.
 - **Tests keep Flyway off.** The `test` profile runs on in-memory H2 with Hibernate building the
   schema (`ddl-auto: create-drop`); `spring.flyway.enabled: false` in `application-test.yaml` stops the
-  Postgres-flavoured baseline from running against H2. The migrations are therefore exercised by the
-  real-Postgres paths — local `bootRun` and the Bruno CI runs.
+  Postgres-flavoured baseline from running against H2, and `vanillabp.outbox.create-schema: true` lets VanillaBP
+  create its own tables there. The migrations are therefore exercised by the real-Postgres paths — local `bootRun`
+  and the Bruno CI runs.
 
 The how-to (adding a migration, the one-time reset of an old dev DB) is in
 [CONTRIBUTING.md](../../CONTRIBUTING.md).

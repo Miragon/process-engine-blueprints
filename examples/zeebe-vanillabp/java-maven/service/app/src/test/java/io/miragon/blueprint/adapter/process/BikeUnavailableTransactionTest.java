@@ -18,14 +18,14 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.CustomerName;
 import io.miragon.blueprint.domain.leasing.Email;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
-import io.miragon.common.test.config.WorkflowDeploymentTestConfiguration;
+import io.miragon.common.test.cluster.CamundaClusterTest;
 import java.time.Duration;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
@@ -40,8 +40,7 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @CamundaSpringProcessTest
 @ActiveProfiles("test")
-@Import(WorkflowDeploymentTestConfiguration.class)
-class BikeUnavailableTransactionTest {
+class BikeUnavailableTransactionTest extends CamundaClusterTest {
 
     @Autowired
     private CamundaClient camundaClient;
@@ -62,7 +61,7 @@ class BikeUnavailableTransactionTest {
     void bikeUnavailableTheBpmnErrorRaisedByTheRealOrderServiceReachesTheEngine() {
         // BIKE-OOS is on the simulated dealer's out-of-stock list
         ApplicationId id = submitOutOfStockRequest();
-        long instanceKey = awaitProcessInstance();
+        long instanceKey = awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         CamundaAssert.assertThatProcessInstance(instance)
@@ -109,18 +108,23 @@ class BikeUnavailableTransactionTest {
         return aggregates.findById(id.value().toString()).orElseThrow();
     }
 
-    private long awaitProcessInstance() {
+    /** The instance this application started: the cluster keeps the instances of earlier tests, so the id selects it. */
+    private long awaitProcessInstance(ApplicationId id) {
         AtomicLong instanceKey = new AtomicLong();
         Awaitility.await()
                 .atMost(Duration.ofSeconds(30))
                 .pollInterval(Duration.ofMillis(200))
                 .untilAsserted(() -> {
                     var instances = camundaClient.newProcessInstanceSearchRequest()
-                            .filter(filter -> filter.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.getValue()))
+                            .filter(filter -> {
+                                filter.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.getValue());
+                                // the engine keeps a text variable as JSON, and the filter compares that spelling
+                                filter.variables(Map.of("applicationId", "\"" + id.value() + "\""));
+                            })
                             .send()
                             .join()
                             .items();
-                    assertThat(instances).as("no bike-leasing process instance was started").isNotEmpty();
+                    assertThat(instances).as("no bike-leasing process instance was started for " + id.value()).hasSize(1);
                     instanceKey.set(instances.getFirst().getProcessInstanceKey());
                 });
         return instanceKey.get();

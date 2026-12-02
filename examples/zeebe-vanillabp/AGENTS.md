@@ -8,9 +8,10 @@ imports it.
 A headless **MiraVelo bike-leasing** example: the same BPMN process the sibling engine blueprints
 implement, on Camunda 8 / Zeebe, with an enforced hexagonal architecture and a REST API — no frontend.
 
-- **Backend** (`service/app`) — Spring Boot 4, hexagonal, Camunda 8 / Zeebe 8.9 engine
-  bound through **VanillaBP** (`@WorkflowTask`, `ProcessService`) — this branch is the spike written
-  up in `docs/vanillabp-spike.md`. Package root `io.miragon.blueprint`.
+- **Backend** (`service/app`) — Spring Boot 4, hexagonal, Camunda 8 / Zeebe 8.10 engine
+  bound through **VanillaBP 2.0** (`@WorkflowTask`, `ProcessService`; its outbox and delivery record are
+  [ADR-0015](docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)); the first rebuild on VanillaBP 1
+  is written up in `docs/vanillabp-spike.md`. Package root `io.miragon.blueprint`.
   <!-- variant:blueprint -->
 - **Two equivalent variants on `main`** — `kotlin-gradle/` (Kotlin, **the recommended stack**) and
   `java-maven/` (Java 21, for teams bound to it and for trainings). Each is self-contained and
@@ -31,10 +32,10 @@ implement, on Camunda 8 / Zeebe, with an enforced hexagonal architecture and a R
 ## Development Setup
 
 Two commands to a running stack — Camunda 8 (Zeebe + Operate/Tasklist) with Postgres, then the backend
-on :8111, which connects to Zeebe on :26511:
+on :8111, which connects to the cluster on :8211 (REST) and does not start without it:
 
 ```bash
-docker compose -f stack/docker-compose.yml up -d
+docker compose -f stack/docker-compose.yml up -d --wait
 ```
 
 <!-- variant:kotlin-gradle -->
@@ -54,7 +55,7 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 |---|---|
 | Postgres (app read-model DB) | 5451 |
 | Backend REST | 8111 |
-| Zeebe gRPC · REST | 26511 · 8211/v2 |
+| Zeebe REST (the backend) · gRPC | 8211/v2 · 26511 |
 | Camunda 8 web apps (Operate / Tasklist) | 8211 |
 | OpenAPI spec · Swagger UI | 8111/v3/api-docs · 8111/swagger-ui.html |
 | Actuator (health/liveness/readiness · prometheus) | 8111/actuator |
@@ -87,6 +88,9 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 | API scenarios (running stack) | `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data` |
 | BPMN lint | `npm run lint:bpmn` |
 
+The backend build and the OpenAPI export start a Camunda cluster with Testcontainers, so Docker has to run
+([ADR-0017](docs/adr/0017-process-tests-start-their-own-camunda-cluster.md)).
+
 The OCI image decision is [ADR-0011](docs/adr/0011-build-and-deployment-approach.md); the how-to is
 CONTRIBUTING "Run it in containers".
 
@@ -107,10 +111,15 @@ writing code. The hard rules:
   `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`ProcessVariables`/`Errors`/`Escalations`
   files; edit the `.bpmn` and regenerate. The same holds for `openapi/openapi.json`.
   `.claude/settings.json` denies these edits. `LeasingApplicationAggregate` is
-  hand-written: it is the VanillaBP workflow aggregate the workflow tasks and the persistence share.
+  hand-written: it is the VanillaBP workflow aggregate the workflow tasks and the persistence share,
+  and it declares with `@SyncWithBPMS` which values the engine sees
+  ([ADR-0016](docs/adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md)).
 - **No engine API in the service.** Production code must not depend on `io.camunda` (or any other
-  engine API); the VanillaBP SPI is only allowed in `adapter.inbound.workflow` and
-  `adapter.outbound.workflow`. The Camunda client stays on the 8.8 line the VanillaBP adapter needs.
+  engine API); the VanillaBP SPI is only allowed in `adapter.inbound.workflow`,
+  `adapter.outbound.workflow` and `adapter.process` (the aggregate's `@SyncWithBPMS`). The adapter and the
+  Camunda client are runtime dependencies of `common-zeebe`. Dependabot does not read the Camunda minor at the end of the
+  adapter's version, so check its proposals for the adapter, the client and the cluster image against each other
+  ([ADR-0015](docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)).
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
   `adapter.inbound.workflow` `Task|Workflow`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository`.
@@ -139,7 +148,8 @@ TDD. Match the test style to the layer:
 | `adapter.inbound.rest` | `@WebMvcTest` with the use case mocked |
 | `adapter.inbound.workflow` | plain unit tests on a `LeasingApplicationAggregate` (mock the use case) |
 | `adapter.outbound.db` | Spring Data JPA slice tests |
-| process end-to-end | Camunda 8 process tests (`@CamundaSpringProcessTest` + `WorkflowDeploymentTestConfiguration`, in-container Zeebe), paths asserted via `ProcessPath` |
+| process end-to-end | Camunda 8 process tests (`@CamundaSpringProcessTest` on `CamundaClusterTest`: one Testcontainers cluster per JVM, started before the context, see [ADR-0017](docs/adr/0017-process-tests-start-their-own-camunda-cluster.md)), paths asserted via `ProcessPath`; each test finds its instance by the application id |
+| VanillaBP's outbox and delivery record | `OutboxResilienceTest` (the cluster frozen with `docker pause`), `TaskDeliveryTest` (VanillaBP's BPMS double delivers a task twice) |
 
 The process tests also write a **process test coverage** report, with Camunda Process Test, which has it built in: one HTML page for the test run that draws the paths the tests took on the model and gives the share of flow nodes and sequence flows they reached. No minimum is enforced.
 

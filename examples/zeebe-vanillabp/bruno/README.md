@@ -31,7 +31,8 @@ npx --yes @usebruno/cli@4.0.0 run 00-demo-data --env local -r
 
 A running Zeebe broker cannot fast-forward timers over REST, so the timer-gated outcomes (the 14-day
 signature deadline and withdrawal period) are covered by the process tests rather than by Bruno. The
-requests poll instead of sleeping, because the engine's search API is eventually consistent
+requests poll instead of sleeping, for two reasons: VanillaBP sends every call to the engine from its outbox, a
+moment after the commit, and the engine's search API is eventually consistent
 ([ADR-0012](../docs/adr/0012-polling-for-eventual-consistency-in-e2e-tests.md)).
 
 ## 📮 Start a case by hand

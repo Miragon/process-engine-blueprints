@@ -14,9 +14,10 @@ repositories {
 
 dependencies {
     implementation(libs.bpmnToCodeRuntime)
-    implementation(libs.zeebeSdk)
-    implementation(libs.zeebeProcessTest)
-    implementation(libs.vanillabpCamunda8Adapter)
+    // Camunda Process Test (and with it the Camunda client) talks to the cluster CamundaCluster starts; no adapter, no starter
+    implementation(libs.camundaProcessTest)
+    implementation(libs.testcontainers)
+    implementation(libs.spring.test)
 }
 
 tasks.bootJar {

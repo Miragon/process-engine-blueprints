@@ -929,8 +929,6 @@
     - bruno/bruno.json
     - bruno/collection.bru
     - docs/adr/0008-track-the-latest-major-versions.md
-    - docs/adr/0009-actuator-probes-and-prometheus-metrics.md
-    - docs/adr/0010-flyway-for-database-migrations.md
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
@@ -1437,6 +1435,8 @@
     - .claude/skills/create-rest-controller/SKILL.md
     - .claude/skills/review-change/SKILL.md
     - bruno/05-bike-unavailable/03-clarify-alternative.bru
+    - docs/adr/0009-actuator-probes-and-prometheus-metrics.md
+    - docs/adr/0010-flyway-for-database-migrations.md
     - docs/adr/0013-two-stack-variants-side-by-side-on-main.md
     - java-maven/service/app/src/main/java/io/miragon/blueprint/BikeLeasingApplication.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/BikeLeasingProcessProcessApi.java
@@ -1506,4 +1506,3 @@
     - zeebe-vanillabp
   files:
     - docs/adr/0011-build-and-deployment-approach.md
-    - docs/adr/0012-polling-for-eventual-consistency-in-e2e-tests.md

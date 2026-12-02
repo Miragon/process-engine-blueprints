@@ -6,11 +6,12 @@ import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ContractId
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
+import io.vanillabp.spi.service.NoSyncWithBPMS
+import io.vanillabp.spi.service.SyncWithBPMS
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import tools.jackson.databind.json.JsonMapper
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -260,25 +261,49 @@ class LeasingApplicationAggregateTest {
         }
     }
 
+    /**
+     * What VanillaBP 2 hands to the engine is not serialised here any more: the adapter reads the properties the SPI
+     * annotations name, and nothing else. These tests pin that naming, which is the only thing standing between the
+     * aggregate and the engine, and the values those properties return.
+     */
     @Nested
     inner class EngineVisibleState {
 
-        private val engineJson = JsonMapper.builder().build()
+        @Test
+        fun `nothing is released to the engine unless a property is named`() {
+            // then: the aggregate switches off VanillaBP's default of sharing every readable property
+            assertThat(LeasingApplicationAggregate::class.java.isAnnotationPresent(NoSyncWithBPMS::class.java)).isTrue()
+        }
 
         @Test
-        fun `a fresh aggregate releases only its id and the decision inputs to the engine`() {
+        fun `only the decision inputs and the gateway decisions are named for the engine`() {
+            // when: the properties which are named for the engine are collected
+            val released =
+                LeasingApplicationAggregate::class.java.methods
+                    .filter { it.isAnnotationPresent(SyncWithBPMS::class.java) }
+                    .map { it.name }
+                    .toSet()
+
+            // then: neither personal data nor business state beyond the routing values leaves the service
+            // (the id always travels as the technical key and is never named)
+            assertThat(released).containsExactlyInAnyOrder(
+                "getAge",
+                "getMonthlyNetIncome",
+                "getAlternativeFound",
+                "getCancellationPossible",
+            )
+        }
+
+        @Test
+        fun `a fresh aggregate offers the decision inputs and no decision yet`() {
             // given: a freshly received application
             val aggregate = LeasingApplicationAggregate.of(testLeasingApplication(age = 35, monthlyNetIncome = 3500.0))
 
-            // when: it is serialised the way the engine adapter sends it along
-            val released = engineJson.readTree(engineJson.writeValueAsString(aggregate))
-
-            // then: neither personal data nor business state beyond the routing values leaves the service
-            assertThat(released.propertyNames())
-                .containsExactlyInAnyOrder("applicationId", "age", "monthlyNetIncome")
-            assertThat(released["applicationId"].asString()).isEqualTo(aggregate.applicationId)
-            assertThat(released["age"].asInt()).isEqualTo(35)
-            assertThat(released["monthlyNetIncome"].asDouble()).isEqualTo(3500.0)
+            // then: the DMN inputs are there, the two gateway decisions are still open
+            assertThat(aggregate.age).isEqualTo(35)
+            assertThat(aggregate.monthlyNetIncome).isEqualTo(3500.0)
+            assertThat(aggregate.alternativeFound).isNull()
+            assertThat(aggregate.cancellationPossible).isNull()
         }
 
         @Test
@@ -291,19 +316,9 @@ class LeasingApplicationAggregateTest {
             aggregate.resolveClarification(alternativeFound = true)
             aggregate.cancellationPossible = false
 
-            // when: it is serialised the way the engine adapter sends it along
-            val released = engineJson.readTree(engineJson.writeValueAsString(aggregate))
-
-            // then: only the routing values are added
-            assertThat(released.propertyNames()).containsExactlyInAnyOrder(
-                "applicationId",
-                "age",
-                "monthlyNetIncome",
-                "alternativeFound",
-                "cancellationPossible",
-            )
-            assertThat(released["alternativeFound"].asBoolean()).isTrue()
-            assertThat(released["cancellationPossible"].asBoolean()).isFalse()
+            // then: the properties the engine reads carry the decisions
+            assertThat(aggregate.alternativeFound).isTrue()
+            assertThat(aggregate.cancellationPossible).isFalse()
         }
     }
 }

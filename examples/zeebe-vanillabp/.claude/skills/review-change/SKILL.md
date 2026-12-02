@@ -48,7 +48,7 @@ and packages instead: a leftover reference is the typical defect.
 | a user task | a domain endpoint that completes it (no form, ADR-0014), a process test for the path it serves; the `externalReference` of its `zeebe:formDefinition` still matching the `@WorkflowTask(taskDefinition)` that binds it |
 | a workflow task, the workflow aggregate or the process adapter | its unit test, a process test for the path it serves; run the agent `review-process` |
 | a whole feature | run the agent `review-vertical-slice` |
-| a domain exception a workflow task maps to a `TaskException` | a boundary event with its error code; `BikeLeasingWorkflow` keeps `noRollbackFor = TaskException` |
+| a domain exception a workflow task maps to a `TaskException` | a boundary event with its error code; VanillaBP commits the task's transaction when it reports the error, `BikeUnavailableTransactionTest` proves it |
 | a user-visible REST flow | the Bruno scenario, and the scenario list in `bruno/README.md` |
 | the incident demo (`bruno/06-incident-demo`) | still produces its incident |
 | an accepted ADR | a reversal is a new ADR that supersedes it; no "Update" sections |
@@ -66,8 +66,8 @@ content in a shared file needs `variant:` markers on lines of their own, so
 ## 4. Security and robustness
 
 Input reaching the domain unvalidated, problem details leaking internals, secrets or credentials in
-code or config, new dependencies without a pinned version, aggregate fields released to the engine
-(`@JsonProperty` on `LeasingApplicationAggregate`) carrying personal data it does not need.
+code or config, new dependencies without a pinned version, aggregate values released to the engine
+(`@SyncWithBPMS` on `LeasingApplicationAggregate`, [ADR-0016](../../../docs/adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md)) carrying personal data it does not need.
 
 ## 5. Report
 

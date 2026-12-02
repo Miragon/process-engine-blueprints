@@ -1,5 +1,6 @@
 package io.miragon.blueprint.adapter.inbound.rest
 
+import io.miragon.common.test.cluster.CamundaClusterTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Value
@@ -15,19 +16,17 @@ import java.net.http.HttpResponse
  * respond so orchestrators (liveness/readiness) and monitoring can rely on them.
  *
  * Boots a full servlet context the same way [OpenApiSpecExportTest]
- * does — the `test` profile is `web-application-type=none`, so we override it to `servlet`, exclude
- * the Zeebe client autoconfiguration (no broker needed for the ops surface), and let the H2 datasource
- * back the built-in `db` health indicator (which reports `UP`).
+ * does — the `test` profile is `web-application-type=none`, so we override it to `servlet`. VanillaBP needs a
+ * Camunda cluster to start (it deploys the models to it), so the context runs on the cluster
+ * [CamundaClusterTest] provides; the H2 datasource backs the built-in `db` health indicator and the
+ * cluster the `vanillabp` one, and both report `UP`.
  */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = [
-        "spring.main.web-application-type=servlet",
-        "spring.autoconfigure.exclude=io.camunda.client.spring.configuration.CamundaAutoConfiguration",
-    ],
+    properties = ["spring.main.web-application-type=servlet"],
 )
 @ActiveProfiles("test")
-class ActuatorEndpointsTest {
+class ActuatorEndpointsTest : CamundaClusterTest() {
 
     @Value("\${local.server.port}")
     private var port: Int = 0

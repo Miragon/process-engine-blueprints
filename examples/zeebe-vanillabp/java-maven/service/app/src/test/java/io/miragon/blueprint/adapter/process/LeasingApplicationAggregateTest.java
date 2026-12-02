@@ -10,13 +10,17 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ContractId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
+import io.vanillabp.spi.service.NoSyncWithBPMS;
+import io.vanillabp.spi.service.SyncWithBPMS;
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 class LeasingApplicationAggregateTest {
 
@@ -274,26 +278,45 @@ class LeasingApplicationAggregateTest {
         }
     }
 
+    /**
+     * What VanillaBP 2 hands to the engine is not serialised here any more: the adapter reads the properties the SPI
+     * annotations name, and nothing else. These tests pin that naming, which is the only thing standing between the
+     * aggregate and the engine, and the values those properties return.
+     */
     @Nested
     class EngineVisibleState {
 
-        private final JsonMapper engineJson = JsonMapper.builder().build();
+        @Test
+        void nothingIsReleasedToTheEngineUnlessAPropertyIsNamed() {
+            // then: the aggregate switches off VanillaBP's default of sharing every readable property
+            assertThat(LeasingApplicationAggregate.class.isAnnotationPresent(NoSyncWithBPMS.class)).isTrue();
+        }
 
         @Test
-        void aFreshAggregateReleasesOnlyItsIdAndTheDecisionInputsToTheEngine() {
+        void onlyTheDecisionInputsAndTheGatewayDecisionsAreNamedForTheEngine() {
+            // when: the properties which are named for the engine are collected
+            Set<String> released = Arrays.stream(LeasingApplicationAggregate.class.getMethods())
+                    .filter(method -> method.isAnnotationPresent(SyncWithBPMS.class))
+                    .map(Method::getName)
+                    .collect(Collectors.toSet());
+
+            // then: neither personal data nor business state beyond the routing values leaves the service
+            // (the id always travels as the technical key and is never named)
+            assertThat(released).containsExactlyInAnyOrder(
+                    "getAge", "getMonthlyNetIncome", "getAlternativeFound", "getCancellationPossible");
+        }
+
+        @Test
+        void aFreshAggregateOffersTheDecisionInputsAndNoDecisionYet() {
             // given: a freshly received application
             LeasingApplicationAggregate aggregate =
                     LeasingApplicationAggregate.of(testLeasingApplication().age(35).monthlyNetIncome(3500.0).build());
 
-            // when: it is serialised the way the engine adapter sends it along
-            JsonNode released = engineJson.readTree(engineJson.writeValueAsString(aggregate));
-
-            // then: neither personal data nor business state beyond the routing values leaves the service
-            assertThat(released.propertyNames())
-                    .containsExactlyInAnyOrder("applicationId", "age", "monthlyNetIncome");
-            assertThat(released.get("applicationId").asString()).isEqualTo(aggregate.getApplicationId());
-            assertThat(released.get("age").asInt()).isEqualTo(35);
-            assertThat(released.get("monthlyNetIncome").asDouble()).isEqualTo(3500.0);
+            // then: the DMN inputs are there, the two gateway decisions are still open
+            assertThat(aggregate.getAge()).isEqualTo(35);
+            assertThat(aggregate.getMonthlyNetIncome()).isEqualTo(3500.0);
+            assertThat(aggregate.getAlternativeFound()).isNull();
+            assertThat(aggregate.getCancellationPossible()).isNull();
         }
 
         @Test
@@ -308,18 +331,9 @@ class LeasingApplicationAggregateTest {
             aggregate.resolveClarification(true);
             aggregate.setCancellationPossible(false);
 
-            // when: it is serialised the way the engine adapter sends it along
-            JsonNode released = engineJson.readTree(engineJson.writeValueAsString(aggregate));
-
-            // then: only the routing values are added
-            assertThat(released.propertyNames()).containsExactlyInAnyOrder(
-                    "applicationId",
-                    "age",
-                    "monthlyNetIncome",
-                    "alternativeFound",
-                    "cancellationPossible");
-            assertThat(released.get("alternativeFound").asBoolean()).isTrue();
-            assertThat(released.get("cancellationPossible").asBoolean()).isFalse();
+            // then: the properties the engine reads carry the decisions
+            assertThat(aggregate.getAlternativeFound()).isTrue();
+            assertThat(aggregate.getCancellationPossible()).isFalse();
         }
     }
 }

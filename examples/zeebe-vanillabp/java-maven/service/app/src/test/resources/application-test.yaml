@@ -6,6 +6,7 @@ spring:
   flyway:
     enabled: false
   datasource:
+    # Every context of a process test gets a database of its own (CamundaClusterTest); this one serves the rest.
     url: jdbc:h2:mem:bikeleasing-test;DB_CLOSE_DELAY=-1
     username: sa
     password:
@@ -17,6 +18,16 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
 
+vanillabp:
+  outbox:
+    # No Flyway in tests: VanillaBP creates its four tables itself.
+    create-schema: true
+    # Short retries, so a test does not sit through the production backoff (30 s, up to five minutes).
+    attempt-frequency: PT1S
+    max-attempt-frequency: PT2S
+
 camunda:
   process-test:
-    camunda-docker-image-version: 8.9.18
+    assertion:
+      # Every call to the engine goes through the outbox, one more hop for each step an assertion waits for.
+      timeout: PT30S

@@ -47,6 +47,9 @@ timers, messages, escalations, compensation and user tasks along the way. What y
 **Embedded** runs the engine inside your service, **remote** in its own engine host or Camunda 8 cluster. The
 name says how the service talks to it. Unsure? [Four questions](docs/choose.md) help.
 
+New to process engines, or deciding on an architecture? The [knowledge base](docs/README.md) explains what an
+engine does, which decisions come with one and what each of them costs, before you read any code.
+
 ## Quick start
 
 Nothing to install and nothing published anywhere: `npx` runs the starter straight from this repository. You

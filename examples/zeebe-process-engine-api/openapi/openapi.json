@@ -404,6 +404,14 @@
           "email" : {
             "type" : "string"
           },
+          "age" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "monthlyNetIncome" : {
+            "type" : "number",
+            "format" : "double"
+          },
           "bikeId" : {
             "type" : "string"
           },
@@ -418,9 +426,13 @@
           },
           "contractId" : {
             "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         },
-        "required" : [ "applicationId", "bikeId", "customerName", "email", "status" ]
+        "required" : [ "age", "applicationId", "bikeId", "createdAt", "customerName", "email", "monthlyNetIncome", "status" ]
       }
     }
   }

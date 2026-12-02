@@ -10,6 +10,9 @@ engineApi: http://localhost:8080/engine-rest
 engineUis:
   - label: operaton
     url: http://localhost:8080/operaton
+containers:
+  - module: app
+    image: miravelo/app
 variants:
   kotlin-gradle:
     path: kotlin-gradle

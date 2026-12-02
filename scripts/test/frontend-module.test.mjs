@@ -52,11 +52,12 @@ test('paths of the module workflow are relocated into the monorepo, dotfiles and
 });
 
 test('the catalog tells what the frontend of an example needs', () => {
-  const zeebe = { ...backend, appPort: 8081, engineApi: 'http://localhost:8080/v2', engineUis: [{ label: 'operate', url: 'http://localhost:8080/operate' }] };
+  const containers = [{ module: 'app', image: 'miravelo/zeebe-example' }];
+  const zeebe = { ...backend, appPort: 8081, engineApi: 'http://localhost:8080/v2', engineUis: [{ label: 'operate', url: 'http://localhost:8080/operate' }], containers };
   const temporal = { ...backend, name: 'temporal-native', engine: 'temporal', appPort: 8081, engineUis: [] };
   const [zeebeEntry, temporalEntry, withoutFrontend] = starterCatalog([zeebe, temporal, { ...backend, name: 'old' }]).examples;
 
-  assert.deepEqual(zeebeEntry.frontend, { appPort: 8081, engineFamily: 'zeebe', engineApi: 'http://localhost:8080/v2', engineUis: zeebe.engineUis });
+  assert.deepEqual(zeebeEntry.frontend, { appPort: 8081, engineFamily: 'zeebe', engineApi: 'http://localhost:8080/v2', engineUis: zeebe.engineUis, containers });
   assert.equal(temporalEntry.frontend.engineFamily, null);
   assert.equal(withoutFrontend.frontend, undefined);
 });

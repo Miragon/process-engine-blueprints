@@ -51,6 +51,11 @@ test('adds the frontend, configured for the example, next to the backend', async
   assert.equal(existsSync(join(target, 'frontend/e2e/engines/zeebe.ts')), true);
   assert.equal(existsSync(join(target, 'frontend/docs/adr')), true);
   assert.equal(existsSync(join(target, 'frontend/.github')), false);
+  const compose = readFileSync(join(target, 'stack/docker-compose.full.yml'), 'utf8');
+  assert.match(compose, /image: miravelo\/leasing-service:1\.0-SNAPSHOT/);
+  assert.match(readFileSync(join(target, 'service/app/build.gradle.kts'), "utf8"), /miravelo\/leasing-service:/);
+  assert.match(compose, /BACKEND_URL: http:\/\/host\.docker\.internal:8081/);
+  assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /gradlew :service:app:bootBuildImage/);
   assert.match(readFileSync(join(target, 'README.md'), 'utf8'), /## Frontend/);
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: target, encoding: 'utf8' }).trim(), '');
 });

@@ -26,6 +26,12 @@
             "label": "tasklist",
             "url": "http://localhost:8081/camunda/app/tasklist/"
           }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "miravelo/cibseven-embedded-example"
+          }
         ]
       }
     },
@@ -53,6 +59,15 @@
           {
             "label": "tasklist",
             "url": "http://localhost:8080/camunda/app/tasklist/"
+          }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "cibseven-process-engine-api-example/app",
+            "env": {
+              "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/bikeleasing"
+            }
           }
         ]
       }
@@ -82,6 +97,16 @@
             "label": "tasklist",
             "url": "http://localhost:8081/camunda/app/tasklist/"
           }
+        ],
+        "containers": [
+          {
+            "module": "engine-service",
+            "image": "miravelo/engine-service"
+          },
+          {
+            "module": "example-service",
+            "image": "miravelo/example-service"
+          }
         ]
       }
     },
@@ -105,6 +130,12 @@
           {
             "label": "fluxnova",
             "url": "http://localhost:8080/fluxnova"
+          }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "miravelo/fluxnova-embedded-example"
           }
         ]
       }
@@ -142,6 +173,12 @@
             "label": "operaton",
             "url": "http://localhost:8080/operaton"
           }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "miravelo/app"
+          }
         ]
       }
     },
@@ -164,6 +201,15 @@
           {
             "label": "operaton",
             "url": "http://localhost:8080/operaton"
+          }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "operaton-process-engine-api-example/app",
+            "env": {
+              "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/bikeleasing"
+            }
           }
         ]
       }
@@ -189,6 +235,16 @@
             "label": "operaton",
             "url": "http://localhost:8081/operaton"
           }
+        ],
+        "containers": [
+          {
+            "module": "engine-service",
+            "image": "miravelo/engine-service"
+          },
+          {
+            "module": "example-service",
+            "image": "miravelo/example-service"
+          }
         ]
       }
     },
@@ -211,6 +267,12 @@
           {
             "label": "temporal",
             "url": "http://localhost:8233"
+          }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "miravelo/temporal-example"
           }
         ]
       }
@@ -240,6 +302,12 @@
             "label": "tasklist",
             "url": "http://localhost:8080/tasklist"
           }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "miravelo/zeebe-example"
+          }
         ]
       }
     },
@@ -268,6 +336,12 @@
             "label": "tasklist",
             "url": "http://localhost:8080/tasklist"
           }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "miravelo/zeebe-process-engine-api-example"
+          }
         ]
       }
     },
@@ -295,6 +369,12 @@
           {
             "label": "tasklist",
             "url": "http://localhost:8080/tasklist"
+          }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "miravelo/zeebe-example"
           }
         ]
       }

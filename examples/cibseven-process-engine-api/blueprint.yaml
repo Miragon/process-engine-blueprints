@@ -12,6 +12,11 @@ engineUis:
     url: http://localhost:8080/webapp/#/seven/auth/start
   - label: tasklist
     url: http://localhost:8080/camunda/app/tasklist/
+containers:
+  - module: app
+    image: cibseven-process-engine-api-example/app
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/bikeleasing
 variants:
   kotlin-gradle:
     path: kotlin-gradle

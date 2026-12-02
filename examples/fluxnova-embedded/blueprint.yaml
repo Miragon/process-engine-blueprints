@@ -11,6 +11,9 @@ engineApi: http://localhost:8080/engine-rest
 engineUis:
   - label: fluxnova
     url: http://localhost:8080/fluxnova
+containers:
+  - module: app
+    image: miravelo/fluxnova-embedded-example
 variants:
   kotlin-gradle:
     path: kotlin-gradle

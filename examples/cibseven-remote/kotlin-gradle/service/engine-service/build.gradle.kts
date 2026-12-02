@@ -1,3 +1,4 @@
+import org.springframework.boot.gradle.tasks.bundling.BootBuildImage
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 
 plugins {
@@ -38,3 +39,8 @@ tasks.withType<BootJar> {
 }
 
 java.sourceCompatibility = JavaVersion.VERSION_21
+
+tasks.named<BootBuildImage>("bootBuildImage") {
+    imageName.set("miravelo/engine-service:${project.version}")
+    environment.set(mapOf("BP_JVM_VERSION" to "21"))
+}

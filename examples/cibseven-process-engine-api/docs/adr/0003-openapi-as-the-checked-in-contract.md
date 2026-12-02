@@ -51,7 +51,7 @@ so they never need a running backend to build, and every API change is visible i
 
 - **Swagger UI vs. the CIB seven webclient.** The webapp registers its own resource handlers *and* its
   own `OpenAPI` bean. `OpenApiConfiguration`'s bean is marked `@Primary` so springdoc serves ours for
-  `/api/**`, and `/camunda`, `/swagger-ui.html` and `/v3/api-docs` coexist (verified at build time). If
+  `/api/**`, and `/webapp`, `/swagger-ui.html` and `/v3/api-docs` coexist (verified at build time). If
   a future upgrade breaks that, swap to `springdoc-openapi-starter-webmvc-api` (spec only, no UI) — a
   consumer only needs `/v3/api-docs`.
 - **Jackson 3 date-time.** Spring Boot 4 ships Jackson 3, which defaults `WRITE_DATES_AS_TIMESTAMPS` on,

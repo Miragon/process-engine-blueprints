@@ -1,7 +1,7 @@
 # Java + Maven variant
 
 The remote bike-leasing blueprint in **Java 21**, built with **Maven**, on Spring Boot 4 against a
-remote CIB seven 2.2 engine: an engine host and a worker that owns the process. It is the stack most
+remote CIB seven 3.0 engine: an engine host and a worker that owns the process. It is the stack most
 enterprise teams and our trainings use, and needs no Kotlin or Gradle knowledge.
 
 <!-- variant:blueprint -->

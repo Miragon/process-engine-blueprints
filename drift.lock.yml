@@ -955,6 +955,7 @@
     - cibseven-embedded
     - cibseven-process-engine-api
   files:
+    - docs/adr/0008-track-the-latest-major-versions.md
     - docs/adr/0010-flyway-for-database-migrations.md
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/ProcessTestCoverageContextCustomizerFactory.java
     - java-maven/service/app/src/test/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports

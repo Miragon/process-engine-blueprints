@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.1.3</version>
         <relativePath/>
     </parent>
 
@@ -29,7 +29,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Third-party versions not managed by the Spring Boot BOM -->
-        <cibseven.version>2.2.0</cibseven.version>
+        <cibseven.version>3.0.0</cibseven.version>
         <cibseven-process-test-coverage.version>2.2.0</cibseven-process-test-coverage.version>
         <process-test-coverage.minimum>1.0</process-test-coverage.minimum>
         <springdoc.version>3.2.1</springdoc.version>
@@ -50,12 +50,12 @@
             <!-- CIB seven (Camunda 7 fork) — Spring Boot 4 starters -->
             <dependency>
                 <groupId>org.cibseven.bpm.springboot</groupId>
-                <artifactId>cibseven-bpm-spring-boot-starter-webapp-4</artifactId>
+                <artifactId>cibseven-bpm-spring-boot-starter-webapp</artifactId>
                 <version>${cibseven.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.cibseven.bpm.springboot</groupId>
-                <artifactId>cibseven-bpm-spring-boot-starter-rest-4</artifactId>
+                <artifactId>cibseven-bpm-spring-boot-starter-rest</artifactId>
                 <version>${cibseven.version}</version>
             </dependency>
             <dependency>

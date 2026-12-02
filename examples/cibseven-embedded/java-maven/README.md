@@ -1,7 +1,7 @@
 # Java + Maven variant
 
 The bike-leasing service in **Java 21**, built with **Maven**, on Spring Boot 4 and an embedded
-CIB seven 2.2 engine. It is the stack most enterprise teams and our trainings use, and needs no Kotlin
+CIB seven 3.0 engine. It is the stack most enterprise teams and our trainings use, and needs no Kotlin
 or Gradle knowledge.
 
 <!-- variant:blueprint -->

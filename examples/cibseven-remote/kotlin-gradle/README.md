@@ -1,7 +1,7 @@
 # Kotlin + Gradle variant
 
 The remote bike-leasing blueprint in **Kotlin 2.4**, built with **Gradle** and a `libs.versions.toml`
-version catalog, on Spring Boot 4 against a remote CIB seven 2.2 engine: an engine host and a worker
+version catalog, on Spring Boot 4 against a remote CIB seven 3.0 engine: an engine host and a worker
 that owns the process.
 
 <!-- variant:blueprint -->

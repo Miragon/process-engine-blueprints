@@ -24,7 +24,7 @@
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8101/camunda/app/tasklist/"
+            "url": "http://localhost:8101/webapp/#/seven/auth/tasks"
           }
         ],
         "containers": [
@@ -58,7 +58,7 @@
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8102/camunda/app/tasklist/"
+            "url": "http://localhost:8102/webapp/#/seven/auth/tasks"
           }
         ],
         "containers": [
@@ -92,7 +92,7 @@
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8203/camunda/app/tasklist/"
+            "url": "http://localhost:8203/webapp/#/seven/auth/tasks"
           }
         ],
         "containers": [

@@ -46,8 +46,7 @@ cd java-maven && ./mvnw -pl service/app -am spring-boot:run   # service + embedd
 
 | What | URL | Login |
 |---|---|---|
-| CIB seven webclient | <http://localhost:8102/webapp> | admin / admin |
-| Classic Cockpit / Tasklist | <http://localhost:8102/camunda> | admin / admin |
+| CIB seven webclient (Cockpit, Tasklist) | <http://localhost:8102/webapp> | admin / admin |
 | Swagger UI | <http://localhost:8102/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.

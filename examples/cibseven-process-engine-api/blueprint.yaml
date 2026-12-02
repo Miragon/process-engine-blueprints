@@ -11,7 +11,7 @@ engineUis:
   - label: cockpit
     url: http://localhost:8102/webapp/#/seven/auth/start
   - label: tasklist
-    url: http://localhost:8102/camunda/app/tasklist/
+    url: http://localhost:8102/webapp/#/seven/auth/tasks
 containers:
   - module: app
     image: cibseven-process-engine-api-example/app

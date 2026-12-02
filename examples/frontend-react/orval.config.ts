@@ -29,10 +29,7 @@ const contract = {
  */
 export default defineConfig({
   endpoints: {
-    input: {
-      target: "openapi/openapi.json",
-      override: { transformer: (spec) => withSortedKeys(spec) as typeof spec },
-    },
+    input: contract,
     output: {
       target: "src/shared/api/generated/endpoints.ts",
       schemas: "src/shared/api/generated/model",
@@ -50,10 +47,7 @@ export default defineConfig({
     },
   },
   zod: {
-    input: {
-      target: "openapi/openapi.json",
-      override: { transformer: (spec) => withSortedKeys(spec) as typeof spec },
-    },
+    input: contract,
     output: {
       target: "src/shared/api/generated/zod.ts",
       client: "zod",

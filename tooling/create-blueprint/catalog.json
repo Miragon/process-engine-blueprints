@@ -202,6 +202,15 @@
             "label": "operaton",
             "url": "http://localhost:8080/operaton"
           }
+        ],
+        "containers": [
+          {
+            "module": "app",
+            "image": "operaton-process-engine-api-example/app",
+            "env": {
+              "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/bikeleasing"
+            }
+          }
         ]
       }
     },

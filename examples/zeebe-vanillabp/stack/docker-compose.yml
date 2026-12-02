@@ -1,11 +1,12 @@
 # Use this only in dev environments. It's not intended for production usage.
+name: zeebe-vanillabp
+
 services:
 
   postgres:
     image: postgres:19.0
-    container_name: bikeleasing-postgres
     ports:
-      - 5432:5432
+      - 5451:5432
     restart: always
     environment:
       POSTGRES_DB: bikeleasing
@@ -15,11 +16,10 @@ services:
   # Consolidated Zeebe + Operate + Tasklist - https://docs.camunda.io/docs/self-managed/setup/deploy/other/docker/#zeebe
   orchestration:
     image: camunda/camunda:8.10.12
-    container_name: bikeleasing-zeebe
     ports:
-      - "26500:26500"
-      - "9600:9600"
-      - "8080:8080"
+      - "26511:26500"
+      - "9611:9600"
+      - "8211:8080"
     restart: always
     environment:
       ZEEBE_CLOCK_CONTROLLED: "true"
@@ -41,10 +41,9 @@ services:
 
   elasticsearch: # https://hub.docker.com/_/elasticsearch
     image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
-    container_name: elasticsearch
     ports:
-      - "9200:9200"
-      - "9300:9300"
+      - "9211:9200"
+      - "9311:9300"
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false

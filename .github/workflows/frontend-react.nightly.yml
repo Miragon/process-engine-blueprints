@@ -16,20 +16,25 @@ jobs:
         include:
           - example: cibseven-embedded
             family: engine-rest
-            backend-port: 8081
-            engine-url: http://localhost:8081/engine-rest
+            backend-port: 8101
+            postgres-port: 5441
+            engine-url: http://localhost:8101/engine-rest
           - example: operaton-embedded
             family: engine-rest
-            backend-port: 8080
-            engine-url: http://localhost:8080/engine-rest
+            backend-port: 8105
+            postgres-port: 5445
+            engine-url: http://localhost:8105/engine-rest
           - example: fluxnova-embedded
             family: engine-rest
-            backend-port: 8080
-            engine-url: http://localhost:8080/engine-rest
+            backend-port: 8104
+            postgres-port: 5444
+            engine-url: http://localhost:8104/engine-rest
           - example: zeebe-native
             family: zeebe
-            backend-port: 8081
-            engine-url: http://localhost:8080/v2
+            backend-port: 8109
+            postgres-port: 5449
+            management-port: 9609
+            engine-url: http://localhost:8209/v2
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,7 +67,7 @@ jobs:
       - name: Wait for Postgres
         run: |
           for i in $(seq 1 30); do
-            if (echo > /dev/tcp/localhost/5432) 2>/dev/null; then echo "Postgres is up"; exit 0; fi
+            if (echo > /dev/tcp/localhost/${{ matrix.postgres-port }}) 2>/dev/null; then echo "Postgres is up"; exit 0; fi
             sleep 2
           done
           echo "Postgres did not start in time"; exit 1
@@ -71,7 +76,7 @@ jobs:
         if: matrix.family == 'zeebe'
         run: |
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:9600/actuator/health > /dev/null; then
+            if curl -sf http://localhost:${{ matrix.management-port }}/actuator/health > /dev/null; then
               echo "Zeebe is up"; exit 0
             fi
             sleep 5

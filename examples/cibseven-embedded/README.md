@@ -35,20 +35,20 @@ call activity, a withdrawal event sub-process and a terminate end event.
 Requires JDK 21 and Docker or Podman.
 
 ```bash
-docker compose -f stack/docker-compose.yml up -d   # PostgreSQL on :5432
+docker compose -f stack/docker-compose.yml up -d   # PostgreSQL on :5441
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8081
+cd kotlin-gradle && ./gradlew :service:app:bootRun   # service + embedded engine on :8101
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service + embedded engine on :8081
+cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boot:run   # service + embedded engine on :8101
 # /variant:java-maven
 ```
 
 | What | URL | Login |
 |---|---|---|
-| CIB seven webclient (Cockpit, Tasklist) | <http://localhost:8081/webapp/#/seven/auth/start> | admin / admin |
-| Classic Cockpit / Tasklist | <http://localhost:8081/camunda> | admin / admin |
-| Swagger UI | <http://localhost:8081/swagger-ui.html> | |
+| CIB seven webclient (Cockpit, Tasklist) | <http://localhost:8101/webapp/#/seven/auth/start> | admin / admin |
+| Classic Cockpit / Tasklist | <http://localhost:8101/camunda> | admin / admin |
+| Swagger UI | <http://localhost:8101/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md).

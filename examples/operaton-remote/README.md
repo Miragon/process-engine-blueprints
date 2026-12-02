@@ -37,21 +37,21 @@ Requires JDK 21 and Docker or Podman. Start Postgres, then the engine host, then
 second shell) — the worker deploys its process into the engine at start-up.
 
 ```bash
-docker compose -f stack/docker-compose.yml up -d   # Postgres on :5432
+docker compose -f stack/docker-compose.yml up -d   # Postgres on :5447
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host on :8081
-cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker on :8082
+cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host on :8207
+cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker on :8107
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/engine-service spring-boot:run   # engine host on :8081
-cd java-maven && ./mvnw -pl service/example-service spring-boot:run                                # worker on :8082
+cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/engine-service spring-boot:run   # engine host on :8207
+cd java-maven && ./mvnw -pl service/example-service spring-boot:run                                # worker on :8107
 # /variant:java-maven
 ```
 
 | What | URL | Login |
 |---|---|---|
-| Operaton Cockpit / Tasklist | <http://localhost:8081/operaton> | admin / admin |
-| Worker Swagger UI | <http://localhost:8082/swagger-ui.html> | |
+| Operaton Cockpit / Tasklist | <http://localhost:8207/operaton> | admin / admin |
+| Worker Swagger UI | <http://localhost:8107/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md).

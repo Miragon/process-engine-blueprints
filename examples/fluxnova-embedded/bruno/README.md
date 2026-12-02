@@ -36,27 +36,27 @@ The Bruno collection runs every scenario for you. To drive the happy path by han
 
 ```bash
 # 1. submit a leasing request — starts the process by message, returns the applicationId
-curl -s -X POST http://localhost:8080/api/bike-leasing -H 'Content-Type: application/json' \
+curl -s -X POST http://localhost:8104/api/bike-leasing -H 'Content-Type: application/json' \
   -d '{"customerName":"Alice Rider","email":"alice@example.com","age":35,"monthlyNetIncome":3500.0,"bikeId":"BIKE-900","bikeModel":"Gravel Explorer 900"}'
 
 ID=<applicationId from the response>
 
 # 2. read the domain view — wait until contractId is set (validation + DMN + contract sent)
-curl -s http://localhost:8080/api/bike-leasing/$ID
+curl -s http://localhost:8104/api/bike-leasing/$ID
 
 # 3. sign the contract — forks into insurance + bike order; wait for status ORDERED
-curl -s -X POST http://localhost:8080/api/bike-leasing/$ID/sign-contract
+curl -s -X POST http://localhost:8104/api/bike-leasing/$ID/sign-contract
 
 # 4. report the handover — the process now waits for the 14-day withdrawal period
-curl -s -X POST http://localhost:8080/api/bike-leasing/$ID/report-handover
+curl -s -X POST http://localhost:8104/api/bike-leasing/$ID/report-handover
 
 # 5. skip the wait: find the timer job of that instance and execute it through the engine REST API
-PI=$(curl -s "http://localhost:8080/engine-rest/process-instance?businessKey=$ID" | jq -r '.[0].id')
-JOB=$(curl -s "http://localhost:8080/engine-rest/job?processInstanceId=$PI&activityId=event_withdrawalPeriodElapsed&timers=true" | jq -r '.[0].id')
-curl -s -X POST http://localhost:8080/engine-rest/job/$JOB/execute
+PI=$(curl -s "http://localhost:8104/engine-rest/process-instance?businessKey=$ID" | jq -r '.[0].id')
+JOB=$(curl -s "http://localhost:8104/engine-rest/job?processInstanceId=$PI&activityId=event_withdrawalPeriodElapsed&timers=true" | jq -r '.[0].id')
+curl -s -X POST http://localhost:8104/engine-rest/job/$JOB/execute
 
 # 6. the lease is active
-curl -s http://localhost:8080/api/bike-leasing/$ID      # "status":"ACTIVE"
+curl -s http://localhost:8104/api/bike-leasing/$ID      # "status":"ACTIVE"
 ```
 
 The other paths use the same API:
@@ -75,7 +75,7 @@ The other paths use the same API:
 
 ## 📮 Start a case by hand
 
-`POST http://localhost:8080/api/bike-leasing`
+`POST http://localhost:8104/api/bike-leasing`
 
 ```json
 { "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }

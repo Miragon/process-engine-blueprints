@@ -10,7 +10,7 @@ and interact with the Zeebe engine running in your stack.
 ## 🔧 Key Features
 
 - **Zeebe Client Connection**: `zeebe-application.yaml` contributes the self-managed connection defaults
-  (gRPC `localhost:26500`, REST `localhost:8080`, no auth) through `ZeebeEnvironmentConfiguration`.
+  (gRPC `localhost:26509`, REST `localhost:8209`, no auth) through `ZeebeEnvironmentConfiguration`.
 - **Auto-deployment**: `EngineAutoConfiguration` (registered via `META-INF/spring/…AutoConfiguration.imports`)
   deploys every `bpmn/*.bpmn` and `dmn/*.dmn` on the classpath at start-up.
 - **ProcessEngineApi**: a small facade over the `CamundaClient` to start processes, publish messages and

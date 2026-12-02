@@ -36,7 +36,7 @@ requests poll instead of sleeping, because the engine's search API is eventually
 
 ## 📮 Start a case by hand
 
-`POST http://localhost:8081/api/bike-leasing`
+`POST http://localhost:8111/api/bike-leasing`
 
 ```json
 { "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }
@@ -51,7 +51,7 @@ Beyond the per-case actions the API exposes three read models: `GET /api/bikes` 
 with live dealer availability), `GET /api/bike-leasing?status=&page=&size=` (the paged application
 list) and `GET /api/tasks/clarify-alternative` (the back-office inbox, correlated by business key and
 never exposing a raw task id). The full contract is [`../openapi/openapi.json`](../openapi/openapi.json),
-also served at <http://localhost:8081/swagger-ui.html>.
+also served at <http://localhost:8111/swagger-ui.html>.
 
 ## 🔁 Completing the user tasks
 

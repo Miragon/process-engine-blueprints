@@ -5,10 +5,10 @@ topology: remote
 summary: Temporal workflows in code, the same flow without BPMN (beta).
 stack: Postgres plus the Temporal dev server with its Web UI
 experimental: true
-appPort: 8081
+appPort: 8108
 engineUis:
   - label: temporal
-    url: http://localhost:8233
+    url: http://localhost:8241
 containers:
   - module: app
     image: miravelo/temporal-example

@@ -18,8 +18,8 @@ Run them from this directory. Postgres comes from `docker compose -f ../stack/do
 
 | Task | Command |
 |---|---|
-| Run the engine host on :8081 | `./gradlew :service:engine-service:bootRun` |
-| Run the worker on :8082 (the engine must be up) | `./gradlew :service:example-service:bootRun` |
+| Run the engine host on :8203 | `./gradlew :service:engine-service:bootRun` |
+| Run the worker on :8103 (the engine must be up) | `./gradlew :service:example-service:bootRun` |
 | Full build (arch + unit + process + model validation + spec export) | `./gradlew build` |
 | Mutation testing of the worker (gate 80) | `./gradlew :service:example-service:pitest` |
 | Regenerate the typed process API after editing a `.bpmn` | `./gradlew generateBpmnModels` |
@@ -31,9 +31,9 @@ Run them from this directory. Postgres comes from `docker compose -f ../stack/do
 service/
   common-architecture-tests/   reusable ArchUnit + Konsist rule suite (src/main)
   common-cibseven-client/      CIB seven /engine-rest client, generated from the official OpenAPI spec
-  engine-service/              the engine host: /engine-rest + Cockpit on :8081, deploys no model,
+  engine-service/              the engine host: /engine-rest + Cockpit on :8203, deploys no model,
                                hosts the in-engine execution and task listeners
-  example-service/             the worker on :8082, package root io.miragon.blueprint
+  example-service/             the worker on :8103, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / problem-details config
     adapter/inbound/cibseven    external-task workers, one per BPMN topic
     adapter/outbound/engine     deploys the model and drives the remote engine via the generated client

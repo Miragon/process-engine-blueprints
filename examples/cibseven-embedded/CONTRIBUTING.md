@@ -20,7 +20,7 @@ and [`java-maven/`](java-maven/README.md). Run either one.
 <!-- /variant:blueprint -->
 
 The build wrapper is included, so nothing else needs installing. Start Postgres, then the backend and
-engine on :8081:
+engine on :8101:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -41,12 +41,12 @@ cd java-maven && ./mvnw -DskipTests install && ./mvnw -pl service/app spring-boo
 
 | What | Port |
 |---|---|
-| Postgres | 5432 |
-| Backend (REST + `/engine-rest`) | 8081 |
-| CIB seven Cockpit / Tasklist / Admin | 8081/camunda (admin/admin) |
-| CIB seven webclient (new UI, cockpit entry point) | 8081/webapp/#/seven/auth/start (admin/admin) |
-| OpenAPI spec · Swagger UI | 8081/v3/api-docs · 8081/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8081/actuator |
+| Postgres | 5441 |
+| Backend (REST + `/engine-rest`) | 8101 |
+| CIB seven Cockpit / Tasklist / Admin | 8101/camunda (admin/admin) |
+| CIB seven webclient (new UI, cockpit entry point) | 8101/webapp/#/seven/auth/start (admin/admin) |
+| OpenAPI spec · Swagger UI | 8101/v3/api-docs · 8101/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8101/actuator |
 
 The ports are fixed (see
 [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -61,9 +61,9 @@ cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=de
 
 The happy path submits an application, signs the contract, and reports the handover; the other numbered
 folders cover escalation, abort, not-solvent, bike-unavailable, the incident demo, the list/inbox
-endpoints, a declined alternative and an invalid request. Confirm <http://localhost:8081/camunda> and
-<http://localhost:8081/webapp/#/seven/auth/start> (both admin/admin), <http://localhost:8081/swagger-ui.html> and
-<http://localhost:8081/actuator/health> (status `UP`) all load.
+endpoints, a declined alternative and an invalid request. Confirm <http://localhost:8101/camunda> and
+<http://localhost:8101/webapp/#/seven/auth/start> (both admin/admin), <http://localhost:8101/swagger-ui.html> and
+<http://localhost:8101/actuator/health> (status `UP`) all load.
 
 ## Run it in containers
 
@@ -91,14 +91,14 @@ Then run it against the compose Postgres:
 docker compose -f stack/docker-compose.yml up -d
 
 # 2. run the image against it (host networking; point it at the compose Postgres)
-docker run --rm -p 8081:8081 \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/bikeleasing \
+docker run --rm -p 8101:8101 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5441/bikeleasing \
   -e SPRING_DATASOURCE_USERNAME=admin -e SPRING_DATASOURCE_PASSWORD=admin \
   miravelo/cibseven-embedded-example:1.0-SNAPSHOT
 ```
 
-Then open <http://localhost:8081/camunda> and <http://localhost:8081/webapp/#/seven/auth/start> (both admin/admin),
-<http://localhost:8081/swagger-ui.html> and <http://localhost:8081/actuator/health>.
+Then open <http://localhost:8101/camunda> and <http://localhost:8101/webapp/#/seven/auth/start> (both admin/admin),
+<http://localhost:8101/swagger-ui.html> and <http://localhost:8101/actuator/health>.
 
 **Podman:** the image build needs a Docker-API socket. Expose podman's, then build the image as above:
 
@@ -112,7 +112,7 @@ values are read from the environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5441/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
 
 > **Not production-hardened.** The image carries the example `jwtSecret` and admin/admin credentials

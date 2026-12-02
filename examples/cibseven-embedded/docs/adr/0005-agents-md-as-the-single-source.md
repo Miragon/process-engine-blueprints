@@ -19,7 +19,7 @@ architecture rules, and the day-to-day workflow. Tool-specific files are **thin 
 - We use an **`@`-import, not a symlink.** A symlink breaks on Windows checkouts and inside ZIP/tarball
   exports of the repo (a blueprint gets downloaded, not just cloned); an `@`-import is plain text that
   travels everywhere and is resolved by the tool.
-- The port table lives in `AGENTS.md` so backend 8081 / Postgres 5432 have one
+- The port table lives in `AGENTS.md` so backend 8101 / Postgres 5441 have one
   authoritative home (see
   [ADR-0006](0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
 

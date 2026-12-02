@@ -14,17 +14,17 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8081,
+        "appPort": 8101,
         "engineFamily": "engine-rest",
-        "engineApi": "http://localhost:8081/engine-rest",
+        "engineApi": "http://localhost:8101/engine-rest",
         "engineUis": [
           {
             "label": "cockpit",
-            "url": "http://localhost:8081/webapp/#/seven/auth/start"
+            "url": "http://localhost:8101/webapp/#/seven/auth/start"
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8081/camunda/app/tasklist/"
+            "url": "http://localhost:8101/camunda/app/tasklist/"
           }
         ],
         "containers": [
@@ -48,26 +48,23 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8080,
+        "appPort": 8102,
         "engineFamily": "engine-rest",
-        "engineApi": "http://localhost:8080/engine-rest",
+        "engineApi": "http://localhost:8102/engine-rest",
         "engineUis": [
           {
             "label": "cockpit",
-            "url": "http://localhost:8080/webapp/#/seven/auth/start"
+            "url": "http://localhost:8102/webapp/#/seven/auth/start"
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8080/camunda/app/tasklist/"
+            "url": "http://localhost:8102/camunda/app/tasklist/"
           }
         ],
         "containers": [
           {
             "module": "app",
-            "image": "cibseven-process-engine-api-example/app",
-            "env": {
-              "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/bikeleasing"
-            }
+            "image": "cibseven-process-engine-api-example/app"
           }
         ]
       }
@@ -85,17 +82,17 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8082,
+        "appPort": 8103,
         "engineFamily": "engine-rest",
-        "engineApi": "http://localhost:8081/engine-rest",
+        "engineApi": "http://localhost:8203/engine-rest",
         "engineUis": [
           {
             "label": "cockpit",
-            "url": "http://localhost:8081/webapp/#/seven/auth/start"
+            "url": "http://localhost:8203/webapp/#/seven/auth/start"
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8081/camunda/app/tasklist/"
+            "url": "http://localhost:8203/camunda/app/tasklist/"
           }
         ],
         "containers": [
@@ -123,13 +120,13 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8080,
+        "appPort": 8104,
         "engineFamily": "engine-rest",
-        "engineApi": "http://localhost:8080/engine-rest",
+        "engineApi": "http://localhost:8104/engine-rest",
         "engineUis": [
           {
             "label": "fluxnova",
-            "url": "http://localhost:8080/fluxnova"
+            "url": "http://localhost:8104/fluxnova"
           }
         ],
         "containers": [
@@ -153,13 +150,13 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8080,
+        "appPort": 8105,
         "engineFamily": "engine-rest",
-        "engineApi": "http://localhost:8080/engine-rest",
+        "engineApi": "http://localhost:8105/engine-rest",
         "engineUis": [
           {
             "label": "operaton",
-            "url": "http://localhost:8080/operaton"
+            "url": "http://localhost:8105/operaton"
           }
         ],
         "containers": [
@@ -182,22 +179,19 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8080,
+        "appPort": 8106,
         "engineFamily": "engine-rest",
-        "engineApi": "http://localhost:8080/engine-rest",
+        "engineApi": "http://localhost:8106/engine-rest",
         "engineUis": [
           {
             "label": "operaton",
-            "url": "http://localhost:8080/operaton"
+            "url": "http://localhost:8106/operaton"
           }
         ],
         "containers": [
           {
             "module": "app",
-            "image": "operaton-process-engine-api-example/app",
-            "env": {
-              "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/bikeleasing"
-            }
+            "image": "operaton-process-engine-api-example/app"
           }
         ]
       }
@@ -215,13 +209,13 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8082,
+        "appPort": 8107,
         "engineFamily": "engine-rest",
-        "engineApi": "http://localhost:8081/engine-rest",
+        "engineApi": "http://localhost:8207/engine-rest",
         "engineUis": [
           {
             "label": "operaton",
-            "url": "http://localhost:8081/operaton"
+            "url": "http://localhost:8207/operaton"
           }
         ],
         "containers": [
@@ -248,13 +242,13 @@
         "kotlin-gradle"
       ],
       "frontend": {
-        "appPort": 8081,
+        "appPort": 8108,
         "engineFamily": null,
         "engineApi": null,
         "engineUis": [
           {
             "label": "temporal",
-            "url": "http://localhost:8233"
+            "url": "http://localhost:8241"
           }
         ],
         "containers": [
@@ -278,17 +272,17 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8081,
+        "appPort": 8109,
         "engineFamily": "zeebe",
-        "engineApi": "http://localhost:8080/v2",
+        "engineApi": "http://localhost:8209/v2",
         "engineUis": [
           {
             "label": "operate",
-            "url": "http://localhost:8080/operate"
+            "url": "http://localhost:8209/operate"
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8080/tasklist"
+            "url": "http://localhost:8209/tasklist"
           }
         ],
         "containers": [
@@ -312,17 +306,17 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8081,
+        "appPort": 8110,
         "engineFamily": "zeebe",
-        "engineApi": "http://localhost:8080/v2",
+        "engineApi": "http://localhost:8210/v2",
         "engineUis": [
           {
             "label": "operate",
-            "url": "http://localhost:8080/operate"
+            "url": "http://localhost:8210/operate"
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8080/tasklist"
+            "url": "http://localhost:8210/tasklist"
           }
         ],
         "containers": [
@@ -346,17 +340,17 @@
         "java-maven"
       ],
       "frontend": {
-        "appPort": 8081,
+        "appPort": 8111,
         "engineFamily": "zeebe",
-        "engineApi": "http://localhost:8080/v2",
+        "engineApi": "http://localhost:8211/v2",
         "engineUis": [
           {
             "label": "operate",
-            "url": "http://localhost:8080/operate"
+            "url": "http://localhost:8211/operate"
           },
           {
             "label": "tasklist",
-            "url": "http://localhost:8080/tasklist"
+            "url": "http://localhost:8211/tasklist"
           }
         ],
         "containers": [

@@ -15,7 +15,7 @@ Postgres.
 
 
 The build wrapper is included, so nothing else needs installing. Start Temporal and Postgres, then the backend
-on :8081, which connects to Temporal on :7233:
+on :8108, which connects to Temporal on :7241:
 
 ```bash
 docker compose -f stack/docker-compose.yml up -d
@@ -29,12 +29,12 @@ cd kotlin-gradle && ./gradlew :service:app:bootRun
 
 | What | Port |
 |---|---|
-| Postgres (app read-model DB) | 5432 |
-| Backend REST | 8081 |
-| Temporal gRPC | 7233 |
-| Temporal UI | 8233 |
-| OpenAPI spec · Swagger UI | 8081/v3/api-docs · 8081/swagger-ui.html |
-| Actuator (health · liveness/readiness · prometheus) | 8081/actuator |
+| Postgres (app read-model DB) | 5448 |
+| Backend REST | 8108 |
+| Temporal gRPC | 7241 |
+| Temporal UI | 8241 |
+| OpenAPI spec · Swagger UI | 8108/v3/api-docs · 8108/swagger-ui.html |
+| Actuator (health · liveness/readiness · prometheus) | 8108/actuator |
 
 The backend serves its `/api` surface on a single origin, so no CORS code runs on the production path
 (a dev-only escape hatch exists under the `dev` profile). The ports are fixed (see [ADR-0006](docs/adr/0006-fixed-ports-for-v1-portless-as-the-upgrade.md)).
@@ -47,8 +47,8 @@ With the stack and backend running, drive the API scenarios and confirm the oper
 cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data   # the end-to-end API scenarios
 ```
 
-Confirm <http://localhost:8081/swagger-ui.html>, <http://localhost:8081/actuator/health> (status
-`UP`) and the Temporal UI at <http://localhost:8233> all load. The 14-day withdrawal-period timer
+Confirm <http://localhost:8108/swagger-ui.html>, <http://localhost:8108/actuator/health> (status
+`UP`) and the Temporal UI at <http://localhost:8241> all load. The 14-day withdrawal-period timer
 (HANDED_OVER → ACTIVE) cannot be fast-forwarded on a running server, so that final transition is covered
 by the process test rather than by Bruno.
 
@@ -69,7 +69,7 @@ Then run it against the local Temporal + Postgres stack:
 ```bash
 docker compose -f stack/docker-compose.yml up -d
 docker run --rm --network host \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/bikeleasing \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5448/bikeleasing \
   -e SPRING_DATASOURCE_USERNAME=admin -e SPRING_DATASOURCE_PASSWORD=admin \
   miravelo/temporal-example:1.0-SNAPSHOT
 ```
@@ -86,9 +86,9 @@ environment (they win over the baked defaults):
 
 | Env var | Purpose | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/bikeleasing` |
+| `SPRING_DATASOURCE_URL` | JDBC URL | `jdbc:postgresql://localhost:5448/bikeleasing` |
 | `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | DB credentials | `admin` / `admin` |
-| `TEMPORAL_ADDRESS` | Temporal frontend | `localhost:7233` |
+| `TEMPORAL_ADDRESS` | Temporal frontend | `localhost:7241` |
 
 > **Not production-hardened.** Override the DB credentials and point `TEMPORAL_ADDRESS` at your own
 > cluster before running anywhere real. The Temporal dev server keeps its state in memory.

@@ -36,22 +36,22 @@ terminate end event.
 Requires JDK 21 and Docker or Podman; start the engine host before the worker, which deploys the process into it.
 
 ```bash
-docker compose -f stack/docker-compose.yml up -d   # Postgres on :5432
+docker compose -f stack/docker-compose.yml up -d   # Postgres on :5443
 # variant:kotlin-gradle
-cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host on :8081
-cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker on :8082, in a second shell
+cd kotlin-gradle && ./gradlew :service:engine-service:bootRun    # engine host on :8203
+cd kotlin-gradle && ./gradlew :service:example-service:bootRun   # worker on :8103, in a second shell
 # /variant:kotlin-gradle
 # variant:java-maven
-cd java-maven && ./mvnw -pl service/engine-service spring-boot:run        # engine host on :8081
-cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # worker on :8082, in a second shell
+cd java-maven && ./mvnw -pl service/engine-service spring-boot:run        # engine host on :8203
+cd java-maven && ./mvnw -pl service/example-service -am spring-boot:run   # worker on :8103, in a second shell
 # /variant:java-maven
 ```
 
 | What | URL | Login |
 |---|---|---|
-| CIB seven webclient | <http://localhost:8081/webapp> | admin / admin |
-| Classic Cockpit / Tasklist | <http://localhost:8081/camunda> | admin / admin |
-| Swagger UI (worker) | <http://localhost:8082/swagger-ui.html> | |
+| CIB seven webclient | <http://localhost:8203/webapp> | admin / admin |
+| Classic Cockpit / Tasklist | <http://localhost:8203/camunda> | admin / admin |
+| Swagger UI (worker) | <http://localhost:8103/swagger-ui.html> | |
 
 Drive the whole process over REST: `cd bruno && npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data`.
 Tests, ports and containers are in [CONTRIBUTING.md](CONTRIBUTING.md).

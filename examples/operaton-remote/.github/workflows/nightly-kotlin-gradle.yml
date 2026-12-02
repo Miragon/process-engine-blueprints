@@ -45,7 +45,7 @@ jobs:
           POSTGRES_USER: admin
           POSTGRES_PASSWORD: admin
         ports:
-          - 5432:5432
+          - 5447:5432
         options: >-
           --health-cmd "pg_isready -U admin -d bikeleasing_engine"
           --health-interval 5s
@@ -56,7 +56,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Create the worker's domain database
-        run: PGPASSWORD=admin psql -h localhost -U admin -d bikeleasing_engine -c 'CREATE DATABASE bikeleasing_app;'
+        run: PGPASSWORD=admin psql -h localhost -p 5447 -U admin -d bikeleasing_engine -c 'CREATE DATABASE bikeleasing_app;'
 
       - name: Set up JDK 21
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -79,7 +79,7 @@ jobs:
       - name: Wait for the engine to be ready
         run: |
           for i in $(seq 1 100); do
-            if curl -sf http://localhost:8081/engine-rest/engine > /dev/null; then
+            if curl -sf http://localhost:8207/engine-rest/engine > /dev/null; then
               echo "Engine is up"; exit 0
             fi
             sleep 3
@@ -93,7 +93,7 @@ jobs:
       - name: Wait for the worker to be ready
         run: |
           for i in $(seq 1 100); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8082/api/bike-leasing/00000000-0000-0000-0000-000000000000 || true)
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8107/api/bike-leasing/00000000-0000-0000-0000-000000000000 || true)
             if [ "$code" != "000" ]; then
               echo "Worker is up (HTTP $code)"; exit 0
             fi

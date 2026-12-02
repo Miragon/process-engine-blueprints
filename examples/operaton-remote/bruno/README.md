@@ -2,8 +2,8 @@
 
 A [Bruno](https://www.usebruno.com) collection that drives the bike-leasing process end to end against
 a **running** engine host and worker — either variant, they expose the same API. The worker's domain
-endpoints (`:8082`) trigger the business actions and complete the user tasks; the Operaton
-`/engine-rest` API (`:8081`) fires timer jobs, so the whole flow runs without real 14-day waits. CI
+endpoints (`:8107`) trigger the business actions and complete the user tasks; the Operaton
+`/engine-rest` API (`:8207`) fires timer jobs, so the whole flow runs without real 14-day waits. CI
 runs the collection against both variants on every pull request.
 
 ```bash
@@ -40,7 +40,7 @@ helpers live in
 
 ## 📮 Start a case by hand
 
-`POST http://localhost:8082/api/bike-leasing`
+`POST http://localhost:8107/api/bike-leasing`
 
 ```json
 { "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }

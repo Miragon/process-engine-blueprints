@@ -2,7 +2,7 @@
   "defaultProfile": "local",
   "profiles": {
     "local": {
-      "url": "http://localhost:8081/engine-rest",
+      "url": "http://localhost:8101/engine-rest",
       "flavor": "cibseven",
       "auth": { "type": "none" }
     }

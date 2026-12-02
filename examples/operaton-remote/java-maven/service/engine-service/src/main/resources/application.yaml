@@ -1,11 +1,11 @@
 server:
-  port: 8081
+  port: 8207
 
 spring:
   application:
     name: operaton-engine
   datasource:
-    url: jdbc:postgresql://localhost:5432/bikeleasing_engine
+    url: jdbc:postgresql://localhost:5447/bikeleasing_engine
     username: admin
     password: admin
     driver-class-name: org.postgresql.Driver

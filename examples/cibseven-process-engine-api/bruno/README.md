@@ -34,7 +34,7 @@ has reached the state they need ([ADR-0012](../docs/adr/0012-polling-for-eventua
 
 ## 📮 Start a case by hand
 
-`POST http://localhost:8080/api/bike-leasing`
+`POST http://localhost:8102/api/bike-leasing`
 
 ```json
 { "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }

@@ -17,8 +17,8 @@ Run them from this directory; the Maven wrapper is included. Postgres comes from
 
 | Task | Command |
 |---|---|
-| Run the engine host on :8081 | `./mvnw -pl service/engine-service spring-boot:run` |
-| Run the worker on :8082 (the engine must be up) | `./mvnw -pl service/example-service -am spring-boot:run` |
+| Run the engine host on :8203 | `./mvnw -pl service/engine-service spring-boot:run` |
+| Run the worker on :8103 (the engine must be up) | `./mvnw -pl service/example-service -am spring-boot:run` |
 | Full build (arch + Checkstyle + unit + process + model validation + spec export) | `./mvnw verify` |
 | Mutation testing of the worker (gate 80) | `./mvnw -pl service/example-service -am test-compile org.pitest:pitest-maven:mutationCoverage` |
 | Regenerate the typed process API after editing a `.bpmn` | `./mvnw -pl service/example-service -am generate-sources` |
@@ -32,9 +32,9 @@ config/checkstyle/             the two source rules (no wildcard imports, one to
 service/
   common-architecture-tests/   reusable ArchUnit rule suite (src/main)
   common-cibseven-client/      CIB seven /engine-rest client, generated from the official OpenAPI spec
-  engine-service/              the engine host: /engine-rest + Cockpit on :8081, deploys no model,
+  engine-service/              the engine host: /engine-rest + Cockpit on :8203, deploys no model,
                                hosts the in-engine execution and task listeners
-  example-service/             the worker on :8082, package root io.miragon.blueprint
+  example-service/             the worker on :8103, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / problem-details config
     adapter/inbound/cibseven    external-task workers, one per BPMN topic
     adapter/outbound/engine     deploys the model and drives the remote engine via the generated client

@@ -70,6 +70,30 @@ Actions are bumped once for the root and all examples. Patch and minor updates a
 green (`dependabot-automerge.yml`), majors only when they touch nothing but workflow files, after a seven-day
 cooldown; a red Dependabot pull request waits for a human.
 
+## Host ports
+
+Every example binds its own host ports, so the stacks and apps of any two examples run side by side without
+overrides. Each stack has its own compose project name (`name:` in `stack/docker-compose.yml`), and the example's
+number `n` picks the ports (1 `cibseven-embedded`, 2 `cibseven-process-engine-api`, 3 `cibseven-remote`,
+4 `fluxnova-embedded`, 5 `operaton-embedded`, 6 `operaton-process-engine-api`, 7 `operaton-remote`, 8 `temporal-native`,
+9 `zeebe-native`, 10 `zeebe-process-engine-api`, 11 `zeebe-vanillabp`):
+
+| What | Port |
+|---|---|
+| App (REST; the worker in the remote examples) | `8100 + n` |
+| Engine host (remote examples), Camunda 8 web apps and REST API | `8200 + n` |
+| Postgres | `5440 + n` |
+| Zeebe gRPC · management · Elasticsearch HTTP · transport | `26500 + n` · `9600 + n` · `9200 + n` · `9300 + n` |
+| Temporal gRPC · UI | `7240 + n` · `8240 + n` |
+| EnterpriseGlue (`operaton-embedded`) | `8300 + n` |
+
+`npm run drift` fails when two examples bind the same host port (a `ports:` mapping in a compose file or a
+`server.port` in an `application.yaml`), or when `appPort` in `blueprint.yaml` is not the port of any of the example's
+services. A new example takes the next free number.
+
+A stack that was started before the ports changed runs under the old compose project `stack` (and the container names
+`bikeleasing-postgres`, `bikeleasing-zeebe`, `elasticsearch`): stop it once with `docker compose -p stack down`.
+
 ## Drift between examples
 
 Every file of every example must be accounted for. `npm run drift` (in CI and in the pre-commit hook) fails

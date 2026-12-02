@@ -2,8 +2,8 @@ camunda:
   client:
     mode: self-managed
     prefer-rest-over-grpc: false
-    rest-address: http://localhost:8080
-    grpc-address: http://localhost:26500
+    rest-address: http://localhost:8211
+    grpc-address: http://localhost:26511
     enabled: true
     message-time-to-live: PT10S
     auth:

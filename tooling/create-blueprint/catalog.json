@@ -141,18 +141,6 @@
       }
     },
     {
-      "name": "fullstack-cibseven-embedded",
-      "engine": "cibseven",
-      "engineLabel": "CIB seven",
-      "integration": "embedded",
-      "integrationLabel": "embedded · JavaDelegates",
-      "topology": "embedded",
-      "summary": "CIB seven embedded plus a React front and back office, the reference for the whole family.",
-      "variants": [
-        "kotlin-gradle"
-      ]
-    },
-    {
       "name": "operaton-embedded",
       "engine": "operaton",
       "engineLabel": "Operaton",

@@ -35,7 +35,7 @@ test('creates a renamed single-variant project with its own repository', async (
 
 test('refuses a language the example does not have and leaves nothing behind', async () => {
   const target = newProjectDirectory();
-  await assert.rejects(main([target, '--example', 'fullstack-cibseven-embedded', '--lang', 'java', '--from-checkout', checkout, '--yes']), /has no java-maven variant/);
+  await assert.rejects(main([target, '--example', 'operaton-process-engine-api', '--lang', 'kotlin', '--from-checkout', checkout, '--yes']), /has no kotlin-gradle variant/);
   assert.equal(existsSync(target), false);
 });
 
@@ -74,12 +74,6 @@ test('leaves out the e2e specs that need an engine API for Temporal', async () =
 
   assert.deepEqual(readdirSync(join(target, 'frontend/e2e')).filter((file) => file.endsWith('.spec.ts')), ['04-not-solvent.spec.ts']);
   assert.doesNotMatch(readFileSync(join(target, 'frontend/.env'), 'utf8'), /ENGINE_FAMILY/);
-});
-
-test('refuses a frontend for an example that has none', async () => {
-  const target = newProjectDirectory();
-  await assert.rejects(main([target, '--example', 'fullstack-cibseven-embedded', '--lang', 'kotlin', '--frontend', '--from-checkout', checkout, '--yes']), /has no frontend/);
-  assert.equal(existsSync(target), false);
 });
 
 test('writes engine links with a hash in their URL so a dotenv parser reads them back', async () => {

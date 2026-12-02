@@ -148,18 +148,6 @@ jobs:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.examples), 'frontend-react')
     uses: ./.github/workflows/frontend-react.pre-merge.yml
-  fullstack-cibseven-embedded--pre-merge:
-    name: fullstack-cibseven-embedded · Pre-Merge Checks
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.variants), 'fullstack-cibseven-embedded/kotlin-gradle')
-    uses: ./.github/workflows/fullstack-cibseven-embedded.pre-merge.yml
-  fullstack-cibseven-embedded--blueprint:
-    name: fullstack-cibseven-embedded · Blueprint checks
-    needs: changes
-    if: contains(fromJSON(needs.changes.outputs.examples), 'fullstack-cibseven-embedded')
-    uses: ./.github/workflows/_blueprint.yml
-    with:
-      example: fullstack-cibseven-embedded
   operaton-embedded--pre-merge-java-maven:
     name: operaton-embedded · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -289,8 +277,6 @@ jobs:
       - fluxnova-embedded--pre-merge-kotlin-gradle
       - fluxnova-embedded--blueprint
       - frontend-react--pre-merge
-      - fullstack-cibseven-embedded--pre-merge
-      - fullstack-cibseven-embedded--blueprint
       - operaton-embedded--pre-merge-java-maven
       - operaton-embedded--pre-merge-kotlin-gradle
       - operaton-embedded--blueprint

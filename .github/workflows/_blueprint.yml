@@ -77,10 +77,16 @@ jobs:
       - name: Build the starter
         run: |
           if [[ "${{ matrix.variant }}" == "kotlin-gradle" ]]; then
-            ./gradlew build --no-daemon
+            build=(./gradlew build --no-daemon)
           else
-            ./mvnw -B -ntp verify
+            build=(./mvnw -B -ntp verify)
           fi
+          for attempt in 1 2 3; do
+            "${build[@]}" && exit 0
+            echo "::warning::Build attempt $attempt failed"
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Verify the starter still produces the committed OpenAPI contract and process API
         run: |

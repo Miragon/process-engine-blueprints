@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { repoRoot, variantsOf } from './examples.mjs';
+import { backendsOf, repoRoot, variantsOf } from './examples.mjs';
 import { engines, integrationLabel } from './readme.mjs';
 
 export function repositorySlug() {
@@ -11,7 +11,7 @@ export function repositorySlug() {
 export function starterCatalog(examples) {
   return {
     repository: repositorySlug(),
-    examples: examples.map((example) => ({
+    examples: backendsOf(examples).map((example) => ({
       name: example.name,
       engine: example.engine,
       engineLabel: engines[example.engine],

@@ -105,9 +105,6 @@ updates:
     multi-ecosystem-group: cibseven-embedded-backend
     ignore:
       - dependency-name: org.jetbrains.kotlin*
-      - dependency-name: org.springframework.boot*
-        versions:
-          - ">= 4.2.0"
     labels:
       - example:cibseven-embedded
   - package-ecosystem: maven
@@ -115,10 +112,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-embedded-backend
-    ignore:
-      - dependency-name: org.springframework.boot*
-        versions:
-          - ">= 4.2.0"
     labels:
       - example:cibseven-embedded
   - package-ecosystem: docker-compose
@@ -159,10 +152,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-process-engine-api-backend
-    ignore:
-      - dependency-name: org.springframework.boot*
-        versions:
-          - ">= 4.2.0"
     labels:
       - example:cibseven-process-engine-api
   - package-ecosystem: maven
@@ -170,10 +159,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-process-engine-api-backend
-    ignore:
-      - dependency-name: org.springframework.boot*
-        versions:
-          - ">= 4.2.0"
     labels:
       - example:cibseven-process-engine-api
   - package-ecosystem: docker-compose
@@ -214,10 +199,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-remote-backend
-    ignore:
-      - dependency-name: org.springframework.boot*
-        versions:
-          - ">= 4.2.0"
     labels:
       - example:cibseven-remote
   - package-ecosystem: maven
@@ -225,10 +206,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-remote-backend
-    ignore:
-      - dependency-name: org.springframework.boot*
-        versions:
-          - ">= 4.2.0"
     labels:
       - example:cibseven-remote
   - package-ecosystem: docker-compose

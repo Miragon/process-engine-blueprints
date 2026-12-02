@@ -28,8 +28,8 @@ misrepresent both the capabilities and the starting point we actually recommend.
 Mechanics that make this safe rather than reckless: dependency updates are automated (Dependabot), every
 version is exact-pinned, and each bump runs the full gate set (build, architecture tests, contract drift),
 so updates can be taken continuously instead of in a scary big-bang. Bleeding-edge workarounds are
-documented at the point of use — notably Spring Boot held on 4.1 (an ignore rule in
-`.github/dependabot.yml`), because CIB seven 3.0 does not support Spring Boot 4.2 yet.
+documented at the point of use — notably Spring Boot held on 4.1, because CIB seven 3.0 does not
+support Spring Boot 4.2 yet (Dependabot keeps proposing 4.2; those pull requests fail until it does).
 
 ## Consequences
 

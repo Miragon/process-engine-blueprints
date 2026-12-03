@@ -39,6 +39,26 @@ import { httpClient } from '../http-client.ts';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -138,7 +158,6 @@ export function useListLeasingApplications<TData = Awaited<ReturnType<typeof lis
  params?: ListLeasingApplicationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLeasingApplications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListLeasingApplications<TData = Awaited<ReturnType<typeof listLeasingApplications>>, TError = unknown>(
  params?: ListLeasingApplicationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLeasingApplications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
@@ -167,25 +186,11 @@ export const getSubmitLeasingRequestUrl = () => {
 
 export const submitLeasingRequest = async (leasingRequestInput: LeasingRequestInput, options?: Parameters<typeof httpClient>[1]): Promise<LeasingApplicationCreatedDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<LeasingApplicationCreatedDto>(getSubmitLeasingRequestUrl(),
+  return httpClient<LeasingApplicationCreatedDto>(getSubmitLeasingRequestUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(leasingRequestInput)
   }
 );}
@@ -315,7 +320,6 @@ export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLe
  applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetLeasingApplication<TData = Awaited<ReturnType<typeof getLeasingApplication>>, TError = unknown>(
  applicationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeasingApplication>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
@@ -345,25 +349,11 @@ export const getSelectAlternativeUrl = (applicationId: string,) => {
 export const selectAlternative = async (applicationId: string,
     alternativeDecisionInput: AlternativeDecisionInput, options?: Parameters<typeof httpClient>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return httpClient<void>(getSelectAlternativeUrl(applicationId),
+  return httpClient<void>(getSelectAlternativeUrl(applicationId),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(alternativeDecisionInput)
   }
 );}
@@ -765,7 +755,6 @@ export function useListBikes<TData = Awaited<ReturnType<typeof listBikes>>, TErr
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBikes>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListBikes<TData = Awaited<ReturnType<typeof listBikes>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBikes>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
@@ -860,7 +849,6 @@ export function useListPendingClarifications<TData = Awaited<ReturnType<typeof l
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListPendingClarifications<TData = Awaited<ReturnType<typeof listPendingClarifications>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingClarifications>>, TError, TData>>, request?: SecondParameter<typeof httpClient>}
  , queryClient?: QueryClient

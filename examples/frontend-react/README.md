@@ -5,7 +5,7 @@ be demoed and compared through the same UI. It talks to `/api` only; which engin
 
 ## Quick start
 
-Requirements: Node 24 and a running backend of any example (its README tells how to start it and on which port).
+Requirements: Node 26 (the version in `.nvmrc`; 24 works too) and a running backend of any example (its README tells how to start it and on which port).
 
 ```bash
 cd examples/frontend-react

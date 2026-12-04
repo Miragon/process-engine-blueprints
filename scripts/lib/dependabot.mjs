@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 
 const monthly = { interval: 'monthly' };
+const cooldown = { 'default-days': 7, 'semver-major-days': 14 };
 
 export function dependabotConfig(examples) {
   const multiEcosystemGroups = {};
@@ -40,6 +41,7 @@ function toolingUpdate() {
   return {
     'package-ecosystem': 'npm',
     directory: '/',
+    cooldown,
     schedule: monthly,
     labels: ['dependencies', 'tooling'],
     'commit-message': { prefix: 'build', include: 'scope' },
@@ -55,7 +57,7 @@ function githubActionsUpdate() {
     'package-ecosystem': 'github-actions',
     directories: ['/', '/examples/*'],
     schedule: monthly,
-    cooldown: { 'default-days': 7 },
+    cooldown,
     labels: ['dependencies'],
     'commit-message': { prefix: 'build', include: 'scope' },
     groups: {

@@ -4,6 +4,9 @@ updates:
   # React app and Playwright e2e: minor+patch grouped, every major its own PR
   - package-ecosystem: "npm"
     directory: "/"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 10
@@ -28,6 +31,9 @@ updates:
   # Container image (node build + nginx serve stages)
   - package-ecosystem: "docker"
     directory: "/"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: "monthly"
     labels:

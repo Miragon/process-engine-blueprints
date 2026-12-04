@@ -13,6 +13,9 @@ updates:
   # variant:kotlin-gradle
   - package-ecosystem: "gradle"
     directory: "/kotlin-gradle"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
@@ -21,6 +24,9 @@ updates:
   # variant:java-maven
   - package-ecosystem: "maven"
     directory: "/java-maven"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
@@ -28,6 +34,9 @@ updates:
 
   - package-ecosystem: "docker-compose"
     directory: "/stack"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
@@ -35,6 +44,9 @@ updates:
   # Dev tooling (bpmnlint and its plugin) — package.json lives at the repo root
   - package-ecosystem: "npm"
     directory: "/"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: "monthly"
     labels:
@@ -65,6 +77,7 @@ updates:
     directory: "/"
     cooldown:
       default-days: 7
+      semver-major-days: 14
     schedule:
       interval: "monthly"
     labels:

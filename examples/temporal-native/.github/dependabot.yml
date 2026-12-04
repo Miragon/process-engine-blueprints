@@ -12,12 +12,17 @@ updates:
   # Backend dependencies and the container images in the dev stack, grouped into one PR
   - package-ecosystem: "gradle"
     directory: "/kotlin-gradle"
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
 
   - package-ecosystem: "docker-compose"
     directory: "/stack"
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: "backend"

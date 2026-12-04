@@ -59,6 +59,9 @@ multi-ecosystem-groups:
 updates:
   - package-ecosystem: npm
     directory: /
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -100,6 +103,9 @@ updates:
           - "*"
   - package-ecosystem: gradle
     directory: /examples/cibseven-embedded/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-embedded-backend
@@ -109,6 +115,9 @@ updates:
       - example:cibseven-embedded
   - package-ecosystem: maven
     directory: /examples/cibseven-embedded/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-embedded-backend
@@ -116,6 +125,8 @@ updates:
       - example:cibseven-embedded
   - package-ecosystem: docker-compose
     directory: /examples/cibseven-embedded/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-embedded-backend
@@ -123,6 +134,9 @@ updates:
       - example:cibseven-embedded
   - package-ecosystem: npm
     directory: /examples/cibseven-embedded
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -149,6 +163,9 @@ updates:
       - dependency-name: "@miragon/pulse-cli"
   - package-ecosystem: gradle
     directory: /examples/cibseven-process-engine-api/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-process-engine-api-backend
@@ -156,6 +173,9 @@ updates:
       - example:cibseven-process-engine-api
   - package-ecosystem: maven
     directory: /examples/cibseven-process-engine-api/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-process-engine-api-backend
@@ -163,6 +183,8 @@ updates:
       - example:cibseven-process-engine-api
   - package-ecosystem: docker-compose
     directory: /examples/cibseven-process-engine-api/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-process-engine-api-backend
@@ -170,6 +192,9 @@ updates:
       - example:cibseven-process-engine-api
   - package-ecosystem: npm
     directory: /examples/cibseven-process-engine-api
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -196,6 +221,9 @@ updates:
       - dependency-name: "@miragon/pulse-cli"
   - package-ecosystem: gradle
     directory: /examples/cibseven-remote/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-remote-backend
@@ -203,6 +231,9 @@ updates:
       - example:cibseven-remote
   - package-ecosystem: maven
     directory: /examples/cibseven-remote/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-remote-backend
@@ -210,6 +241,8 @@ updates:
       - example:cibseven-remote
   - package-ecosystem: docker-compose
     directory: /examples/cibseven-remote/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-remote-backend
@@ -217,6 +250,9 @@ updates:
       - example:cibseven-remote
   - package-ecosystem: npm
     directory: /examples/cibseven-remote
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -243,6 +279,9 @@ updates:
       - dependency-name: "@miragon/pulse-cli"
   - package-ecosystem: gradle
     directory: /examples/fluxnova-embedded/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: fluxnova-embedded-backend
@@ -252,6 +291,9 @@ updates:
       - example:fluxnova-embedded
   - package-ecosystem: maven
     directory: /examples/fluxnova-embedded/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: fluxnova-embedded-backend
@@ -259,6 +301,8 @@ updates:
       - example:fluxnova-embedded
   - package-ecosystem: docker-compose
     directory: /examples/fluxnova-embedded/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: fluxnova-embedded-backend
@@ -266,6 +310,9 @@ updates:
       - example:fluxnova-embedded
   - package-ecosystem: npm
     directory: /examples/fluxnova-embedded
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -292,6 +339,9 @@ updates:
       - dependency-name: "@miragon/pulse-cli"
   - package-ecosystem: npm
     directory: /examples/frontend-react
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     open-pull-requests-limit: 10
@@ -315,6 +365,8 @@ updates:
           - "*"
   - package-ecosystem: docker
     directory: /examples/frontend-react
+    cooldown:
+      default-days: 7
     schedule:
       interval: monthly
     labels:
@@ -337,6 +389,9 @@ updates:
           - "*"
   - package-ecosystem: gradle
     directory: /examples/operaton-embedded/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-embedded-backend
@@ -344,6 +399,9 @@ updates:
       - example:operaton-embedded
   - package-ecosystem: maven
     directory: /examples/operaton-embedded/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-embedded-backend
@@ -351,6 +409,8 @@ updates:
       - example:operaton-embedded
   - package-ecosystem: docker-compose
     directory: /examples/operaton-embedded/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: operaton-embedded-backend
@@ -358,6 +418,9 @@ updates:
       - example:operaton-embedded
   - package-ecosystem: npm
     directory: /examples/operaton-embedded
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -384,6 +447,9 @@ updates:
       - dependency-name: "@miragon/pulse-cli"
   - package-ecosystem: maven
     directory: /examples/operaton-process-engine-api
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-process-engine-api-backend
@@ -391,6 +457,8 @@ updates:
       - example:operaton-process-engine-api
   - package-ecosystem: docker-compose
     directory: /examples/operaton-process-engine-api/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: operaton-process-engine-api-backend
@@ -398,6 +466,9 @@ updates:
       - example:operaton-process-engine-api
   - package-ecosystem: npm
     directory: /examples/operaton-process-engine-api
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -424,6 +495,9 @@ updates:
       - dependency-name: "@miragon/pulse-cli"
   - package-ecosystem: gradle
     directory: /examples/operaton-remote/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-remote-backend
@@ -431,6 +505,9 @@ updates:
       - example:operaton-remote
   - package-ecosystem: maven
     directory: /examples/operaton-remote/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-remote-backend
@@ -438,6 +515,8 @@ updates:
       - example:operaton-remote
   - package-ecosystem: docker-compose
     directory: /examples/operaton-remote/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: operaton-remote-backend
@@ -445,6 +524,9 @@ updates:
       - example:operaton-remote
   - package-ecosystem: npm
     directory: /examples/operaton-remote
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -471,6 +553,9 @@ updates:
       - dependency-name: "@miragon/pulse-cli"
   - package-ecosystem: gradle
     directory: /examples/temporal-native/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: temporal-native-backend
@@ -478,6 +563,8 @@ updates:
       - example:temporal-native
   - package-ecosystem: docker-compose
     directory: /examples/temporal-native/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: temporal-native-backend
@@ -485,6 +572,9 @@ updates:
       - example:temporal-native
   - package-ecosystem: gradle
     directory: /examples/zeebe-native/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-native-backend
@@ -492,6 +582,9 @@ updates:
       - example:zeebe-native
   - package-ecosystem: maven
     directory: /examples/zeebe-native/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-native-backend
@@ -499,6 +592,8 @@ updates:
       - example:zeebe-native
   - package-ecosystem: docker-compose
     directory: /examples/zeebe-native/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-native-backend
@@ -506,6 +601,9 @@ updates:
       - example:zeebe-native
   - package-ecosystem: npm
     directory: /examples/zeebe-native
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -531,6 +629,9 @@ updates:
       - dependency-name: "@miragon/bpmn-cli"
   - package-ecosystem: gradle
     directory: /examples/zeebe-process-engine-api/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-process-engine-api-backend
@@ -538,6 +639,9 @@ updates:
       - example:zeebe-process-engine-api
   - package-ecosystem: maven
     directory: /examples/zeebe-process-engine-api/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-process-engine-api-backend
@@ -545,6 +649,8 @@ updates:
       - example:zeebe-process-engine-api
   - package-ecosystem: docker-compose
     directory: /examples/zeebe-process-engine-api/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-process-engine-api-backend
@@ -552,6 +658,9 @@ updates:
       - example:zeebe-process-engine-api
   - package-ecosystem: npm
     directory: /examples/zeebe-process-engine-api
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -577,6 +686,9 @@ updates:
       - dependency-name: "@miragon/bpmn-cli"
   - package-ecosystem: gradle
     directory: /examples/zeebe-vanillabp/kotlin-gradle
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-vanillabp-backend
@@ -584,6 +696,9 @@ updates:
       - example:zeebe-vanillabp
   - package-ecosystem: maven
     directory: /examples/zeebe-vanillabp/java-maven
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-vanillabp-backend
@@ -591,6 +706,8 @@ updates:
       - example:zeebe-vanillabp
   - package-ecosystem: docker-compose
     directory: /examples/zeebe-vanillabp/stack
+    cooldown:
+      default-days: 7
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-vanillabp-backend
@@ -598,6 +715,9 @@ updates:
       - example:zeebe-vanillabp
   - package-ecosystem: npm
     directory: /examples/zeebe-vanillabp
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     schedule:
       interval: monthly
     labels:

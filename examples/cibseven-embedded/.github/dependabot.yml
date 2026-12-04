@@ -38,7 +38,6 @@ updates:
     directory: "/stack"
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
@@ -79,7 +78,6 @@ updates:
     directory: "/"
     cooldown:
       default-days: 7
-      semver-major-days: 14
     schedule:
       interval: "monthly"
     labels:

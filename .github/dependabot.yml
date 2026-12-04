@@ -87,7 +87,6 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
-      semver-major-days: 14
     labels:
       - dependencies
     commit-message:
@@ -128,7 +127,6 @@ updates:
     directory: /examples/cibseven-embedded/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-embedded-backend
@@ -187,7 +185,6 @@ updates:
     directory: /examples/cibseven-process-engine-api/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-process-engine-api-backend
@@ -246,7 +243,6 @@ updates:
     directory: /examples/cibseven-remote/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-remote-backend
@@ -307,7 +303,6 @@ updates:
     directory: /examples/fluxnova-embedded/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: fluxnova-embedded-backend
@@ -372,7 +367,6 @@ updates:
     directory: /examples/frontend-react
     cooldown:
       default-days: 7
-      semver-major-days: 14
     schedule:
       interval: monthly
     labels:
@@ -417,7 +411,6 @@ updates:
     directory: /examples/operaton-embedded/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-embedded-backend
@@ -466,7 +459,6 @@ updates:
     directory: /examples/operaton-process-engine-api/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-process-engine-api-backend
@@ -525,7 +517,6 @@ updates:
     directory: /examples/operaton-remote/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: operaton-remote-backend
@@ -574,7 +565,6 @@ updates:
     directory: /examples/temporal-native/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: temporal-native-backend
@@ -604,7 +594,6 @@ updates:
     directory: /examples/zeebe-native/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-native-backend
@@ -662,7 +651,6 @@ updates:
     directory: /examples/zeebe-process-engine-api/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-process-engine-api-backend
@@ -720,7 +708,6 @@ updates:
     directory: /examples/zeebe-vanillabp/stack
     cooldown:
       default-days: 7
-      semver-major-days: 14
     patterns:
       - "*"
     multi-ecosystem-group: zeebe-vanillabp-backend

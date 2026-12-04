@@ -1,5 +1,6 @@
 package io.miragon.blueprint.adapter.inbound.rest;
 
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import java.net.URI;
 import org.finos.fluxnova.bpm.engine.MismatchingMessageCorrelationException;
 import org.slf4j.Logger;
@@ -30,7 +31,14 @@ public class GlobalExceptionConfiguration {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", exception.getMessage());
     }
 
-    /** Unknown aggregate — the services signal a missing application with {@link IllegalStateException}. */
+    /** Unknown aggregate — no leasing application is stored under the id. */
+    @ExceptionHandler(ApplicationNotFoundException.class)
+    public ProblemDetail handleApplicationNotFound(ApplicationNotFoundException exception) {
+        log.debug("Not found: {}", exception.getMessage());
+        return problem(HttpStatus.NOT_FOUND, "Resource not found", exception.getMessage());
+    }
+
+    /** Any other illegal state still answers 404 until it gets its own exception. */
     @ExceptionHandler(IllegalStateException.class)
     public ProblemDetail handleIllegalState(IllegalStateException exception) {
         log.debug("Unprocessable: {}", exception.getMessage());

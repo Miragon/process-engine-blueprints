@@ -55,6 +55,7 @@ data class LeasingApplication(
             bikeId: BikeId,
             createdAt: LocalDateTime,
         ): LeasingApplication {
+            require(age > 0) { "Age must be greater than zero" }
             require(monthlyNetIncome > 0.0) { "Monthly net income must be greater than zero" }
             return LeasingApplication(
                 id = id,

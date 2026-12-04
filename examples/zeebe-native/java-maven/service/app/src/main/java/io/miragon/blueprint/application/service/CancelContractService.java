@@ -4,7 +4,9 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase;
 import io.miragon.blueprint.application.port.outbound.ContractPort;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.ContractId;
+import io.miragon.blueprint.domain.leasing.ContractNotIssuedException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import org.springframework.stereotype.Service;
 
@@ -22,11 +24,11 @@ public class CancelContractService implements CancelContractUseCase {
     @Override
     public void cancelContract(ApplicationId id) {
         LeasingApplication application = repository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Unknown application " + id));
+                .orElseThrow(() -> new ApplicationNotFoundException(id));
         // Revoke the contract the contract system issued earlier (its id is recorded on the application).
         ContractId contractId = application.contractId();
         if (contractId == null) {
-            throw new IllegalStateException("No contract issued for application " + id);
+            throw new ContractNotIssuedException(id);
         }
         contract.revokeContract(contractId);
     }

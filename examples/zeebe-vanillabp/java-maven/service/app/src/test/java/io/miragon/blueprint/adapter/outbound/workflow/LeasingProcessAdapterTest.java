@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.adapter.outbound.db.LeasingApplicationJpaRepository;
 import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.vanillabp.spi.process.ProcessService;
 import java.time.LocalDateTime;
@@ -95,7 +96,7 @@ class LeasingProcessAdapterTest {
 
         // when / then: the correlation is refused
         assertThatThrownBy(() -> underTest.correlateContractSigned(application.id()))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessageContaining(application.id().value().toString());
         verifyNoInteractions(processService);
     }

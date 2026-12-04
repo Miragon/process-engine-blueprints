@@ -172,7 +172,9 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/BikeUnavailableException.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/OrderId.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationId.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ContractId.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/CustomerName.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/Email.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/LeasingApplication.java
@@ -191,6 +193,9 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapterTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapterTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ClarifyReturnServiceTest.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ReportHandoverServiceTest.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SignContractServiceTest.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/WithdrawApplicationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/domain/bike/BikeIdTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/domain/bike/OrderIdTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/domain/leasing/ApplicationIdTest.java
@@ -277,7 +282,9 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeUnavailableException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/OrderId.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationId.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractId.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/CustomerName.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/Email.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingStatus.kt
@@ -302,8 +309,10 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/IssueInsurancePolicyServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ListBikesServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ListLeasingApplicationsServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ReportHandoverServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SignContractServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SubmitLeasingRequestServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/WithdrawApplicationServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/domain/bike/BikeIdTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/domain/bike/OrderIdTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/domain/leasing/ApplicationIdTest.kt
@@ -622,13 +631,11 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/OrderBikeServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RejectApplicationServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ReportHandoverServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SelectAlternativeServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendContractServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/WithdrawApplicationServiceTest.kt
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -653,7 +660,6 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/CancelInsurancePolicyServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/GetLeasingApplicationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/IssueInsurancePolicyServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SignContractServiceTest.java
 - examples:
     - cibseven-process-engine-api
     - cibseven-remote
@@ -745,9 +751,7 @@
     - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ReportHandoverServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/WithdrawApplicationServiceTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
     - openapi/openapi.json
 - examples:
@@ -834,14 +838,12 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/CancelContractServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/OrderBikeServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/RejectApplicationServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ReportHandoverServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SelectAlternativeServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendContractServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SubmitLeasingRequestServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/WithdrawApplicationServiceTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/NamingConventionArchitectureTest.java
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/ActivateLeasingDelegate.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/BaseDelegate.kt
@@ -939,10 +941,8 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfigurationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ReportHandoverServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SubmitLeasingRequestServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/WithdrawApplicationServiceTest.java
     - java-maven/service/common-zeebe/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/ServiceTasks.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.kt
@@ -1051,15 +1051,12 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ListLeasingApplicationsServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/OrderBikeServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/RejectApplicationServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ReportHandoverServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SelectAlternativeServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendContractServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SignContractServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SubmitLeasingRequestServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/WithdrawApplicationServiceTest.java
 - examples:
     - cibseven-remote
     - operaton-remote
@@ -1182,7 +1179,9 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/BikeUnavailableException.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/OrderId.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationId.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ContractId.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/CustomerName.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/Email.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/LeasingApplication.java
@@ -1349,7 +1348,9 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeUnavailableException.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/OrderId.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationId.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractId.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/CustomerName.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/Email.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt
@@ -1481,7 +1482,6 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendContractServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SignContractServiceTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/NamingConventionArchitectureTest.java
     - java-maven/service/common-zeebe/src/main/java/io/miragon/common/zeebe/config/ZeebeEnvironmentConfiguration.java
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessProcessApi.kt

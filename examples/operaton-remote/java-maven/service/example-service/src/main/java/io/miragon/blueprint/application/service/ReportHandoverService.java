@@ -4,6 +4,7 @@ import io.miragon.blueprint.application.port.inbound.ReportHandoverUseCase;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +21,12 @@ public class ReportHandoverService implements ReportHandoverUseCase {
         this.repository = repository;
     }
 
+    /** Looks the application up first, so an unknown id fails as such before the engine is asked. */
     @Override
     public void reportHandover(ApplicationId id) {
-        process.correlateHandoverReported(id);
         LeasingApplication application = repository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Unknown application " + id));
+                .orElseThrow(() -> new ApplicationNotFoundException(id));
+        process.correlateHandoverReported(id);
         repository.save(application.reportHandover());
     }
 }

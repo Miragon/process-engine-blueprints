@@ -3,6 +3,7 @@ package io.miragon.blueprint.application.service
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.NotificationPort
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
 import io.mockk.confirmVerified
@@ -46,7 +47,7 @@ class SendSignatureReminderServiceTest {
 
         // when / then: the lookup fails and nobody is reminded
         assertThatThrownBy { underTest.sendSignatureReminder(unknownId) }
-            .isInstanceOf(IllegalStateException::class.java)
+            .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $unknownId")
         verify { repository.findById(unknownId) }
         confirmVerified(repository, notification)

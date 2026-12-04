@@ -5,6 +5,7 @@ import io.miragon.blueprint.application.port.outbound.ContractPort;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.NotificationPort;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.ContractId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class SendContractService implements SendContractUseCase {
     @Override
     public void sendContract(ApplicationId id) {
         LeasingApplication application = repository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Unknown application " + id));
+                .orElseThrow(() -> new ApplicationNotFoundException(id));
         // Issue the contract in the contract system and record its id on the application.
         ContractId contractId = contract.issueContract(id);
         repository.save(application.withContract(contractId));

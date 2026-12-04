@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
@@ -51,9 +52,9 @@ class ActivateLeasingServiceTest {
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
         when(repository.findById(id)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404
+        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
         assertThatThrownBy(() -> underTest.activate(id))
-            .isInstanceOf(IllegalStateException.class)
+            .isInstanceOf(ApplicationNotFoundException.class)
             .hasMessage("Unknown application " + id);
         verify(repository, never()).save(any());
     }

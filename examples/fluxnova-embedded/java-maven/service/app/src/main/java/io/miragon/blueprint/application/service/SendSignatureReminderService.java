@@ -4,6 +4,7 @@ import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCas
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.NotificationPort;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +22,7 @@ public class SendSignatureReminderService implements SendSignatureReminderUseCas
     @Override
     public void sendSignatureReminder(ApplicationId id) {
         LeasingApplication application = repository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Unknown application " + id));
+                .orElseThrow(() -> new ApplicationNotFoundException(id));
         notification.send("Reminder: your leasing contract is still awaiting signature", application);
     }
 }

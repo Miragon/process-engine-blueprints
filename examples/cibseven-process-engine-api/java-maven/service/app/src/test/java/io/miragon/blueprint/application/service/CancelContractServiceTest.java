@@ -10,7 +10,9 @@ import static org.mockito.Mockito.when;
 import io.miragon.blueprint.application.port.outbound.ContractPort;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.ContractId;
+import io.miragon.blueprint.domain.leasing.ContractNotIssuedException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -46,7 +48,7 @@ class CancelContractServiceTest {
 
         // when/then: cancellation fails and no contract is touched
         assertThatThrownBy(() -> underTest.cancelContract(id))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + id);
         verify(repository).findById(id);
         verifyNoMoreInteractions(repository, contract);
@@ -61,7 +63,7 @@ class CancelContractServiceTest {
 
         // when/then: cancellation fails and no contract is touched
         assertThatThrownBy(() -> underTest.cancelContract(application.id()))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ContractNotIssuedException.class)
                 .hasMessage("No contract issued for application " + application.id());
         verify(repository).findById(application.id());
         verifyNoMoreInteractions(repository, contract);

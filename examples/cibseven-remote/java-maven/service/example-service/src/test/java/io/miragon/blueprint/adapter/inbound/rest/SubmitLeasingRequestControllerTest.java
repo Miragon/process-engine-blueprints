@@ -121,4 +121,23 @@ class SubmitLeasingRequestControllerTest {
         input.put("bikeModel", "Gravel Explorer 900");
         return input;
     }
+
+    @Test
+    void aFractionalAgeIsRejectedInsteadOfTruncated() throws Exception {
+
+        // given: an otherwise valid request whose age is not a whole number
+        Map<String, Object> input = validInput();
+        input.put("age", 35.5);
+        var operation = post("/api/bike-leasing")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(input));
+
+        // when: the request is performed
+        MvcResult result = mockMvc.perform(operation).andReturn();
+
+        // then: it is an unreadable request and never reaches the use case
+        assertThat(result.getResponse().getStatus()).isEqualTo(400);
+        assertThat(result.getResponse().getContentType()).contains("application/problem+json");
+        verifyNoInteractions(useCase);
+    }
 }

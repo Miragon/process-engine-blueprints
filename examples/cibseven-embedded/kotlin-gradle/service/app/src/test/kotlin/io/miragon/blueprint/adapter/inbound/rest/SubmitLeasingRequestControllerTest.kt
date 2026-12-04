@@ -114,4 +114,23 @@ class SubmitLeasingRequestControllerTest {
             "bikeId" to "BIKE-900",
             "bikeModel" to "Gravel Explorer 900",
         )
+
+    @Test
+    fun `a fractional age is rejected instead of truncated`() {
+
+        // given: an otherwise valid request whose age is not a whole number
+        val input = validInput() + ("age" to 35.5)
+        val operation =
+            post("/api/bike-leasing")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(input))
+
+        // when: the request is performed
+        val response = mockMvc.perform(operation).andReturn()
+
+        // then: it is an unreadable request and never reaches the use case
+        assertThat(response.response.status).isEqualTo(400)
+        assertThat(response.response.contentType).contains("application/problem+json")
+        confirmVerified(useCase)
+    }
 }

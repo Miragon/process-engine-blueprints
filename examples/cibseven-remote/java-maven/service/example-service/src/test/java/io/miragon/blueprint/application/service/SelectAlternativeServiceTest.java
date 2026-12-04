@@ -18,6 +18,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.Optional;
 import java.util.UUID;
@@ -80,7 +81,7 @@ class SelectAlternativeServiceTest {
         // when / then: the lookup fails before the portfolio, the application or the task is touched
         assertThatThrownBy(() -> underTest.selectAlternative(
                 new SelectAlternativeUseCase.Command(unknownId, true, new BikeId("BIKE-ALT"), "Aero Road 700")))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
 
         verify(repository).findById(unknownId);

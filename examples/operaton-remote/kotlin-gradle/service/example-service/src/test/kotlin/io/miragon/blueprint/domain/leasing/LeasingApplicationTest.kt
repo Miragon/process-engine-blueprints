@@ -90,6 +90,14 @@ class LeasingApplicationTest {
     }
 
     @Test
+    fun `receive rejects an application whose age is zero`() {
+        // when / then: an age that is not a whole positive number is invalid input, not a credit decision
+        assertThatThrownBy { receiveApplication(age = 0) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessage("Age must be greater than zero")
+    }
+
+    @Test
     fun `receive rejects an application whose monthly net income is zero`() {
         // when / then: an application without income cannot be received
         assertThatThrownBy { receiveApplication(monthlyNetIncome = 0.0) }
@@ -148,12 +156,12 @@ class LeasingApplicationTest {
         assertThat(cancelled).isEqualTo(application.copy(status = LeasingStatus.CANCELLED))
     }
 
-    private fun receiveApplication(monthlyNetIncome: Double) =
+    private fun receiveApplication(monthlyNetIncome: Double = 3500.0, age: Int = 35) =
         LeasingApplication.receive(
             id = ApplicationId.new(),
             customerName = CustomerName("John Doe"),
             email = Email("john.doe@test.com"),
-            age = 35,
+            age = age,
             monthlyNetIncome = monthlyNetIncome,
             bikeId = BikeId("BIKE-900"),
             createdAt = LocalDateTime.parse("2024-01-15T10:30:00"),

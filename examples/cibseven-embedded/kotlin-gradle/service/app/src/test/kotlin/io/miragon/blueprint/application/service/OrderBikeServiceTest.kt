@@ -5,6 +5,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingApplicationReposito
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
@@ -112,7 +113,7 @@ class OrderBikeServiceTest {
 
         // when / then: ordering fails with the unknown-application message, the dealer is never asked
         assertThatThrownBy { underTest.orderBike(unknownId, BikeId("BIKE-900")) }
-            .isInstanceOf(IllegalStateException::class.java)
+            .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $unknownId")
         verify { repository.findById(unknownId) }
         confirmVerified(repository, bikeDealer)

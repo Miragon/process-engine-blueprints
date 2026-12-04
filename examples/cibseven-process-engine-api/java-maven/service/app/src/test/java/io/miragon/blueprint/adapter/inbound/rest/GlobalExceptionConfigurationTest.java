@@ -7,6 +7,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import io.miragon.blueprint.application.port.inbound.ReportHandoverUseCase;
+import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import org.cibseven.bpm.engine.MismatchingMessageCorrelationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -51,7 +53,7 @@ class GlobalExceptionConfigurationTest {
 
         // given: the service cannot find the application
         String pathVar = "123e4567-e89b-12d3-a456-426614174000";
-        doThrow(new IllegalStateException("Unknown application " + pathVar))
+        doThrow(new ApplicationNotFoundException(ApplicationId.of(pathVar)))
             .when(useCase).reportHandover(any());
 
         // when: the POST is performed

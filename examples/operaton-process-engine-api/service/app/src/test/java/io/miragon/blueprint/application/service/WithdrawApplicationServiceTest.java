@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
@@ -27,57 +28,56 @@ class WithdrawApplicationServiceTest {
     private final WithdrawApplicationService underTest = new WithdrawApplicationService(process, repository);
 
     @Test
-    void withdraw_correlates_the_message_and_persists_the_WITHDRAWN_status() {
+    void withdrawCorrelatesTheMessageAndPersistsTheWithdrawnStatus() {
 
         // given: a handed-over application
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
         LeasingApplication application = testLeasingApplication().id(id).status(LeasingStatus.HANDED_OVER).build();
         when(repository.findById(id)).thenReturn(Optional.of(application));
-        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the application is withdrawn
         underTest.withdraw(id);
 
         // then: the message is correlated and the application is persisted with WITHDRAWN
-        verify(process).correlateApplicationWithdrawn(id);
         verify(repository).findById(id);
-        verify(repository).save(argThat(a -> a.status() == LeasingStatus.WITHDRAWN));
+        verify(process).correlateApplicationWithdrawn(id);
+        verify(repository).save(argThat(saved -> saved.status() == LeasingStatus.WITHDRAWN));
         verifyNoMoreInteractions(process, repository);
     }
 
     @Test
-    void withdraw_does_not_persist_when_correlation_fails() {
+    void withdrawDoesNotPersistWhenCorrelationFails() {
 
-        // given: a correlation that throws
+        // given: a known application and a correlation that throws
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174001"));
+        LeasingApplication application = testLeasingApplication().id(id).status(LeasingStatus.HANDED_OVER).build();
+        when(repository.findById(id)).thenReturn(Optional.of(application));
         doThrow(new RuntimeException("no token")).when(process).correlateApplicationWithdrawn(id);
 
-        // when / then: the exception propagates without touching the repository
+        // when / then: the exception propagates and nothing is persisted
         assertThatThrownBy(() -> underTest.withdraw(id))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("no token");
-
+        verify(repository).findById(id);
         verify(process).correlateApplicationWithdrawn(id);
-        verify(repository, never()).findById(any());
         verify(repository, never()).save(any());
         verifyNoMoreInteractions(process, repository);
     }
 
     @Test
-    void withdraw_fails_for_an_unknown_application() {
+    void withdrawFailsForAnUnknownApplicationWithoutCorrelating() {
 
-        // given: a correlated withdrawal for an application the repository does not know
+        // given: no application is stored under the id
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
         when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails and nothing is persisted
+        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404,
+        // before the withdrawal reaches the engine
         assertThatThrownBy(() -> underTest.withdraw(unknownId))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
-
-        verify(process).correlateApplicationWithdrawn(unknownId);
         verify(repository).findById(unknownId);
-        verify(repository, never()).save(any());
         verifyNoMoreInteractions(process, repository);
     }
 }

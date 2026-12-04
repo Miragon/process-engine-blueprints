@@ -6,6 +6,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingApplicationReposito
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +30,7 @@ public class SelectAlternativeService implements SelectAlternativeUseCase {
     @Override
     public void selectAlternative(SelectAlternativeUseCase.Command command) {
         repository.findById(command.applicationId())
-                .orElseThrow(() -> new IllegalStateException("Unknown application " + command.applicationId()));
+                .orElseThrow(() -> new ApplicationNotFoundException(command.applicationId()));
         BikeId alternativeBike = command.bikeId();
         if (command.alternativeFound() && alternativeBike != null && command.bikeModel() != null) {
             bikePortfolio.save(new Bike(alternativeBike, command.bikeModel()));

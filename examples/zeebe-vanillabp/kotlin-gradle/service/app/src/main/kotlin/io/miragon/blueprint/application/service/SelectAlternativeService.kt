@@ -5,6 +5,7 @@ import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.bike.Bike
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -17,7 +18,7 @@ class SelectAlternativeService(
 ) : SelectAlternativeUseCase {
 
     override fun selectAlternative(command: SelectAlternativeUseCase.Command) {
-        val application = repository.findById(command.applicationId) ?: error("Unknown application ${command.applicationId}")
+        val application = repository.findById(command.applicationId) ?: throw ApplicationNotFoundException(command.applicationId)
         val alternativeBike = command.bikeId
         if (command.alternativeFound && alternativeBike != null) {
             command.bikeModel?.let { bikePortfolio.save(Bike(alternativeBike, it)) }

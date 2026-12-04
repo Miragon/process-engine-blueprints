@@ -2,6 +2,7 @@ package io.miragon.blueprint.application.service
 
 import io.miragon.blueprint.application.port.inbound.CancelContractUseCase
 import io.miragon.blueprint.application.port.outbound.ContractPort
+import io.miragon.blueprint.domain.leasing.ContractNotIssuedException
 import io.miragon.blueprint.domain.leasing.LeasingApplication
 import org.springframework.stereotype.Service
 
@@ -12,7 +13,7 @@ class CancelContractService(
 
     override fun cancelContract(application: LeasingApplication) {
         // Revoke the contract the contract system issued earlier (its id is recorded on the application).
-        val contractId = application.contractId ?: error("No contract issued for application ${application.id}")
+        val contractId = application.contractId ?: throw ContractNotIssuedException(application.id)
         contract.revokeContract(contractId)
     }
 }

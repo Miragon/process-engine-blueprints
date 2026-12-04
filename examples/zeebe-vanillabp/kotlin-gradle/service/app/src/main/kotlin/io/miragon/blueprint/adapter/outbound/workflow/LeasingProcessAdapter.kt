@@ -5,6 +5,7 @@ import io.miragon.blueprint.adapter.process.Messages
 import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingApplication
 import io.miragon.bpmn.runtime.MessageName
 import io.vanillabp.spi.process.ProcessService
@@ -53,5 +54,5 @@ class LeasingProcessAdapter(
 
     private fun aggregateOf(id: ApplicationId): LeasingApplicationAggregate =
         aggregates.findById(id.value.toString())
-            .orElseThrow { IllegalStateException("Unknown application ${id.value}") }
+            .orElseThrow { ApplicationNotFoundException(id) }
 }

@@ -2,6 +2,8 @@ package io.miragon.blueprint.adapter.inbound.rest
 
 import com.ninjasquad.springmockk.MockkBean
 import io.miragon.blueprint.application.port.inbound.ReportHandoverUseCase
+import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.mockk.every
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
@@ -48,7 +50,7 @@ class GlobalExceptionConfigurationTest {
 
         // given: the service cannot find the application
         val pathVar = "123e4567-e89b-12d3-a456-426614174000"
-        every { useCase.reportHandover(any()) } throws IllegalStateException("Unknown application $pathVar")
+        every { useCase.reportHandover(any()) } throws ApplicationNotFoundException(ApplicationId.of(pathVar))
 
         // when: the POST is performed
         val response =

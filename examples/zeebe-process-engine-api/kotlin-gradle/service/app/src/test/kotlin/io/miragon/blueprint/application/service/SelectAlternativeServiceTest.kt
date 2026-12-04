@@ -7,6 +7,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.bike.Bike
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
 import io.mockk.confirmVerified
@@ -71,9 +72,9 @@ class SelectAlternativeServiceTest {
         val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
         every { repository.findById(id) } returns null
 
-        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404
+        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
         assertThatThrownBy { underTest.selectAlternative(SelectAlternativeUseCase.Command(id, alternativeFound = false)) }
-            .isInstanceOf(IllegalStateException::class.java)
+            .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $id")
         verify { repository.findById(id) }
         confirmVerified(repository, bikePortfolio, process)

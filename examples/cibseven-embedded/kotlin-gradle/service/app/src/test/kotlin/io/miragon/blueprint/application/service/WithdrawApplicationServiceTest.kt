@@ -27,16 +27,16 @@ class WithdrawApplicationServiceTest {
         // given: a handed-over application
         val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
         val application = testLeasingApplication(id = id, status = LeasingStatus.HANDED_OVER)
-        every { process.correlateApplicationWithdrawn(id) } just Runs
         every { repository.findById(id) } returns application
+        every { process.correlateApplicationWithdrawn(id) } just Runs
         every { repository.save(any()) } answers { firstArg() }
 
         // when: the application is withdrawn
         underTest.withdraw(id)
 
         // then: the message is correlated and the application is persisted with WITHDRAWN
-        verify { process.correlateApplicationWithdrawn(id) }
         verify { repository.findById(id) }
+        verify { process.correlateApplicationWithdrawn(id) }
         verify { repository.save(match { it.status == LeasingStatus.WITHDRAWN }) }
         confirmVerified(process, repository)
     }
@@ -44,34 +44,33 @@ class WithdrawApplicationServiceTest {
     @Test
     fun `withdraw does not persist when correlation fails`() {
 
-        // given: a correlation that throws
+        // given: a known application and a correlation that throws
         val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174001"))
+        every { repository.findById(id) } returns testLeasingApplication(id = id, status = LeasingStatus.HANDED_OVER)
         every { process.correlateApplicationWithdrawn(id) } throws RuntimeException("no token")
 
-        // when / then: the exception propagates without touching the repository
-        try {
-            underTest.withdraw(id)
-        } catch (_: RuntimeException) {}
-
+        // when / then: the exception propagates and nothing is persisted
+        assertThatThrownBy { underTest.withdraw(id) }
+            .isInstanceOf(RuntimeException::class.java)
+            .hasMessage("no token")
+        verify { repository.findById(id) }
         verify { process.correlateApplicationWithdrawn(id) }
-        verify(exactly = 0) { repository.findById(any()) }
         verify(exactly = 0) { repository.save(any()) }
         confirmVerified(process, repository)
     }
 
     @Test
-    fun `withdraw fails for an unknown application`() {
+    fun `withdraw fails for an unknown application without correlating`() {
 
-        // given: a correlated withdrawal for an application the repository does not know
+        // given: no application is stored under the id
         val unknownId = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"))
-        every { process.correlateApplicationWithdrawn(unknownId) } just Runs
         every { repository.findById(unknownId) } returns null
 
-        // when / then: the lookup fails and nothing is persisted
+        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404,
+        // before the withdrawal reaches the engine
         assertThatThrownBy { underTest.withdraw(unknownId) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessage("Unknown application $unknownId")
-        verify { process.correlateApplicationWithdrawn(unknownId) }
         verify { repository.findById(unknownId) }
         confirmVerified(process, repository)
     }

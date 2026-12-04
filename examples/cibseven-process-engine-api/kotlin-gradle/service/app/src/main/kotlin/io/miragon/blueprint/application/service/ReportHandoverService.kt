@@ -14,9 +14,10 @@ class ReportHandoverService(
     private val repository: LeasingApplicationRepository,
 ) : ReportHandoverUseCase {
 
+    /** Looks the application up first, so an unknown id fails as such before the engine is asked. */
     override fun reportHandover(id: ApplicationId) {
-        process.correlateHandoverReported(id)
         val application = repository.findById(id) ?: error("Unknown application $id")
+        process.correlateHandoverReported(id)
         repository.save(application.reportHandover())
     }
 }

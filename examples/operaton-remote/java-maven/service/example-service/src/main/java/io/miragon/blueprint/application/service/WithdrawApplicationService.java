@@ -21,15 +21,16 @@ public class WithdrawApplicationService implements WithdrawApplicationUseCase {
     }
 
     /**
-     * Correlates the withdrawal and immediately moves the read model to WITHDRAWN, so the UI shows
+     * Looks the application up first, so an unknown id fails as such before the engine is asked.
+     * Then correlates the withdrawal and immediately moves the read model to WITHDRAWN, so the UI shows
      * the state change right away. The actual cancellation runs asynchronously in the process (it may
      * park on a return-clarification task) and reaches the terminal CANCELLED only once it completes.
      */
     @Override
     public void withdraw(ApplicationId id) {
-        process.correlateApplicationWithdrawn(id);
         LeasingApplication application = repository.findById(id)
                 .orElseThrow(() -> new IllegalStateException("Unknown application " + id));
+        process.correlateApplicationWithdrawn(id);
         repository.save(application.withdraw());
     }
 }

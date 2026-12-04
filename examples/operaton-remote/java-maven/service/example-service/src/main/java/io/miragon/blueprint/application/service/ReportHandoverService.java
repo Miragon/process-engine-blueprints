@@ -20,11 +20,12 @@ public class ReportHandoverService implements ReportHandoverUseCase {
         this.repository = repository;
     }
 
+    /** Looks the application up first, so an unknown id fails as such before the engine is asked. */
     @Override
     public void reportHandover(ApplicationId id) {
-        process.correlateHandoverReported(id);
         LeasingApplication application = repository.findById(id)
                 .orElseThrow(() -> new IllegalStateException("Unknown application " + id));
+        process.correlateHandoverReported(id);
         repository.save(application.reportHandover());
     }
 }

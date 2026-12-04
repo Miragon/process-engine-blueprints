@@ -27,57 +27,56 @@ class ReportHandoverServiceTest {
     private final ReportHandoverService underTest = new ReportHandoverService(process, repository);
 
     @Test
-    void reportHandover_correlates_the_message_and_persists_the_HANDED_OVER_status() {
+    void reportHandoverCorrelatesTheMessageAndPersistsTheHandedOverStatus() {
 
         // given: an ordered application
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
         LeasingApplication application = testLeasingApplication().id(id).status(LeasingStatus.ORDERED).build();
         when(repository.findById(id)).thenReturn(Optional.of(application));
-        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the handover is reported
         underTest.reportHandover(id);
 
         // then: the message is correlated and the application is persisted with HANDED_OVER
-        verify(process).correlateHandoverReported(id);
         verify(repository).findById(id);
-        verify(repository).save(argThat(a -> a.status() == LeasingStatus.HANDED_OVER));
+        verify(process).correlateHandoverReported(id);
+        verify(repository).save(argThat(saved -> saved.status() == LeasingStatus.HANDED_OVER));
         verifyNoMoreInteractions(process, repository);
     }
 
     @Test
-    void reportHandover_does_not_persist_when_correlation_fails() {
+    void reportHandoverDoesNotPersistWhenCorrelationFails() {
 
-        // given: a correlation that throws
+        // given: a known application and a correlation that throws
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174001"));
+        LeasingApplication application = testLeasingApplication().id(id).status(LeasingStatus.ORDERED).build();
+        when(repository.findById(id)).thenReturn(Optional.of(application));
         doThrow(new RuntimeException("no token")).when(process).correlateHandoverReported(id);
 
-        // when / then: the exception propagates without touching the repository
+        // when / then: the exception propagates and nothing is persisted
         assertThatThrownBy(() -> underTest.reportHandover(id))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("no token");
-
+        verify(repository).findById(id);
         verify(process).correlateHandoverReported(id);
-        verify(repository, never()).findById(any());
         verify(repository, never()).save(any());
         verifyNoMoreInteractions(process, repository);
     }
 
     @Test
-    void reportHandover_fails_for_an_unknown_application() {
+    void reportHandoverFailsForAnUnknownApplicationWithoutCorrelating() {
 
-        // given: a correlated handover for an application the repository does not know
+        // given: no application is stored under the id
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
         when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails and nothing is persisted
+        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404,
+        // before the handover reaches the engine
         assertThatThrownBy(() -> underTest.reportHandover(unknownId))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Unknown application " + unknownId);
-
-        verify(process).correlateHandoverReported(unknownId);
         verify(repository).findById(unknownId);
-        verify(repository, never()).save(any());
         verifyNoMoreInteractions(process, repository);
     }
 }

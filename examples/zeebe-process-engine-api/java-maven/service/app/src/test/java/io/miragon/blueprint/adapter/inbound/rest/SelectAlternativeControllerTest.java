@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.miragon.blueprint.application.port.inbound.SelectAlternativeUseCase;
@@ -116,5 +117,24 @@ class SelectAlternativeControllerTest {
         assertThat(response.getResponse().getStatus()).isEqualTo(400);
         assertThat(response.getResponse().getContentAsString()).contains("Failed to read request");
         verifyNoMoreInteractions(useCase);
+    }
+
+    @Test
+    void aNumberAsTheAlternativeFoundFlagIsRejectedInsteadOfReadAsABoolean() throws Exception {
+
+        // given: a decision whose alternative-found flag is the number 1
+        String pathVar = "123e4567-e89b-12d3-a456-426614174000";
+        String body = "{\"alternativeFound\": 1, \"bikeId\": \"BIKE-ALT\", \"bikeModel\": \"Aero Road 700\"}";
+        var operation = post("/api/bike-leasing/{applicationId}/clarify-alternative", pathVar)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body);
+
+        // when: the request is performed
+        MvcResult result = mockMvc.perform(operation).andReturn();
+
+        // then: it is an unreadable request and never reaches the use case
+        assertThat(result.getResponse().getStatus()).isEqualTo(400);
+        assertThat(result.getResponse().getContentType()).contains("application/problem+json");
+        verifyNoInteractions(useCase);
     }
 }

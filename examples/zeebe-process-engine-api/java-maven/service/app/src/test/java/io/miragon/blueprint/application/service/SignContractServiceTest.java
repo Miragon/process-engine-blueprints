@@ -1,32 +1,53 @@
 package io.miragon.blueprint.application.service;
 
+import static io.miragon.blueprint.domain.leasing.TestObjectBuilder.testLeasingApplication;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
+import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class SignContractServiceTest {
 
     private final LeasingProcess process = mock(LeasingProcess.class);
-    private final SignContractService underTest = new SignContractService(process);
+    private final LeasingApplicationRepository repository = mock(LeasingApplicationRepository.class);
+    private final SignContractService underTest = new SignContractService(process, repository);
 
     @Test
-    @DisplayName("signContract correlates the contract-signed message")
     void signContractCorrelatesTheContractSignedMessage() {
 
-        // given: an application id
+        // given: a known application
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
+        when(repository.findById(id)).thenReturn(Optional.of(testLeasingApplication().id(id).build()));
 
         // when: the contract is signed
         underTest.signContract(id);
 
         // then: the contract-signed message is correlated for that application
+        verify(repository).findById(id);
         verify(process).correlateContractSigned(id);
-        verifyNoMoreInteractions(process);
+        verifyNoMoreInteractions(process, repository);
+    }
+
+    @Test
+    void signContractFailsForAnUnknownApplicationWithoutCorrelating() {
+
+        // given: no application is stored under the id
+        ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
+        when(repository.findById(unknownId)).thenReturn(Optional.empty());
+
+        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404
+        assertThatThrownBy(() -> underTest.signContract(unknownId))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Unknown application " + unknownId);
+        verify(repository).findById(unknownId);
+        verifyNoMoreInteractions(process, repository);
     }
 }

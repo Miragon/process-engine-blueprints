@@ -98,4 +98,24 @@ class SelectAlternativeControllerTest {
         assertThat(response.response.contentAsString).contains("Failed to read request")
         confirmVerified(useCase)
     }
+
+    @Test
+    fun `a number as the alternative-found flag is rejected instead of read as a boolean`() {
+
+        // given: a decision whose alternative-found flag is the number 1
+        val pathVar = "123e4567-e89b-12d3-a456-426614174000"
+        val body = """{"alternativeFound": 1, "bikeId": "BIKE-ALT", "bikeModel": "Aero Road 700"}"""
+        val operation =
+            post("/api/bike-leasing/{applicationId}/clarify-alternative", pathVar)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+
+        // when: the request is performed
+        val response = mockMvc.perform(operation).andReturn()
+
+        // then: it is an unreadable request and never reaches the use case
+        assertThat(response.response.status).isEqualTo(400)
+        assertThat(response.response.contentType).contains("application/problem+json")
+        confirmVerified(useCase)
+    }
 }

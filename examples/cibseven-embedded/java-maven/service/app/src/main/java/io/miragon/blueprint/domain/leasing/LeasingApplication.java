@@ -77,6 +77,9 @@ public record LeasingApplication(
             double monthlyNetIncome,
             BikeId bikeId,
             LocalDateTime createdAt) {
+        if (age <= 0) {
+            throw new IllegalArgumentException("Age must be greater than zero");
+        }
         if (monthlyNetIncome <= 0.0) {
             throw new IllegalArgumentException("Monthly net income must be greater than zero");
         }

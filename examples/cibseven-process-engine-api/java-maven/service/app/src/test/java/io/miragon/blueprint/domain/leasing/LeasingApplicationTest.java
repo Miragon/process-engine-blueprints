@@ -102,6 +102,15 @@ class LeasingApplicationTest {
     }
 
     @Test
+    @DisplayName("receive rejects an application whose age is zero")
+    void receiveRejectsAnApplicationWhoseAgeIsZero() {
+        // when / then: an age that is not a whole positive number is invalid input, not a credit decision
+        assertThatThrownBy(() -> receiveApplication(0, 3500.0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Age must be greater than zero");
+    }
+
+    @Test
     @DisplayName("receive rejects an application whose monthly net income is zero")
     void receiveRejectsAnApplicationWhoseMonthlyNetIncomeIsZero() {
         // when / then: an application without income cannot be received
@@ -151,11 +160,15 @@ class LeasingApplicationTest {
     }
 
     private LeasingApplication receiveApplication(double monthlyNetIncome) {
+        return receiveApplication(35, monthlyNetIncome);
+    }
+
+    private LeasingApplication receiveApplication(int age, double monthlyNetIncome) {
         return LeasingApplication.receive(
                 ApplicationId.newId(),
                 new CustomerName("John Doe"),
                 new Email("john.doe@test.com"),
-                35,
+                age,
                 monthlyNetIncome,
                 new BikeId("BIKE-900"),
                 LocalDateTime.parse("2024-01-15T10:30:00"));

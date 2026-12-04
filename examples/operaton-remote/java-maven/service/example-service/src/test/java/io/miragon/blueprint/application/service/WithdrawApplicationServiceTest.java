@@ -39,46 +39,44 @@ class WithdrawApplicationServiceTest {
         underTest.withdraw(id);
 
         // then: the message is correlated and the application is persisted with WITHDRAWN
-        verify(process).correlateApplicationWithdrawn(id);
         verify(repository).findById(id);
-        verify(repository).save(argThat(app -> app.status() == LeasingStatus.WITHDRAWN));
+        verify(process).correlateApplicationWithdrawn(id);
+        verify(repository).save(argThat(saved -> saved.status() == LeasingStatus.WITHDRAWN));
         verifyNoMoreInteractions(process, repository);
     }
 
     @Test
     void withdrawDoesNotPersistWhenCorrelationFails() {
 
-        // given: a correlation that throws
+        // given: a known application and a correlation that throws
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174001"));
+        LeasingApplication application = testLeasingApplication().id(id).status(LeasingStatus.HANDED_OVER).build();
+        when(repository.findById(id)).thenReturn(Optional.of(application));
         doThrow(new RuntimeException("no token")).when(process).correlateApplicationWithdrawn(id);
 
-        // when / then: the exception propagates without touching the repository
-        try {
-            underTest.withdraw(id);
-        } catch (RuntimeException ignored) {
-        }
-
+        // when / then: the exception propagates and nothing is persisted
+        assertThatThrownBy(() -> underTest.withdraw(id))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("no token");
+        verify(repository).findById(id);
         verify(process).correlateApplicationWithdrawn(id);
-        verify(repository, never()).findById(any());
         verify(repository, never()).save(any());
         verifyNoMoreInteractions(process, repository);
     }
 
     @Test
-    void withdrawFailsForAnUnknownApplication() {
+    void withdrawFailsForAnUnknownApplicationWithoutCorrelating() {
 
-        // given: a correlated withdrawal for an application the repository does not know
+        // given: no application is stored under the id
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
         when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails and nothing is persisted
+        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404,
+        // before the withdrawal reaches the engine
         assertThatThrownBy(() -> underTest.withdraw(unknownId))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Unknown application " + unknownId);
-
-        verify(process).correlateApplicationWithdrawn(unknownId);
         verify(repository).findById(unknownId);
-        verify(repository, never()).save(any());
         verifyNoMoreInteractions(process, repository);
     }
 }

@@ -7,6 +7,7 @@ import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +27,7 @@ public class OrderBikeService implements OrderBikeUseCase {
     @Override
     public OrderId orderBike(ApplicationId id, BikeId bikeId) {
         LeasingApplication storedApplication = repository.findById(id)
-                .orElseThrow(() -> new IllegalStateException("Unknown application " + id));
+                .orElseThrow(() -> new ApplicationNotFoundException(id));
         LeasingApplication application = storedApplication.selectAlternative(bikeId);
         if (!bikeDealer.checkAvailability(bikeId)) {
             repository.save(application);

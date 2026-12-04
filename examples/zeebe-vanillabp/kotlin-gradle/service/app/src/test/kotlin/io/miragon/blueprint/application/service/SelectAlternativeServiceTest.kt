@@ -7,6 +7,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.bike.Bike
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
 import io.mockk.confirmVerified
@@ -75,7 +76,7 @@ class SelectAlternativeServiceTest {
 
         // when / then: the selection is refused and the message names the application
         assertThatThrownBy { underTest.selectAlternative(command) }
-            .isInstanceOf(IllegalStateException::class.java)
+            .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $id")
         verify { repository.findById(id) }
         confirmVerified(repository, bikePortfolio, process)

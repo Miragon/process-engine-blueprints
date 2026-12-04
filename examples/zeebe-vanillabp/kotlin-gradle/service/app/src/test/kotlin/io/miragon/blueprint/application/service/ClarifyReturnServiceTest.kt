@@ -3,6 +3,7 @@ package io.miragon.blueprint.application.service
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
@@ -47,7 +48,7 @@ class ClarifyReturnServiceTest {
 
         // when / then: the lookup fails and the process is not touched
         assertThatThrownBy { underTest.clarifyReturn(unknownId) }
-            .isInstanceOf(IllegalStateException::class.java)
+            .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $unknownId")
         verify { repository.findById(unknownId) }
         confirmVerified(repository, process)

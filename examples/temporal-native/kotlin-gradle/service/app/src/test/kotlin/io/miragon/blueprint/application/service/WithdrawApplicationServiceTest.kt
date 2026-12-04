@@ -3,6 +3,7 @@ package io.miragon.blueprint.application.service
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
@@ -66,10 +67,10 @@ class WithdrawApplicationServiceTest {
         val unknownId = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"))
         every { repository.findById(unknownId) } returns null
 
-        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404,
+        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404,
         // before the withdrawal reaches the engine
         assertThatThrownBy { underTest.withdraw(unknownId) }
-            .isInstanceOf(IllegalStateException::class.java)
+            .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $unknownId")
         verify { repository.findById(unknownId) }
         confirmVerified(process, repository)

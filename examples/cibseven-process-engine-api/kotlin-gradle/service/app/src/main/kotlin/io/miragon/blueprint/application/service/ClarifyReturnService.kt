@@ -4,6 +4,7 @@ import io.miragon.blueprint.application.port.inbound.ClarifyReturnUseCase
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -15,7 +16,7 @@ class ClarifyReturnService(
 ) : ClarifyReturnUseCase {
 
     override fun clarifyReturn(id: ApplicationId) {
-        repository.findById(id) ?: error("Unknown application $id")
+        repository.findById(id) ?: throw ApplicationNotFoundException(id)
         process.completeReturnClarification(id)
     }
 }

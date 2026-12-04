@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
@@ -51,7 +52,7 @@ class ClarifyReturnServiceTest {
 
         // when / then: the lookup fails and the process is not touched
         assertThatThrownBy(() -> underTest.clarifyReturn(unknownId))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
         verify(repository).findById(unknownId);
         verifyNoMoreInteractions(repository);

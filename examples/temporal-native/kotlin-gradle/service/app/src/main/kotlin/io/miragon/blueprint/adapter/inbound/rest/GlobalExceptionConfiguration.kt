@@ -1,5 +1,6 @@
 package io.miragon.blueprint.adapter.inbound.rest
 
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import mu.KotlinLogging
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
@@ -27,7 +28,14 @@ class GlobalExceptionConfiguration {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", exception.message)
     }
 
-    /** Unknown aggregate — the services signal a missing application with [IllegalStateException]. */
+    /** Unknown aggregate — no leasing application is stored under the id. */
+    @ExceptionHandler(ApplicationNotFoundException::class)
+    fun handleApplicationNotFound(exception: ApplicationNotFoundException): ProblemDetail {
+        log.debug { "Not found: ${exception.message}" }
+        return problem(HttpStatus.NOT_FOUND, "Resource not found", exception.message)
+    }
+
+    /** Any other illegal state still answers 404 until it gets its own exception. */
     @ExceptionHandler(IllegalStateException::class)
     fun handleIllegalState(exception: IllegalStateException): ProblemDetail {
         log.debug { "Unprocessable: ${exception.message}" }

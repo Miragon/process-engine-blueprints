@@ -17,6 +17,7 @@ import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
@@ -122,9 +123,9 @@ class OrderBikeServiceTest {
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
         when(repository.findById(id)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails with an IllegalStateException, which the REST adapter maps to 404
+        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
         assertThatThrownBy(() -> underTest.orderBike(id, new BikeId("BIKE-900")))
-            .isInstanceOf(IllegalStateException.class)
+            .isInstanceOf(ApplicationNotFoundException.class)
             .hasMessage("Unknown application " + id);
         verify(repository, never()).save(any());
     }

@@ -2,6 +2,7 @@ package io.miragon.blueprint.application.service
 
 import io.miragon.blueprint.application.port.outbound.ContractPort
 import io.miragon.blueprint.domain.leasing.ContractId
+import io.miragon.blueprint.domain.leasing.ContractNotIssuedException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
 import io.mockk.confirmVerified
@@ -40,7 +41,7 @@ class CancelContractServiceTest {
 
         // when/then: cancellation fails and no contract is touched
         assertThatThrownBy { underTest.cancelContract(application) }
-            .isInstanceOf(IllegalStateException::class.java)
+            .isInstanceOf(ContractNotIssuedException::class.java)
         confirmVerified(contract)
     }
 }

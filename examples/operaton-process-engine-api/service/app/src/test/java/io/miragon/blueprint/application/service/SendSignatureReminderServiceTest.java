@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.NotificationPort;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,7 +50,7 @@ class SendSignatureReminderServiceTest {
 
         // when / then: the lookup fails and nobody is reminded
         assertThatThrownBy(() -> underTest.sendSignatureReminder(unknownId))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
 
         verify(repository).findById(unknownId);

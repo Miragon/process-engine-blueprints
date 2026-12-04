@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.NotificationPort;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
@@ -58,7 +59,7 @@ class SendCancellationConfirmationServiceTest {
 
         // when / then: the lookup fails, nobody is notified and nothing is persisted
         assertThatThrownBy(() -> underTest.sendCancellationConfirmation(unknownId))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
 
         verify(repository).findById(unknownId);

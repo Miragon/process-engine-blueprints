@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
@@ -49,7 +50,7 @@ class ActivateLeasingServiceTest {
 
         // when / then: activation fails with the unknown-application message and nothing is persisted
         assertThatThrownBy(() -> underTest.activate(unknownId))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
         verify(repository).findById(unknownId);
         verifyNoMoreInteractions(repository);

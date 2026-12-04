@@ -172,7 +172,9 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/BikeUnavailableException.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/OrderId.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationId.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ContractId.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/CustomerName.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/Email.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/LeasingApplication.java
@@ -280,7 +282,9 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeUnavailableException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/OrderId.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationId.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractId.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/CustomerName.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/Email.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingStatus.kt
@@ -1175,7 +1179,9 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/BikeUnavailableException.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/OrderId.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationId.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ContractId.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/CustomerName.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/Email.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/LeasingApplication.java
@@ -1342,7 +1348,9 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeUnavailableException.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/OrderId.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationId.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractId.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/CustomerName.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/Email.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt

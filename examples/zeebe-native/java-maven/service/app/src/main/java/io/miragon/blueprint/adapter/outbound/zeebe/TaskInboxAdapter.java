@@ -1,6 +1,7 @@
 package io.miragon.blueprint.adapter.outbound.zeebe;
 
 import io.camunda.client.CamundaClient;
+import io.camunda.client.api.command.ClientHttpException;
 import io.camunda.client.api.search.enums.UserTaskState;
 import io.camunda.client.api.search.response.UserTask;
 import io.camunda.client.api.search.response.Variable;
@@ -9,6 +10,7 @@ import io.miragon.blueprint.application.port.outbound.TaskInboxPort;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
@@ -53,15 +55,23 @@ public class TaskInboxAdapter implements TaskInboxPort {
      * JSON, so a string comes back quoted — strip the quotes to recover the raw id.
      */
     private Optional<String> readApplicationId(long userTaskKey) {
-        return camundaClient.newUserTaskVariableSearchRequest(userTaskKey)
-            .send()
-            .join()
-            .items()
-            .stream()
+        return searchVariablesOfOpenTask(userTaskKey).stream()
             .filter(variable -> applicationIdVariable.equals(variable.getName()))
             .findFirst()
             .map(Variable::getValue)
             .map(TaskInboxAdapter::removeSurroundingQuotes);
+    }
+
+    /** A task completed after the search has no variables any more: the engine answers 404, read as none. */
+    private List<Variable> searchVariablesOfOpenTask(long userTaskKey) {
+        try {
+            return camundaClient.newUserTaskVariableSearchRequest(userTaskKey).send().join().items();
+        } catch (ClientHttpException exception) {
+            if (exception.code() != HttpStatus.NOT_FOUND.value()) {
+                throw exception;
+            }
+            return List.of();
+        }
     }
 
     private static String removeSurroundingQuotes(String value) {

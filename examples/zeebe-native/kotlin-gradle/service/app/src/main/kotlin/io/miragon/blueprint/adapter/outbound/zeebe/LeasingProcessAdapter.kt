@@ -1,7 +1,9 @@
 package io.miragon.blueprint.adapter.outbound.zeebe
 
 import io.camunda.client.CamundaClient
+import io.camunda.client.api.command.ClientHttpException
 import io.camunda.client.api.search.enums.UserTaskState
+import io.camunda.client.api.search.response.Variable
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi
 import io.miragon.blueprint.adapter.process.Messages
@@ -10,6 +12,7 @@ import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.LeasingApplication
 import io.miragon.common.zeebe.engine.ProcessEngineApi
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 
 /**
@@ -91,11 +94,17 @@ class LeasingProcessAdapter(
 
     /** Zeebe returns variable values as JSON, so a string comes back quoted — strip the quotes. */
     private fun readApplicationId(userTaskKey: Long): String? =
-        camundaClient.newUserTaskVariableSearchRequest(userTaskKey)
-            .send()
-            .join()
-            .items()
+        searchVariablesOfOpenTask(userTaskKey)
             .firstOrNull { it.name == FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID.value }
             ?.value
             ?.removeSurrounding("\"")
+
+    /** A task completed after the search has no variables any more: the engine answers 404, read as none. */
+    private fun searchVariablesOfOpenTask(userTaskKey: Long): List<Variable> =
+        try {
+            camundaClient.newUserTaskVariableSearchRequest(userTaskKey).send().join().items()
+        } catch (exception: ClientHttpException) {
+            if (exception.code() != HttpStatus.NOT_FOUND.value()) throw exception
+            emptyList()
+        }
 }

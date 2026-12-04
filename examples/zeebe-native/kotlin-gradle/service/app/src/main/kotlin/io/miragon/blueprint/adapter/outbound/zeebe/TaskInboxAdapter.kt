@@ -1,10 +1,13 @@
 package io.miragon.blueprint.adapter.outbound.zeebe
 
 import io.camunda.client.CamundaClient
+import io.camunda.client.api.command.ClientHttpException
 import io.camunda.client.api.search.enums.UserTaskState
+import io.camunda.client.api.search.response.Variable
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.application.port.outbound.TaskInboxPort
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 
 /**
@@ -44,11 +47,17 @@ class TaskInboxAdapter(
      * JSON, so a string comes back quoted — strip the quotes to recover the raw id.
      */
     private fun readApplicationId(userTaskKey: Long): String? =
-        camundaClient.newUserTaskVariableSearchRequest(userTaskKey)
-            .send()
-            .join()
-            .items()
+        searchVariablesOfOpenTask(userTaskKey)
             .firstOrNull { it.name == applicationIdVariable }
             ?.value
             ?.removeSurrounding("\"")
+
+    /** A task completed after the search has no variables any more: the engine answers 404, read as none. */
+    private fun searchVariablesOfOpenTask(userTaskKey: Long): List<Variable> =
+        try {
+            camundaClient.newUserTaskVariableSearchRequest(userTaskKey).send().join().items()
+        } catch (exception: ClientHttpException) {
+            if (exception.code() != HttpStatus.NOT_FOUND.value()) throw exception
+            emptyList()
+        }
 }

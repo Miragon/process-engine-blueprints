@@ -1,31 +1,16 @@
 import { useMemo } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
-import {
-  Button,
-  Field,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  toast,
-} from "@/shared/ui";
+import { Button, Field, Input } from "@/shared/ui";
 import { useCopy } from "@/shared/i18n";
-import { useSubmitLeasingRequest } from "@/shared/api/generated/endpoints";
-import { leasingApplicationKeys } from "@/entities/leasing-application";
-import { bikeOptionLabel, useListBikes, type BikeDto } from "@/entities/bike";
+import { useListBikes, type BikeDto } from "@/entities/bike";
 import { makeSubmitFormSchema, type SubmitFormValues } from "../model/submit-form-schema";
+import { useSubmitLeasingRequestAction } from "../api/use-submit-leasing-request";
+import { BikeSelectField } from "./bike-select-field";
 
-/**
- * Owns the WRITE: create a leasing application. On success it invalidates the list and hands the new
- * id back to the page, which owns navigation.
- */
+/** The leasing request form. The new application's id goes back to the page, which owns navigation. */
 export function SubmitLeasingForm({ onCreated }: { onCreated: (applicationId: string) => void }) {
   const copy = useCopy();
-  const queryClient = useQueryClient();
   const bikes = useListBikes();
 
   const schema = useMemo(() => makeSubmitFormSchema(copy), [copy]);
@@ -41,16 +26,7 @@ export function SubmitLeasingForm({ onCreated }: { onCreated: (applicationId: st
     defaultValues: { customerName: "", email: "", bikeId: "", bikeModel: "" },
   });
 
-  const submit = useSubmitLeasingRequest({
-    mutation: {
-      onSuccess: async (created) => {
-        await queryClient.invalidateQueries({ queryKey: leasingApplicationKeys.all });
-        toast.success(copy.submit.successToast);
-        onCreated(created.applicationId);
-      },
-      onError: () => toast.error(copy.submit.errorToast),
-    },
-  });
+  const submit = useSubmitLeasingRequestAction(onCreated);
 
   const onSubmit = handleSubmit((values) => submit.mutate({ data: values }));
 
@@ -83,32 +59,11 @@ export function SubmitLeasingForm({ onCreated }: { onCreated: (applicationId: st
         </Field>
       </div>
 
-      <Controller
+      <BikeSelectField
         control={control}
-        name="bikeId"
-        render={({ field }) => (
-          <Field label={copy.submit.bike} required error={errors.bikeId?.message}>
-            <Select
-              value={field.value || undefined}
-              onValueChange={(bikeId) => {
-                field.onChange(bikeId);
-                const bike = bikeList.find((b) => b.bikeId === bikeId);
-                setValue("bikeModel", bike?.model ?? "", { shouldValidate: true });
-              }}
-            >
-              <SelectTrigger aria-invalid={errors.bikeId ? true : undefined}>
-                <SelectValue placeholder={copy.submit.bikePlaceholder} />
-              </SelectTrigger>
-              <SelectContent>
-                {bikeList.map((bike) => (
-                  <SelectItem key={bike.bikeId} value={bike.bikeId}>
-                    {bikeOptionLabel(bike, copy)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        )}
+        bikes={bikeList}
+        error={errors.bikeId?.message}
+        onBikeChosen={(bike) => setValue("bikeModel", bike?.model ?? "", { shouldValidate: true })}
       />
 
       <div>

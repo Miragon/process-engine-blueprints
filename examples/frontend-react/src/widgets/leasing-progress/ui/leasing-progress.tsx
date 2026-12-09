@@ -1,7 +1,6 @@
-import { Check, Circle, Clock, X } from "lucide-react";
-import { cn } from "@/shared/lib";
-import { useCopy } from "@/shared/i18n";
+import { useCopy, type Copy } from "@/shared/i18n";
 import type { LeasingStatus } from "@/entities/leasing-application";
+import { OffRampStep, ProgressStep } from "./progress-step";
 
 /**
  * A BPMN-shaped step rail: eingegangen → bestellt → übergeben → aktiv, with abgelehnt/storniert as
@@ -36,56 +35,21 @@ export function LeasingProgress({ status }: { status: LeasingStatus | string }) 
 
   return (
     <ol className="flex flex-col gap-3" aria-label={copy.progress.title}>
-      {mainSteps.map((step, index) => {
-        const done = !offRamp && index <= current;
-        const active = !offRamp && index === current + 1;
-        return (
-          <li key={step.status} className="flex items-center gap-3">
-            <span
-              className={cn(
-                "flex size-6 items-center justify-center rounded-pill",
-                done && "bg-success text-weiss",
-                active && "bg-blau text-weiss",
-                !done && !active && "bg-grau text-schwarz/40",
-              )}
-            >
-              {done ? (
-                <Check size={16} strokeWidth={1.75} />
-              ) : (
-                <Circle size={16} strokeWidth={1.75} />
-              )}
-            </span>
-            <span
-              className={cn("text-body", active ? "font-medium text-schwarz" : "text-schwarz/60")}
-            >
-              {step.label}
-            </span>
-          </li>
-        );
-      })}
-      {offRamp ? (
-        <li className="flex items-center gap-3">
-          <span
-            className={cn(
-              "flex size-6 items-center justify-center rounded-pill text-weiss",
-              withdrawn ? "bg-warning" : "bg-danger",
-            )}
-          >
-            {withdrawn ? (
-              <Clock size={16} strokeWidth={1.75} />
-            ) : (
-              <X size={16} strokeWidth={1.75} />
-            )}
-          </span>
-          <span className={cn("text-body font-medium", withdrawn ? "text-warning" : "text-danger")}>
-            {withdrawn
-              ? copy.progress.withdrawn
-              : status === "REJECTED"
-                ? copy.progress.rejected
-                : copy.progress.cancelled}
-          </span>
-        </li>
-      ) : null}
+      {mainSteps.map((step, index) => (
+        <ProgressStep
+          key={step.status}
+          label={step.label}
+          done={!offRamp && index <= current}
+          active={!offRamp && index === current + 1}
+        />
+      ))}
+      {offRamp ? <OffRampStep label={offRampLabel(status, copy)} withdrawn={withdrawn} /> : null}
     </ol>
   );
+}
+
+function offRampLabel(status: LeasingStatus | string, copy: Copy): string {
+  if (status === "WITHDRAWN") return copy.progress.withdrawn;
+  if (status === "REJECTED") return copy.progress.rejected;
+  return copy.progress.cancelled;
 }

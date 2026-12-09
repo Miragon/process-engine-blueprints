@@ -34,7 +34,7 @@ class ArchitectureTest extends ServiceArchitectureTest {
 
         @Override
         protected List<String> enginePackages() {
-            return List.of("io.camunda..", "dev.bpmcrafters..");
+            return List.of("dev.bpmcrafters.."); // io.camunda.. is banned everywhere, see the rule below
         }
 
         @Override

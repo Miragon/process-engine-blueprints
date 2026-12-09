@@ -9,7 +9,6 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -104,11 +103,8 @@ public abstract class NamingConventionArchitectureTest {
                 .and().haveSimpleNameNotEndingWith("_")
                 .and().haveSimpleNameNotContaining("$")
                 .should(nameCondition)
-                .because("a class in " + packageRoot + " names its role with one of these suffixes: "
-                        + allowedSuffixes.stream()
-                                .map(allowed -> allowed.suffix() + " (" + allowed.reason() + ")")
-                                .collect(Collectors.joining(", "))
-                        + "; rename it, or move it to the package its role belongs to")
+                .because("a class in " + packageRoot + " names its role with one of " + allowedSuffixes
+                        + ": rename it, or move it to the package its role belongs to")
                 .allowEmptyShould(true)
                 .check(productionClasses());
     }
@@ -119,5 +115,10 @@ public abstract class NamingConventionArchitectureTest {
      * one fits.
      */
     public record AllowedSuffix(String suffix, String reason) {
+
+        @Override
+        public String toString() {
+            return suffix + " (" + reason + ")";
+        }
     }
 }

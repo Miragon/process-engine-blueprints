@@ -148,9 +148,8 @@ abstract class NamingConventionArchitectureTest(
             .haveSimpleNameNotContaining("\$")
             .should(nameCondition)
             .because(
-                "a class in $packageRoot names its role with one of these suffixes: " +
-                    allowedSuffixes.joinToString { "${it.suffix} (${it.reason})" } +
-                    "; rename it, or move it to the package its role belongs to",
+                "a class in $packageRoot names its role with one of $allowedSuffixes: " +
+                    "rename it, or move it to the package its role belongs to",
             ).allowEmptyShould(true)
             .check(productionClasses)
     }
@@ -162,5 +161,7 @@ abstract class NamingConventionArchitectureTest(
     data class AllowedSuffix(
         val suffix: String,
         val reason: String,
-    )
+    ) {
+        override fun toString() = "$suffix ($reason)"
+    }
 }

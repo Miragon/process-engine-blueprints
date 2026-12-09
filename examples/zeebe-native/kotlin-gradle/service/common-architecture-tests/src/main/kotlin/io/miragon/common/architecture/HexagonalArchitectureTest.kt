@@ -208,6 +208,26 @@ abstract class HexagonalArchitectureTest(
         }
 
         @Test
+        fun `process adapter holds only the generated process API and the engine configuration`() {
+            ArchRuleDefinition
+                .classes()
+                .that()
+                .resideInAPackage("$rootPackage.adapter.process..")
+                .and()
+                .areTopLevelClasses()
+                .should()
+                .haveSimpleNameEndingWith("ProcessApi")
+                .orShould()
+                .haveNameMatching(".*\\.(${GENERATED_SHARED_DEFINITIONS.joinToString("|")})")
+                .orShould()
+                .haveSimpleNameEndingWith("Configuration")
+                .because(
+                    "adapter.process holds only what bpmn-to-code generates and the engine's configuration: " +
+                        "change the BPMN model and regenerate, and move hand-written code into adapter.inbound or adapter.outbound",
+                ).check(productionClasses)
+        }
+
+        @Test
         fun `out adapters should not reference in ports`() {
             ArchRuleDefinition
                 .noClasses()
@@ -245,6 +265,9 @@ abstract class HexagonalArchitectureTest(
     }
 
     private companion object {
+
+        /** The files bpmn-to-code generates once for all processes; each process adds its own `<Process>ProcessApi`. */
+        val GENERATED_SHARED_DEFINITIONS = listOf("ServiceTasks", "Messages", "Signals", "Errors", "Escalations", "ProcessVariables")
 
         /** Packages the domain layer is allowed to depend on — pure language & serialization, no infrastructure. */
         val DOMAIN_ALLOWED_PACKAGES =

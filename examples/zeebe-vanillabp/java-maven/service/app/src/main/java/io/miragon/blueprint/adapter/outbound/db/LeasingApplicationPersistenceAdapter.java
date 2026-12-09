@@ -37,8 +37,6 @@ public class LeasingApplicationPersistenceAdapter implements LeasingApplicationR
 
     @Override
     public Page findAll(Criteria criteria) {
-        // Newest first — the list shows the most recent applications at the top. Spring Data's paging
-        // types are used only here, inside the adapter, and never returned to the application layer.
         Pageable pageable = PageRequest.of(criteria.page(), criteria.size(), Sort.by(Sort.Direction.DESC, "createdAt"));
         org.springframework.data.domain.Page<LeasingApplicationAggregate> result =
                 criteria.status() != null

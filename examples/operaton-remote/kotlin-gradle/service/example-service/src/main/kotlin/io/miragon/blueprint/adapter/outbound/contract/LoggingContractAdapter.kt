@@ -17,14 +17,12 @@ class LoggingContractAdapter : ContractPort {
     private val log = KotlinLogging.logger {}
 
     override fun issueContract(id: ApplicationId): ContractId {
-        // A real system would create the contract in the contract system and return its reference.
         val contractId = ContractId("CONTRACT-${UUID.randomUUID()}")
         log.info { "Issued contract ${contractId.value} for application ${id.value}" }
         return contractId
     }
 
     override fun revokeContract(contractId: ContractId) {
-        // A real system would revoke the issued contract here.
         log.info { "Revoking contract ${contractId.value}" }
     }
 }

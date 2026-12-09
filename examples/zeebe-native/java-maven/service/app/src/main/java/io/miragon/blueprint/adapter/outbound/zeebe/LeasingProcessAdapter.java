@@ -48,7 +48,6 @@ public class LeasingProcessAdapter implements LeasingProcess {
         variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.BIKE_ID, application.bikeId().value());
         variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.MONTHLY_NET_INCOME, application.monthlyNetIncome());
         variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE, application.age());
-        // Publishing the leasing-request message starts a new instance via the message start event.
         engineApi.sendMessage(Messages.MIRAVELO_LEASING_REQUEST_RECEIVED, application.id().value().toString(), variables);
     }
 

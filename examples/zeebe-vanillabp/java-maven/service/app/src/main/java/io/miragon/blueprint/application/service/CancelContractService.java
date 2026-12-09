@@ -18,7 +18,6 @@ public class CancelContractService implements CancelContractUseCase {
 
     @Override
     public void cancelContract(LeasingApplication application) {
-        // Revoke the contract the contract system issued earlier (its id is recorded on the application).
         ContractId contractId = application.contractId();
         if (contractId == null) {
             throw new ContractNotIssuedException(application.id());

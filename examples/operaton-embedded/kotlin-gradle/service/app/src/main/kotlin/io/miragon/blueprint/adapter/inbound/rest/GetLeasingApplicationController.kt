@@ -50,7 +50,6 @@ class GetLeasingApplicationController(
             age = application.age,
             monthlyNetIncome = application.monthlyNetIncome,
             bikeId = application.bikeId.value,
-            // resolved from the bike portfolio, not carried on the application
             bikeModel = bikeModel,
             status = application.status.name,
             orderId = application.orderId?.value,

@@ -25,7 +25,6 @@ public class CancelContractService implements CancelContractUseCase {
     public void cancelContract(ApplicationId id) {
         LeasingApplication application = repository.findById(id)
                 .orElseThrow(() -> new ApplicationNotFoundException(id));
-        // Revoke the contract the contract system issued earlier (its id is recorded on the application).
         ContractId contractId = application.contractId();
         if (contractId == null) {
             throw new ContractNotIssuedException(id);

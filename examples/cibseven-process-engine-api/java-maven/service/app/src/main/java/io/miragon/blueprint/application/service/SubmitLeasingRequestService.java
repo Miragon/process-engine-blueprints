@@ -34,7 +34,6 @@ public class SubmitLeasingRequestService implements SubmitLeasingRequestUseCase 
 
     @Override
     public ApplicationId submit(SubmitLeasingRequestUseCase.Command command) {
-        // The bike's model is kept in the portfolio; the application only references the bike by id.
         bikePortfolio.save(new Bike(command.bikeId(), command.bikeModel()));
         LeasingApplication application =
                 LeasingApplication.receive(

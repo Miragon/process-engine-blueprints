@@ -19,7 +19,6 @@ public class LoggingContractAdapter implements ContractPort {
 
     @Override
     public ContractId issueContract(ApplicationId id) {
-        // A real system would create the contract in the contract system and return its reference.
         ContractId contractId = new ContractId("CONTRACT-" + UUID.randomUUID());
         log.info("Issued contract {} for application {}", contractId.value(), id.value());
         return contractId;
@@ -27,7 +26,6 @@ public class LoggingContractAdapter implements ContractPort {
 
     @Override
     public void revokeContract(ContractId contractId) {
-        // A real system would revoke the issued contract here.
         log.info("Revoking contract {}", contractId.value());
     }
 }

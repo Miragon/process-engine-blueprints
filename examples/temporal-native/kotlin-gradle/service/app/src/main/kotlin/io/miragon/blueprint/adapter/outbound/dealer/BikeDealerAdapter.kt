@@ -57,7 +57,6 @@ class BikeDealerAdapter : BikeDealerPort {
     }
 
     override fun bookCancellationCosts(orderId: OrderId) {
-        // A real system would book the dealer's cancellation fee here.
         log.info { "Booking cancellation costs for order ${orderId.value}" }
     }
 

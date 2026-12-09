@@ -38,7 +38,6 @@ class LeasingProcessAdapter(
 
     override fun submitRequest(application: LeasingApplication) {
         val start = FlowNodes.StartEventLeasingRequestReceived.Variables
-        // Publishing the leasing-request message starts a new instance via the message start event.
         startProcessApi.startProcess(
             cmd = StartProcessByMessageCmd(
                 messageName = Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.value,

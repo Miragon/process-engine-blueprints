@@ -22,7 +22,6 @@ class SubmitLeasingRequestService(
 ) : SubmitLeasingRequestUseCase {
 
     override fun submit(command: SubmitLeasingRequestUseCase.Command): ApplicationId {
-        // The bike's model is kept in the portfolio; the application only references the bike by id.
         bikePortfolio.save(Bike(command.bikeId, command.bikeModel))
         val application =
             LeasingApplication.receive(

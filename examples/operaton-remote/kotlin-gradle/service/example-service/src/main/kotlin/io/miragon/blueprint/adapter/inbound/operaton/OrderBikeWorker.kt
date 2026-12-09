@@ -32,8 +32,7 @@ class OrderBikeWorker(
         val orderId = try {
             useCase.orderBike(ApplicationId.of(externalTask.businessKey), BikeId(bikeId))
         } catch (e: BikeUnavailableException) {
-            // Raise the `bikeUnavailable` BPMN error so the error boundary event diverts to the
-            // alternative clarification. Leaving the task this way registers no order compensation.
+            // Leaving the task through the error boundary event registers no order compensation.
             externalTaskService.handleBpmnError(externalTask, Errors.BIKE_UNAVAILABLE.code, e.message)
             return
         }

@@ -32,7 +32,6 @@ public class SendContractService implements SendContractUseCase {
     public void sendContract(ApplicationId id) {
         LeasingApplication application = repository.findById(id)
                 .orElseThrow(() -> new ApplicationNotFoundException(id));
-        // Issue the contract in the contract system and record its id on the application.
         ContractId contractId = contract.issueContract(id);
         repository.save(application.withContract(contractId));
         notification.send("Please review and sign your leasing contract", application);

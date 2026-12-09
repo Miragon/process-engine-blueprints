@@ -68,7 +68,6 @@ public class LeasingProcessAdapter implements LeasingProcess {
                 FlowNodes.StartEventLeasingRequestReceived.Variables.MONTHLY_NET_INCOME.getValue(),
                 application.monthlyNetIncome());
         payload.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE.getValue(), application.age());
-        // Preserve the engine business key and seed the global correlation variable.
         payload.put(CommonRestrictions.BUSINESS_KEY, key);
         payload.put(CommonRestrictions.CORRELATION_KEY, key);
         startProcessApi.startProcess(

@@ -61,7 +61,6 @@ public class GetLeasingApplicationController {
                 application.age(),
                 application.monthlyNetIncome(),
                 application.bikeId().value(),
-                // resolved from the bike portfolio, not carried on the application
                 result.bikeModel(),
                 application.status().name(),
                 application.orderId() != null ? application.orderId().value() : null,

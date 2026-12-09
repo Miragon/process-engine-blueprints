@@ -562,7 +562,6 @@ differs:
       - ".gitignore"
       - ".pulse-cli.json"
       - "java-maven/.mvn/maven.config"
-      - "java-maven/config/checkstyle/source-guidelines.xml"
   - examples: [temporal-native]
     files: [.gitignore]
     reason: "Single-variant example whose starter script keeps no variant markers, so its .gitignore lists only the Kotlin/Gradle entries."

@@ -5,7 +5,6 @@ import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.TaskInboxPort
 import io.miragon.blueprint.domain.leasing.PendingClarification
-import mu.KotlinLogging
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -17,16 +16,11 @@ class GetPendingClarificationsService(
     private val bikePortfolio: BikePortfolioRepository,
 ) : GetPendingClarificationsQuery {
 
-    private val log = KotlinLogging.logger {}
-
     override fun pending(): List<PendingClarification> {
         val openTasks = taskInbox.findOpenClarifications()
+        // Pair each open task with its application; skip tasks whose application vanished (defensive).
         val cases = openTasks.mapNotNull { task ->
-            val application = repository.findById(task.applicationId)
-            if (application == null) {
-                log.warn { "Open clarification task for application ${task.applicationId} has no leasing application; leaving it out of the list" }
-            }
-            application?.let { task to it }
+            repository.findById(task.applicationId)?.let { application -> task to application }
         }
         val models = bikePortfolio
             .findAllByIds(cases.map { (_, application) -> application.bikeId })

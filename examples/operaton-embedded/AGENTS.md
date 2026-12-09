@@ -160,6 +160,9 @@ rules:
   `adapter.inbound.operaton` `Delegate|Worker|Listener`; `adapter.outbound`
   `PersistenceAdapter|Adapter|Mapper|Entity|Repository`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
+- **Engine types stay in the engine adapters.** `ArchitectureTest.EngineBoundary` names the engine's
+  packages and the adapters allowed to use them. An engine exception the rest of the service must react
+  to is translated in the adapter, for example into `NoSuchElementException` (→ 409).
 
 ## BPMN Quality Gates
 

@@ -147,13 +147,17 @@ abstract class NamingConventionArchitectureTest(
             .and()
             .haveSimpleNameNotContaining("\$")
             .should(nameCondition)
-            .allowEmptyShould(true)
+            .because(
+                "a class in $packageRoot names its role with one of these suffixes: " +
+                    allowedSuffixes.joinToString { "${it.suffix} (${it.reason})" } +
+                    "; rename it, or move it to the package its role belongs to",
+            ).allowEmptyShould(true)
             .check(productionClasses)
     }
 
     /**
      * An allowed class-name suffix together with a short rationale.
-     * The [reason] documents *why* a suffix is allowed; it is not part of ArchUnit's failure message.
+     * The failure message lists every allowed suffix with its [reason], so a violation says which one fits.
      */
     data class AllowedSuffix(
         val suffix: String,

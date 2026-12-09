@@ -46,7 +46,7 @@ public abstract class BasicCodingGuidelinesTest {
     void eachClassHasPackageDeclaration() {
         ArchRuleDefinition.classes()
                 .should().resideInAnyPackage(rootPackage() + "..")
-                .because("All classes should be in the specified package structure")
+                .because("every class lives below the root package: move it there")
                 .check(allClasses());
     }
 
@@ -55,7 +55,7 @@ public abstract class BasicCodingGuidelinesTest {
         SlicesRuleDefinition.slices()
                 .matching(rootPackage() + ".(**)")
                 .should().beFreeOfCycles()
-                .because("Classes should not have circular dependencies")
+                .because("packages must not depend on each other in a cycle: move the shared type into one of them, or depend on a port instead")
                 .check(productionClasses());
     }
 
@@ -63,7 +63,7 @@ public abstract class BasicCodingGuidelinesTest {
     void productionCodeDoesNotUsePrintlnOrSystemOut() {
         ArchRuleDefinition.noClasses()
                 .should().callMethodWhere(target(name("println")).and(target(owner(assignableTo(PrintStream.class)))))
-                .because("Use a logger instead of println or System.out for diagnostic output")
+                .because("diagnostics go through a logger: log through SLF4J instead of println or System.out")
                 .check(productionClasses());
     }
 }

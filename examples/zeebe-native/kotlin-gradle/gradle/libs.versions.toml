@@ -80,3 +80,4 @@ spring-dependency = { id = "io.spring.dependency-management", version.ref = "spr
 bpmnToCode = { id = "io.miragon.bpmn-to-code-gradle", version.ref = "bpmn_to_code_version" }
 gradleRetryTesting = { id = "org.gradle.test-retry", version = "1.6.6" }
 pitest = { id = "info.solidsoft.pitest", version = "1.19.0" }
+detekt = { id = "dev.detekt", version = "2.0.0-alpha.7" }

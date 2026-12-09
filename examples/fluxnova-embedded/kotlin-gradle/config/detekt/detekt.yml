@@ -1,0 +1,41 @@
+# detekt on top of its default config (buildUponDefaultConfig). The limits below are a regression guard, not a
+# cleanup: the code sits far below them, so a finding means a change made a method harder to read. Where the example
+# has a Java variant, Checkstyle enforces the same limits (java-maven/config/checkstyle/checkstyle.xml): to change a
+# limit on purpose, change it in both files in the same pull request.
+
+naming:
+  # The shared architecture rules in common-architecture-tests are JUnit tests that live in src/main; their names
+  # read as sentences, as test names do in src/test, which detekt exempts already.
+  FunctionNaming:
+    ignoreAnnotated: ['Test']
+
+complexity:
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 10
+  CyclomaticComplexMethod:
+    allowedComplexity: 10
+  LongMethod:
+    allowedLines: 40
+    excludes: ['**/test/**']
+  NestedBlockDepth:
+    allowedDepth: 3
+  LongParameterList:
+    allowedFunctionParameters: 7
+    allowedConstructorParameters: 7
+  # An interface dictates its overrides (a Temporal workflow's signal and update methods, for example); the limit
+  # counts the functions a class adds of its own.
+  TooManyFunctions:
+    ignoreOverridden: true
+
+exceptions:
+  # A worker translates a domain exception into a BPMN error, which carries the message, not the cause.
+  SwallowedException:
+    active: false
+  # The base worker logs every failure once and hands it back to the engine.
+  TooGenericExceptionCaught:
+    active: false
+
+# Off for now. Turning it back on, closer to detekt's defaults, is the next step.
+style:
+  active: false

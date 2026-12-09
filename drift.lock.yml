@@ -78,6 +78,7 @@
     - zeebe-vanillabp
   files:
     - docs/adr/0007-two-architecture-test-tools-archunit-and-konsist.md
+    - kotlin-gradle/config/detekt/detekt.yml
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/EngineBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/ServiceArchitectureTest.kt

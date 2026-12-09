@@ -1,5 +1,6 @@
 package io.miragon.blueprint.adapter.inbound.operaton;
 
+import org.operaton.bpm.engine.delegate.BpmnError;
 import org.operaton.bpm.engine.delegate.DelegateExecution;
 import org.operaton.bpm.engine.delegate.JavaDelegate;
 import org.slf4j.Logger;
@@ -7,7 +8,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Base for all JavaDelegates: wraps the work in a try/catch so failures are logged consistently and
- * re-thrown for the engine to handle.
+ * re-thrown for the engine to handle. A {@link BpmnError} is a path the model expects, not a failure: it is
+ * logged at info, without a stack trace.
  */
 public abstract class BaseDelegate implements JavaDelegate {
 
@@ -17,6 +19,10 @@ public abstract class BaseDelegate implements JavaDelegate {
     public void execute(DelegateExecution execution) throws Exception {
         try {
             executeTask(execution);
+        } catch (BpmnError e) {
+            log.info("Task '{}' ends with BPMN error '{}': {}", execution.getCurrentActivityId(), e.getErrorCode(),
+                    e.getMessage());
+            throw e;
         } catch (Exception e) {
             log.error("Error while processing Operaton task '{}'", execution.getCurrentActivityId(), e);
             throw e;

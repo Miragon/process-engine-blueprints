@@ -11,12 +11,17 @@ import io.miragon.blueprint.domain.leasing.PendingClarification;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
 public class GetPendingClarificationsService implements GetPendingClarificationsQuery {
+
+    private static final Logger log = LoggerFactory.getLogger(GetPendingClarificationsService.class);
 
     private final TaskInboxPort taskInbox;
 
@@ -37,11 +42,17 @@ public class GetPendingClarificationsService implements GetPendingClarifications
     @Override
     public List<PendingClarification> pending() {
         List<TaskInboxPort.OpenClarification> openTasks = taskInbox.findOpenClarifications();
-        // Pair each open task with its application; skip tasks whose application vanished (defensive).
+        // Pair each open task with its application. A task without one means the engine and the read model
+        // disagree: log it and leave the task out of the list.
         List<Map.Entry<TaskInboxPort.OpenClarification, LeasingApplication>> cases = openTasks.stream()
-            .flatMap(task -> repository.findById(task.applicationId())
-                .map(application -> Map.entry(task, application))
-                .stream())
+            .flatMap(task -> {
+                Optional<LeasingApplication> application = repository.findById(task.applicationId());
+                if (application.isEmpty()) {
+                    log.warn("Open clarification task for application {} has no leasing application; leaving it out of the list",
+                            task.applicationId());
+                }
+                return application.map(found -> Map.entry(task, found)).stream();
+            })
             .toList();
         Map<BikeId, String> models = new HashMap<>();
         for (Bike bike : bikePortfolio.findAllByIds(cases.stream().map(entry -> entry.getValue().bikeId()).toList())) {

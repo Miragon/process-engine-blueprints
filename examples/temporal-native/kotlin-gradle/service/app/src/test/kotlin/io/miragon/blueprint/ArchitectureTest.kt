@@ -1,9 +1,24 @@
 package io.miragon.blueprint
 
+import io.miragon.common.architecture.EngineBoundaryArchitectureTest
 import io.miragon.common.architecture.ServiceArchitectureTest
+import org.junit.jupiter.api.Nested
 
 /**
  * Runs the reusable ArchUnit + Konsist suite against this service's base package.
  * The rules live in the `:service:common-architecture-tests` module.
  */
-class ArchitectureTest : ServiceArchitectureTest("io.miragon.blueprint")
+class ArchitectureTest : ServiceArchitectureTest("io.miragon.blueprint") {
+
+    /** Engine types stay in the engine adapters; the rest of the service reaches the engine through ports. */
+    @Nested
+    inner class EngineBoundary : EngineBoundaryArchitectureTest(
+        rootPackage = "io.miragon.blueprint",
+        enginePackages = listOf("io.temporal.."),
+        engineAdapterPackages = listOf(
+            "..adapter.inbound.temporal..",
+            "..adapter.outbound.temporal..",
+            "..adapter.process..",
+        ),
+    )
+}

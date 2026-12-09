@@ -2,6 +2,8 @@ package io.miragon.common.architecture
 
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.INTERFACES
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage
+import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage
+import com.tngtech.archunit.core.domain.properties.HasName.Predicates.name
 import com.tngtech.archunit.core.importer.ClassFileImporter
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
@@ -34,6 +36,11 @@ abstract class HexagonalArchitectureTest(
         ClassFileImporter()
             .withImportOption(DoNotIncludeTests())
             .importPackages(rootPackage)
+
+    /** The domain, the application layer itself, the language and Spring's `@Service` and `@Transactional`. */
+    private val mayBeUsedByTheApplicationLayer =
+        resideInAnyPackage("$rootPackage.domain..", "$rootPackage.application..", *APPLICATION_ALLOWED_PACKAGES)
+            .or(SPRING_TYPES_A_SERVICE_MAY_USE)
 
     @Test
     fun `hexagonal architecture should be respected`() {
@@ -87,7 +94,7 @@ abstract class HexagonalArchitectureTest(
                 .resideInAPackage("..domain..")
                 .should()
                 .onlyDependOnClassesThat()
-                .resideInAnyPackage(*DOMAIN_ALLOWED_PACKAGES)
+                .resideInAnyPackage("$rootPackage.domain..", *DOMAIN_ALLOWED_PACKAGES)
                 .because("the domain stays free of frameworks: keep framework and infrastructure types in an adapter and map them to domain types there")
                 .check(productionClasses)
         }
@@ -136,10 +143,11 @@ abstract class HexagonalArchitectureTest(
                 .that()
                 .resideInAPackage("..application..")
                 .should()
-                .onlyDependOnClassesThat()
-                .resideInAnyPackage(*APPLICATION_ALLOWED_PACKAGES)
-                .because("the application layer only orchestrates: move infrastructure code into an adapter behind an outbound port")
-                .check(productionClasses)
+                .onlyDependOnClassesThat(mayBeUsedByTheApplicationLayer)
+                .because(
+                    "the application layer only orchestrates and takes nothing from Spring but @Service and @Transactional: " +
+                        "move infrastructure code into an adapter behind an outbound port",
+                ).check(productionClasses)
         }
 
         @Test
@@ -271,10 +279,13 @@ abstract class HexagonalArchitectureTest(
         /** The files bpmn-to-code generates once for all processes; each process adds its own `<Process>ProcessApi`. */
         val GENERATED_SHARED_DEFINITIONS = listOf("ServiceTasks", "Messages", "Signals", "Errors", "Escalations", "ProcessVariables")
 
-        /** Packages the domain layer is allowed to depend on — pure language & serialization, no infrastructure. */
+        /**
+         * Packages the domain may depend on besides its own — pure language & serialization, no infrastructure.
+         * The service's own layers are anchored at the root package in the rules, so that a library's `domain`
+         * package (`org.springframework.data.domain`) does not count as the domain.
+         */
         val DOMAIN_ALLOWED_PACKAGES =
             arrayOf(
-                "..domain..",
                 "java..",
                 "kotlin..",
                 "kotlinx..",
@@ -282,20 +293,23 @@ abstract class HexagonalArchitectureTest(
                 "", // allows the usage of primitive types
             )
 
-        /** Packages the application layer is allowed to depend on — domain, ports and orchestration tooling. */
+        /** Packages the application layer may depend on besides the domain and its own — the language; Spring only for `@Service` and `@Transactional`. */
         val APPLICATION_ALLOWED_PACKAGES =
             arrayOf(
-                "..domain..",
-                "..application..",
                 "java..",
                 "kotlin..",
-                "kotlinx..",
                 "org.jetbrains..",
-                "mu..",
-                "io.github.microutils..",
-                "org.springframework..",
-                "com.fasterxml.jackson..",
                 "", // allows the usage of primitive types
             )
+
+        /**
+         * The only Spring types a service may use: `@Service` and `@Transactional`, together with `Propagation`
+         * and `Isolation`, the enums `@Transactional`'s attributes are typed with.
+         */
+        val SPRING_TYPES_A_SERVICE_MAY_USE =
+            name("org.springframework.stereotype.Service")
+                .or(name("org.springframework.transaction.annotation.Transactional"))
+                .or(name("org.springframework.transaction.annotation.Propagation"))
+                .or(name("org.springframework.transaction.annotation.Isolation"))
     }
 }

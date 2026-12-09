@@ -95,6 +95,7 @@
     - zeebe-vanillabp
   files:
     - .gitignore
+    - java-maven/config/checkstyle/checkstyle.xml
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/KotlinSourceGuidelinesTest.kt
 - examples:
     - cibseven-embedded
@@ -210,17 +211,6 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/domain/leasing/LeasingApplicationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/domain/leasing/TestObjectBuilder.java
     - java-maven/service/app/src/test/resources/sql/leasing-application.sql
-- examples:
-    - cibseven-embedded
-    - cibseven-process-engine-api
-    - fluxnova-embedded
-    - operaton-embedded
-    - operaton-remote
-    - zeebe-native
-    - zeebe-process-engine-api
-    - zeebe-vanillabp
-  files:
-    - java-maven/config/checkstyle/checkstyle.xml
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api

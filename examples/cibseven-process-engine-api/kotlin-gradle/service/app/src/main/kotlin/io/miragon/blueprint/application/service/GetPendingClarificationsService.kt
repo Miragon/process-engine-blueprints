@@ -21,8 +21,6 @@ class GetPendingClarificationsService(
 
     override fun pending(): List<PendingClarification> {
         val openTasks = taskInbox.findOpenClarifications()
-        // Pair each open task with its application. A task without one means the engine and the read model
-        // disagree: log it and leave the task out of the list.
         val cases = openTasks.mapNotNull { task ->
             val application = repository.findById(task.applicationId)
             if (application == null) {

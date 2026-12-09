@@ -42,8 +42,6 @@ public class GetPendingClarificationsService implements GetPendingClarifications
     @Override
     public List<PendingClarification> pending() {
         List<TaskInboxPort.OpenClarification> openTasks = taskInbox.findOpenClarifications();
-        // Pair each open task with its application. A task without one means the engine and the read model
-        // disagree: log it and leave the task out of the list.
         List<Map.Entry<TaskInboxPort.OpenClarification, LeasingApplication>> cases = openTasks.stream()
             .flatMap(task -> {
                 Optional<LeasingApplication> application = repository.findById(task.applicationId());

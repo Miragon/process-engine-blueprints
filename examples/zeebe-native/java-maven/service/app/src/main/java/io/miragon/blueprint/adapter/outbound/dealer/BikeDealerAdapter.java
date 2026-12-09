@@ -68,7 +68,6 @@ public class BikeDealerAdapter implements BikeDealerPort {
 
     @Override
     public void bookCancellationCosts(OrderId orderId) {
-        // A real system would book the dealer's cancellation fee here.
         log.info("Booking cancellation costs for order {}", orderId.value());
     }
 

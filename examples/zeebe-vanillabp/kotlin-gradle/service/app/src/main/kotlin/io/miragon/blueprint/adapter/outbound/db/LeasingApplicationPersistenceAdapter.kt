@@ -24,8 +24,6 @@ class LeasingApplicationPersistenceAdapter(
         repository.findById(id.value.toString()).map { it.toDomain() }.orElse(null)
 
     override fun findAll(criteria: LeasingApplicationRepository.Criteria): LeasingApplicationRepository.Page {
-        // Newest first — the list shows the most recent applications at the top. Spring Data's paging
-        // types are used only here, inside the adapter, and never returned to the application layer.
         val pageable = PageRequest.of(criteria.page, criteria.size, Sort.by(Sort.Direction.DESC, "createdAt"))
         val result =
             if (criteria.status != null) {

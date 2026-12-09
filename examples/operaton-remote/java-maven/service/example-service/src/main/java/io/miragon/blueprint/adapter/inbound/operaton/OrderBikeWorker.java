@@ -47,8 +47,7 @@ public class OrderBikeWorker extends BaseExternalTaskWorker {
         try {
             orderId = useCase.orderBike(ApplicationId.of(externalTask.getBusinessKey()), new BikeId(bikeId));
         } catch (BikeUnavailableException e) {
-            // Raise the `bikeUnavailable` BPMN error so the error boundary event diverts to the
-            // alternative clarification. Leaving the task this way registers no order compensation.
+            // Leaving the task through the error boundary event registers no order compensation.
             externalTaskService.handleBpmnError(externalTask, Errors.BIKE_UNAVAILABLE.getCode(), e.getMessage());
             return;
         }

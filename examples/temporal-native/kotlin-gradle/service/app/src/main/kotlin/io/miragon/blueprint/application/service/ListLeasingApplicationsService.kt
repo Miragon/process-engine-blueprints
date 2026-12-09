@@ -21,7 +21,6 @@ class ListLeasingApplicationsService(
                 size = filter.size,
             ),
         )
-        // Resolve every bike model in one batch query rather than one per row.
         val models = bikePortfolio
             .findAllByIds(page.items.map { it.bikeId })
             .associate { it.bikeId to it.model }

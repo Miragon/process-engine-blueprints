@@ -31,7 +31,6 @@ public class ListLeasingApplicationsService implements ListLeasingApplicationsQu
                         filter.status(),
                         filter.page(),
                         filter.size()));
-        // Resolve every bike model in one batch query rather than one per row.
         Map<BikeId, String> models = new HashMap<>();
         bikePortfolio
                 .findAllByIds(page.items().stream().map(LeasingApplication::bikeId).toList())

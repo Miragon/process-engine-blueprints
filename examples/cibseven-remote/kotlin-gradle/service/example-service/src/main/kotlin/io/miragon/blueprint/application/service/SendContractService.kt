@@ -19,7 +19,6 @@ class SendContractService(
 
     override fun sendContract(id: ApplicationId) {
         val application = repository.findById(id) ?: throw ApplicationNotFoundException(id)
-        // Issue the contract in the contract system and record its id on the application.
         val contractId = contract.issueContract(id)
         repository.save(application.withContract(contractId))
         notification.send("Please review and sign your leasing contract", application)

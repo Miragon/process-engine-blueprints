@@ -16,7 +16,6 @@ class CancelContractService(
 
     override fun cancelContract(id: ApplicationId) {
         val application = repository.findById(id) ?: throw ApplicationNotFoundException(id)
-        // Revoke the contract the contract system issued earlier (its id is recorded on the application).
         val contractId = application.contractId ?: throw ContractNotIssuedException(id)
         contract.revokeContract(contractId)
     }

@@ -15,12 +15,10 @@ class LoggingInsuranceAdapter : InsurancePort {
     private val log = KotlinLogging.logger {}
 
     override fun issuePolicy(id: ApplicationId) {
-        // A real system would call the insurer here to bind a policy.
         log.info { "Issuing insurance policy for application ${id.value}" }
     }
 
     override fun cancelPolicy(id: ApplicationId) {
-        // A real system would call the insurer here to revoke the policy.
         log.info { "Cancelling insurance policy for application ${id.value}" }
     }
 }

@@ -49,7 +49,6 @@ class LeasingProcessAdapter(
                     start.BIKE_ID.value to application.bikeId.value,
                     start.MONTHLY_NET_INCOME.value to application.monthlyNetIncome,
                     start.AGE.value to application.age,
-                    // Preserve the engine business key and seed the global correlation variable.
                     CommonRestrictions.BUSINESS_KEY to key,
                     CommonRestrictions.CORRELATION_KEY to key,
                 ),

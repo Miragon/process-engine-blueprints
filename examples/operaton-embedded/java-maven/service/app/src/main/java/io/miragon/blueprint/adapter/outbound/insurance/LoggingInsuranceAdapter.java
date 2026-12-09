@@ -17,13 +17,11 @@ public class LoggingInsuranceAdapter implements InsurancePort {
 
     @Override
     public void issuePolicy(ApplicationId id) {
-        // A real system would call the insurer here to bind a policy.
         log.info("Issuing insurance policy for application {}", id.value());
     }
 
     @Override
     public void cancelPolicy(ApplicationId id) {
-        // A real system would call the insurer here to revoke the policy.
         log.info("Cancelling insurance policy for application {}", id.value());
     }
 }

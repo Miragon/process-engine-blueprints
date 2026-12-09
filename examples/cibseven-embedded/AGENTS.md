@@ -171,9 +171,9 @@ hard rules:
 - **Engine types stay in the engine adapters.** `ArchitectureTest.EngineBoundary` names the engine's
   packages and the adapters allowed to use them. An engine exception the rest of the service must react
   to is translated in the adapter, for example into `NoSuchElementException` (→ 409).
-
-No test checks it, but it holds too: **the domain has no clock.** Pass the time in; never call
-`now()` in `domain/`.
+- **Time comes from the injected `Clock`.** The domain gets the time passed in; a service calls
+  `now(clock)`. `Dependencies.TimeTests` fails on `now()`, `Clock.system*()` and
+  `System.currentTimeMillis()` in `domain/` and `application/`.
 
 ## Process Glue
 

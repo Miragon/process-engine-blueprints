@@ -1,13 +1,16 @@
 package io.miragon.common.architecture
 
+import com.tngtech.archunit.base.DescribedPredicate
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.INTERFACES
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage
+import com.tngtech.archunit.core.domain.JavaMethodCall
 import com.tngtech.archunit.core.importer.ClassFileImporter
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
 import com.tngtech.archunit.library.Architectures
 import io.miragon.common.architecture.condition.InterfaceImplementationConditions
 import io.miragon.common.architecture.condition.UseCaseDependencyConditions.onlyFulfilOneUseCase
+import java.time.Clock
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -91,6 +94,24 @@ abstract class HexagonalArchitectureTest(
                 .resideInAnyPackage(*DOMAIN_ALLOWED_PACKAGES)
                 .because("The domain must not depend on any framework or infrastructure code")
                 .check(productionClasses)
+        }
+    }
+
+    @Nested
+    inner class TimeTests {
+
+        @Test
+        fun `domain and application read the time only from an injected clock`() {
+            ArchRuleDefinition
+                .noClasses()
+                .that()
+                .resideInAnyPackage("..domain..", "..application..")
+                .should()
+                .callMethodWhere(READS_THE_SYSTEM_CLOCK)
+                .because(
+                    "a hidden system clock makes time-dependent rules untestable: pass the time into the domain, " +
+                        "and in a service call now(clock) on the injected java.time.Clock bean",
+                ).check(productionClasses)
         }
     }
 
@@ -282,6 +303,22 @@ abstract class HexagonalArchitectureTest(
     }
 
     private companion object {
+
+        /**
+         * Calls that read the system clock instead of the injected [Clock]: `now()` without a clock,
+         * `Clock.system*()` and `System.currentTimeMillis()`.
+         */
+        val READS_THE_SYSTEM_CLOCK =
+            DescribedPredicate.describe<JavaMethodCall>("it reads the system clock") { call ->
+                val method = call.target
+                when {
+                    method.owner.packageName == "java.time" && method.name == "now" ->
+                        method.rawParameterTypes.none { it.isEquivalentTo(Clock::class.java) }
+                    method.owner.isEquivalentTo(Clock::class.java) -> method.name.startsWith("system")
+                    method.owner.isEquivalentTo(System::class.java) -> method.name == "currentTimeMillis"
+                    else -> false
+                }
+            }
 
         /** Engine and engine-abstraction APIs the service must not touch directly. */
         val PROCESS_ENGINE_PACKAGES =

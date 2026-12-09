@@ -3,13 +3,16 @@ package io.miragon.common.architecture;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.INTERFACES;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import com.tngtech.archunit.library.Architectures;
 import io.miragon.common.architecture.condition.InterfaceImplementationConditions;
 import io.miragon.common.architecture.condition.UseCaseDependencyConditions;
+import java.time.Clock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -56,6 +59,22 @@ public abstract class HexagonalArchitectureTest {
             "com.fasterxml.jackson..",
             "", // allows the usage of primitive types
     };
+
+    /**
+     * Calls that read the system clock instead of the injected {@link Clock}: {@code now()} without a clock,
+     * {@code Clock.system*()} and {@code System.currentTimeMillis()}.
+     */
+    private static final DescribedPredicate<JavaMethodCall> READS_THE_SYSTEM_CLOCK =
+            DescribedPredicate.describe("it reads the system clock", call -> {
+                var method = call.getTarget();
+                if (method.getOwner().getPackageName().equals("java.time") && method.getName().equals("now")) {
+                    return method.getRawParameterTypes().stream().noneMatch(type -> type.isEquivalentTo(Clock.class));
+                }
+                if (method.getOwner().isEquivalentTo(Clock.class)) {
+                    return method.getName().startsWith("system");
+                }
+                return method.getOwner().isEquivalentTo(System.class) && method.getName().equals("currentTimeMillis");
+            });
 
     protected abstract String rootPackage();
 
@@ -110,6 +129,16 @@ public abstract class HexagonalArchitectureTest {
                 .that().resideInAPackage("..domain..")
                 .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN_ALLOWED_PACKAGES)
                 .because("The domain must not depend on any framework or infrastructure code")
+                .check(productionClasses());
+    }
+
+    @Test
+    void domainAndApplicationReadTheTimeOnlyFromAnInjectedClock() {
+        ArchRuleDefinition.noClasses()
+                .that().resideInAnyPackage("..domain..", "..application..")
+                .should().callMethodWhere(READS_THE_SYSTEM_CLOCK)
+                .because("a hidden system clock makes time-dependent rules untestable: pass the time into the domain, "
+                        + "and in a service call now(clock) on the injected java.time.Clock bean")
                 .check(productionClasses());
     }
 

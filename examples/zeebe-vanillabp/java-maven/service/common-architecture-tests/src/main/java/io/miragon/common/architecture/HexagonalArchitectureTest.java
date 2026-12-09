@@ -10,6 +10,7 @@ import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import com.tngtech.archunit.library.Architectures;
 import io.miragon.common.architecture.condition.InterfaceImplementationConditions;
 import io.miragon.common.architecture.condition.UseCaseDependencyConditions;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -56,6 +57,10 @@ public abstract class HexagonalArchitectureTest {
             "com.fasterxml.jackson..",
             "", // allows the usage of primitive types
     };
+
+    /** The files bpmn-to-code generates once for all processes; each process adds its own {@code <Process>ProcessApi}. */
+    private static final List<String> GENERATED_SHARED_DEFINITIONS =
+            List.of("ServiceTasks", "Messages", "Signals", "Errors", "Escalations", "ProcessVariables");
 
     protected abstract String rootPackage();
 
@@ -186,6 +191,20 @@ public abstract class HexagonalArchitectureTest {
                 .should().resideInAnyPackage("..adapter.inbound..", "..adapter.outbound..")
                 .because("adapters are inbound (driving) or outbound (driven): move the class to adapter.inbound.<technology> or adapter.outbound.<technology>")
                 .check(allClasses());
+    }
+
+    @Test
+    void processAdapterHoldsOnlyTheGeneratedProcessApiAndTheEngineConfiguration() {
+        ArchRuleDefinition.classes()
+                .that().resideInAPackage(rootPackage() + ".adapter.process..")
+                .and().areTopLevelClasses()
+                .should().haveSimpleNameEndingWith("ProcessApi")
+                .orShould().haveNameMatching(".*\\.(" + String.join("|", GENERATED_SHARED_DEFINITIONS) + ")")
+                .orShould().haveSimpleNameEndingWith("Configuration")
+                .orShould().haveSimpleNameEndingWith("Aggregate")
+                .because("adapter.process holds only what bpmn-to-code generates, the engine's configuration and the workflow aggregate: "
+                        + "change the BPMN model and regenerate, and move hand-written code into adapter.inbound or adapter.outbound")
+                .check(productionClasses());
     }
 
     @Test

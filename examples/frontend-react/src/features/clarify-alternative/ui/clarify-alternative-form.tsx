@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   Button,
   Field,
@@ -8,18 +7,14 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  toast,
 } from "@/shared/ui";
 import { useCopy } from "@/shared/i18n";
-import { useSelectAlternative } from "@/shared/api/generated/endpoints";
-import { leasingApplicationKeys } from "@/entities/leasing-application";
-import { pendingClarificationKeys } from "@/entities/user-task";
 import { useListBikes } from "@/entities/bike";
+import { useSelectAlternativeAction } from "../api/use-select-alternative";
 
 /**
- * Owns the WRITE for the back-office inbox: resolve a clarify-alternative task through the domain
- * (never a raw task id). Confirming picks an available bike; rejecting closes the case with no
- * alternative. Invalidates the list, this case, and the inbox.
+ * Resolves a clarify-alternative task: confirming picks an available bike; rejecting closes the case
+ * with no alternative.
  */
 export function ClarifyAlternativeForm({
   applicationId,
@@ -29,24 +24,9 @@ export function ClarifyAlternativeForm({
   onResolved?: () => void;
 }) {
   const copy = useCopy();
-  const queryClient = useQueryClient();
   const bikes = useListBikes();
   const [bikeId, setBikeId] = useState<string>("");
-
-  const mutation = useSelectAlternative({
-    mutation: {
-      onSuccess: async () => {
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: leasingApplicationKeys.all }),
-          queryClient.invalidateQueries({ queryKey: leasingApplicationKeys.detail(applicationId) }),
-          queryClient.invalidateQueries({ queryKey: pendingClarificationKeys.all }),
-        ]);
-        toast.success(copy.clarify.successToast);
-        onResolved?.();
-      },
-      onError: () => toast.error(copy.clarify.errorToast),
-    },
-  });
+  const mutation = useSelectAlternativeAction(applicationId, onResolved);
 
   const availableBikes = (bikes.data ?? []).filter((bike) => bike.available);
 

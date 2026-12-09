@@ -33,6 +33,7 @@ template.
 | [0012](adr/0012-polling-for-eventual-consistency-in-e2e-tests.md) | Poll for eventual consistency in end-to-end tests. |
 | [0013](adr/0013-two-stack-variants-side-by-side-on-main.md) | Kotlin + Gradle (recommended) and Java + Maven side by side on `main`, each self-contained. |
 | [0014](adr/0014-user-tasks-without-forms.md) | User tasks without forms, completed through domain endpoints; other form types in process-engine-recipes. |
+| [0015](adr/0015-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (detekt, Checkstyle) fail the build: a regression guard, changed only on purpose. |
 
 ## 📊 Diagrams
 

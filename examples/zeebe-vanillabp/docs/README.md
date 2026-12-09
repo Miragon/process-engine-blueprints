@@ -34,6 +34,7 @@ copied from [`adr/0000-adr-template.md`](adr/0000-adr-template.md).
 | [0015](adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md) | VanillaBP 2.0: its outbox and delivery record, and the tables they need; Flyway applies their schema. |
 | [0016](adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md) | What the engine sees of the workflow aggregate: named values only, and the concurrency review. |
 | [0017](adr/0017-process-tests-start-their-own-camunda-cluster.md) | Process tests start their own Camunda cluster before the context, and never reset its clock. |
+| [0018](adr/0018-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (detekt, Checkstyle) fail the build: a regression guard, changed only on purpose. |
 
 ## Spikes
 

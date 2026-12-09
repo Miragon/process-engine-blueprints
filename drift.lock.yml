@@ -486,6 +486,15 @@
     - cibseven-process-engine-api
     - cibseven-remote
     - fluxnova-embedded
+    - operaton-embedded
+    - zeebe-native
+  files:
+    - docs/adr/0015-complexity-and-size-limits-as-a-regression-guard.md
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - cibseven-remote
+    - fluxnova-embedded
     - operaton-process-engine-api
     - operaton-remote
   files:
@@ -1398,6 +1407,11 @@
     - temporal-native
   files:
     - .claude/skills/create-persistence-adapter/SKILL.md
+- examples:
+    - operaton-remote
+    - zeebe-process-engine-api
+  files:
+    - docs/adr/0016-complexity-and-size-limits-as-a-regression-guard.md
 - examples:
     - zeebe-native
     - zeebe-process-engine-api

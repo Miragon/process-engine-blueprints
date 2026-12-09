@@ -82,6 +82,12 @@ before writing code. The hard rules:
   packages and the adapters allowed to use them. An engine exception the rest of the service must react
   to is translated in the adapter, for example into `NoSuchElementException` (→ 409).
 
+**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside
+tests, limits on nesting and at most 7 parameters. They live in `checkstyle.xml` at the repository root
+(Checkstyle). When one fires, split the method. Never raise a limit, suppress a finding or weaken a rule to
+get the build green: that is the user's decision, and Claude Code asks before it edits these files or the
+architecture tests (see [ADR-0016](docs/adr/0016-complexity-and-size-limits-as-a-regression-guard.md)).
+
 ## BPMN Quality Gates
 
 - `bpmn-to-code` generates typed process constants from the models at build time; a custom model

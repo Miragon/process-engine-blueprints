@@ -9,6 +9,11 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)"
     ],
+    "ask": [
+      "Edit(/**/common-architecture-tests/**)",
+      "Edit(/**/ArchitectureTest.*)",
+      "Edit(/**/config/detekt/**)"
+    ],
     "deny": [
       "Edit(/openapi/openapi.json)"
     ]

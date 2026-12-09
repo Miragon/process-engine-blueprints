@@ -4,13 +4,28 @@
         "https://checkstyle.org/dtds/configuration_1_3.dtd">
 
 <!--
-  Preserves the two source-structure guidelines Konsist enforced in the Kotlin build (see
-  docs/adr/0007). ArchUnit reads bytecode and cannot see these; Checkstyle reads source and can.
+  Two kinds of source rules ArchUnit cannot see, because it reads bytecode:
+  - the two source-structure guidelines Konsist enforces in the Kotlin build (see docs/adr/0007);
+  - complexity and size limits, a regression guard rather than a cleanup: the code sits far below them. Where the
+    example has a Kotlin variant, detekt enforces the same limits (kotlin-gradle/config/detekt/detekt.yml): to
+    change a limit on purpose, change it in both files in the same pull request.
   The generated process API is excluded via the maven-checkstyle-plugin <excludes>.
 -->
 <module name="Checker">
     <property name="severity" value="error"/>
     <property name="fileExtensions" value="java"/>
+
+    <!-- Test methods may be long (arrange, act, assert); every other limit applies to them too. -->
+    <module name="SuppressionSingleFilter">
+        <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+        <property name="checks" value="MethodLength"/>
+    </module>
+
+    <!-- A JPA entity's constructor takes one argument per column; detekt likewise ignores data classes. -->
+    <module name="SuppressionSingleFilter">
+        <property name="files" value="Entity\.java$"/>
+        <property name="checks" value="ParameterNumber"/>
+    </module>
 
     <module name="TreeWalker">
         <!-- One top-level type per file (SRP). javac already enforces this for public types;
@@ -20,6 +35,30 @@
         <!-- No wildcard imports. The Konsist rule allowed only java.util.* wildcards. -->
         <module name="AvoidStarImport">
             <property name="excludes" value="java.util"/>
+        </module>
+
+        <!-- Complexity and size limits -->
+        <module name="CyclomaticComplexity">
+            <property name="max" value="10"/>
+        </module>
+        <module name="NPathComplexity">
+            <property name="max" value="200"/>
+        </module>
+        <module name="MethodLength">
+            <property name="max" value="40"/>
+            <property name="countEmpty" value="false"/>
+        </module>
+        <module name="NestedIfDepth">
+            <property name="max" value="2"/>
+        </module>
+        <module name="NestedForDepth">
+            <property name="max" value="2"/>
+        </module>
+        <module name="NestedTryDepth">
+            <property name="max" value="1"/>
+        </module>
+        <module name="ParameterNumber">
+            <property name="max" value="7"/>
         </module>
     </module>
 </module>

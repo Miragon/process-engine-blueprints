@@ -1,6 +1,7 @@
 import { useCopy, type Copy } from "@/shared/i18n";
 import type { LeasingStatus } from "@/entities/leasing-application";
-import { OffRampStep, ProgressStep } from "./progress-step";
+import { OffRampStep } from "./off-ramp-step";
+import { ProgressStep } from "./progress-step";
 
 /**
  * A BPMN-shaped step rail: eingegangen → bestellt → übergeben → aktiv, with abgelehnt/storniert as

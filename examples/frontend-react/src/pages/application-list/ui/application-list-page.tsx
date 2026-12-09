@@ -1,18 +1,8 @@
 import { Inbox } from "lucide-react";
-import { Button, EmptyState, QueryBoundary, Skeleton } from "@/shared/ui";
+import { Button, EmptyState, QueryBoundary, SkeletonRows } from "@/shared/ui";
 import { useCopy } from "@/shared/i18n";
 import { useListLeasingApplications, type LeasingStatus } from "@/entities/leasing-application";
 import { ApplicationTable } from "@/widgets/application-table";
-
-function TableSkeleton() {
-  return (
-    <div className="flex flex-col gap-2">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Skeleton key={i} className="h-12 w-full" />
-      ))}
-    </div>
-  );
-}
 
 /** Router-free: the route hands it the status filter (from the URL) and the navigation callbacks. */
 export function ApplicationListPage({
@@ -46,7 +36,7 @@ export function ApplicationListPage({
         errorTitle={copy.list.error}
         onRetry={() => void query.refetch()}
         isEmpty={isUnfilteredEmpty}
-        skeleton={<TableSkeleton />}
+        skeleton={<SkeletonRows count={5} />}
         empty={
           <EmptyState
             icon={<Inbox size={24} strokeWidth={1.75} />}

@@ -34,6 +34,7 @@ export {
 } from "./select";
 export { Separator } from "./separator";
 export { Skeleton } from "./skeleton";
+export { SkeletonRows } from "./skeleton-rows";
 export { Spinner } from "./spinner";
 export { Table, THead, TBody, TR, TH, TD } from "./table";
 export { Textarea } from "./textarea";

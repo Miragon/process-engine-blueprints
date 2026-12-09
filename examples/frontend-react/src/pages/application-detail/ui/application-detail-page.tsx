@@ -1,19 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle, QueryBoundary, Skeleton } from "@/shared/ui";
+import { Card, CardContent, CardHeader, CardTitle, QueryBoundary } from "@/shared/ui";
 import { useCopy } from "@/shared/i18n";
 import { POLL_INTERVAL_MS } from "@/shared/config";
 import { isTerminal, useGetLeasingApplication } from "@/entities/leasing-application";
 import { ApplicationSummary } from "@/widgets/application-summary";
 import { LeasingProgress } from "@/widgets/leasing-progress";
 import { ApplicationActions } from "@/widgets/application-actions";
-
-function DetailSkeleton() {
-  return (
-    <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
-      <Skeleton className="h-64 w-full" />
-      <Skeleton className="h-64 w-full" />
-    </div>
-  );
-}
+import { DetailSkeleton } from "./detail-skeleton";
 
 /**
  * Router-free. Eventual consistency is the interesting part: every action returns 202 and the engine

@@ -44,7 +44,8 @@ class GlobalExceptionConfiguration {
 
     /**
      * Action not available — an action was requested while the process token is no longer at the
-     * expected wait state, so the clarification user task could not be located.
+     * expected wait state. The engine adapters report this as [NoSuchElementException], so no engine type
+     * reaches this adapter.
      */
     @ExceptionHandler(NoSuchElementException::class)
     fun handleNoSuchElement(exception: NoSuchElementException): ProblemDetail {

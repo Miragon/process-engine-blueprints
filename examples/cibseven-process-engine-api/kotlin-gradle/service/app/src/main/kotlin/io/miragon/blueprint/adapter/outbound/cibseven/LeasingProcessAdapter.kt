@@ -16,6 +16,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.LeasingApplication
+import org.cibseven.bpm.engine.MismatchingMessageCorrelationException
 import org.springframework.stereotype.Component
 import java.util.concurrent.CompletionException
 
@@ -67,9 +68,9 @@ class LeasingProcessAdapter(
 
     /**
      * Correlates [messageName] to the instance whose global `correlationKey` variable equals the id.
-     * A no-longer-valid correlation (e.g. the token already left the wait state) surfaces the engine's
-     * [org.cibseven.bpm.engine.MismatchingMessageCorrelationException], which the REST advice maps to a
-     * 409 — so it is unwrapped from the [CompletionException] the async API wraps it in.
+     * Failures are unwrapped from the [CompletionException] the async API wraps them in. A
+     * no-longer-valid correlation (the token already left the wait state) is translated into a
+     * [NoSuchElementException], which the REST advice maps to a 409, so no engine type leaves the adapter.
      */
     private fun correlate(messageName: String, id: ApplicationId) {
         try {
@@ -84,7 +85,15 @@ class LeasingProcessAdapter(
                 ),
             ).join()
         } catch (e: CompletionException) {
-            throw e.cause ?: e
+            throw when (val cause = e.cause) {
+                is MismatchingMessageCorrelationException ->
+                    NoSuchElementException(
+                        "No single instance with correlation key ${id.value} waits for '$messageName': ${cause.message}",
+                        cause,
+                    )
+                null -> e
+                else -> cause
+            }
         }
     }
 

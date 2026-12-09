@@ -1,5 +1,6 @@
 package io.miragon.blueprint.adapter.outbound.operaton
 
+import org.operaton.bpm.engine.MismatchingMessageCorrelationException
 import org.operaton.bpm.engine.RuntimeService
 import org.operaton.bpm.engine.TaskService
 import org.operaton.bpm.engine.task.Task
@@ -10,11 +11,22 @@ import org.operaton.bpm.engine.task.Task
  * Everything here keys on the process business key, which this service sets to the application id.
  */
 
-/** Correlates [messageName] to the single running instance carrying [businessKey]. */
+/**
+ * Correlates [messageName] to the single running instance carrying [businessKey]. When no instance
+ * waits for the message any more, it throws [NoSuchElementException] instead of the engine's
+ * exception, so no engine type leaves the adapter.
+ */
 fun RuntimeService.correlateByBusinessKey(messageName: String, businessKey: String) {
-    createMessageCorrelation(messageName)
-        .processInstanceBusinessKey(businessKey)
-        .correlate()
+    try {
+        createMessageCorrelation(messageName)
+            .processInstanceBusinessKey(businessKey)
+            .correlate()
+    } catch (exception: MismatchingMessageCorrelationException) {
+        throw NoSuchElementException(
+            "No single instance with business key $businessKey waits for '$messageName': ${exception.message}",
+            exception,
+        )
+    }
 }
 
 /**

@@ -33,8 +33,9 @@ Copy the shape of the existing controllers instead of inventing one:
   method name (`byId`, `list`) as the operationId. Only paths under `/api/**`
   (`springdoc.paths-to-match`) reach the spec.
 - Errors become problem details in `GlobalExceptionConfiguration`: `IllegalArgumentException` → 400,
-  `IllegalStateException` → 404, `MismatchingMessageCorrelationException` → 409 (the case has moved
-  on). Throw those from the domain or the service; don't catch them in the controller.
+  `IllegalStateException` → 404, `NoSuchElementException` → 409 (no instance waits for the message
+  or the user task is no longer open: the case has moved on). Throw those from the domain, the service
+  or the process adapter, which translates the engine's exceptions; don't catch them in the controller.
 <!-- variant:blueprint -->
 - **Both variants export the same `openapi.json`.** Kotlin derives required and nullable from the
   types; the Java records need `@Schema` annotations for required and nullable components to produce
@@ -52,7 +53,7 @@ Copy the shape of the existing controllers instead of inventing one:
 - for a read, every DTO field in the body (nothing else notices a mapping no test reads) and
   the not-found case → 404.
 
-`GlobalExceptionConfigurationTest` covers the 409 mapping; the 400 is asserted in the controller
+`GlobalExceptionConfigurationTest` covers the 404 and 409 mappings; the 400 is asserted in the controller
 tests. Given/when/then comments, as in the existing tests.
 
 ## Instructions

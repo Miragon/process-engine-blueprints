@@ -7,7 +7,6 @@ import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.mockk.every
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
-import org.operaton.bpm.engine.MismatchingMessageCorrelationException
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
@@ -25,12 +24,12 @@ class GlobalExceptionConfigurationTest {
     private lateinit var useCase: ReportHandoverUseCase
 
     @Test
-    fun `MismatchingMessageCorrelationException maps to 409 with problem+json`() {
+    fun `a missing clarification task maps to 409 with problem+json`() {
 
-        // given: a correlation that fails because the token is no longer at the expected wait state
+        // given: the clarification user task can no longer be located (token moved past the wait state)
         val pathVar = "123e4567-e89b-12d3-a456-426614174000"
         every { useCase.reportHandover(any()) } throws
-            MismatchingMessageCorrelationException("miravelo.handoverReported", "No matching token")
+            NoSuchElementException("No active clarify-alternative task for $pathVar")
 
         // when: the POST is performed
         val response =

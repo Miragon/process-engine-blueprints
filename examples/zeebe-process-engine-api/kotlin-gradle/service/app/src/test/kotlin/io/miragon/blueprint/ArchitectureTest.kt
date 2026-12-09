@@ -18,7 +18,7 @@ class ArchitectureTest : ServiceArchitectureTest("io.miragon.blueprint") {
     @Nested
     inner class EngineBoundary : EngineBoundaryArchitectureTest(
         rootPackage = "io.miragon.blueprint",
-        enginePackages = listOf("io.camunda..", "dev.bpmcrafters.."),
+        enginePackages = listOf("dev.bpmcrafters.."), // io.camunda.. is banned everywhere, see the rule below
         engineAdapterPackages = listOf(
             "..adapter.inbound.zeebe..",
             "..adapter.outbound.zeebe..",

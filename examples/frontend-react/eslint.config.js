@@ -34,6 +34,24 @@ export default tseslint.config(
     },
   },
   {
+    // Complexity and size limits. To change a limit on purpose, change it here in its own reviewed pull request.
+    // The function length counts JSX too; 100 is a start that can come down as components get split.
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      complexity: ["error", 10],
+      "max-depth": ["error", 3],
+      "max-params": ["error", 3],
+      "max-lines-per-function": ["error", { max: 100, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // A test may be long (arrange, act, assert); every other limit applies to it too.
+    files: ["**/*.test.{ts,tsx}", "e2e/**/*.ts"],
+    rules: {
+      "max-lines-per-function": "off",
+    },
+  },
+  {
     // Default: the generated client is off-limits (widgets, pages, app go through slice APIs).
     files: ["src/**/*.{ts,tsx}"],
     rules: {

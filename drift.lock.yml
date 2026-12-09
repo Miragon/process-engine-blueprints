@@ -78,6 +78,7 @@
     - zeebe-vanillabp
   files:
     - docs/adr/0007-two-architecture-test-tools-archunit-and-konsist.md
+    - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/EngineBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/ServiceArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/condition/InterfaceImplementationConditions.kt
@@ -489,7 +490,6 @@
     - operaton-remote
   files:
     - .claude/settings.json
-    - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -731,7 +731,6 @@
     - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.kt
-    - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
     - openapi/openapi.json
 - examples:
     - cibseven-embedded

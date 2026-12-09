@@ -2,8 +2,13 @@ package io.miragon.common.architecture;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.INTERFACES;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.properties.HasName;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
@@ -26,23 +31,31 @@ import org.junit.jupiter.api.TestInstance;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class HexagonalArchitectureTest {
 
-    /** Packages the domain layer is allowed to depend on — pure language, no infrastructure. */
+    /**
+     * Packages the domain may depend on besides its own — pure language, no infrastructure. The service's own
+     * layers are anchored at the root package in the rules, so that a library's {@code domain} package
+     * ({@code org.springframework.data.domain}) does not count as the domain.
+     */
     private static final String[] DOMAIN_ALLOWED_PACKAGES = {
-            "..domain..",
             "java..",
             "", // allows the usage of primitive types
     };
 
-    /** Packages the application layer is allowed to depend on — domain, ports and orchestration tooling. */
+    /** Packages the application layer may depend on besides the domain and its own — the language; Spring only for {@code @Service} and {@code @Transactional}. */
     private static final String[] APPLICATION_ALLOWED_PACKAGES = {
-            "..domain..",
-            "..application..",
             "java..",
-            "org.springframework..",
-            "org.slf4j..",
-            "com.fasterxml.jackson..",
             "", // allows the usage of primitive types
     };
+
+    /**
+     * The only Spring types a service may use: {@code @Service} and {@code @Transactional}, together with
+     * {@code Propagation} and {@code Isolation}, the enums {@code @Transactional}'s attributes are typed with.
+     */
+    private static final DescribedPredicate<HasName> SPRING_TYPES_A_SERVICE_MAY_USE =
+            name("org.springframework.stereotype.Service")
+                    .or(name("org.springframework.transaction.annotation.Transactional"))
+                    .or(name("org.springframework.transaction.annotation.Propagation"))
+                    .or(name("org.springframework.transaction.annotation.Isolation"));
 
     /** The files bpmn-to-code generates once for all processes; each process adds its own {@code <Process>ProcessApi}. */
     private static final List<String> GENERATED_SHARED_DEFINITIONS =
@@ -58,6 +71,13 @@ public abstract class HexagonalArchitectureTest {
             allClasses = new ClassFileImporter().importPackages(rootPackage());
         }
         return allClasses;
+    }
+
+    /** The domain, the application layer itself, the language and Spring's {@code @Service} and {@code @Transactional}. */
+    private DescribedPredicate<JavaClass> mayBeUsedByTheApplicationLayer() {
+        return resideInAnyPackage(rootPackage() + ".domain..", rootPackage() + ".application..")
+                .or(resideInAnyPackage(APPLICATION_ALLOWED_PACKAGES))
+                .or(SPRING_TYPES_A_SERVICE_MAY_USE);
     }
 
     private JavaClasses productionClasses() {
@@ -99,7 +119,8 @@ public abstract class HexagonalArchitectureTest {
     void domainLayerIsTechnologyNeutral() {
         ArchRuleDefinition.classes()
                 .that().resideInAPackage("..domain..")
-                .should().onlyDependOnClassesThat().resideInAnyPackage(DOMAIN_ALLOWED_PACKAGES)
+                .should().onlyDependOnClassesThat(resideInAnyPackage(rootPackage() + ".domain..")
+                        .or(resideInAnyPackage(DOMAIN_ALLOWED_PACKAGES)))
                 .because("the domain stays free of frameworks: keep framework and infrastructure types in an adapter and map them to domain types there")
                 .check(productionClasses());
     }
@@ -128,8 +149,9 @@ public abstract class HexagonalArchitectureTest {
     void applicationLayerOnlyOrchestrates() {
         ArchRuleDefinition.classes()
                 .that().resideInAPackage("..application..")
-                .should().onlyDependOnClassesThat().resideInAnyPackage(APPLICATION_ALLOWED_PACKAGES)
-                .because("the application layer only orchestrates: move infrastructure code into an adapter behind an outbound port")
+                .should().onlyDependOnClassesThat(mayBeUsedByTheApplicationLayer())
+                .because("the application layer only orchestrates and takes nothing from Spring but @Service and @Transactional: "
+                        + "move infrastructure code into an adapter behind an outbound port")
                 .check(productionClasses());
     }
 

@@ -43,7 +43,7 @@ abstract class BasicCodingGuidelinesTest(
             .should()
             .beFreeOfCycles()
             .because("packages must not depend on each other in a cycle: move the shared type into one of them, or depend on a port instead")
-            .check(allClasses)
+            .check(productionClasses)
     }
 
     @Test

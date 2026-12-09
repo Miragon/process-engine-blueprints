@@ -111,8 +111,8 @@ public class LeasingProcessAdapter implements LeasingProcess {
                     .join();
         } catch (CompletionException e) {
             if (e.getCause() instanceof MismatchingMessageCorrelationException mismatch) {
-                throw new NoSuchElementException(
-                        "No instance with correlation key " + id.value() + " waits for '" + messageName + "'", mismatch);
+                throw new NoSuchElementException("No single instance with correlation key " + id.value()
+                        + " waits for '" + messageName + "': " + mismatch.getMessage(), mismatch);
             }
             // Unchecked causes are rethrown as they are; a (theoretical) checked cause cannot be thrown
             // from here, so the CompletionException itself is rethrown instead — being unchecked, it rolls

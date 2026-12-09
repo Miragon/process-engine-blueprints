@@ -47,8 +47,8 @@ public class GlobalExceptionConfiguration {
 
     /**
      * Action not available — an action was requested while the process token is no longer at the
-     * expected wait state: no instance waits for the message, or the clarification user task could not
-     * be located. The engine adapters report both as {@link NoSuchElementException}, so no engine type reaches this adapter.
+     * expected wait state. The engine adapters report this as {@link NoSuchElementException}, so no engine
+     * type reaches this adapter.
      */
     @ExceptionHandler(NoSuchElementException.class)
     public ProblemDetail handleNoSuchElement(NoSuchElementException exception) {

@@ -89,8 +89,8 @@ public class LeasingProcessAdapter implements LeasingProcess {
                     .processInstanceBusinessKey(businessKey)
                     .correlate();
         } catch (MismatchingMessageCorrelationException exception) {
-            throw new NoSuchElementException(
-                    "No instance with business key " + businessKey + " waits for '" + messageName + "'", exception);
+            throw new NoSuchElementException("No single instance with business key " + businessKey + " waits for '"
+                    + messageName + "': " + exception.getMessage(), exception);
         }
     }
 

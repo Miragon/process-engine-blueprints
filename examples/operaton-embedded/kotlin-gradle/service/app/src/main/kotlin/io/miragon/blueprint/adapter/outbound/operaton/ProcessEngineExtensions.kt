@@ -22,7 +22,10 @@ fun RuntimeService.correlateByBusinessKey(messageName: String, businessKey: Stri
             .processInstanceBusinessKey(businessKey)
             .correlate()
     } catch (exception: MismatchingMessageCorrelationException) {
-        throw NoSuchElementException("No instance with business key $businessKey waits for '$messageName'", exception)
+        throw NoSuchElementException(
+            "No single instance with business key $businessKey waits for '$messageName': ${exception.message}",
+            exception,
+        )
     }
 }
 

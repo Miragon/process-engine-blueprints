@@ -87,7 +87,10 @@ class LeasingProcessAdapter(
         } catch (e: CompletionException) {
             throw when (val cause = e.cause) {
                 is MismatchingMessageCorrelationException ->
-                    NoSuchElementException("No instance with correlation key ${id.value} waits for '$messageName'", cause)
+                    NoSuchElementException(
+                        "No single instance with correlation key ${id.value} waits for '$messageName': ${cause.message}",
+                        cause,
+                    )
                 null -> e
                 else -> cause
             }

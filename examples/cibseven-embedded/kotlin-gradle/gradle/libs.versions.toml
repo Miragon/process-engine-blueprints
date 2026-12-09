@@ -85,3 +85,4 @@ springframework = { id = "org.springframework.boot", version.ref = "spring_versi
 spring-dependency = { id = "io.spring.dependency-management", version.ref = "spring_dependency_version" }
 bpmnToCode = { id = "io.miragon.bpmn-to-code-gradle", version.ref = "bpmn_to_code_version" }
 pitest = { id = "info.solidsoft.pitest", version = "1.19.0" }
+detekt = { id = "dev.detekt", version = "2.0.0-alpha.7" }

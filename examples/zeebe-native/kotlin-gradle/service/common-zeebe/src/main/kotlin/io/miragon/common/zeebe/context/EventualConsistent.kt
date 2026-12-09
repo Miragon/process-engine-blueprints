@@ -5,4 +5,4 @@ package io.miragon.common.zeebe.context
  * Results may not reflect recent changes due to distributed system propagation delays.
  * Used to communicate consistency characteristics in distributed Zeebe environments.
  */
-annotation class EventualConsistent()
+annotation class EventualConsistent

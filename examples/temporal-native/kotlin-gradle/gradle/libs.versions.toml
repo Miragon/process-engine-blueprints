@@ -73,3 +73,4 @@ kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin_version"
 springframework = { id = "org.springframework.boot", version.ref = "spring_version" }
 spring-dependency = { id = "io.spring.dependency-management", version.ref = "spring_dependency_version" }
 pitest = { id = "info.solidsoft.pitest", version = "1.19.0" }
+detekt = { id = "dev.detekt", version = "2.0.0-alpha.7" }

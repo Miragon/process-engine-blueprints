@@ -61,6 +61,7 @@
     - .githooks/pre-commit
     - bruno/06-incident-demo/01-submit.bru
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/BasicCodingGuidelinesTest.java
+    - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/EngineBoundaryArchitectureTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/ServiceArchitectureTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/condition/InterfaceImplementationConditions.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/condition/UseCaseDependencyConditions.java
@@ -77,6 +78,7 @@
     - zeebe-vanillabp
   files:
     - docs/adr/0007-two-architecture-test-tools-archunit-and-konsist.md
+    - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/EngineBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/ServiceArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/condition/InterfaceImplementationConditions.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/condition/UseCaseDependencyConditions.kt
@@ -418,16 +420,6 @@
     - cibseven-process-engine-api
     - fluxnova-embedded
     - operaton-embedded
-    - operaton-process-engine-api
-    - zeebe-native
-    - zeebe-vanillabp
-  files:
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/ArchitectureTest.java
-- examples:
-    - cibseven-embedded
-    - cibseven-process-engine-api
-    - fluxnova-embedded
-    - operaton-embedded
     - temporal-native
     - zeebe-native
     - zeebe-process-engine-api
@@ -455,16 +447,6 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/CancelContractServiceTest.kt
-- examples:
-    - cibseven-embedded
-    - cibseven-process-engine-api
-    - fluxnova-embedded
-    - operaton-embedded
-    - temporal-native
-    - zeebe-native
-    - zeebe-vanillabp
-  files:
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -818,6 +800,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/ServiceTasks.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/outbound/LeasingProcess.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/ArchitectureTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
@@ -861,6 +844,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/CancelBikeOrderProcessApi.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/Messages.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/ServiceTasks.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeUnavailableTransactionTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.kt
@@ -1031,6 +1015,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SubmitLeasingRequestService.java
     - java-maven/service/app/src/main/resources/bpmn/bike-leasing.bpmn
     - java-maven/service/app/src/main/resources/bpmn/cancel-bike-order.bpmn
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/ArchitectureTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java

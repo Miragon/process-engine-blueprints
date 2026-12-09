@@ -25,6 +25,10 @@ independent:
     reason: "Dependabot bumps these per example, so a version can be ahead in one example for a while."
 differs:
   - files:
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/ArchitectureTest.java"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt"
+    reason: "Names its engine's packages and the adapters allowed to use them for the engine-boundary rule, and adds the rules of its own integration."
+  - files:
       - ".claude/README.md"
       - "AGENTS.md"
       - "CONTRIBUTING.md"

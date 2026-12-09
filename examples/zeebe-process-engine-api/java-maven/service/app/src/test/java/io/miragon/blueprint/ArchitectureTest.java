@@ -5,8 +5,11 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests;
+import io.miragon.common.architecture.EngineBoundaryArchitectureTest;
 import io.miragon.common.architecture.ServiceArchitectureTest;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -18,6 +21,29 @@ class ArchitectureTest extends ServiceArchitectureTest {
     @Override
     protected String rootPackage() {
         return "io.miragon.blueprint";
+    }
+
+    /** Engine types stay in the engine adapters; the rest of the service reaches the engine through ports. */
+    @Nested
+    class EngineBoundary extends EngineBoundaryArchitectureTest {
+
+        @Override
+        protected String rootPackage() {
+            return ArchitectureTest.this.rootPackage();
+        }
+
+        @Override
+        protected List<String> enginePackages() {
+            return List.of("io.camunda..", "dev.bpmcrafters..");
+        }
+
+        @Override
+        protected List<String> engineAdapterPackages() {
+            return List.of(
+                    "..adapter.inbound.zeebe..",
+                    "..adapter.outbound.zeebe..",
+                    "..adapter.process..");
+        }
     }
 
     /** What this blueprint shows: the service reaches the engine through the process-engine-api alone. */

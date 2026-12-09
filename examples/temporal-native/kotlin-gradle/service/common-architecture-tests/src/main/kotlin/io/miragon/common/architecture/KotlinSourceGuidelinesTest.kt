@@ -21,7 +21,7 @@ abstract class KotlinSourceGuidelinesTest(
             .scopeFromProject()
             .files
             .flatMap { it.imports }
-            .assertFalse {
+            .assertFalse(additionalMessage = "import each type by name; only java.util may use a wildcard") {
                 it.isWildcard && !it.name.startsWith("java.util")
             }
     }
@@ -37,7 +37,7 @@ abstract class KotlinSourceGuidelinesTest(
         Konsist
             .scopeFromPackage("$pathFromRoot..")
             .files
-            .assertTrue { file ->
+            .assertTrue(additionalMessage = "move every further top-level class, interface or object into a file of its own") { file ->
                 file.classesAndInterfacesAndObjects(includeNested = false, includeLocal = false).size <= 1
             }
     }

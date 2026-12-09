@@ -31,7 +31,7 @@ abstract class BasicCodingGuidelinesTest(
             .classes()
             .should()
             .resideInAnyPackage("$pathFromRoot..")
-            .because("All classes should be in the specified package structure")
+            .because("every class lives below the root package: move it there")
             .check(allClasses)
     }
 
@@ -42,7 +42,7 @@ abstract class BasicCodingGuidelinesTest(
             .matching("$pathFromRoot.(**)")
             .should()
             .beFreeOfCycles()
-            .because("Classes should not have circular dependencies")
+            .because("packages must not depend on each other in a cycle: move the shared type into one of them, or depend on a port instead")
             .check(allClasses)
     }
 
@@ -52,7 +52,7 @@ abstract class BasicCodingGuidelinesTest(
             .noClasses()
             .should()
             .callMethod(java.io.PrintStream::class.java, "println", Any::class.java)
-            .because("Use a logger instead of println or System.out for diagnostic output")
+            .because("diagnostics go through a logger: log through SLF4J instead of println or System.out")
             .check(productionClasses)
     }
 }

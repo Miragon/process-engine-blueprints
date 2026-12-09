@@ -9,6 +9,7 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -102,14 +103,19 @@ public abstract class NamingConventionArchitectureTest {
                 .and().haveSimpleNameNotEndingWith("_")
                 .and().haveSimpleNameNotContaining("$")
                 .should(nameCondition)
+                .because("a class in " + packageRoot + " names its role with one of these suffixes: "
+                        + allowedSuffixes.stream()
+                                .map(allowed -> allowed.suffix() + " (" + allowed.reason() + ")")
+                                .collect(Collectors.joining(", "))
+                        + "; rename it, or move it to the package its role belongs to")
                 .allowEmptyShould(true)
                 .check(productionClasses());
     }
 
     /**
      * An allowed class-name suffix together with a short rationale.
-     * The {@code reason} documents <em>why</em> a suffix is allowed; it is not part of ArchUnit's
-     * failure message.
+     * The failure message lists every allowed suffix with its {@code reason}, so a violation says which
+     * one fits.
      */
     public record AllowedSuffix(String suffix, String reason) {
     }

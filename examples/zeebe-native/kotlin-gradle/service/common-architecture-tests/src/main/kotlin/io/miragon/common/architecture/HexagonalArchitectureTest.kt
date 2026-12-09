@@ -71,7 +71,7 @@ abstract class HexagonalArchitectureTest(
                 )
 
         // Production code only: test classes (process tests, fixtures) live outside the layers.
-        architectureRule.check(productionClasses)
+        architectureRule.because("dependencies point inward: reach another layer only through its port, and keep the domain free of every other layer").check(productionClasses)
     }
 
     @Nested
@@ -86,7 +86,7 @@ abstract class HexagonalArchitectureTest(
                 .should()
                 .onlyDependOnClassesThat()
                 .resideInAnyPackage(*DOMAIN_ALLOWED_PACKAGES)
-                .because("The domain must not depend on any framework or infrastructure code")
+                .because("the domain stays free of frameworks: keep framework and infrastructure types in an adapter and map them to domain types there")
                 .check(productionClasses)
         }
     }
@@ -106,7 +106,7 @@ abstract class HexagonalArchitectureTest(
                 .areTopLevelClasses()
                 .should()
                 .beInterfaces()
-                .because("All ports should be defined as interfaces")
+                .because("ports are interfaces: implement an inbound port in a service and an outbound port in an adapter")
                 .check(allClasses)
         }
 
@@ -119,7 +119,7 @@ abstract class HexagonalArchitectureTest(
                 .should()
                 .dependOnClassesThat()
                 .resideInAPackage("..application.service..")
-                .because("Ports decouple adapters from the application services and must stay independent")
+                .because("ports decouple adapters from services: use domain types or the port's own types in its signature, never a service")
                 .check(allClasses)
         }
     }
@@ -136,7 +136,7 @@ abstract class HexagonalArchitectureTest(
                 .should()
                 .onlyDependOnClassesThat()
                 .resideInAnyPackage(*APPLICATION_ALLOWED_PACKAGES)
-                .because("The application layer only orchestrates; infrastructure belongs in adapters")
+                .because("the application layer only orchestrates: move infrastructure code into an adapter behind an outbound port")
                 .check(productionClasses)
         }
 
@@ -148,7 +148,7 @@ abstract class HexagonalArchitectureTest(
                 .resideInAPackage("..application..")
                 .should()
                 .resideInAnyPackage("..application.service..", "..application.port..")
-                .because("The application layer is structured into services and ports")
+                .because("the application layer holds services and ports: move the class to application.service or application.port, or into the domain")
                 .check(allClasses)
         }
 
@@ -159,7 +159,7 @@ abstract class HexagonalArchitectureTest(
                 .that()
                 .resideInAPackage("..application.service..")
                 .should(InterfaceImplementationConditions.implementExactlyOneInterfaceFrom("application.port.inbound"))
-                .because("application services must implement at least one inbound port")
+                .because("an application service implements exactly one inbound port: split a service that implements several, or add the UseCase or Query it implements")
                 .check(productionClasses)
         }
 
@@ -172,7 +172,7 @@ abstract class HexagonalArchitectureTest(
                 .should()
                 .dependOnClassesThat()
                 .resideInAPackage("..application.service..")
-                .because("Application services should not depend on each other")
+                .because("services do not depend on each other: move shared logic into the domain or behind an outbound port")
                 .check(productionClasses)
         }
 
@@ -185,7 +185,7 @@ abstract class HexagonalArchitectureTest(
                 .should()
                 .accessClassesThat(
                     resideInAPackage("..application.port.inbound..").and(INTERFACES),
-                ).because("A service may implement its own use-case but must never call another one")
+                ).because("a service implements its own use case but never calls another: move shared logic into the domain or behind an outbound port")
                 .check(productionClasses)
         }
     }
@@ -203,7 +203,7 @@ abstract class HexagonalArchitectureTest(
                 .resideOutsideOfPackage("..adapter.process..")
                 .should()
                 .resideInAnyPackage("..adapter.inbound..", "..adapter.outbound..")
-                .because("Adapters are either inbound (driving) or outbound (driven)")
+                .because("adapters are inbound (driving) or outbound (driven): move the class to adapter.inbound.<technology> or adapter.outbound.<technology>")
                 .check(allClasses)
         }
 
@@ -216,7 +216,7 @@ abstract class HexagonalArchitectureTest(
                 .should()
                 .dependOnClassesThat()
                 .resideInAPackage("..application.port.inbound..")
-                .because("Outbound adapters are driven and must not reach into inbound ports")
+                .because("outbound adapters are driven and never call a use case: return the result to the calling service instead")
                 .check(allClasses)
         }
 
@@ -228,7 +228,7 @@ abstract class HexagonalArchitectureTest(
                 .resideInAPackage("..adapter.inbound..")
                 .should()
                 .implement(resideInAPackage("..application.port.outbound.."))
-                .because("Inbound adapters are driving and must not implement outbound ports")
+                .because("inbound adapters drive use cases and implement no outbound port: implement the port in an adapter.outbound package")
                 .check(allClasses)
         }
 
@@ -239,7 +239,7 @@ abstract class HexagonalArchitectureTest(
                 .that()
                 .resideInAPackage("..adapter.inbound..")
                 .should(onlyFulfilOneUseCase)
-                .because("In-adapters should implement exactly one use-case or query")
+                .because("an inbound adapter calls exactly one use case or query: split it into one adapter per inbound port")
                 .check(productionClasses)
         }
     }

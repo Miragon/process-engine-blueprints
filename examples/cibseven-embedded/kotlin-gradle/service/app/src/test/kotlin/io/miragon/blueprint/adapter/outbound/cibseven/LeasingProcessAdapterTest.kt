@@ -10,6 +10,8 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.cibseven.bpm.engine.MismatchingMessageCorrelationException
 import org.cibseven.bpm.engine.RuntimeService
 import org.cibseven.bpm.engine.TaskService
 import org.cibseven.bpm.engine.runtime.MessageCorrelationBuilder
@@ -115,6 +117,22 @@ class LeasingProcessAdapterTest {
     @Test
     fun `correlateApplicationWithdrawn correlates the message by business key`() {
         assertCorrelation(Messages.MIRAVELO_APPLICATION_WITHDRAWN.value) { underTest.correlateApplicationWithdrawn(id) }
+    }
+
+    @Test
+    fun `a correlation the process no longer waits for is reported as NoSuchElementException`() {
+
+        // given: no instance with the application's business key waits for the message any more
+        val builder = mockk<MessageCorrelationBuilder>()
+        every { runtimeService.createMessageCorrelation(any()) } returns builder
+        every { builder.processInstanceBusinessKey(any()) } returns builder
+        every { builder.correlate() } throws
+            MismatchingMessageCorrelationException(Messages.MIRAVELO_HANDOVER_REPORTED.value, "No matching token")
+
+        // when / then: the engine's exception is translated, so no engine type leaves the adapter
+        assertThatThrownBy { underTest.correlateHandoverReported(id) }
+            .isInstanceOf(NoSuchElementException::class.java)
+            .hasCauseInstanceOf(MismatchingMessageCorrelationException::class.java)
     }
 
     private fun assertCorrelation(expectedMessage: String, action: () -> Unit) {

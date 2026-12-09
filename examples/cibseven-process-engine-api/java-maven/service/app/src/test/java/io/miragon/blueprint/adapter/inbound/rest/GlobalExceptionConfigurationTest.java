@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import io.miragon.blueprint.application.port.inbound.ReportHandoverUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
-import org.cibseven.bpm.engine.MismatchingMessageCorrelationException;
+import java.util.NoSuchElementException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,16 +29,17 @@ class GlobalExceptionConfigurationTest {
     private ReportHandoverUseCase useCase;
 
     @Test
-    @DisplayName("MismatchingMessageCorrelationException maps to 409 with problem+json")
-    void mismatchingMessageCorrelationExceptionMapsTo409WithProblemJson() throws Exception {
+    @DisplayName("a missing clarification task maps to 409 with problem+json")
+    void aMissingClarificationTaskMapsTo409WithProblemJson() throws Exception {
 
-        // given: a correlation that fails because the token is no longer at the expected wait state
+        // given: the clarification user task can no longer be located (token moved past the wait state)
         String pathVar = "123e4567-e89b-12d3-a456-426614174000";
-        doThrow(new MismatchingMessageCorrelationException("miravelo.handoverReported", "No matching token"))
-                .when(useCase).reportHandover(any());
+        doThrow(new NoSuchElementException("No active clarify-alternative task for " + pathVar))
+            .when(useCase).reportHandover(any());
 
         // when: the POST is performed
-        MvcResult response = mockMvc
+        MvcResult response =
+            mockMvc
                 .perform(post("/api/bike-leasing/{applicationId}/report-handover", pathVar))
                 .andReturn();
 

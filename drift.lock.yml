@@ -129,6 +129,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/BikeCatalogueSeeder.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListBikesController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ReportHandoverController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SignContractController.java
@@ -182,6 +183,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/PendingClarification.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsControllerTest.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ListBikesControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ReportHandoverControllerTest.java
@@ -231,6 +233,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsController.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/ListBikesController.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/ReportHandoverController.kt
@@ -291,6 +294,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/PendingClarification.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsControllerTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ListBikesControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ReportHandoverControllerTest.kt
@@ -544,11 +548,9 @@
     - operaton-process-engine-api
   files:
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsController.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/{engine}BikeLeasingApplication.java
     - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.java
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -614,7 +616,6 @@
     - docs/adr/0009-actuator-probes-and-prometheus-metrics.md
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.java
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingProcess.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationService.kt
@@ -623,9 +624,7 @@
     - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessPathAssertions.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/TimerUtils.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.kt
@@ -745,12 +744,10 @@
     - docs/assets/bike-leasing.png
     - kotlin-gradle/gradle.properties
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/BikeLeasingApplication.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt
     - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
     - openapi/openapi.json
@@ -760,7 +757,6 @@
     - fluxnova-embedded
   files:
     - java-maven/service/app/src/test/resources/META-INF/spring.factories
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapter.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessInstanceUtils.kt
     - kotlin-gradle/service/app/src/test/resources/META-INF/spring.factories
 - examples:
@@ -865,6 +861,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/CancelBikeOrderProcessApi.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/Messages.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/ServiceTasks.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeUnavailableTransactionTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskDelegateExpressionRule.kt
@@ -932,13 +929,11 @@
     - bruno/collection.bru
     - docs/adr/0008-track-the-latest-major-versions.md
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsController.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/ServiceTasks.java
     - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfigurationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.java
@@ -977,6 +972,7 @@
     - bruno/07-list-and-inbox/07-inbox-empty.bru
     - docs/adr/0012-polling-for-eventual-consistency-in-e2e-tests.md
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/GetPendingClarificationsServiceTest.java
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapter.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/LeasingProcessAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessTest.kt
 - examples:

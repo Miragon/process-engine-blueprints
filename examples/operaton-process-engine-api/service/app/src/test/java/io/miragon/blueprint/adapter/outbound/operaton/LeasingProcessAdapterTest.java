@@ -29,6 +29,7 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -224,14 +225,27 @@ class LeasingProcessAdapterTest {
     }
 
     @Test
-    void correlation_rethrows_an_unchecked_engine_failure_unwrapped() {
+    void a_correlation_the_process_no_longer_waits_for_is_reported_as_no_such_element_exception() {
 
-        // given: the engine rejects the correlation, e.g. because the token already left the wait state
+        // given: the engine rejects the correlation because the token already left the wait state
         MismatchingMessageCorrelationException failure =
                 new MismatchingMessageCorrelationException("no execution waits for the message");
         when(correlationApi.correlateMessage(any())).thenReturn(CompletableFuture.failedFuture(failure));
 
-        // when / then: the very engine exception surfaces (the REST advice maps it to 409), not the async wrapper
+        // when / then: the engine's exception is translated, so no engine type leaves the adapter
+        assertThatThrownBy(() -> underTest.correlateContractSigned(id))
+                .isInstanceOf(NoSuchElementException.class)
+                .hasCause(failure);
+    }
+
+    @Test
+    void correlation_rethrows_an_unchecked_engine_failure_unwrapped() {
+
+        // given: the engine fails the correlation for another reason
+        IllegalStateException failure = new IllegalStateException("engine failure");
+        when(correlationApi.correlateMessage(any())).thenReturn(CompletableFuture.failedFuture(failure));
+
+        // when / then: the very exception surfaces, not the async wrapper
         assertThatThrownBy(() -> underTest.correlateContractSigned(id)).isSameAs(failure);
     }
 

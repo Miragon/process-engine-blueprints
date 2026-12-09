@@ -1,9 +1,11 @@
 package io.miragon.blueprint.adapter.outbound.operaton;
 
 import static io.miragon.blueprint.domain.leasing.TestObjectBuilder.testLeasingApplication;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -16,7 +18,9 @@ import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
+import org.operaton.bpm.engine.MismatchingMessageCorrelationException;
 import org.operaton.bpm.engine.RuntimeService;
 import org.operaton.bpm.engine.TaskService;
 import org.operaton.bpm.engine.runtime.MessageCorrelationBuilder;
@@ -115,6 +119,22 @@ class LeasingProcessAdapterTest {
         assertCorrelation(
                 Messages.MIRAVELO_APPLICATION_WITHDRAWN.getValue(),
                 () -> underTest.correlateApplicationWithdrawn(id));
+    }
+
+    @Test
+    void aCorrelationTheProcessNoLongerWaitsForIsReportedAsNoSuchElementException() {
+
+        // given: no instance with the application's business key waits for the message any more
+        MessageCorrelationBuilder builder = mock(MessageCorrelationBuilder.class);
+        when(runtimeService.createMessageCorrelation(any())).thenReturn(builder);
+        when(builder.processInstanceBusinessKey(any())).thenReturn(builder);
+        doThrow(new MismatchingMessageCorrelationException(
+                Messages.MIRAVELO_HANDOVER_REPORTED.getValue(), "No matching token")).when(builder).correlate();
+
+        // when / then: the engine's exception is translated, so no engine type leaves the adapter
+        assertThatThrownBy(() -> underTest.correlateHandoverReported(id))
+                .isInstanceOf(NoSuchElementException.class)
+                .hasCauseInstanceOf(MismatchingMessageCorrelationException.class);
     }
 
     private void assertCorrelation(String expectedMessage, Runnable action) {

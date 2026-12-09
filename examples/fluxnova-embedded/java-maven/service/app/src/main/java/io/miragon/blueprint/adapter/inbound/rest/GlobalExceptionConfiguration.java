@@ -2,7 +2,7 @@ package io.miragon.blueprint.adapter.inbound.rest;
 
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import java.net.URI;
-import org.finos.fluxnova.bpm.engine.MismatchingMessageCorrelationException;
+import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -45,10 +45,14 @@ public class GlobalExceptionConfiguration {
         return problem(HttpStatus.NOT_FOUND, "Resource not found", exception.getMessage());
     }
 
-    /** Action not available — the process token is no longer at the expected wait state. */
-    @ExceptionHandler(MismatchingMessageCorrelationException.class)
-    public ProblemDetail handleMismatchingCorrelation(MismatchingMessageCorrelationException exception) {
-        log.debug("Mismatching correlation: {}", exception.getMessage());
+    /**
+     * Action not available — an action was requested while the process token is no longer at the
+     * expected wait state: no instance waits for the message, or the clarification user task could not
+     * be located. The engine adapters report both as {@link NoSuchElementException}, so no engine type reaches this adapter.
+     */
+    @ExceptionHandler(NoSuchElementException.class)
+    public ProblemDetail handleNoSuchElement(NoSuchElementException exception) {
+        log.debug("Action not available: {}", exception.getMessage());
         return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.getMessage());
     }
 

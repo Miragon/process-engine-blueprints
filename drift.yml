@@ -216,7 +216,6 @@ differs:
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessAdapter.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/TaskInboxAdapter.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/LeasingProcessAdapter.kt"
-      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/ProcessEngineExtensions.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapter.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/AlternativeDecision.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingActivities.kt"
@@ -275,6 +274,7 @@ differs:
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessAdapterTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/TaskInboxAdapterTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/LeasingProcessAdapterTest.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapterTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeUnavailableTransactionTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CreditRatingTest.kt"
@@ -573,7 +573,7 @@ languageOnly:
   - examples: [cibseven-embedded, cibseven-process-engine-api, cibseven-remote, fluxnova-embedded, operaton-embedded, operaton-remote, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
     sources: [service/common-architecture-tests/src/main/io/miragon/common/architecture/KotlinSourceGuidelinesTest]
     reason: "Konsist rules for Kotlin sources; Java has no counterpart."
-  - examples: [cibseven-embedded, cibseven-process-engine-api, fluxnova-embedded, operaton-embedded]
+  - examples: [cibseven-embedded, fluxnova-embedded, operaton-embedded]
     sources: ["service/app/src/main/io/miragon/blueprint/adapter/outbound/{engine}/ProcessEngineExtensions"]
     reason: "Kotlin extension functions over the engine services; Java calls the services directly."
   - examples: [zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]

@@ -1,102 +1,83 @@
 package io.miragon.blueprint.adapter.outbound.cibseven
 
-import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
+import dev.bpmcrafters.processengineapi.task.TaskInformation
+import dev.bpmcrafters.processengineapi.task.support.UserTaskSupport
+import io.miragon.blueprint.application.port.outbound.TaskInboxPort
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
-import org.cibseven.bpm.engine.RuntimeService
-import org.cibseven.bpm.engine.TaskService
-import org.cibseven.bpm.engine.runtime.ProcessInstance
-import org.cibseven.bpm.engine.runtime.ProcessInstanceQuery
-import org.cibseven.bpm.engine.task.Task
-import org.cibseven.bpm.engine.task.TaskQuery
 import org.junit.jupiter.api.Test
-import java.util.Date
+import java.time.LocalDateTime
 import java.util.UUID
 
 class TaskInboxAdapterTest {
 
-    private val taskService = mockk<TaskService>()
-    private val runtimeService = mockk<RuntimeService>()
-    private val underTest = TaskInboxAdapter(taskService, runtimeService)
+    private val userTaskSupport = mockk<UserTaskSupport>()
+    private val underTest = TaskInboxAdapter(userTaskSupport)
 
     private val applicationId = UUID.fromString("123e4567-e89b-12d3-a456-426614174000").toString()
 
     @Test
-    fun `translates open clarify-alternative tasks into their application business keys`() {
-        // given: one active clarify-alternative task on an instance keyed by the application id
-        val task = mockk<Task> {
-            every { processInstanceId } returns "proc-1"
-            every { createTime } returns Date(0)
-        }
-        val taskQuery = stubTaskQuery(returns = listOf(task))
-        stubProcessInstanceQuery(id = "proc-1", businessKey = applicationId)
+    fun `translates pooled tasks into their application id and creation date`() {
+        // given: one delivered task carrying the application id
+        every { userTaskSupport.getAllTasks() } returns listOf(task("task-1", "2026-06-23T09:00:00Z"))
+        every { userTaskSupport.getPayload("task-1") } returns mapOf("applicationId" to applicationId)
 
         // when: the inbox is read
         val result = underTest.findOpenClarifications()
 
-        // then: the open task surfaces as its application id, queried by the clarify-alternative key
-        assertThat(result).hasSize(1)
-        assertThat(result.single().applicationId).isEqualTo(ApplicationId.of(applicationId))
-        verify { taskQuery.taskDefinitionKey(FlowNodes.UserTaskClarifyAlternative.id.value) }
+        // then: the task surfaces as its case, never as an engine task id
+        assertThat(result).containsExactly(
+            TaskInboxPort.OpenClarification(
+                applicationId = ApplicationId.of(applicationId),
+                waitingSince = LocalDateTime.of(2026, 6, 23, 9, 0),
+            ),
+        )
     }
 
     @Test
-    fun `drops a task whose instance has no resolvable business key`() {
-        // given: an open task whose process instance is not returned by the lookup
-        val task = mockk<Task> {
-            every { processInstanceId } returns "proc-missing"
-            every { createTime } returns Date(0)
-        }
-        stubTaskQuery(returns = listOf(task))
-        stubProcessInstanceQuery(id = "proc-other", businessKey = applicationId)
+    fun `skips a task that left the pool while the inbox is read`() {
+        // given: the payload of a listed task is already gone
+        every { userTaskSupport.getAllTasks() } returns listOf(task("task-gone", "2026-06-23T09:00:00Z"))
+        every { userTaskSupport.getPayload("task-gone") } throws IllegalArgumentException("unknown task")
 
-        // when / then: the unresolved task is skipped
+        // when / then
         assertThat(underTest.findOpenClarifications()).isEmpty()
     }
 
     @Test
-    fun `drops a task whose instance carries no business key`() {
-        // given: an open task on an instance that was started without a business key
-        val task = mockk<Task> {
-            every { processInstanceId } returns "proc-1"
-            every { createTime } returns Date(0)
-        }
-        stubTaskQuery(returns = listOf(task))
-        stubProcessInstanceQuery(id = "proc-1", businessKey = null)
+    fun `skips a task without an application id`() {
+        // given
+        every { userTaskSupport.getAllTasks() } returns listOf(task("task-1", "2026-06-23T09:00:00Z"))
+        every { userTaskSupport.getPayload("task-1") } returns emptyMap()
 
-        // when / then: the task without an application is skipped
+        // when / then
         assertThat(underTest.findOpenClarifications()).isEmpty()
     }
 
     @Test
-    fun `returns nothing and skips the instance query when no task is open`() {
-        // given: no open tasks
-        stubTaskQuery(returns = emptyList())
+    fun `skips a task without a creation date`() {
+        // given
+        every { userTaskSupport.getAllTasks() } returns
+            listOf(TaskInformation("task-1", mapOf("activityId" to "userTask_clarifyAlternative")))
+        every { userTaskSupport.getPayload("task-1") } returns mapOf("applicationId" to applicationId)
 
-        // when / then: the result is empty; the (empty) instance lookup returns an empty map
+        // when / then
         assertThat(underTest.findOpenClarifications()).isEmpty()
     }
 
-    private fun stubTaskQuery(returns: List<Task>): TaskQuery {
-        val query = mockk<TaskQuery>()
-        every { taskService.createTaskQuery() } returns query
-        every { query.taskDefinitionKey(any()) } returns query
-        every { query.active() } returns query
-        every { query.list() } returns returns
-        return query
+    @Test
+    fun `skips a task of another user task`() {
+        // given: an open clarify-return task of the same application in the pool
+        every { userTaskSupport.getAllTasks() } returns
+            listOf(task("task-1", "2026-06-23T09:00:00Z", activityId = "userTask_clarifyReturn"))
+        every { userTaskSupport.getPayload("task-1") } returns mapOf("applicationId" to applicationId)
+
+        // when / then: the inbox lists clarify-alternative tasks only
+        assertThat(underTest.findOpenClarifications()).isEmpty()
     }
 
-    private fun stubProcessInstanceQuery(id: String, businessKey: String?) {
-        val instance = mockk<ProcessInstance> {
-            every { this@mockk.id } returns id
-            every { this@mockk.businessKey } returns businessKey
-        }
-        val query = mockk<ProcessInstanceQuery>()
-        every { runtimeService.createProcessInstanceQuery() } returns query
-        every { query.processInstanceIds(any()) } returns query
-        every { query.list() } returns listOf(instance)
-    }
+    private fun task(taskId: String, creationDate: String, activityId: String = "userTask_clarifyAlternative") =
+        TaskInformation(taskId = taskId, meta = mapOf("activityId" to activityId, "creationDate" to creationDate))
 }

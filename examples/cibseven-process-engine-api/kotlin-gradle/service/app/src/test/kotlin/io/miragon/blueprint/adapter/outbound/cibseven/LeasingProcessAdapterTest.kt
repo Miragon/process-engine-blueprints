@@ -195,13 +195,26 @@ class LeasingProcessAdapterTest {
     }
 
     @Test
-    fun `correlation rethrows an unchecked engine failure unwrapped`() {
+    fun `a correlation the process no longer waits for is reported as NoSuchElementException`() {
 
-        // given: the engine rejects the correlation, e.g. because the token already left the wait state
+        // given: the engine rejects the correlation because the token already left the wait state
         val failure = MismatchingMessageCorrelationException("no execution waits for the message")
         every { correlationApi.correlateMessage(any()) } returns CompletableFuture.failedFuture(failure)
 
-        // when / then: the very engine exception surfaces (the REST advice maps it to 409), not the async wrapper
+        // when / then: the engine's exception is translated, so no engine type leaves the adapter
+        assertThatThrownBy { underTest.correlateContractSigned(id) }
+            .isInstanceOf(NoSuchElementException::class.java)
+            .hasCause(failure)
+    }
+
+    @Test
+    fun `correlation rethrows an unchecked engine failure unwrapped`() {
+
+        // given: the engine fails the correlation for another reason
+        val failure = IllegalStateException("engine failure")
+        every { correlationApi.correlateMessage(any()) } returns CompletableFuture.failedFuture(failure)
+
+        // when / then: the very exception surfaces, not the async wrapper
         assertThatThrownBy { underTest.correlateContractSigned(id) }.isSameAs(failure)
     }
 

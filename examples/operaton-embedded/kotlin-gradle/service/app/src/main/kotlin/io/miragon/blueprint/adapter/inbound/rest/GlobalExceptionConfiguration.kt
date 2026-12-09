@@ -2,7 +2,6 @@ package io.miragon.blueprint.adapter.inbound.rest
 
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import mu.KotlinLogging
-import org.operaton.bpm.engine.MismatchingMessageCorrelationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -43,10 +42,14 @@ class GlobalExceptionConfiguration {
         return problem(HttpStatus.NOT_FOUND, "Resource not found", exception.message)
     }
 
-    /** Action not available — the process token is no longer at the expected wait state. */
-    @ExceptionHandler(MismatchingMessageCorrelationException::class)
-    fun handleMismatchingCorrelation(exception: MismatchingMessageCorrelationException): ProblemDetail {
-        log.debug { "Mismatching correlation: ${exception.message}" }
+    /**
+     * Action not available — an action was requested while the process token is no longer at the
+     * expected wait state: no instance waits for the message, or the clarification user task could not
+     * be located. The engine adapters report both as [NoSuchElementException], so no engine type reaches this adapter.
+     */
+    @ExceptionHandler(NoSuchElementException::class)
+    fun handleNoSuchElement(exception: NoSuchElementException): ProblemDetail {
+        log.debug { "Action not available: ${exception.message}" }
         return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.message)
     }
 

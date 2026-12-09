@@ -19,9 +19,11 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletionException;
+import org.operaton.bpm.engine.MismatchingMessageCorrelationException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -91,9 +93,10 @@ public class LeasingProcessAdapter implements LeasingProcess {
 
     /**
      * Correlates {@code messageName} to the instance whose global {@code correlationKey} variable equals the
-     * id. A no-longer-valid correlation (e.g. the token already left the wait state) surfaces the engine's
-     * {@link org.operaton.bpm.engine.MismatchingMessageCorrelationException}, which the REST advice maps to a
-     * 409 — so it is unwrapped from the {@link CompletionException} the async API wraps it in.
+     * id. Failures are unwrapped from the {@link CompletionException} the async API wraps them in. A
+     * no-longer-valid correlation (the token already left the wait state) is translated into a
+     * {@link NoSuchElementException}, which the REST advice maps to a 409, so no engine type leaves the
+     * adapter.
      */
     private void correlate(String messageName, ApplicationId id) {
         try {
@@ -107,6 +110,10 @@ public class LeasingProcessAdapter implements LeasingProcess {
                                     .build()))
                     .join();
         } catch (CompletionException e) {
+            if (e.getCause() instanceof MismatchingMessageCorrelationException mismatch) {
+                throw new NoSuchElementException(
+                        "No instance with correlation key " + id.value() + " waits for '" + messageName + "'", mismatch);
+            }
             // Unchecked causes are rethrown as they are; a (theoretical) checked cause cannot be thrown
             // from here, so the CompletionException itself is rethrown instead — being unchecked, it rolls
             // back the caller's transaction, where a checked exception would have let Spring commit it.

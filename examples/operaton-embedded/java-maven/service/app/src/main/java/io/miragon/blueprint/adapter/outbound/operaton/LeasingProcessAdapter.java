@@ -9,6 +9,8 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
+import org.operaton.bpm.engine.MismatchingMessageCorrelationException;
 import org.operaton.bpm.engine.RuntimeService;
 import org.operaton.bpm.engine.TaskService;
 import org.operaton.bpm.engine.task.Task;
@@ -76,11 +78,20 @@ public class LeasingProcessAdapter implements LeasingProcess {
         completeTask(id.value().toString(), CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, Map.of());
     }
 
-    /** Correlates {@code messageName} to the single running instance carrying {@code businessKey}. */
+    /**
+     * Correlates {@code messageName} to the single running instance carrying {@code businessKey}. When no
+     * instance waits for the message any more, it throws {@link NoSuchElementException} instead of the
+     * engine's exception, so no engine type leaves the adapter.
+     */
     private void correlateByBusinessKey(String messageName, String businessKey) {
-        runtimeService.createMessageCorrelation(messageName)
-                .processInstanceBusinessKey(businessKey)
-                .correlate();
+        try {
+            runtimeService.createMessageCorrelation(messageName)
+                    .processInstanceBusinessKey(businessKey)
+                    .correlate();
+        } catch (MismatchingMessageCorrelationException exception) {
+            throw new NoSuchElementException(
+                    "No instance with business key " + businessKey + " waits for '" + messageName + "'", exception);
+        }
     }
 
     /**

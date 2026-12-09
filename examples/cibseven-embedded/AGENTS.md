@@ -175,6 +175,20 @@ hard rules:
 No test checks it, but it holds too: **the domain has no clock.** Pass the time in; never call
 `now()` in `domain/`.
 
+**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside
+tests, limits on nesting and at most 7 parameters. They live in
+
+<!-- variant:kotlin-gradle -->
+- `kotlin-gradle/config/detekt/detekt.yml` (detekt, every Kotlin module)
+<!-- /variant:kotlin-gradle -->
+<!-- variant:java-maven -->
+- `java-maven/config/checkstyle/checkstyle.xml` (Checkstyle)
+<!-- /variant:java-maven -->
+
+When one fires, split the method. Never raise a limit, suppress a finding or weaken a rule to get the build
+green: that is the user's decision, and Claude Code asks before it edits these files or the architecture tests
+(see [ADR-0015](docs/adr/0015-complexity-and-size-limits-as-a-regression-guard.md)).
+
 ## Process Glue
 
 - A delegate extends `BaseDelegate` and overrides `executeTask`. It reads the application id from

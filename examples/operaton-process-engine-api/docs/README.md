@@ -32,6 +32,7 @@ copied from [`adr/0000-adr-template.md`](adr/0000-adr-template.md).
 | [0013](adr/0013-operaton-as-the-process-engine.md) | Operaton as the embedded process engine. |
 | [0014](adr/0014-architecture-tests-after-the-java-port.md) | Architecture tests after the Java port: ArchUnit + Checkstyle (supersedes 0007). |
 | [0015](adr/0015-user-tasks-without-forms.md) | User tasks without forms, completed through domain endpoints; other form types in process-engine-recipes. |
+| [0016](adr/0016-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (Checkstyle) fail the build: a regression guard, changed only on purpose. |
 
 ## Notes
 

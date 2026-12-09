@@ -13,6 +13,12 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)"
     ],
+    "ask": [
+      "Edit(/**/common-architecture-tests/**)",
+      "Edit(/**/ArchitectureTest.*)",
+      "Edit(/checkstyle.xml)",
+      "Edit(/.bpmnlintrc)"
+    ],
     "deny": [
       "Edit(/**/adapter/process/*ProcessApi.*)",
       "Edit(/**/adapter/process/ServiceTasks.*)",

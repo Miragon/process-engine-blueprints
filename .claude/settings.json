@@ -10,6 +10,18 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)"
     ],
+    "ask": [
+      "Edit(/drift.yml)",
+      "Edit(/examples/**/common-architecture-tests/**)",
+      "Edit(/examples/**/ArchitectureTest.*)",
+      "Edit(/examples/**/config/detekt/**)",
+      "Edit(/examples/**/config/checkstyle/**)",
+      "Edit(/examples/operaton-process-engine-api/checkstyle.xml)",
+      "Edit(/examples/**/.bpmnlintrc)",
+      "Edit(/examples/frontend-react/eslint.config.js)",
+      "Edit(/examples/frontend-react/steiger.config.ts)",
+      "Edit(/examples/frontend-react/knip.json)"
+    ],
     "deny": [
       "Edit(/.github/workflows/ci.yml)",
       "Edit(/.github/workflows/nightly.yml)",

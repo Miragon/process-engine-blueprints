@@ -31,6 +31,7 @@ blueprints; 0013 records their two side-by-side variants, which this example doe
 | [0011](adr/0011-build-and-deployment-approach.md) | Build & deployment: `bootBuildImage` OCI image via buildpacks. |
 | [0012](adr/0012-polling-for-eventual-consistency-in-e2e-tests.md) | Poll for eventual consistency in end-to-end tests. |
 | [0014](adr/0014-temporal-as-a-beta-next-to-the-bpmn-engines.md) | Temporal as a beta: the BPMN concept mapping and the deliberate differences to `zeebe-native`. |
+| [0015](adr/0015-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (detekt) fail the build: a regression guard, changed only on purpose. |
 
 ## Diagrams
 

@@ -37,6 +37,11 @@ Enforced by: `steiger` (`npm run lint:fsd`, `--fail-on-warnings`), ESLint `no-re
 (processes ban, generated-client restriction, no deep cross-slice), and `knip` (`npm run
 lint:deadcode`). Disabled steiger rules are documented with reasons in `steiger.config.ts`.
 
+ESLint also limits complexity (10), nesting depth (3), parameters (3) and lines per function (100, tests exempt).
+When a limit fires, split the component or function. Never raise a limit, add `eslint-disable` or weaken a rule to
+get green: that is the user's decision, and Claude Code asks before it edits `eslint.config.js`,
+`steiger.config.ts` or `knip.json` (see [ADR-0004](docs/adr/0004-complexity-limits-as-a-regression-guard.md)).
+
 No lint rule checks it, but it holds too: **one component per file**, named after it (`OffRampStep` lives in
 `off-ramp-step.tsx`). A helper component gets its own file next to the component that uses it; two slices that
 need the same one share it through `shared/ui`. Two exceptions: the compound primitives in `shared/ui` (`Card`,

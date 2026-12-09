@@ -530,6 +530,11 @@ differs:
       - "docs/adr/0015-user-tasks-without-forms.md"
       - "docs/vanillabp-spike.md"
       - "docs/{engine}-migration.md"
+  - reason: "Numbered after each example's own ADRs, and names only the languages the example builds with (detekt, Checkstyle or both)."
+    files:
+      - "docs/adr/0015-complexity-and-size-limits-as-a-regression-guard.md"
+      - "docs/adr/0016-complexity-and-size-limits-as-a-regression-guard.md"
+      - "docs/adr/0018-complexity-and-size-limits-as-a-regression-guard.md"
   - reason: "Agent and skill texts drifted between the examples. To be aligned with the fan-out-change skill, then remove the path here."
     files:
       - ".claude/agents/review-process.md"

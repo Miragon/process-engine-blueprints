@@ -8,6 +8,7 @@ import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUse
 import io.miragon.blueprint.domain.bike.OrderId;
 import java.util.Map;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class RequestCancellationWorker {
@@ -19,6 +20,7 @@ public class RequestCancellationWorker {
     }
 
     // `orderId` is handed to the cancelBikeOrder sub-process by the calling activity.
+    @Transactional
     @ProcessEngineWorker(topic = ServiceTasks.MIRAVELO_REQUEST_CANCELLATION)
     public Map<String, Object> handle(@Variable String orderId) {
         boolean cancellationPossible = useCase.requestCancellation(new OrderId(orderId));

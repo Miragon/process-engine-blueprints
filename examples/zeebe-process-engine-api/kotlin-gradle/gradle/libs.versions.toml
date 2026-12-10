@@ -48,6 +48,8 @@ zeebeSdk = { module = "io.camunda:camunda-spring-boot-starter", version.ref = "z
 # (start/correlate/complete via APIs, and @ProcessEngineWorker beans for the service tasks)
 process-engine-api = { module = "dev.bpm-crafters.process-engine-api:process-engine-api", version.ref = "process_engine_api_version" }
 process-engine-worker = { module = "dev.bpm-crafters.process-engine-worker:process-engine-worker-spring-boot-starter", version.ref = "process_engine_worker_version" }
+# Stores the result of a worker invocation, so a job redelivered after a lost completion skips the worker (task_log_entry_)
+process-engine-worker-idempotency-jpa = { module = "dev.bpm-crafters.process-engine-worker:process-engine-worker-spring-boot-idempotency-registry-jpa", version.ref = "process_engine_worker_version" }
 process-engine-adapter-c8 = { module = "dev.bpm-crafters.process-engine-adapters:process-engine-adapter-camunda-platform-c8-spring-boot-starter", version.ref = "process_engine_adapter_c8_version" }
 # The worker library converts variables with a Jackson 2 ObjectMapper, which Spring Boot 4 only provides through this module.
 
@@ -75,7 +77,7 @@ junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher",
 [bundles]
 defaultService = ["kotlin-reflect", "kotlin_logging", "jackson-kotlin", "jackson3-kotlin", "devtools", "web", "zeebeSdk", "actuator", "prometheus"]
 database = ["jpa", "postgres", "flyway", "flyway-postgres"]
-processEngineApi = ["process-engine-api", "process-engine-adapter-c8", "process-engine-worker"]
+processEngineApi = ["process-engine-api", "process-engine-adapter-c8", "process-engine-worker", "process-engine-worker-idempotency-jpa"]
 test = ["spring_test", "spring_webTest", "spring_dataJpaTest", "mockito", "mockk", "spring_mockk", "kotlin_mockito", "testcontainers"]
 archunit = ["archunit"]
 konsist = ["konsist"]

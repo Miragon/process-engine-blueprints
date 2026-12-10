@@ -2,6 +2,7 @@ package io.miragon.blueprint.adapter.process;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 import dev.bpmcrafters.processengineapi.adapter.c8.springboot.C8AdapterProperties;
 import dev.bpmcrafters.processengineapi.adapter.c8.task.delivery.SubscribingServiceTaskDelivery;
 import dev.bpmcrafters.processengineapi.impl.task.SubscriptionRepository;
+import dev.bpmcrafters.processengineapi.task.ServiceTaskCompletionApi;
 import io.camunda.client.CamundaClient;
 import io.camunda.client.api.search.response.ProcessInstance;
 import io.camunda.client.api.search.response.UserTask;
@@ -19,8 +21,8 @@ import io.camunda.process.test.api.CamundaProcessTestContext;
 import io.camunda.process.test.api.CamundaSpringProcessTest;
 import io.camunda.process.test.api.assertions.ProcessInstanceSelector;
 import io.camunda.process.test.api.assertions.ProcessInstanceSelectors;
-import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessAdapter;
 import io.miragon.blueprint.adapter.outbound.zeebe.TaskInboxAdapter;
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessAdapter;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase;
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase;
@@ -46,6 +48,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +61,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /**
  * Process test for the MiraVelo Bike-Leasing process on a real (in-container) Camunda 8 engine.
@@ -143,6 +147,9 @@ class BikeLeasingProcessTest {
 
     @MockitoBean
     private ActivateLeasingUseCase activateLeasingUseCase;
+
+    @MockitoSpyBean
+    private ServiceTaskCompletionApi serviceTaskCompletion;
 
     @BeforeEach
     void setUp() {
@@ -551,6 +558,28 @@ class BikeLeasingProcessTest {
 
         CamundaAssert.assertThatProcessInstance(instance).hasActiveIncidents();
         verify(orderBikeUseCase, times(3)).orderBike(id, new BikeId("BIKE-TEST"));
+    }
+
+    @Test
+    @DisplayName("lost completion - the job comes back and is completed without running the worker again")
+    void lostCompletionTheJobComesBackAndIsCompletedWithoutRunningTheWorkerAgain() {
+        // given: the first completion of a job does not reach the engine
+        AtomicBoolean completionLost = new AtomicBoolean(true);
+        doAnswer(invocation -> {
+            if (completionLost.getAndSet(false)) {
+                throw new IllegalStateException("completion lost");
+            }
+            return invocation.callRealMethod();
+        }).when(serviceTaskCompletion).completeTask(any());
+
+        // when
+        ApplicationId id = submit(35, 3500.0);
+        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(awaitProcessInstance());
+
+        // then: the redelivered job is completed with the result the registry stored for it
+        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
+        verify(serviceTaskCompletion, times(2)).completeTask(any());
+        verify(sendContractUseCase, times(1)).sendContract(id);
     }
 
     private List<ApplicationId> openClarifications() {

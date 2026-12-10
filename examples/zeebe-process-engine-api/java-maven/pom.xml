@@ -93,6 +93,11 @@
                 <version>${process-engine-worker.version}</version>
             </dependency>
             <dependency>
+                <groupId>dev.bpm-crafters.process-engine-worker</groupId>
+                <artifactId>process-engine-worker-spring-boot-idempotency-registry-jpa</artifactId>
+                <version>${process-engine-worker.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>dev.bpm-crafters.process-engine-adapters</groupId>
                 <artifactId>process-engine-adapter-camunda-platform-c8-spring-boot-starter</artifactId>
                 <version>${process-engine-adapter-c8.version}</version>

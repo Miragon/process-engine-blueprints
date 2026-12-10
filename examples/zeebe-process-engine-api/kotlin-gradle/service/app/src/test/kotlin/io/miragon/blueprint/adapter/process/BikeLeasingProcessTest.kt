@@ -1,16 +1,18 @@
 package io.miragon.blueprint.adapter.process
 
 import com.ninjasquad.springmockk.MockkBean
+import com.ninjasquad.springmockk.MockkSpyBean
 import dev.bpmcrafters.processengineapi.adapter.c8.springboot.C8AdapterProperties
 import dev.bpmcrafters.processengineapi.adapter.c8.task.delivery.SubscribingServiceTaskDelivery
 import dev.bpmcrafters.processengineapi.impl.task.SubscriptionRepository
+import dev.bpmcrafters.processengineapi.task.ServiceTaskCompletionApi
 import io.camunda.client.CamundaClient
 import io.camunda.process.test.api.CamundaAssert
 import io.camunda.process.test.api.CamundaProcessTestContext
 import io.camunda.process.test.api.CamundaSpringProcessTest
 import io.camunda.process.test.api.assertions.ProcessInstanceSelectors
-import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessAdapter
 import io.miragon.blueprint.adapter.outbound.zeebe.TaskInboxAdapter
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessAdapter
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase
@@ -54,6 +56,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.test.context.ActiveProfiles
 import java.time.Duration
 import java.time.LocalDateTime
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Process test for the MiraVelo Bike-Leasing process on a real (in-container) Camunda 8 engine.
@@ -140,6 +143,9 @@ class BikeLeasingProcessTest {
 
     @MockkBean(relaxed = true)
     private lateinit var activateLeasingUseCase: ActivateLeasingUseCase
+
+    @MockkSpyBean
+    private lateinit var serviceTaskCompletion: ServiceTaskCompletionApi
 
     @BeforeEach
     fun setUp() {
@@ -548,6 +554,24 @@ class BikeLeasingProcessTest {
 
         CamundaAssert.assertThatProcessInstance(instance).hasActiveIncidents()
         verify(exactly = 3) { orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST")) }
+    }
+
+    @Test
+    fun `lost completion - the job comes back and is completed without running the worker again`() {
+        // given: the first completion of a job does not reach the engine
+        val completionLost = AtomicBoolean(true)
+        every { serviceTaskCompletion.completeTask(any()) } answers {
+            if (completionLost.getAndSet(false)) throw IllegalStateException("completion lost") else callOriginal()
+        }
+
+        // when
+        val id = submit(age = 35, income = 3500.0)
+        val instance = ProcessInstanceSelectors.byKey(awaitProcessInstance())
+
+        // then: the redelivered job is completed with the result the registry stored for it
+        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
+        verify(exactly = 2) { serviceTaskCompletion.completeTask(any()) }
+        verify(exactly = 1) { sendContractUseCase.sendContract(id) }
     }
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */

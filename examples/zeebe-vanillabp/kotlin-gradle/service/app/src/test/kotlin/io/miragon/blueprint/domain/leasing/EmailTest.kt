@@ -15,6 +15,15 @@ class EmailTest {
     }
 
     @Test
+    fun `exposes the address through the boxed getter that Java and reflection callers use`() {
+        // given: an email as Java code or a reflection-based library sees it, boxed in an object
+        val email = Email("john.doe@test.com")
+        val boxedGetter = Email::class.java.getMethod("getValue")
+        // when/then: the boxed getter returns the address unchanged
+        assertThat(boxedGetter.invoke(email)).isEqualTo("john.doe@test.com")
+    }
+
+    @Test
     fun `rejects a malformed address`() {
         // when/then: a value that is not an email is refused
         assertThatThrownBy { Email("not-an-email") }

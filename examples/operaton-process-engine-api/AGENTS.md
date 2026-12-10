@@ -109,9 +109,7 @@ TDD. Match the test style to the layer:
 | `adapter.outbound.db` | `@DataJpaTest` |
 | process end-to-end | Operaton process tests (the real `@ProcessEngineWorker` beans consume the external service tasks) |
 
-**Mutation testing gates the domain at 80, nightly** (`./mvnw -pl service/app org.pitest:pitest-maven:mutationCoverage`): a test that executes without asserting
-will fail
-the nightly run. Coverage says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only and does not block pull requests. See ADR-0004.
+**Mutation testing gates the domain at 80** (`./mvnw -pl service/app org.pitest:pitest-maven:mutationCoverage`): a test that executes without asserting fails the pull request that changes the domain class, and the nightly run. Coverage says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only: in a pull request the classes it changes, nightly all of them. See ADR-0004.
 
 ## Verify After Each Task (targeted, not a full build)
 

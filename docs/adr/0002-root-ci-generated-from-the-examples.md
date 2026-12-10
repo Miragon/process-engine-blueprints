@@ -19,6 +19,8 @@ We **generate** the root CI from the examples (`npm run generate`, checked by `n
 
 - Each `examples/<x>/.github/workflows/{pre-merge,nightly}*.yml` becomes a reusable workflow
   `.github/workflows/<x>.<file>.yml`, rooted in the example (working directories, cache paths, artifact names).
+- A workflow such a file calls locally (`uses: ./.github/workflows/<file>.yml`, e.g. `mutation-<variant>.yml`) is
+  generated the same way, and the call points at its root copy `<x>.<file>.yml`; the example keeps the local path.
 - `ci.yml` selects the examples and variants a pull request touches (`scripts/changed-examples.mjs`), calls
   their workflows and `_blueprint.yml`, and ends in one **`CI gate`** job. Only that job is a required check.
   - A path of a variant selects that variant, any other path of an example its first variant, and a

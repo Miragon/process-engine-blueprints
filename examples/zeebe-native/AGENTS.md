@@ -204,9 +204,7 @@ Report folder: `service/app/build/reports/process-test-coverage/`
 Report folder: `service/app/target/coverage-report/`
 <!-- /variant:java-maven -->
 
-**Mutation testing gates the domain at 80, nightly**: a test that executes without asserting
-will fail
-the nightly run. Coverage says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only and does not block pull requests. See ADR-0004.
+**Mutation testing gates the domain at 80**: a test that executes without asserting fails the pull request that changes the domain class, and the nightly run. Coverage says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only: in a pull request the classes it changes, nightly all of them. See ADR-0004.
 
 ## Verify After Each Task (targeted, not a full build)
 

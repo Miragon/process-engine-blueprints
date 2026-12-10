@@ -203,9 +203,7 @@ TDD. Match the test style to the layer:
 | `adapter.outbound.db` | `@DataJpaTest` |
 | process end-to-end | Operaton process tests (`operaton-bpm-assert`), paths asserted against the generated process API |
 
-**Mutation testing gates the domain at 80, nightly**: a test that executes without asserting
-will fail
-the nightly run. Coverage says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only and does not block pull requests. See [ADR-0004](docs/adr/0004-mutation-testing-as-a-blocking-pr-gate.md).
+**Mutation testing gates the domain at 80**: a test that executes without asserting fails the pull request that changes the domain class, and the nightly run. Coverage says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only: in a pull request the classes it changes, nightly all of them. See [ADR-0004](docs/adr/0004-mutation-testing-as-a-blocking-pr-gate.md).
 
 ## Verify After Each Task (targeted, not a full build)
 

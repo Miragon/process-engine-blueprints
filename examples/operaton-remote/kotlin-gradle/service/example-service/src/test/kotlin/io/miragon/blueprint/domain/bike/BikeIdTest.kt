@@ -15,6 +15,15 @@ class BikeIdTest {
     }
 
     @Test
+    fun `exposes the id through the boxed getter that Java and reflection callers use`() {
+        // given: a bike id as Java code or a reflection-based library sees it, boxed in an object
+        val bikeId = BikeId("BIKE-900")
+        val boxedGetter = BikeId::class.java.getMethod("getValue")
+        // when/then: the boxed getter returns the id unchanged
+        assertThat(boxedGetter.invoke(bikeId)).isEqualTo("BIKE-900")
+    }
+
+    @Test
     fun `rejects a blank bike id`() {
         // when/then: a blank value is refused
         assertThatThrownBy { BikeId("   ") }

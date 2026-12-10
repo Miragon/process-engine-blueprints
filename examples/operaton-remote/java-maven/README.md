@@ -88,7 +88,7 @@ The resources are kept identical to the other variant's; CI fails when they diff
   complete each external task by topic and assert the walked path against the generated API.
 - **Model validation** (`bpmn-to-code-testing`) checks the models at build time, including a custom rule
   that every service task is an external task with a topic.
-- **Mutation testing** (PIT, gate 80) — nightly, on the domain only.
+- **Mutation testing** (PIT, gate 80) — on the domain only: the classes a pull request changes, nightly all of them.
 - **OpenAPI contract.** A test exports the worker's springdoc spec to
   [`../openapi/openapi.json`](../openapi/openapi.json); CI fails on drift.
 

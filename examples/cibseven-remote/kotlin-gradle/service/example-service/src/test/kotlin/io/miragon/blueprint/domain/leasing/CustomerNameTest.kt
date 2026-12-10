@@ -15,6 +15,15 @@ class CustomerNameTest {
     }
 
     @Test
+    fun `exposes the name through the boxed getter that Java and reflection callers use`() {
+        // given: a customer name as Java code or a reflection-based library sees it, boxed in an object
+        val name = CustomerName("John Doe")
+        val boxedGetter = CustomerName::class.java.getMethod("getValue")
+        // when/then: the boxed getter returns the name unchanged
+        assertThat(boxedGetter.invoke(name)).isEqualTo("John Doe")
+    }
+
+    @Test
     fun `rejects an empty name`() {
         // when/then: an empty value is refused
         assertThatThrownBy { CustomerName("") }

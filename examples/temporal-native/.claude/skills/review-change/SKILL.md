@@ -11,8 +11,8 @@ A review that only ticks boxes is worthless; one finding with a reproducible sce
 style notes. The machine gates run in CI:
 architecture rules, contract drift, mutation 80.
 Do not restate them, check what they cannot see.
-Do check that a gate actually ran: the mutation gate runs nightly on the domain, so a pull request
-never exercises it. Generic code review is what the built-in review tooling does; this skill adds
+Do check that a gate actually ran: in a pull request the mutation gate runs only on the domain classes it
+changes, so a pull request that changes only tests never exercises it. Generic code review is what the built-in review tooling does; this skill adds
 what only this repo knows.
 
 ## 1. Collect the context

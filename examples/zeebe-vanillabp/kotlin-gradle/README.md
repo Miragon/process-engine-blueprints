@@ -73,6 +73,6 @@ The resources are kept identical to the other variant's; CI fails when they diff
   `ProcessPath`. `OutboxResilienceTest` freezes the cluster; `TaskDeliveryTest` has VanillaBP's BPMS double
   deliver a task twice, without a cluster. The other process tests need Docker.
 - **Model validation** (`bpmn-to-code-testing`) checks the models at build time for engine `ZEEBE`.
-- **Mutation testing** (PIT, gate 80) grades assertion strength — nightly, on the domain only.
+- **Mutation testing** (PIT, gate 80) grades assertion strength — on the domain only: the classes a pull request changes, nightly all of them.
 - **OpenAPI contract.** A test exports the springdoc spec to [`../openapi/openapi.json`](../openapi/openapi.json);
   CI fails on drift.

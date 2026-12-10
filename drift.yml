@@ -289,7 +289,6 @@ differs:
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskExternalTopicRule.kt"
       - "kotlin-gradle/service/app/src/test/resources/application-test.yaml"
       - "kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/HexagonalArchitectureTest.kt"
-      - "kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/KotlinSourceGuidelinesTest.kt"
       - "kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/NamingConventionArchitectureTest.kt"
       - "kotlin-gradle/service/common-temporal-test/README.md"
       - "kotlin-gradle/service/common-temporal-test/src/main/kotlin/io/miragon/common/test/temporal/TestWorkflowEnvironmentExtensions.kt"

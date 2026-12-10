@@ -236,7 +236,7 @@
             </plugin>
 
             <!-- The two source-structure rules bytecode cannot express: no wildcard imports and one
-                 top-level type per file. The generated adapter/process package is not linted. -->
+                 top-level type per file. The process API bpmn-to-code generates is not linted. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
@@ -245,7 +245,15 @@
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
                     <failOnViolation>true</failOnViolation>
                     <violationSeverity>warning</violationSeverity>
-                    <excludes>io/miragon/blueprint/adapter/process/**/*</excludes>
+                    <excludes>
+                        io/miragon/blueprint/adapter/process/*ProcessApi.java,
+                        io/miragon/blueprint/adapter/process/ServiceTasks.java,
+                        io/miragon/blueprint/adapter/process/Messages.java,
+                        io/miragon/blueprint/adapter/process/Signals.java,
+                        io/miragon/blueprint/adapter/process/Errors.java,
+                        io/miragon/blueprint/adapter/process/Escalations.java,
+                        io/miragon/blueprint/adapter/process/ProcessVariables.java
+                    </excludes>
                 </configuration>
                 <executions>
                     <execution>

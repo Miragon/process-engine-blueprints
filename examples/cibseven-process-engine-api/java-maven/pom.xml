@@ -34,7 +34,7 @@
              the process-engine-api / worker / adapter and bpmn-to-code libraries are written in Kotlin
              and need kotlin-stdlib (+ kotlin-reflect) at runtime; this keeps them on the 2.4 line instead
              of the older Kotlin version Spring Boot manages. -->
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
 
         <!-- CIB seven (Camunda 7 fork) — Spring Boot 4 starters -->
         <cib7.version>3.0.0</cib7.version>
@@ -44,7 +44,7 @@
         <!-- process-engine-api (bpm-crafters) — the abstraction layer used to talk to the engine
              (start/correlate/complete via APIs, and @ProcessEngineWorker beans for the service tasks) -->
         <process-engine-api.version>1.8</process-engine-api.version>
-        <process-engine-worker.version>0.8.5</process-engine-worker.version>
+        <process-engine-worker.version>0.9.0</process-engine-worker.version>
         <process-engine-adapter-cib7.version>2026.11.2</process-engine-adapter-cib7.version>
 
         <!-- OpenAPI — 3.x = the Spring Boot 4 line; 3.1.0 is built against SB 4.1.0 -->
@@ -52,12 +52,12 @@
 
         <!-- BPMN-to-code (generates the typed process API from the *.bpmn models; testing = model
              validation). The Maven plugin, the runtime and the testing library share one version. -->
-        <bpmn-to-code.version>7.0.1</bpmn-to-code.version>
+        <bpmn-to-code.version>7.1.0</bpmn-to-code.version>
 
         <!-- Architecture tests: ArchUnit for the bytecode rules, Checkstyle for the two source rules
              bytecode cannot express — see docs/adr/0007 -->
         <archunit.version>1.5.1</archunit.version>
-        <checkstyle.version>14.4.0</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 
         <!-- PostgreSQL JDBC driver, pinned ahead of the version Spring Boot manages (42.7.11 in 4.1.0). Used by the

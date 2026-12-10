@@ -80,6 +80,26 @@ test('reports a differs entry whose files are all identical now', () => {
   assert.deepEqual(checkDrift({ ...sameReadme, lock: lockOf(sameReadme) }), ['[DiffersEntriesStillDiffer] differs in drift.yml: every file of README.md is identical now, remove it']);
 });
 
+const splitInTwo = {
+  cibseven: { ...inStep.cibseven, 'Test.kt': 'checks all classes' },
+  fluxnova: { ...inStep.cibseven, 'Test.kt': 'checks all classes' },
+  operaton: { ...inStep.operaton, 'Test.kt': 'checks production classes' },
+  zeebe: { ...inStep.operaton, 'Test.kt': 'checks production classes' },
+};
+
+test('reports a file that splits into locked groups without a reason', () => {
+  const split = repository(splitInTwo);
+  assert.deepEqual(checkDrift({ ...split, lock: lockOf(split) }), [
+    '[SplitFilesHaveReasons] Test.kt splits into 2 locked groups [cibseven, fluxnova] [operaton, zeebe]: make the copies identical, or list the file under differs in drift.yml with a reason',
+  ]);
+});
+
+test('accepts a split file listed under differs and keeps the entry', () => {
+  const withReason = { ...manifest, differs: [...manifest.differs, { files: ['Test.kt'], reason: 'the engines scope it differently' }] };
+  const split = { ...repository(splitInTwo), manifest: withReason };
+  assert.deepEqual(checkDrift({ ...split, lock: lockOf(split) }), []);
+});
+
 test('reports an entry without a reason', () => {
   const input = repository(inStep);
   const withoutReason = { ...manifest, differs: [{ files: ['README.md'], reason: ' ' }] };

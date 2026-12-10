@@ -29,7 +29,8 @@ complexity:
     ignoreOverridden: true
 
 exceptions:
-  # A worker translates a domain exception into a BPMN error, which carries the message, not the cause.
+  # A worker translates a domain exception into a BPMN error; where the engine's error API takes no cause, only the
+  # message goes along.
   SwallowedException:
     active: false
   # The base worker logs every failure once and hands it back to the engine.

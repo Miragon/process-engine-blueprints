@@ -27,7 +27,7 @@ public class OrderBikeDelegate extends BaseDelegate {
         try {
             orderId = useCase.orderBike(ApplicationId.of(execution.getProcessBusinessKey()), new BikeId(bikeId));
         } catch (BikeUnavailableException e) {
-            throw new BpmnError(Errors.BIKE_UNAVAILABLE.getCode(), e.getMessage());
+            throw new BpmnError(Errors.BIKE_UNAVAILABLE.getCode(), e.getMessage(), e);
         }
         execution.setVariable(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.getValue(), orderId.value());
     }

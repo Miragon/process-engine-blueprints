@@ -21,6 +21,6 @@ class OrderBikeActivity(
         try {
             useCase.orderBike(ApplicationId.of(applicationId), BikeId(bikeId)).value
         } catch (e: BikeUnavailableException) {
-            throw ApplicationFailure.newNonRetryableFailure(e.message, BIKE_UNAVAILABLE_FAILURE)
+            throw ApplicationFailure.newNonRetryableFailureWithCause(e.message, BIKE_UNAVAILABLE_FAILURE, e)
         }
 }

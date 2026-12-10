@@ -20,7 +20,7 @@ class OrderBikeDelegate(
         val orderId = try {
             useCase.orderBike(ApplicationId.of(execution.processBusinessKey), BikeId(bikeId))
         } catch (e: BikeUnavailableException) {
-            throw BpmnError(Errors.BIKE_UNAVAILABLE.code, e.message)
+            throw BpmnError(Errors.BIKE_UNAVAILABLE.code, e.message, e)
         }
         execution.setVariable(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value, orderId.value)
     }

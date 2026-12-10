@@ -37,7 +37,7 @@ service/
   app/                         the service, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / CORS / problem-details config
     adapter/inbound/zeebe       @ProcessEngineWorker handlers for the BPMN service tasks
-    adapter/outbound/zeebe      drives the engine through the process-engine-api + task inbox
+    adapter/outbound/zeebe      drives the engine through a transactional outbox (process-engine-api) + task inbox
     adapter/outbound/db         JPA persistence (leasing applications + bike portfolio)
     adapter/outbound/…          simulated dealer / contract / insurance / notification adapters
     adapter/process             generated *ProcessApi + shared constants (bpmn-to-code)

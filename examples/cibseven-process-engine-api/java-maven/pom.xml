@@ -70,8 +70,6 @@
         <jgiven.version>3.0.0</jgiven.version>
 
         <!-- Highest-version pins for transitive dependencies (see <dependencyManagement>) -->
-        <kotlin-logging-jvm.version>8.0.7</kotlin-logging-jvm.version>
-        <swagger-annotations.version>2.2.56</swagger-annotations.version>
         <angus-activation.version>2.0.3</angus-activation.version>
         <error-prone-annotations.version>2.53.0</error-prone-annotations.version>
 
@@ -203,21 +201,8 @@
             <!-- Highest-version pins. Maven resolves a version conflict to the nearest declaration, which
                  here would be the older version. These transitive dependencies are requested in several
                  versions; pin the highest one, the version their newest consumer was built against.
-                 Re-check all four against `./mvnw -pl service/app -am test-compile dependency:tree -Dverbose`
+                 Re-check both against `./mvnw -pl service/app -am test-compile dependency:tree -Dverbose`
                  whenever Spring Boot, the process-engine-adapter BOM, springdoc or JGiven is bumped. -->
-            <dependency>
-                <!-- 8.0.4: process-engine-api 1.7, process-engine-worker 0.8.4, bpmn-to-code-testing 6.2.0;
-                     7.0.13 (nearest): process-engine-adapter-cib-seven-embedded 2026.07.1 -->
-                <groupId>io.github.oshai</groupId>
-                <artifactId>kotlin-logging-jvm</artifactId>
-                <version>${kotlin-logging-jvm.version}</version>
-            </dependency>
-            <dependency>
-                <!-- 2.2.52: swagger-core-jakarta of springdoc 3.1.0; 2.2.36 (nearest): cibseven-webclient-core -->
-                <groupId>io.swagger.core.v3</groupId>
-                <artifactId>swagger-annotations-jakarta</artifactId>
-                <version>${swagger-annotations.version}</version>
-            </dependency>
             <dependency>
                 <!-- 2.0.3: requested by jaxb-core 4.0.9 (Hibernate 7.4 / CIB seven); 2.0.2: managed by jaxb-bom 4.0.5,
                      which arrives through the process-engine-adapter BOM's import chain -->

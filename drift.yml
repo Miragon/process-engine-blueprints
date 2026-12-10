@@ -518,7 +518,6 @@ differs:
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationService.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendContractService.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderService.kt"
-      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt"

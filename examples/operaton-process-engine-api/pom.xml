@@ -162,16 +162,6 @@
                 <configuration>
                     <configLocation>${maven.multiModuleProjectDirectory}/checkstyle.xml</configLocation>
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                    <!-- The generated typed process API is machine-written from the BPMN models. -->
-                    <excludes>
-                        io/miragon/blueprint/adapter/process/*ProcessApi.java,
-                        io/miragon/blueprint/adapter/process/ServiceTasks.java,
-                        io/miragon/blueprint/adapter/process/Messages.java,
-                        io/miragon/blueprint/adapter/process/Signals.java,
-                        io/miragon/blueprint/adapter/process/Errors.java,
-                        io/miragon/blueprint/adapter/process/Escalations.java,
-                        io/miragon/blueprint/adapter/process/ProcessVariables.java
-                    </excludes>
                 </configuration>
                 <executions>
                     <execution>

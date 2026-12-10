@@ -227,9 +227,7 @@ abstract class HexagonalArchitectureTest(
                 .and()
                 .areTopLevelClasses()
                 .should()
-                .haveSimpleNameEndingWith("ProcessApi")
-                .orShould()
-                .haveNameMatching(".*\\.(${GENERATED_SHARED_DEFINITIONS.joinToString("|")})")
+                .beAnnotatedWith(GENERATED_BY_BPMN_TO_CODE)
                 .orShould()
                 .haveSimpleNameEndingWith("Configuration")
                 .orShould()
@@ -313,8 +311,8 @@ abstract class HexagonalArchitectureTest(
 
     private companion object {
 
-        /** The files bpmn-to-code generates once for all processes; each process adds its own `<Process>ProcessApi`. */
-        val GENERATED_SHARED_DEFINITIONS = listOf("ServiceTasks", "Messages", "Signals", "Errors", "Escalations", "ProcessVariables")
+        /** bpmn-to-code annotates every top-level type it generates with it: each process API and each shared definition. */
+        const val GENERATED_BY_BPMN_TO_CODE = "io.miragon.bpmn.runtime.GeneratedByBpmnToCode"
 
         /** Engine and engine-abstraction APIs the service must not touch directly. */
         val PROCESS_ENGINE_PACKAGES =

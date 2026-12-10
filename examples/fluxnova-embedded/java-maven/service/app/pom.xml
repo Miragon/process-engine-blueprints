@@ -212,16 +212,6 @@
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
                     <failOnViolation>true</failOnViolation>
                     <violationSeverity>warning</violationSeverity>
-                    <!-- only the files bpmn-to-code generates; handwritten code in adapter/process is linted -->
-                    <excludes>
-                        io/miragon/blueprint/adapter/process/*ProcessApi.java,
-                        io/miragon/blueprint/adapter/process/ServiceTasks.java,
-                        io/miragon/blueprint/adapter/process/Messages.java,
-                        io/miragon/blueprint/adapter/process/Signals.java,
-                        io/miragon/blueprint/adapter/process/Errors.java,
-                        io/miragon/blueprint/adapter/process/Escalations.java,
-                        io/miragon/blueprint/adapter/process/ProcessVariables.java
-                    </excludes>
                 </configuration>
                 <executions>
                     <execution>

@@ -11,9 +11,9 @@ import org.junit.jupiter.api.TestInstance
  * Konsist half of the combined suite: the *source-structure* rules that ArchUnit cannot see, because
  * the Kotlin compiler erases them into synthetic bytecode.
  *
- * Only the files bpmn-to-code generates into `adapter.process` are excluded — they are machine-written
- * from the BPMN models and fixed in the generator, not by hand. Handwritten code in that package is
- * checked like any other.
+ * Only the files bpmn-to-code generates are excluded, recognised by `@GeneratedByBpmnToCode` on their
+ * top-level type — they are machine-written from the BPMN models and fixed in the generator, not by
+ * hand. Handwritten code next to them in `adapter.process` is checked like any other.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class KotlinSourceGuidelinesTest(
@@ -50,10 +50,10 @@ abstract class KotlinSourceGuidelinesTest(
     }
 
     private fun KoFileDeclaration.isGeneratedByBpmnToCode() =
-        hasPackage("..adapter.process") && (name.endsWith("ProcessApi") || name in GENERATED_SHARED_DEFINITIONS)
+        classesAndInterfacesAndObjects(includeNested = false).any { it.hasAnnotationWithName(GENERATED_BY_BPMN_TO_CODE) }
 
     private companion object {
-        /** The files bpmn-to-code generates once for all processes; each process adds its own `<Process>ProcessApi`. */
-        val GENERATED_SHARED_DEFINITIONS = listOf("ServiceTasks", "Messages", "Signals", "Errors", "Escalations", "ProcessVariables")
+        /** bpmn-to-code annotates every top-level type it generates with it: each process API and each shared definition. */
+        const val GENERATED_BY_BPMN_TO_CODE = "io.miragon.bpmn.runtime.GeneratedByBpmnToCode"
     }
 }

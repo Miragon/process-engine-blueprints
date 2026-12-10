@@ -199,16 +199,6 @@
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
                     <failOnViolation>true</failOnViolation>
                     <violationSeverity>warning</violationSeverity>
-                    <!-- the generated process API is not hand-maintained; do not lint it -->
-                    <excludes>
-                        io/miragon/blueprint/adapter/process/*ProcessApi.java,
-                        io/miragon/blueprint/adapter/process/ServiceTasks.java,
-                        io/miragon/blueprint/adapter/process/Messages.java,
-                        io/miragon/blueprint/adapter/process/Signals.java,
-                        io/miragon/blueprint/adapter/process/Errors.java,
-                        io/miragon/blueprint/adapter/process/Escalations.java,
-                        io/miragon/blueprint/adapter/process/ProcessVariables.java
-                    </excludes>
                 </configuration>
                 <executions>
                     <execution>

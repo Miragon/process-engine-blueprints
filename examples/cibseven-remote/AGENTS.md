@@ -186,8 +186,8 @@ green: that is the user's decision, and Claude Code asks before it edits these f
 - The worker **owns** the `.bpmn`/`.dmn` models under
   `service/example-service/src/main/resources` and deploys them into the remote engine at start-up.
 - `bpmn-to-code` generates the typed process API into the worker's `adapter/process` package — never
-  hand-edit `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`ProcessVariables`/`Errors`/
-  `Escalations` files; edit the `.bpmn` and regenerate (`.claude/settings.json` denies these edits,
+  hand-edit `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/
+  `Errors`/`Escalations` files; edit the `.bpmn` and regenerate (`.claude/settings.json` denies these edits,
   and those to `openapi/openapi.json`). Since bpmn-to-code 6 the API is node-centric:
   `<Process>ProcessApi.FlowNodes.<Node>` carries the element (its id and `ELEMENT_ID`), its
   `Variables` and its successors (`Next`). Process tests assert the walked path as a compile-checked

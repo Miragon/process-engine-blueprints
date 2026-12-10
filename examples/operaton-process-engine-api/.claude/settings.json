@@ -20,6 +20,7 @@
       "Edit(/**/adapter/process/*ProcessApi.*)",
       "Edit(/**/adapter/process/ServiceTasks.*)",
       "Edit(/**/adapter/process/Messages.*)",
+      "Edit(/**/adapter/process/Signals.*)",
       "Edit(/**/adapter/process/ProcessVariables.*)",
       "Edit(/**/adapter/process/Errors.*)",
       "Edit(/**/adapter/process/Escalations.*)",

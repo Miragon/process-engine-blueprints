@@ -108,7 +108,7 @@ writing code. The hard rules:
   OpenAPI, error handling) goes in `adapter.inbound.rest` — the `Configuration` suffix is whitelisted
   there.
 - **`adapter/process` holds the generated process API and the workflow aggregate.** Never hand-edit
-  `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`ProcessVariables`/`Errors`/`Escalations`
+  `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/`Errors`/`Escalations`
   files; edit the `.bpmn` and regenerate. The same holds for `openapi/openapi.json`.
   `.claude/settings.json` denies these edits. `LeasingApplicationAggregate` is
   hand-written: it is the VanillaBP workflow aggregate the workflow tasks and the persistence share,

@@ -68,7 +68,7 @@ before writing code. The hard rules:
   OpenAPI, error handling) goes in `adapter.inbound.rest` — the `Configuration` suffix is whitelisted
   there.
 - **`adapter/process` is generated.** Never hand-edit `*ProcessApi.java` or the shared
-  `ServiceTasks`/`Messages`/`ProcessVariables`/`Errors`/`Escalations` files; edit the `.bpmn` and re-run
+  `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/`Errors`/`Escalations` files; edit the `.bpmn` and re-run
   `./mvnw -pl service/app generate-sources`. The same holds for `openapi/openapi.json`.
   `.claude/settings.json` denies these edits, and CI fails when the committed files are stale.
 - **Service tasks are external topics.** A custom model rule (`ServiceTaskExternalTopicRule`) requires

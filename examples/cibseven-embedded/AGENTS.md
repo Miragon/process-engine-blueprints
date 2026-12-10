@@ -160,7 +160,7 @@ hard rules:
   OpenAPI, error handling) goes in `adapter.inbound.rest` — the `Configuration` suffix is whitelisted
   there.
 - **`adapter/process` is generated.** Never hand-edit `*ProcessApi` or the shared
-  `ServiceTasks`/`Messages`/`ProcessVariables`/`Errors`/`Escalations` files; edit the `.bpmn` and
+  `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/`Errors`/`Escalations` files; edit the `.bpmn` and
   regenerate. The same holds for `openapi/openapi.json`. `.claude/settings.json` denies these edits,
   and CI fails when the committed files are stale.
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service

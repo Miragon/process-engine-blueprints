@@ -61,8 +61,9 @@ model. A failed `complete` or `handleBpmnError` is only logged, so it spends no 
 
 ### 5. Messages, user tasks and decisions → adapters
 For each message the app correlates and each user task it completes or lists, confirm
-`adapter/outbound/engine/` (`RemoteLeasingProcessAdapter`, `TaskInboxAdapter`) uses the typed
-constant and correlates by business key (the application id) through the generated engine client.
+`adapter/outbound/engine/` (`LeasingProcessOutboxAdapter`, `TaskInboxAdapter`) uses the typed
+constant and correlates by business key (the application id); `RemoteLeasingProcessAdapter` sends the
+commands from the outbox after the commit, through the generated engine client.
 `ProcessModelDeploymentAdapter` deploys every `.bpmn` and `.dmn` from the worker's resources. Every
 user task is completed by the process adapter behind a domain endpoint; a form on a user task is a
 finding (the ADR `docs/adr/*-user-tasks-without-forms.md`). The variables the DMN reads must be set

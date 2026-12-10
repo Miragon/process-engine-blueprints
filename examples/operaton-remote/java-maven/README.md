@@ -39,7 +39,7 @@ service/
   example-service/             the worker on :8107, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / problem-details config
     adapter/inbound/operaton    external-task workers (subscribe to the BPMN topics)
-    adapter/outbound/engine     deploys the model + drives the remote engine via the generated client
+    adapter/outbound/engine     deploys the model + drives the remote engine through a transactional outbox (generated client)
     adapter/outbound/db         JPA persistence (leasing applications + bike portfolio)
     adapter/outbound/…          simulated dealer / contract / insurance / notification adapters
     process                     generated *ProcessApi (bpmn-to-code)
@@ -66,7 +66,8 @@ The resources are kept identical to the other variant's; CI fails when they diff
 - **Driving the process goes through a generated client.** `RemoteLeasingProcessAdapter` starts the
   process by message, correlates the messages that release the wait states and completes the
   user tasks — all against `/engine-rest`, all correlated by the `ApplicationId`
-  business key. See [`service/common-operaton-client`](service/common-operaton-client/README.md).
+  business key. See [`service/common-operaton-client`](service/common-operaton-client/README.md). The commands leave
+  the worker through a transactional outbox, after the use case has committed (ADR-0018).
 - **Listeners run in the engine.** A listener has no external-task equivalent, so the two examples are
   Spring beans in `engine-service`, referenced by expression from the deployed model. They address
   process variables by plain string, because the engine host does not depend on the worker. See

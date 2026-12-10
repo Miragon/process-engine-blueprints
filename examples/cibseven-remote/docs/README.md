@@ -32,6 +32,8 @@ copied from [`adr/0000-adr-template.md`](adr/0000-adr-template.md).
 | [0013](adr/0013-two-stack-variants-side-by-side-on-main.md) | Kotlin + Gradle (recommended) and Java + Maven side by side on `main`, each self-contained. |
 | [0014](adr/0014-user-tasks-without-forms.md) | User tasks without forms, completed through domain endpoints; other form types in process-engine-recipes. |
 | [0015](adr/0015-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (detekt, Checkstyle) fail the build: a regression guard, changed only on purpose. |
+| [0016](adr/0016-external-task-workers-run-their-work-once-per-operation.md) | External-task workers run their work once per operation, recorded in `processed_operations`. |
+| [0017](adr/0017-engine-commands-through-a-transactional-outbox.md) | Engine commands go through a transactional outbox (namastack-outbox) and leave the worker after the commit. |
 
 ## Diagrams
 

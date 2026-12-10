@@ -170,7 +170,7 @@
                     <executions>
                         <execution>
                             <id>checkstyle-check</id>
-                            <phase>verify</phase>
+                            <phase>validate</phase>
                             <goals>
                                 <goal>check</goal>
                             </goals>

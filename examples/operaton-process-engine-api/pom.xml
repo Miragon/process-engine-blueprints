@@ -43,10 +43,6 @@
         <pitest.version>1.30.2</pitest.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
-
-        <!-- Boot-managed drivers pinned via the parent's override properties. -->
-        <postgresql.version>42.7.12</postgresql.version>
-        <h2.version>2.4.240</h2.version>
     </properties>
 
     <dependencyManagement>

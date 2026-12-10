@@ -58,7 +58,7 @@ tests. Given/when/then comments, as in the existing tests.
 
 ## Instructions
 
-1. **Resolve the port** from `$ARGUMENTS`, else list `application/port/inbound/` and ask. If the port
+1. **Resolve the port** from the request, else list `application/port/inbound/` and ask. If the port
    does not exist yet, create it and its service first (a unit test with the outbound ports mocked).
 2. **Agree verb, path and status codes** with the user.
 3. **Write the test first**, then the controller; for an existing file add only what is missing. Run

@@ -68,7 +68,7 @@ docs/                          Architecture Decision Records + diagrams
 stack/                         Postgres dev stack (docker compose)
 .github/                       pre-merge + nightly pipelines + Dependabot
 .githooks/                     pre-commit hook (bpmnlint on staged .bpmn)
-.claude/                       Claude Code skills, review agents, guards on generated files, hook, plugins
+.claude/                       skills (incl. the review skills), Claude Code guards on generated files, hook, plugins
 .pulse-cli.json                pulse-cli's engine profile: the local engine on :8102
 scripts/create-starter.sh      strips the repo down to one variant (docs/starter.md)
 package.json / .bpmnlintrc     root-level bpmnlint config, bpmn-cli, pulse-cli + git-hook installer (npm run lint:bpmn)
@@ -262,11 +262,12 @@ the workers, the process adapter and their tests against the generated process A
 `bpmn-to-code:test-process`), and **bpmnlint-rules** (skills `bpmnlint-rules:*`) checks the models
 against the modelling style.
 
-A PostToolUse hook (`.claude/hooks/lint-bpmn.sh`) runs bpmnlint after every edit of an executable
-`.bpmn` and hands the findings back.
+After every edit of an executable `.bpmn`, run `npm run lint:bpmn`; the pre-commit hook and CI run it
+too. In Claude Code a PostToolUse hook (`.claude/hooks/lint-bpmn.sh`) runs it for you and hands the
+findings back.
 
-Skills and agents live in `.claude/` (see [.claude/README.md](.claude/README.md)); other agents can read
-them as recipes:
+Skills live in `.claude/skills/` in the open Agent Skills format (see
+[.claude/README.md](.claude/README.md)); any agent can follow them:
 
 | Use | When |
 |---|---|
@@ -275,8 +276,8 @@ them as recipes:
 | skill `create-adr` | record a decision in `docs/adr/` |
 | skills `create-rest-controller`, `create-persistence-adapter` | one building block of a layer, with its production and test pattern |
 | skills `bpmn-to-code:create-worker`, `bpmn-to-code:create-process-adapter`, `bpmn-to-code:test-worker`, `bpmn-to-code:test-process` | a worker, a process-adapter method or their tests |
-| agent `review-process` | read-only audit of the models against their glue code and tests |
-| agent `review-vertical-slice` | read-only walk of one feature from the BPMN element to the Bruno scenario |
+| skill `review-process` | read-only audit of the models against their glue code and tests |
+| skill `review-vertical-slice` | read-only walk of one feature from the BPMN element to the Bruno scenario |
 
 ## Working with GitHub
 

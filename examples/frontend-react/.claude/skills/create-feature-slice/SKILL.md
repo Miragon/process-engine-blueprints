@@ -46,7 +46,7 @@ the backend's hexagon and is CI-enforced by **steiger `--fail-on-warnings`**
 
 ### Step 1 — Resolve layer + name
 
-From `$ARGUMENTS` (`<layer>/<slice-name>`, kebab-case name). If missing, ask which layer and name.
+From the request (`<layer>/<slice-name>`, kebab-case name). If missing, ask which layer and name.
 Confirm the layer is appropriate (a user intention → `features/`; a read model → `entities/`; a page
 section → `widgets/`; a route → `pages/`). Reject `processes/`.
 

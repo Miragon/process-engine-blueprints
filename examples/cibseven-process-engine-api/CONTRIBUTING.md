@@ -191,8 +191,8 @@ npm ci && npm run lint:bpmn                   # the BPMN models lint clean
 
 All of these run in CI on every pull request (JDK 21 / Node ≥ 22.12). Before opening a PR,
 sanity-check that a feature is wired end to end across the backend — BPMN element → outbound port →
-service → inbound port → REST controller or worker → `openapi.json` → Bruno scenario. The Claude Code
-agent `review-vertical-slice` walks this chain for you.
+service → inbound port → REST controller or worker → `openapi.json` → Bruno scenario. The skill
+`review-vertical-slice` walks this chain for you.
 
 ## Reporting bugs / requesting features
 

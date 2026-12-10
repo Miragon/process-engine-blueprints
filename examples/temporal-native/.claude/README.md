@@ -1,7 +1,8 @@
 # `.claude/`
 
-Claude Code tooling for this repo. The guidance itself is in [`AGENTS.md`](../AGENTS.md), which
-`CLAUDE.md` imports; this folder holds what only Claude Code uses.
+Agent tooling for this repo. The guidance itself is in [`AGENTS.md`](../AGENTS.md), which `CLAUDE.md`
+imports. The skills use the open Agent Skills format (`SKILL.md`), so any agent can follow them;
+`settings.json` is Claude Code only.
 
 ## Skills — `.claude/skills/<name>/SKILL.md`
 
@@ -19,11 +20,12 @@ The layer skills (`create-*`) are small recipes next to the workflows: each poin
 classes as the production pattern and states the test pattern, so the agent writes the test first and
 matches the code. `implement-issue` calls them.
 
-## Subagents — `.claude/agents/<name>.md`
+## Review skills
 
-Read-only reviewers with their own context, loaded at session start.
+Read-only reviewers: they report and change nothing. Claude Code runs them in a forked context
+(`context: fork`), so their reading stays out of the main conversation; other agents follow them inline.
 
-| Agent | Does |
+| Skill | Does |
 |---|---|
 | `review-vertical-slice` | walks one feature end to end (workflow step → ports → service → controller or activity → process test → `openapi.json` → Bruno) |
 
@@ -38,7 +40,7 @@ Read-only reviewers with their own context, loaded at session start.
 |---|---|---|
 | orientation, boundaries, conventions | `AGENTS.md` | "Spring Data types stop at the adapter" |
 | a repeatable workflow | a skill | implementing an issue |
-| an independent read-only review | an agent | a walk through one feature |
+| an independent read-only review | a skill with `context: fork` | a walk through one feature |
 | a rule a machine can check | a test, linter or CI step | ArchUnit, drift checks |
 | a hard no on a path | a deny rule in `settings.json` | editing the generated contract |
 

@@ -39,5 +39,5 @@ writes; it would break the start, which saves the same row twice (the repository
 - **Negative / trade-offs:** a new value for a gateway or a decision is three edits (the annotation, the declaration for each
   process that shares it, the pinned list in the tests), and a forgotten declaration of a non-text type is only noticed at the
   start; the concurrency review is a statement about the current model, and a model change which lets two branches write the
-  same attribute silently breaks it, so [`review-process`](../../.claude/agents/review-process.md) checks it.
+  same attribute silently breaks it, so [`review-process`](../../.claude/skills/review-process/SKILL.md) checks it.
 - **Neutral:** the id is always shared, so the engine can correlate without an annotation.

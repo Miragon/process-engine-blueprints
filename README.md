@@ -25,7 +25,7 @@ timers, messages, escalations, compensation and user tasks along the way. What y
 - **Only what you need.** One command turns one example in one language into your project. You get no monorepo
   and no other engines, and the package and the name are yours.
 - **Your language.** Every engine example comes in Kotlin + Gradle and in Java + Maven, with the same behaviour.
-- **Ready for agents.** Each example brings `AGENTS.md` and Claude Code skills for the tasks you will do next:
+- **Ready for agents.** Each example brings `AGENTS.md` and skills in the open Agent Skills format for the tasks you will do next:
   automate a process step, add a delegate, a controller or a persistence adapter.
 
 ## Examples

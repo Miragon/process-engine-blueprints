@@ -48,7 +48,7 @@ openapi/                       the checked-in, drift-gated OpenAPI contract (ope
 docs/                          Architecture Decision Records
 stack/                         Temporal dev server + Postgres (docker compose)
 .github/                       pre-merge + nightly pipelines + Dependabot
-.claude/                       Claude Code skills, review agent
+.claude/                       skills (incl. the review skill)
 scripts/create-starter.sh      flattens the example into a plain project (runs on export)
 ```
 
@@ -60,7 +60,7 @@ The BPMN examples carry these; they have nothing to work on here:
 |---|---|
 | `package.json`, `.bpmnlintrc`, `.claude/hooks/lint-bpmn.sh`, `.githooks/pre-commit` | bpmnlint and bpmn-cli need a model |
 | `designiq.yml` | designIQ opens process models |
-| agent `review-process`, bpmn plugins in `.claude/settings.json` | they audit models against their glue |
+| skill `review-process`, bpmn plugins in `.claude/settings.json` | they audit models against their glue |
 | bpmn-to-code | it generates the process API from a model |
 | `bruno/06-incident-demo` | no incidents in Temporal |
 
@@ -176,8 +176,8 @@ Diagnose a running case in the Temporal UI (<http://localhost:8241>): the workfl
 id, the child workflow is `<applicationId>-cancel-order`. Moving a case on (signalling a workflow) is a
 business action, taken by a client of the app's API or by a human, not by an agent.
 
-Skills and agents live in `.claude/` (see [.claude/README.md](.claude/README.md)); other agents can read
-them as recipes:
+Skills live in `.claude/skills/` in the open Agent Skills format (see
+[.claude/README.md](.claude/README.md)); any agent can follow them:
 
 | Use | When |
 |---|---|
@@ -185,7 +185,7 @@ them as recipes:
 | skill `review-change` | review a diff or PR, findings by severity |
 | skill `create-adr` | record a decision in `docs/adr/` |
 | skills `create-rest-controller`, `create-persistence-adapter` | one building block of a layer, with its production and test pattern |
-| agent `review-vertical-slice` | read-only walk of one feature from the workflow step to the Bruno scenario |
+| skill `review-vertical-slice` | read-only walk of one feature from the workflow step to the Bruno scenario |
 
 ## Working with GitHub
 

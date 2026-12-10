@@ -537,8 +537,6 @@ differs:
       - "docs/adr/0018-complexity-and-size-limits-as-a-regression-guard.md"
   - reason: "Agent and skill texts drifted between the examples. To be aligned with the fan-out-change skill, then remove the path here."
     files:
-      - ".claude/agents/review-process.md"
-      - ".claude/agents/review-vertical-slice.md"
       - ".claude/settings.json"
       - ".claude/skills/automate-process/SKILL.md"
       - ".claude/skills/create-delegate/SKILL.md"
@@ -546,6 +544,8 @@ differs:
       - ".claude/skills/create-rest-controller/SKILL.md"
       - ".claude/skills/implement-issue/SKILL.md"
       - ".claude/skills/review-change/SKILL.md"
+      - ".claude/skills/review-process/SKILL.md"
+      - ".claude/skills/review-vertical-slice/SKILL.md"
   - reason: "Scenario requests differ in engine details (task ids, endpoints) in some examples. To be checked per scenario whether they can be aligned."
     files:
       - "bruno/01-happy-path/05-get-application.bru"

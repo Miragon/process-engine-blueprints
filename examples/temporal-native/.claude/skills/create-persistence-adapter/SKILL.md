@@ -53,7 +53,7 @@ Postgres, so start it once after a schema change.
 
 ## Instructions
 
-1. **Resolve the aggregate** from `$ARGUMENTS` (a `*Repository` port in `application/port/outbound/` or
+1. **Resolve the aggregate** from the request (a `*Repository` port in `application/port/outbound/` or
    an aggregate in `domain/`), else list the ports and ask.
 2. **Derive the target state:** columns, value-object mapping, the queries the port needs. Add only
    what is missing to existing files.

@@ -15,7 +15,6 @@ import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import com.tngtech.archunit.library.Architectures;
 import io.miragon.common.architecture.condition.InterfaceImplementationConditions;
 import io.miragon.common.architecture.condition.UseCaseDependencyConditions;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -71,9 +70,8 @@ public abstract class HexagonalArchitectureTest {
                     .or(name("org.springframework.transaction.annotation.Propagation"))
                     .or(name("org.springframework.transaction.annotation.Isolation"));
 
-    /** The files bpmn-to-code generates once for all processes; each process adds its own {@code <Process>ProcessApi}. */
-    private static final List<String> GENERATED_SHARED_DEFINITIONS =
-            List.of("ServiceTasks", "Messages", "Signals", "Errors", "Escalations", "ProcessVariables");
+    /** bpmn-to-code annotates every top-level type it generates with it: each process API and each shared definition. */
+    private static final String GENERATED_BY_BPMN_TO_CODE = "io.miragon.bpmn.runtime.GeneratedByBpmnToCode";
 
     protected abstract String rootPackage();
 
@@ -220,8 +218,7 @@ public abstract class HexagonalArchitectureTest {
         ArchRuleDefinition.classes()
                 .that().resideInAPackage(rootPackage() + ".adapter.process..")
                 .and().areTopLevelClasses()
-                .should().haveSimpleNameEndingWith("ProcessApi")
-                .orShould().haveNameMatching(".*\\.(" + String.join("|", GENERATED_SHARED_DEFINITIONS) + ")")
+                .should().beAnnotatedWith(GENERATED_BY_BPMN_TO_CODE)
                 .orShould().haveSimpleNameEndingWith("Configuration")
                 .orShould().haveSimpleNameEndingWith("Aggregate")
                 .because("adapter.process holds only what bpmn-to-code generates, the engine's configuration and the workflow aggregate: "

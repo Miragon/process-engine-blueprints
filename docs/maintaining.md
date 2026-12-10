@@ -56,6 +56,11 @@ empty response `content`. The committed copy in
 `examples/frontend-react/openapi/` counts as one of them. After a change to a controller, regenerate the contract in
 every example (skill `fan-out-change`) and take it over in the frontend (its skill `sync-api-client`).
 
+## Flyway migrations
+
+Migrations are forward-only (ADR-0010 in each example). `npm run migrations` (in CI, against the base of the pull
+request) fails when a change edits, renames or deletes a `V<n>__*.sql` that exists on the base; add `V<n+1>__*.sql` instead.
+
 ## The frontend module
 
 `examples/frontend-react` has `kind: frontend` in its `blueprint.yaml` and no variants. The generator gives it a

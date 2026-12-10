@@ -28,6 +28,29 @@ spring:
     problemdetails:
       enabled: true
 
+# Transactional outbox (namastack-outbox): the engine commands of a use case are stored in its transaction and
+# sent after the commit, in order per application. A command that keeps failing is retried with a growing delay
+# for about five minutes, then left FAILED and holds back the later commands of its application.
+namastack:
+  outbox:
+    polling:
+      trigger: fixed
+      fixed:
+        interval: 200ms
+    retry:
+      policy: exponential
+      max-retries: 10
+      exponential:
+        initial-delay: 1s
+        multiplier: 2.0
+        max-delay: 1m
+    processing:
+      delete-completed-records: true
+    jdbc:
+      # Flyway owns the outbox tables (db/migration/V1__init.sql).
+      schema-initialization:
+        enabled: false
+
 # A minimal, deploy/ops-ready surface. Everything else stays disabled.
 management:
   endpoints:

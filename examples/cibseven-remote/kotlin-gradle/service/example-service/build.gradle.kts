@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.bpmn.to.code.runtime)
     implementation(libs.bundles.defaultService)
     implementation(libs.bundles.database)
+    implementation(libs.bundles.outbox)
     implementation(libs.bundles.externalTaskClient)
     implementation(libs.springdoc)
     runtimeOnly(libs.jaxb.runtime)

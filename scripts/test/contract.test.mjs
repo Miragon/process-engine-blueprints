@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findDivergingExamples, normalizeContract } from '../lib/contract.mjs';
+import { acknowledgesBreakingChange, findDivergingExamples, isContractPath, normalizeContract } from '../lib/contract.mjs';
 
 const contract = (overrides = {}) => ({
   info: { title: 'MiraVelo', description: 'Endpoints', ...overrides.info },
@@ -40,4 +40,19 @@ test('keeps a schema property named content', () => {
   const withProperty = { ...contract(), components: { schemas: { Dto: { properties: { content: {} } } } } };
 
   assert.notEqual(normalizeContract(withProperty), normalizeContract(contract()));
+});
+
+test('recognizes the contract of every example and of the frontend, nothing else', () => {
+  assert.ok(isContractPath('examples/zeebe-native/openapi/openapi.json'));
+  assert.ok(isContractPath('examples/frontend-react/openapi/openapi.json'));
+  assert.ok(!isContractPath('examples/zeebe-native/kotlin-gradle/build/openapi/openapi.json'));
+  assert.ok(!isContractPath('examples/zeebe-native/openapi/openapi.yaml'));
+});
+
+test('a breaking change is acknowledged only by the breaking marker in the pull request title', () => {
+  assert.ok(acknowledgesBreakingChange('feat!: drop the legacy endpoint'));
+  assert.ok(acknowledgesBreakingChange('refactor(zeebe-native)!: rename a field'));
+  assert.ok(!acknowledgesBreakingChange('feat: add an optional field'));
+  assert.ok(!acknowledgesBreakingChange('fix(api): mention ! in the text'));
+  assert.ok(!acknowledgesBreakingChange(''));
 });

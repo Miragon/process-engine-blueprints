@@ -127,6 +127,17 @@ const actionPins = {
   'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1': 'v7.0.1',
   'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1': 'v7.1.0',
 };
+const installOasdiff = {
+  name: 'Install oasdiff',
+  env: { OASDIFF_VERSION: '1.42.0', OASDIFF_SHA256: '38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462' },
+  run: [
+    'archive="$RUNNER_TEMP/oasdiff.tar.gz"',
+    'curl -fsSL -o "$archive" "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"',
+    'echo "$OASDIFF_SHA256  $archive" | sha256sum --check',
+    'mkdir -p "$RUNNER_TEMP/oasdiff" && tar -xzf "$archive" -C "$RUNNER_TEMP/oasdiff" oasdiff',
+    'echo "$RUNNER_TEMP/oasdiff" >> "$GITHUB_PATH"',
+  ].join('\n'),
+};
 const checkout = { name: 'Checkout code', uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' };
 const setupNode = {
   name: 'Set up Node',
@@ -180,14 +191,22 @@ export function ciWorkflow(examples) {
       generated: {
         name: 'Generated files and cross-example drift',
         'runs-on': 'ubuntu-latest',
+        permissions: { contents: 'read', 'pull-requests': 'read' },
         steps: [
-          checkout,
+          { ...checkout, with: { 'fetch-depth': 0 } },
           setupNode,
           { name: 'Install the maintainer tooling', run: 'npm ci' },
           { name: 'Verify the generated files are in sync with examples/*/blueprint.yaml', run: 'npm run generate:check' },
           { name: 'Verify the examples and their variants have not drifted apart (drift.yml)', run: 'npm run drift' },
           { name: 'Verify every example exposes the same REST contract', run: 'npm run contract' },
           { name: 'Verify no hard-coded owner outside the owner setting', run: 'scripts/check-owner.sh' },
+          installOasdiff,
+          // The title is read when the step runs, not from the event, so a re-run sees a title edited after the push.
+          {
+            name: 'Verify the REST contract does not break existing clients, unless the pull request title says so (oasdiff)',
+            env: { BASE_SHA: '${{ github.event.pull_request.base.sha }}', PR_NUMBER: '${{ github.event.pull_request.number }}', GH_TOKEN: '${{ github.token }}' },
+            run: 'export PR_TITLE="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title --jq .title)"\nnpm run contract:breaking -- "$BASE_SHA"',
+          },
         ],
       },
       tooling: {

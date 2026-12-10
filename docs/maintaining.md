@@ -43,6 +43,9 @@ squashed or signed.
   and `frontend-react` on their first variant, plus every example it touches directly.
 - The pre-merge workflow of a selected variant runs without its `backend` job: the starter build covers it.
   Mutation testing does not run on pull requests at all.
+- `npm run contract:breaking` (in the `generated` job) runs oasdiff on every changed `openapi/openapi.json` against
+  the base and fails on a breaking change (level `ERR`). An intended one is acknowledged by the breaking marker in the
+  pull request title (`feat!: …`), which also lands in the squashed commit; after editing the title, re-run the job.
 - `_blueprint.yml` per selected example: every starter exported to a folder outside the checkout, linted, built and compared with the committed OpenAPI contract and process API.
 - Nightly: the nightly checks (mutation testing of the domain, Bruno, e2e of the frontend against one example per engine family) and
   `_blueprint.yml` of the examples changed in the last 25 hours, every example if a change outside `examples/`

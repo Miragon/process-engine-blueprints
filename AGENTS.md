@@ -39,6 +39,7 @@ any backend over HTTP, is no starter and is not compared by drift
 | Install the maintainer tooling | `npm ci` |
 | Regenerate the root files | `npm run generate` (check: `npm run generate:check`) |
 | Cross-example and cross-variant drift | `npm run drift` (after an intended change: `npm run drift:update`) |
+| No breaking change to the REST contract (oasdiff; intended: `!` in the PR title) | `npm run contract:breaking` (compares with `origin/main`) |
 | Same REST contract in every example | `npm run contract` |
 | Owner check | `scripts/check-owner.sh` |
 | Tooling tests | `npm test` |

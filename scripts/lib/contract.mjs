@@ -46,6 +46,15 @@ export function findDivergingExamples(contractsByExample) {
     .map(([name]) => name);
 }
 
+export function isContractPath(path) {
+  return /^examples\/[^/]+\/openapi\/openapi\.json$/.test(path);
+}
+
+// A Conventional Commits title with the breaking marker, e.g. `feat!: …` or `refactor(api)!: …`.
+export function acknowledgesBreakingChange(pullRequestTitle) {
+  return /^[a-z]+(\([^)]*\))?!:/i.test(pullRequestTitle.trim());
+}
+
 export function loadContracts() {
   return Object.fromEntries(
     loadExamples().map((example) => [example.name, JSON.parse(readFileSync(join(example.dir, 'openapi', 'openapi.json'), 'utf8'))]),

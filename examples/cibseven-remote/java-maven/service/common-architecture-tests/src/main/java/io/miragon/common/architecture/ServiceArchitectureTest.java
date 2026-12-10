@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Nested;
  *
  * <p>ArchUnit reads compiled <strong>bytecode</strong>, so it sees the fully resolved dependency
  * graph. It owns the dependency &amp; structure rules ({@link HexagonalArchitectureTest}), naming
- * conventions ({@link NamingConventionArchitectureTest}), freedom of cycles and the no-{@code println}
- * check ({@link BasicCodingGuidelinesTest}). The two source-structure guidelines Konsist used to own
+ * conventions ({@link NamingConventionArchitectureTest}), freedom of cycles, the no-{@code println}
+ * check and no disabled tests ({@link BasicCodingGuidelinesTest}). The two source-structure guidelines Konsist used to own
  * (no wildcard imports, one top-level type per file) are enforced by Checkstyle in the Maven build.
  *
  * <p>This module is <strong>self-contained</strong>: it carries the ArchUnit dependency and its own

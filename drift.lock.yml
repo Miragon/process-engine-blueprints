@@ -579,7 +579,6 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/{engine}BikeLeasingApplication.java
-    - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -649,7 +648,6 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingProcess.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/{engine}BikeLeasingApplication.kt
-    - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.kt
@@ -843,6 +841,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/ServiceTasks.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/outbound/LeasingProcess.java
+    - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
     - java-maven/service/app/src/test/java/io/miragon/blueprint/ArchitectureTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
@@ -887,6 +886,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/CancelBikeOrderProcessApi.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/Messages.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/ServiceTasks.kt
+    - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeUnavailableTransactionTest.kt
@@ -906,6 +906,12 @@
     - operaton-remote
   files:
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/NamingConventionArchitectureTest.kt
+- examples:
+    - cibseven-process-engine-api
+    - operaton-process-engine-api
+    - zeebe-process-engine-api
+  files:
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/IdempotencyRegistryConfiguration.java
 - examples:
     - operaton-process-engine-api
     - zeebe-native
@@ -1051,6 +1057,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SubmitLeasingRequestService.java
     - java-maven/service/app/src/main/resources/bpmn/bike-leasing.bpmn
     - java-maven/service/app/src/main/resources/bpmn/cancel-bike-order.bpmn
+    - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
     - java-maven/service/app/src/test/java/io/miragon/blueprint/ArchitectureTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
@@ -1074,6 +1081,11 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendContractServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SubmitLeasingRequestServiceTest.java
+- examples:
+    - cibseven-process-engine-api
+    - zeebe-process-engine-api
+  files:
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/IdempotencyRegistryConfiguration.kt
 - examples:
     - cibseven-remote
     - operaton-remote

@@ -30,6 +30,9 @@ any backend over HTTP, is no starter and is not compared by drift
   material links to these paths.
 - **No hard-coded owner.** The repository's owner is written once, in the root `package.json`
   (`scripts/check-owner.sh`).
+- **Migrations are the starter's baseline, not a deployed history.** No database keeps an example's schema, so a schema
+  change edits or consolidates the existing `db/migration/V*__*.sql` instead of appending a new one; a starter should begin
+  clean. Forward-only (ADR-0010 in each example) applies to the projects created from a starter.
 - **Ask before deciding business logic** (gateways, deadlines, error paths, copy users read), in every example.
 
 ## Commands

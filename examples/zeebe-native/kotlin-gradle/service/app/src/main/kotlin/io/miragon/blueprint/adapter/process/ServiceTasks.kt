@@ -3,10 +3,13 @@
 
 package io.miragon.blueprint.adapter.process
 
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode
+
 /**
  * Job worker task types used in `@JobWorker(type = ServiceTasks.X)` annotations.
  * Kept as `const val String` because annotation arguments must be compile-time constants.
  */
+@GeneratedByBpmnToCode
 object ServiceTasks {
   const val MIRAVELO_ACTIVATE_LEASING: String = "miravelo.activateLeasing"
 

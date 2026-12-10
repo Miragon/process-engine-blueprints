@@ -4,10 +4,12 @@
 package io.miragon.blueprint.adapter.process
 
 import io.miragon.bpmn.runtime.BpmnErrorDefinition
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode
 
 /**
  * BPMN error definitions with name and code, as thrown and caught by the processes.
  */
+@GeneratedByBpmnToCode
 object Errors {
   val BIKE_UNAVAILABLE: BpmnErrorDefinition = BpmnErrorDefinition(
     name = "Bike_Unavailable",

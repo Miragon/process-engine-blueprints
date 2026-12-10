@@ -2,11 +2,13 @@
 package io.miragon.blueprint.adapter.process;
 
 import io.miragon.bpmn.runtime.BpmnEscalationDefinition;
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode;
 import java.util.List;
 
 /**
  * BPMN escalation definitions with name and code, as thrown and caught by the processes.
  */
+@GeneratedByBpmnToCode
 public final class Escalations {
   public static final BpmnEscalationDefinition CONTRACT_NOT_SIGNED = new BpmnEscalationDefinition("Contract_Not_Signed", "contractNotSigned");
 

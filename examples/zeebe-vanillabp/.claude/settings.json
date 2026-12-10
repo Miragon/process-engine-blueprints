@@ -55,7 +55,7 @@
       "source": {
         "source": "github",
         "repo": "Miragon/bpmn-to-code",
-        "ref": "v6.6.1"
+        "ref": "v7.2.0"
       }
     },
     "miragon-bpmnlint": {

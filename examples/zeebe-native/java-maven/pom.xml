@@ -39,7 +39,7 @@
         <camunda.version>8.10.13</camunda.version>
 
         <!-- BPMN-to-code (typed process API generation, runtime and model validation) -->
-        <bpmn-to-code.version>7.1.0</bpmn-to-code.version>
+        <bpmn-to-code.version>7.2.0</bpmn-to-code.version>
 
         <!-- OpenAPI — 3.x is the Spring Boot 4 line -->
         <springdoc.version>3.2.1</springdoc.version>

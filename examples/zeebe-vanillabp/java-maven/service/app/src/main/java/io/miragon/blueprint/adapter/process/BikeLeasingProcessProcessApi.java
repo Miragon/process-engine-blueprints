@@ -19,6 +19,7 @@ import io.miragon.bpmn.runtime.EscalationEvent;
 import io.miragon.bpmn.runtime.Event;
 import io.miragon.bpmn.runtime.FlowNode;
 import io.miragon.bpmn.runtime.FlowScope;
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode;
 import io.miragon.bpmn.runtime.HasJobType;
 import io.miragon.bpmn.runtime.HasMessage;
 import io.miragon.bpmn.runtime.HasSuccessors;
@@ -33,6 +34,7 @@ import io.miragon.bpmn.runtime.VariableDefinitions;
 import io.miragon.bpmn.runtime.VariableName;
 import java.util.List;
 
+@GeneratedByBpmnToCode
 public final class BikeLeasingProcessProcessApi {
   public static final ProcessId PROCESS_ID = new ProcessId("bikeLeasingProcess");
 

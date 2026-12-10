@@ -1,7 +1,6 @@
 package io.miragon.blueprint.adapter.process
 
 import io.camunda.client.CamundaClient
-import io.miragon.blueprint.adapter.outbound.db.LeasingApplicationJpaRepository
 import io.miragon.blueprint.application.port.inbound.SubmitLeasingRequestUseCase
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId

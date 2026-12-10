@@ -357,7 +357,7 @@ differs:
   - examples: [zeebe-vanillabp]
     reason: "VanillaBP binds the workflow aggregate: use cases receive the aggregate instead of an id, without repository lookup or @Transactional, and persistence is aggregate-based. Kept on purpose."
     files:
-      - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.java"
+      - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/LeasingApplicationJpaRepository.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/CancelContractUseCase.java"
@@ -385,7 +385,7 @@ differs:
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendContractServiceTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.java"
-      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.kt"
+      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/LeasingApplicationJpaRepository.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/CancelContractUseCase.kt"
@@ -421,7 +421,6 @@ differs:
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeController.java"
-      - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/TaskInboxAdapter.java"
       - "java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.java"
@@ -470,7 +469,6 @@ differs:
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeController.kt"
-      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/TaskInboxAdapter.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.kt"

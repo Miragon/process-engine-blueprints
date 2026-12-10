@@ -10,7 +10,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
-import io.miragon.blueprint.adapter.outbound.db.LeasingApplicationJpaRepository;
+import io.miragon.blueprint.adapter.process.LeasingApplicationJpaRepository;
 import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;

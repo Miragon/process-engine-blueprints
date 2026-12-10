@@ -7,7 +7,6 @@ import static org.mockito.Mockito.verify;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
-import io.miragon.blueprint.adapter.outbound.db.LeasingApplicationJpaRepository;
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;

@@ -12,11 +12,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
-import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
-import org.springframework.web.client.HttpClientErrorException
 
 @WebMvcTest(ReportHandoverController::class)
 class GlobalExceptionConfigurationTest {
@@ -28,13 +26,12 @@ class GlobalExceptionConfigurationTest {
     private lateinit var useCase: ReportHandoverUseCase
 
     @Test
-    fun `a 4xx from the remote engine maps to 409 with problem+json`() {
+    fun `an action the process no longer waits for maps to 409 with problem+json`() {
 
-        // given: the engine rejects the correlation because the token is no longer at that wait state.
-        // Over REST the generated client surfaces this as a 4xx (HttpClientErrorException).
+        // given: the token is no longer at that wait state, which the engine adapter reports as
+        // NoSuchElementException (translated from the engine's 4xx)
         val pathVar = "123e4567-e89b-12d3-a456-426614174000"
-        every { useCase.reportHandover(any()) } throws
-            HttpClientErrorException(HttpStatus.BAD_REQUEST, "No matching token")
+        every { useCase.reportHandover(any()) } throws NoSuchElementException("No matching token")
 
         // when: the POST is performed
         val response =

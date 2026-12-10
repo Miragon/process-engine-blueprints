@@ -1,6 +1,5 @@
-package io.miragon.blueprint.adapter.outbound.db;
+package io.miragon.blueprint.adapter.process;
 
-import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.List;
 import org.springframework.data.domain.Page;

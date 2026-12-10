@@ -33,9 +33,9 @@ Copy the shape of the existing controllers instead of inventing one:
   method name (`byId`, `list`) as the operationId. Only paths under `/api/**`
   (`springdoc.paths-to-match`) reach the spec.
 - Errors become problem details in `GlobalExceptionConfiguration`: `IllegalArgumentException` → 400,
-  `IllegalStateException` → 404, a 4xx `RestClientResponseException` from the engine → 409 (the case
-  has moved on), any other engine error → 502. Throw those from the domain or the service; don't catch
-  them in the controller.
+  `IllegalStateException` → 404, `NoSuchElementException` → 409 (the engine answered 4xx: the case has
+  moved on); any other engine error answers 500. Throw those from the domain, the service or the engine
+  adapter, whose `EngineErrorMapper` translates the engine's 4xx; don't catch them in the controller.
 <!-- variant:blueprint -->
 - **Both variants export the same `openapi.json`.** Kotlin derives required and nullable from the
   types; the Java records need `@Schema` annotations for required and nullable components to produce

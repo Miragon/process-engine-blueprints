@@ -3,7 +3,6 @@ package io.miragon.blueprint.adapter.process;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.camunda.client.CamundaClient;
-import io.miragon.blueprint.adapter.outbound.db.LeasingApplicationJpaRepository;
 import io.miragon.blueprint.application.port.inbound.SubmitLeasingRequestUseCase;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;

@@ -7,7 +7,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
-import org.springframework.web.client.RestClientResponseException
 import java.net.URI
 
 /**
@@ -45,21 +44,14 @@ class GlobalExceptionConfiguration {
     }
 
     /**
-     * Errors bubbling up from the remote engine over its REST API (via the generated client). A 4xx —
-     * typically a mismatching message correlation when the process token is no longer at the expected
-     * wait state (e.g. a withdraw arriving too late) — becomes a 409; anything else the engine rejects
-     * is surfaced as a 502, since it is an upstream failure rather than a client mistake.
+     * Action not available — an action was requested while the process token is no longer at the
+     * expected wait state (e.g. a withdraw arriving too late). The engine adapter reports the engine's 4xx
+     * as [NoSuchElementException], so no type of its HTTP client reaches this adapter.
      */
-    @ExceptionHandler(RestClientResponseException::class)
-    fun handleEngineError(exception: RestClientResponseException): ProblemDetail {
-        val status = if (exception.statusCode.is4xxClientError) {
-            HttpStatus.CONFLICT
-        } else {
-            HttpStatus.BAD_GATEWAY
-        }
-        log.debug { "Engine rejected the call (${exception.statusCode}): ${exception.message}" }
-        val title = if (status == HttpStatus.CONFLICT) "Action not available in the current state" else "Engine error"
-        return problem(status, title, exception.message)
+    @ExceptionHandler(NoSuchElementException::class)
+    fun handleNoSuchElement(exception: NoSuchElementException): ProblemDetail {
+        log.debug { "Action not available: ${exception.message}" }
+        return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.message)
     }
 
     /** Action not allowed — the application's status does not lead to the requested one. */

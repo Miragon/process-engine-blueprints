@@ -1096,6 +1096,7 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapter.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/engine/EngineErrorMapper.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapter.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapter.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/process/BikeLeasingProcessProcessApi.java
@@ -1263,6 +1264,7 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapter.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/EngineErrorMapper.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/ProcessModelDeploymentAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/RemoteLeasingProcessAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/TaskInboxAdapter.kt

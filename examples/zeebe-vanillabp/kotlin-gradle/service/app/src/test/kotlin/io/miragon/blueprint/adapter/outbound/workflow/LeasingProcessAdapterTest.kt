@@ -1,6 +1,6 @@
 package io.miragon.blueprint.adapter.outbound.workflow
 
-import io.miragon.blueprint.adapter.outbound.db.LeasingApplicationJpaRepository
+import io.miragon.blueprint.adapter.process.LeasingApplicationJpaRepository
 import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication

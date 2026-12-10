@@ -1,5 +1,7 @@
 package io.miragon.blueprint.adapter.outbound.engine;
 
+import static io.miragon.blueprint.adapter.outbound.engine.EngineErrorMapper.translatingErrors;
+
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
@@ -31,7 +33,7 @@ import java.util.Map;
  * rather than hand-built. As in the embedded blueprint, the {@link ApplicationId} is used as the <b>process
  * business key</b>, so messages and user-task lookups correlate to the right instance by business key.
  * Variable and element names come from the typed process API this service generates from its own
- * {@code bike-leasing.bpmn}.
+ * {@code bike-leasing.bpmn}. {@link EngineErrorMapper} translates the engine's HTTP errors.
  */
 @Component
 public class RemoteLeasingProcessAdapter implements LeasingProcess {
@@ -61,11 +63,11 @@ public class RemoteLeasingProcessAdapter implements LeasingProcess {
         processVariables.put(
                 FlowNodes.StartEventLeasingRequestReceived.Variables.AGE.getValue(),
                 typedVar(application.age()));
-        messageApi.deliverMessageWithHttpInfo(
-                new CorrelationMessageDto()
-                        .messageName(Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.getValue())
-                        .businessKey(application.id().value().toString())
-                        .processVariables(processVariables));
+        CorrelationMessageDto startMessage = new CorrelationMessageDto()
+                .messageName(Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.getValue())
+                .businessKey(application.id().value().toString())
+                .processVariables(processVariables);
+        translatingErrors(() -> messageApi.deliverMessageWithHttpInfo(startMessage));
         log.info("Started remote leasing process for application {}", application.id().value());
     }
 
@@ -92,28 +94,29 @@ public class RemoteLeasingProcessAdapter implements LeasingProcess {
         if (bikeId != null) {
             variables.put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), typedVar(bikeId.value()));
         }
-        taskApi.completeWithHttpInfo(taskId, new CompleteTaskDto().variables(variables));
+        translatingErrors(() -> taskApi.completeWithHttpInfo(taskId, new CompleteTaskDto().variables(variables)));
         log.info("Completed clarify-alternative task ({}) for application {}", taskId, id.value());
     }
 
     @Override
     public void completeReturnClarification(ApplicationId id) {
         String taskId = findTaskId(id, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
-        taskApi.completeWithHttpInfo(taskId, new CompleteTaskDto().variables(Map.of()));
+        translatingErrors(() -> taskApi.completeWithHttpInfo(taskId, new CompleteTaskDto().variables(Map.of())));
         log.info("Completed clarify-return task ({}) for application {}", taskId, id.value());
     }
 
     private void correlateByBusinessKey(String messageName, ApplicationId id) {
-        messageApi.deliverMessageWithHttpInfo(
-                new CorrelationMessageDto().messageName(messageName).businessKey(id.value().toString()));
+        CorrelationMessageDto message =
+                new CorrelationMessageDto().messageName(messageName).businessKey(id.value().toString());
+        translatingErrors(() -> messageApi.deliverMessageWithHttpInfo(message));
         log.info("Correlated '{}' to application {}", messageName, id.value());
     }
 
     private String findTaskId(ApplicationId id, String taskDefinitionKey) {
-        List<TaskWithAttachmentAndCommentDto> tasks = taskApi.getTasks(
+        List<TaskWithAttachmentAndCommentDto> tasks = translatingErrors(() -> taskApi.getTasks(
                 new TaskApi.GetTasksRequest()
                         .processInstanceBusinessKey(id.value().toString())
-                        .taskDefinitionKey(taskDefinitionKey));
+                        .taskDefinitionKey(taskDefinitionKey)));
         return tasks.stream()
                 .findFirst()
                 .map(TaskWithAttachmentAndCommentDto::getId)

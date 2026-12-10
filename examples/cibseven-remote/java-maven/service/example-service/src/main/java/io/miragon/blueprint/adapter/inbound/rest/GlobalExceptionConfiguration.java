@@ -3,13 +3,13 @@ package io.miragon.blueprint.adapter.inbound.rest;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException;
 import java.net.URI;
+import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Cross-cutting web error handling for the REST adapter: turns domain and input errors into RFC 9457
@@ -47,19 +47,14 @@ public class GlobalExceptionConfiguration {
     }
 
     /**
-     * Errors bubbling up from the remote engine over its REST API (via the generated client). A 4xx —
-     * typically a mismatching message correlation when the process token is no longer at the expected
-     * wait state (e.g. a withdraw arriving too late) — becomes a 409; anything else the engine rejects
-     * is surfaced as a 502, since it is an upstream failure rather than a client mistake.
+     * Action not available — an action was requested while the process token is no longer at the
+     * expected wait state (e.g. a withdraw arriving too late). The engine adapter reports the engine's 4xx
+     * as {@link NoSuchElementException}, so no type of its HTTP client reaches this adapter.
      */
-    @ExceptionHandler(RestClientResponseException.class)
-    public ProblemDetail handleEngineError(RestClientResponseException exception) {
-        HttpStatus status = exception.getStatusCode().is4xxClientError()
-                ? HttpStatus.CONFLICT
-                : HttpStatus.BAD_GATEWAY;
-        log.debug("Engine rejected the call ({}): {}", exception.getStatusCode(), exception.getMessage());
-        String title = status == HttpStatus.CONFLICT ? "Action not available in the current state" : "Engine error";
-        return problem(status, title, exception.getMessage());
+    @ExceptionHandler(NoSuchElementException.class)
+    public ProblemDetail handleNoSuchElement(NoSuchElementException exception) {
+        log.debug("Action not available: {}", exception.getMessage());
+        return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.getMessage());
     }
 
     /** Action not allowed — the application's status does not lead to the requested one. */

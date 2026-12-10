@@ -7,6 +7,7 @@ import io.miragon.blueprint.domain.leasing.LeasingApplication
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi
 import io.miragon.blueprint.adapter.process.Messages
+import io.miragon.blueprint.adapter.outbound.engine.EngineErrorMapper.translatingErrors
 import mu.KotlinLogging
 import org.cibseven.rest.client.api.MessageApi
 import org.cibseven.rest.client.api.TaskApi
@@ -25,7 +26,7 @@ import org.springframework.stereotype.Component
  * rather than hand-built. As in the embedded blueprint, the [ApplicationId] is used as the **process
  * business key**, so messages and user-task lookups correlate to the right instance by business key.
  * Variable and element names come from the typed process API this service generates from its own
- * `bike-leasing.bpmn`.
+ * `bike-leasing.bpmn`. [EngineErrorMapper] translates the engine's HTTP errors.
  */
 @Component
 class RemoteLeasingProcessAdapter(
@@ -37,18 +38,17 @@ class RemoteLeasingProcessAdapter(
 
     override fun submitRequest(application: LeasingApplication) {
         val start = FlowNodes.StartEventLeasingRequestReceived.Variables
-        messageApi.deliverMessageWithHttpInfo(
-            CorrelationMessageDto(
-                messageName = Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.value,
-                businessKey = application.id.value.toString(),
-                processVariables = mapOf(
-                    start.APPLICATION_ID.value to typedVar(application.id.value.toString()),
-                    start.BIKE_ID.value to typedVar(application.bikeId.value),
-                    start.MONTHLY_NET_INCOME.value to typedVar(application.monthlyNetIncome),
-                    start.AGE.value to typedVar(application.age),
-                ),
+        val startMessage = CorrelationMessageDto(
+            messageName = Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.value,
+            businessKey = application.id.value.toString(),
+            processVariables = mapOf(
+                start.APPLICATION_ID.value to typedVar(application.id.value.toString()),
+                start.BIKE_ID.value to typedVar(application.bikeId.value),
+                start.MONTHLY_NET_INCOME.value to typedVar(application.monthlyNetIncome),
+                start.AGE.value to typedVar(application.age),
             ),
         )
+        translatingErrors { messageApi.deliverMessageWithHttpInfo(startMessage) }
         log.info { "Started remote leasing process for application ${application.id.value}" }
     }
 
@@ -71,28 +71,29 @@ class RemoteLeasingProcessAdapter(
             put(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value, typedVar(alternativeFound))
             bikeId?.let { put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.value, typedVar(it.value)) }
         }
-        taskApi.completeWithHttpInfo(taskId, CompleteTaskDto(variables = variables))
+        translatingErrors { taskApi.completeWithHttpInfo(taskId, CompleteTaskDto(variables = variables)) }
         log.info { "Completed clarify-alternative task ($taskId) for application ${id.value}" }
     }
 
     override fun completeReturnClarification(id: ApplicationId) {
         val taskId = findTaskId(id, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.id.value)
-        taskApi.completeWithHttpInfo(taskId, CompleteTaskDto(variables = emptyMap()))
+        translatingErrors { taskApi.completeWithHttpInfo(taskId, CompleteTaskDto(variables = emptyMap())) }
         log.info { "Completed clarify-return task ($taskId) for application ${id.value}" }
     }
 
     private fun correlateByBusinessKey(messageName: String, id: ApplicationId) {
-        messageApi.deliverMessageWithHttpInfo(
-            CorrelationMessageDto(messageName = messageName, businessKey = id.value.toString()),
-        )
+        val message = CorrelationMessageDto(messageName = messageName, businessKey = id.value.toString())
+        translatingErrors { messageApi.deliverMessageWithHttpInfo(message) }
         log.info { "Correlated '$messageName' to application ${id.value}" }
     }
 
     private fun findTaskId(id: ApplicationId, taskDefinitionKey: String): String {
-        val tasks = taskApi.getTasks(
-            processInstanceBusinessKey = id.value.toString(),
-            taskDefinitionKey = taskDefinitionKey,
-        )
+        val tasks = translatingErrors {
+            taskApi.getTasks(
+                processInstanceBusinessKey = id.value.toString(),
+                taskDefinitionKey = taskDefinitionKey,
+            )
+        }
         return tasks.firstOrNull()?.id
             ?: error("No active task '$taskDefinitionKey' found for application ${id.value}")
     }

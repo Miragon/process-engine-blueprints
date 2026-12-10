@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import io.miragon.blueprint.application.port.inbound.ReportHandoverUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
+import io.miragon.blueprint.domain.leasing.LeasingStatus;
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +49,32 @@ class GlobalExceptionConfigurationTest {
         // then: 409 Conflict is returned as application/problem+json
         assertThat(response.getResponse().getStatus()).isEqualTo(409);
         assertThat(response.getResponse().getContentType()).contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+    }
+
+    @Test
+    @DisplayName("a status that does not allow the action maps to 409 with problem+json")
+    void aStatusThatDoesNotAllowTheActionMapsTo409WithProblemJson() throws Exception {
+
+        // given: the application's status does not lead to the requested one
+        String pathVar = "123e4567-e89b-12d3-a456-426614174000";
+        doThrow(new TransitionNotAllowedException(
+                ApplicationId.of(pathVar), LeasingStatus.RECEIVED, LeasingStatus.HANDED_OVER))
+            .when(useCase).reportHandover(any());
+
+        // when: the POST is performed
+        MvcResult response =
+            mockMvc
+                .perform(post("/api/bike-leasing/{applicationId}/report-handover", pathVar))
+                .andReturn();
+
+        // then: 409 Conflict is returned as application/problem+json with type, title and detail
+        assertThat(response.getResponse().getStatus()).isEqualTo(409);
+        assertThat(response.getResponse().getContentType()).contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        assertThat(response.getResponse().getContentAsString())
+            .contains(
+                "\"type\":\"https://miravelo.example/problems/409\"",
+                "\"title\":\"Action not available in the current state\"",
+                "\"detail\":\"Application " + pathVar + " cannot move from RECEIVED to HANDED_OVER\"");
     }
 
     @Test

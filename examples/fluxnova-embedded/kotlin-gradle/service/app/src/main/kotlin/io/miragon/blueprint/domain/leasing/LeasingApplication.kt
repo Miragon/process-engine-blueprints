@@ -21,24 +21,42 @@ data class LeasingApplication(
     val contractId: ContractId? = null,
 ) {
 
+    /** Records the contract the contract system issued for this application. */
     fun withContract(contractId: ContractId): LeasingApplication =
         copy(contractId = contractId)
 
+    /** Records the placed order on the application and moves it to ORDERED. */
     fun documentOrder(orderId: OrderId): LeasingApplication =
         copy(orderId = orderId, status = LeasingStatus.ORDERED)
 
+    /** Records that the customer accepted a different bike after the requested one was unavailable. */
     fun selectAlternative(bikeId: BikeId): LeasingApplication =
         copy(bikeId = bikeId)
 
-    fun reportHandover(): LeasingApplication = copy(status = LeasingStatus.HANDED_OVER)
+    /** Records that the ordered bike was handed to the customer, opening the withdrawal period. */
+    fun reportHandover(): LeasingApplication =
+        moveTo(LeasingStatus.HANDED_OVER, allowedFrom = setOf(LeasingStatus.ORDERED))
 
+    /** Marks the leasing as live once the withdrawal period elapsed. */
     fun activate(): LeasingApplication = copy(status = LeasingStatus.ACTIVE)
 
-    fun withdraw(): LeasingApplication = copy(status = LeasingStatus.WITHDRAWN)
+    /**
+     * Marks the application as withdrawn while the asynchronous cancellation runs. The customer can
+     * withdraw until the withdrawal period ends, so not once the leasing is active or already closed.
+     */
+    fun withdraw(): LeasingApplication = moveTo(
+        LeasingStatus.WITHDRAWN,
+        allowedFrom = setOf(LeasingStatus.RECEIVED, LeasingStatus.ORDERED, LeasingStatus.HANDED_OVER),
+    )
 
     fun reject(): LeasingApplication = copy(status = LeasingStatus.REJECTED)
 
     fun cancel(): LeasingApplication = copy(status = LeasingStatus.CANCELLED)
+
+    private fun moveTo(target: LeasingStatus, allowedFrom: Set<LeasingStatus>): LeasingApplication {
+        if (status !in allowedFrom) throw TransitionNotAllowedException(id, status, target)
+        return copy(status = target)
+    }
 
     companion object {
         fun receive(

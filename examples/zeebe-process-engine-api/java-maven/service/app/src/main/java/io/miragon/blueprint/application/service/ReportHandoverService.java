@@ -21,12 +21,16 @@ public class ReportHandoverService implements ReportHandoverUseCase {
         this.repository = repository;
     }
 
-    /** Looks the application up first, so an unknown id fails as such before the engine is asked. */
+    /**
+     * Looks the application up and moves it to HANDED_OVER first, so an unknown id or a bike that is not
+     * ordered fails before the engine is asked.
+     */
     @Override
     public void reportHandover(ApplicationId id) {
         LeasingApplication application = repository.findById(id)
                 .orElseThrow(() -> new ApplicationNotFoundException(id));
+        LeasingApplication handedOverApplication = application.reportHandover();
         process.correlateHandoverReported(id);
-        repository.save(application.reportHandover());
+        repository.save(handedOverApplication);
     }
 }

@@ -4,6 +4,8 @@ import com.ninjasquad.springmockk.MockkBean
 import io.miragon.blueprint.application.port.inbound.ReportHandoverUseCase
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
+import io.miragon.blueprint.domain.leasing.LeasingStatus
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException
 import io.mockk.every
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
@@ -43,6 +45,28 @@ class GlobalExceptionConfigurationTest {
         // then: 409 Conflict is returned as application/problem+json
         assertThat(response.response.status).isEqualTo(409)
         assertThat(response.response.contentType).contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+    }
+
+    @Test
+    fun `a status that does not allow the action maps to 409 with problem+json`() {
+        // given: the application's status does not lead to the requested one
+        val pathVar = "123e4567-e89b-12d3-a456-426614174000"
+        every { useCase.reportHandover(any()) } throws
+            TransitionNotAllowedException(ApplicationId.of(pathVar), LeasingStatus.RECEIVED, LeasingStatus.HANDED_OVER)
+        // when: the POST is performed
+        val response =
+            mockMvc
+                .perform(post("/api/bike-leasing/{applicationId}/report-handover", pathVar))
+                .andReturn()
+        // then: 409 Conflict is returned as application/problem+json with type, title and detail
+        assertThat(response.response.status).isEqualTo(409)
+        assertThat(response.response.contentType).contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
+        assertThat(response.response.contentAsString)
+            .contains(
+                "\"type\":\"https://miravelo.example/problems/409\"",
+                "\"title\":\"Action not available in the current state\"",
+                "\"detail\":\"Application $pathVar cannot move from RECEIVED to HANDED_OVER\"",
+            )
     }
 
     @Test

@@ -1,6 +1,7 @@
 package io.miragon.blueprint.adapter.inbound.rest
 
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException
 import mu.KotlinLogging
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
@@ -59,6 +60,13 @@ class GlobalExceptionConfiguration {
         log.debug { "Engine rejected the call (${exception.statusCode}): ${exception.message}" }
         val title = if (status == HttpStatus.CONFLICT) "Action not available in the current state" else "Engine error"
         return problem(status, title, exception.message)
+    }
+
+    /** Action not allowed — the application's status does not lead to the requested one. */
+    @ExceptionHandler(TransitionNotAllowedException::class)
+    fun handleTransitionNotAllowed(exception: TransitionNotAllowedException): ProblemDetail {
+        log.debug { "Action not allowed: ${exception.message}" }
+        return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.message)
     }
 
     private fun problem(status: HttpStatus, title: String, detail: String?): ProblemDetail =

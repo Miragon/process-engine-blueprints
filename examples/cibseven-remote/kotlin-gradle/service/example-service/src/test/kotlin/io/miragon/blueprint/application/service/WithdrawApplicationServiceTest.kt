@@ -5,6 +5,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingStatus
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
 import io.mockk.confirmVerified
@@ -57,6 +58,21 @@ class WithdrawApplicationServiceTest {
         verify { repository.findById(id) }
         verify { process.correlateApplicationWithdrawn(id) }
         verify(exactly = 0) { repository.save(any()) }
+        confirmVerified(process, repository)
+    }
+
+    @Test
+    fun `withdraw fails for an active leasing without correlating`() {
+
+        // given: a leasing whose withdrawal period has ended
+        val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174002"))
+        every { repository.findById(id) } returns testLeasingApplication(id = id, status = LeasingStatus.ACTIVE)
+
+        // when / then: the withdrawal is refused, which the REST adapter maps to 409, before it reaches the engine
+        assertThatThrownBy { underTest.withdraw(id) }
+            .isInstanceOf(TransitionNotAllowedException::class.java)
+            .hasMessage("Application $id cannot move from ACTIVE to WITHDRAWN")
+        verify { repository.findById(id) }
         confirmVerified(process, repository)
     }
 

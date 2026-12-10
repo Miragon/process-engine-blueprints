@@ -3,6 +3,7 @@ package io.miragon.blueprint.adapter.outbound.dealer
 import io.miragon.blueprint.application.port.outbound.BikeDealerPort
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.bike.OrderId
+import io.miragon.blueprint.domain.leasing.ApplicationId
 import mu.KotlinLogging
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -43,10 +44,12 @@ class BikeDealerAdapter : BikeDealerPort {
         return available
     }
 
-    override fun order(bikeId: BikeId): OrderId {
+    /** Derives the order id from the idempotency key, so a repeated order returns the same id without state. */
+    override fun order(bikeId: BikeId, applicationId: ApplicationId): OrderId {
         if (bikeId.value in unavailableDealerBikeIds) throw DealerUnavailableException(bikeId)
         val prefix = if (bikeId.value in nonCancellableBikeIds) NON_CANCELLABLE_ORDER_PREFIX else ORDER_PREFIX
-        val orderId = OrderId("$prefix${UUID.randomUUID()}")
+        val idempotencyKey = "${applicationId.value}/${bikeId.value}"
+        val orderId = OrderId("$prefix${UUID.nameUUIDFromBytes(idempotencyKey.toByteArray())}")
         log.info { "Placed order ${orderId.value} for bike ${bikeId.value}" }
         return orderId
     }

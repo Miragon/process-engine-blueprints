@@ -3,6 +3,7 @@ package io.miragon.blueprint.domain.leasing;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.OrderId;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 /**
  * Aggregate root of the bike-leasing domain. All state transitions return a copy, so an instance is
@@ -41,9 +42,9 @@ public record LeasingApplication(
                 id, customerName, email, age, monthlyNetIncome, bikeId, status, createdAt, orderId, contractId);
     }
 
-    /** Records that the bike was handed to the customer, opening the withdrawal period. */
+    /** Records that the ordered bike was handed to the customer, opening the withdrawal period. */
     public LeasingApplication reportHandover() {
-        return withStatus(LeasingStatus.HANDED_OVER);
+        return moveTo(LeasingStatus.HANDED_OVER, Set.of(LeasingStatus.ORDERED));
     }
 
     /** Marks the leasing as live once the withdrawal period elapsed. */
@@ -51,9 +52,14 @@ public record LeasingApplication(
         return withStatus(LeasingStatus.ACTIVE);
     }
 
-    /** Marks the application as withdrawn while the asynchronous cancellation runs. */
+    /**
+     * Marks the application as withdrawn while the asynchronous cancellation runs. The customer can
+     * withdraw until the withdrawal period ends, so not once the leasing is active or already closed.
+     */
     public LeasingApplication withdraw() {
-        return withStatus(LeasingStatus.WITHDRAWN);
+        return moveTo(
+                LeasingStatus.WITHDRAWN,
+                Set.of(LeasingStatus.RECEIVED, LeasingStatus.ORDERED, LeasingStatus.HANDED_OVER));
     }
 
     public LeasingApplication reject() {
@@ -62,6 +68,13 @@ public record LeasingApplication(
 
     public LeasingApplication cancel() {
         return withStatus(LeasingStatus.CANCELLED);
+    }
+
+    private LeasingApplication moveTo(LeasingStatus target, Set<LeasingStatus> allowedFrom) {
+        if (!allowedFrom.contains(status)) {
+            throw new TransitionNotAllowedException(id, status, target);
+        }
+        return withStatus(target);
     }
 
     private LeasingApplication withStatus(LeasingStatus status) {

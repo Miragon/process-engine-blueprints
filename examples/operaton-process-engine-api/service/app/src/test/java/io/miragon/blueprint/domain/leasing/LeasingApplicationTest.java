@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class LeasingApplicationTest {
 
@@ -68,15 +70,28 @@ class LeasingApplicationTest {
         assertThat(rejected.status()).isEqualTo(LeasingStatus.REJECTED);
     }
 
-    @Test
-    @DisplayName("withdraw moves the application to WITHDRAWN")
-    void withdrawMovesTheApplicationToWithdrawn() {
-        // given: a handed-over application
-        LeasingApplication application = testLeasingApplication().status(LeasingStatus.HANDED_OVER).build();
+    @ParameterizedTest
+    @EnumSource(value = LeasingStatus.class, names = {"RECEIVED", "ORDERED", "HANDED_OVER"})
+    @DisplayName("withdraw moves the application to WITHDRAWN until the withdrawal period ends")
+    void withdrawMovesTheApplicationToWithdrawnUntilTheWithdrawalPeriodEnds(LeasingStatus status) {
+        // given: an application that is still within the withdrawal period
+        LeasingApplication application = testLeasingApplication().status(status).build();
         // when: the customer withdraws
         LeasingApplication withdrawn = application.withdraw();
-        // then: the status is WITHDRAWN
-        assertThat(withdrawn.status()).isEqualTo(LeasingStatus.WITHDRAWN);
+        // then: only the status changes, to WITHDRAWN
+        assertThat(withdrawn).isEqualTo(testLeasingApplication().status(LeasingStatus.WITHDRAWN).build());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = LeasingStatus.class, names = {"ACTIVE", "WITHDRAWN", "REJECTED", "CANCELLED"})
+    @DisplayName("withdraw is not allowed once the leasing is active or closed")
+    void withdrawIsNotAllowedOnceTheLeasingIsActiveOrClosed(LeasingStatus status) {
+        // given: an application past the withdrawal period, or already withdrawn or closed
+        LeasingApplication application = testLeasingApplication().status(status).build();
+        // when / then: withdrawing fails with the status it cannot leave
+        assertThatThrownBy(application::withdraw)
+                .isInstanceOf(TransitionNotAllowedException.class)
+                .hasMessage("Application " + application.id() + " cannot move from " + status + " to WITHDRAWN");
     }
 
     @Test
@@ -86,8 +101,20 @@ class LeasingApplicationTest {
         LeasingApplication application = testLeasingApplication().status(LeasingStatus.ORDERED).build();
         // when: the handover is reported
         LeasingApplication handedOver = application.reportHandover();
-        // then: the status is HANDED_OVER
-        assertThat(handedOver.status()).isEqualTo(LeasingStatus.HANDED_OVER);
+        // then: only the status changes, to HANDED_OVER
+        assertThat(handedOver).isEqualTo(testLeasingApplication().status(LeasingStatus.HANDED_OVER).build());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = LeasingStatus.class, names = {"ORDERED"}, mode = EnumSource.Mode.EXCLUDE)
+    @DisplayName("reportHandover is only allowed for an ordered bike")
+    void reportHandoverIsOnlyAllowedForAnOrderedBike(LeasingStatus status) {
+        // given: an application whose bike is not ordered, or that has moved on
+        LeasingApplication application = testLeasingApplication().status(status).build();
+        // when / then: reporting the handover fails with the status it cannot leave
+        assertThatThrownBy(application::reportHandover)
+                .isInstanceOf(TransitionNotAllowedException.class)
+                .hasMessage("Application " + application.id() + " cannot move from " + status + " to HANDED_OVER");
     }
 
     @Test

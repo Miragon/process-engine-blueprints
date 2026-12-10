@@ -2,6 +2,7 @@ package io.miragon.blueprint.application.port.outbound;
 
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.OrderId;
+import io.miragon.blueprint.domain.leasing.ApplicationId;
 
 /**
  * Outbound port to the (simulated) bike dealer: it answers whether a bike is in stock, places the
@@ -12,11 +13,16 @@ public interface BikeDealerPort {
 
     boolean checkAvailability(BikeId bikeId);
 
-    OrderId order(BikeId bikeId);
+    /**
+     * Orders the bike for the application. The dealer treats application and bike together as the
+     * idempotency key: a repeated call returns the order it placed first instead of placing a second one.
+     * A different bike for the same application is a new order.
+     */
+    OrderId order(BikeId bikeId, ApplicationId applicationId);
 
     /** Asks the dealer whether a placed order can still be cancelled. */
     boolean requestCancellation(OrderId orderId);
 
-    /** Books the costs the dealer charges for cancelling a placed order. */
+    /** Books the costs the dealer charges for cancelling a placed order, once per order. */
     void bookCancellationCosts(OrderId orderId);
 }

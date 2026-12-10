@@ -5,6 +5,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingStatus
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
 import io.mockk.confirmVerified
@@ -57,6 +58,21 @@ class ReportHandoverServiceTest {
         verify { repository.findById(id) }
         verify { process.correlateHandoverReported(id) }
         verify(exactly = 0) { repository.save(any()) }
+        confirmVerified(process, repository)
+    }
+
+    @Test
+    fun `reportHandover fails for a bike that is not ordered without correlating`() {
+
+        // given: an application whose bike has not been ordered yet
+        val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174002"))
+        every { repository.findById(id) } returns testLeasingApplication(id = id, status = LeasingStatus.RECEIVED)
+
+        // when / then: the handover is refused, which the REST adapter maps to 409, before it reaches the engine
+        assertThatThrownBy { underTest.reportHandover(id) }
+            .isInstanceOf(TransitionNotAllowedException::class.java)
+            .hasMessage("Application $id cannot move from RECEIVED to HANDED_OVER")
+        verify { repository.findById(id) }
         confirmVerified(process, repository)
     }
 

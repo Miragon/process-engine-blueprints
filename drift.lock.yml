@@ -186,6 +186,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/LeasingApplication.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/LeasingStatus.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/PendingClarification.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/TransitionNotAllowedException.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.java
@@ -284,8 +285,10 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ContractNotIssuedException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/CustomerName.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/Email.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingStatus.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/PendingClarification.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/TransitionNotAllowedException.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfigurationTest.kt
@@ -601,7 +604,6 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingProcess.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationService.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/{engine}BikeLeasingApplication.kt
     - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt
@@ -727,7 +729,6 @@
     - kotlin-gradle/gradle.properties
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/BikeLeasingApplication.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt
     - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.kt
@@ -1167,6 +1168,7 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/LeasingApplication.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/LeasingStatus.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/PendingClarification.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/TransitionNotAllowedException.java
     - java-maven/service/example-service/src/main/resources/bpmn/bike-leasing.bpmn
     - java-maven/service/example-service/src/main/resources/bpmn/cancel-bike-order.bpmn
     - java-maven/service/example-service/src/main/resources/db/migration/V1__init.sql
@@ -1336,6 +1338,7 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplication.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingStatus.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/PendingClarification.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/TransitionNotAllowedException.kt
     - kotlin-gradle/service/example-service/src/main/resources/bpmn/bike-leasing.bpmn
     - kotlin-gradle/service/example-service/src/main/resources/bpmn/cancel-bike-order.bpmn
     - kotlin-gradle/service/example-service/src/main/resources/db/migration/V1__init.sql

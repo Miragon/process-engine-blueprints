@@ -25,7 +25,7 @@ class OrderBikeServiceTest {
         // given: an application whose bike is available at the dealer
         val application = testLeasingApplication(bikeId = BikeId("BIKE-900"))
         every { bikeDealer.checkAvailability(application.bikeId) } returns true
-        every { bikeDealer.order(application.bikeId) } returns OrderId("ORDER-900")
+        every { bikeDealer.order(application.bikeId, application.id) } returns OrderId("ORDER-900")
 
         // when: the bike is ordered
         val ordered = underTest.orderBike(application)
@@ -34,7 +34,7 @@ class OrderBikeServiceTest {
         assertThat(ordered)
             .isEqualTo(application.copy(orderId = OrderId("ORDER-900"), status = LeasingStatus.ORDERED))
         verify { bikeDealer.checkAvailability(application.bikeId) }
-        verify { bikeDealer.order(application.bikeId) }
+        verify { bikeDealer.order(application.bikeId, application.id) }
         confirmVerified(bikeDealer)
     }
 

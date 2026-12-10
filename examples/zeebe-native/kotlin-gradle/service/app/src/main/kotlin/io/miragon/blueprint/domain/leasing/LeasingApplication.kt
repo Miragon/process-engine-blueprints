@@ -33,18 +33,30 @@ data class LeasingApplication(
     fun selectAlternative(bikeId: BikeId): LeasingApplication =
         copy(bikeId = bikeId)
 
-    /** Records that the bike was handed to the customer, opening the withdrawal period. */
-    fun reportHandover(): LeasingApplication = copy(status = LeasingStatus.HANDED_OVER)
+    /** Records that the ordered bike was handed to the customer, opening the withdrawal period. */
+    fun reportHandover(): LeasingApplication =
+        moveTo(LeasingStatus.HANDED_OVER, allowedFrom = setOf(LeasingStatus.ORDERED))
 
     /** Marks the leasing as live once the withdrawal period elapsed. */
     fun activate(): LeasingApplication = copy(status = LeasingStatus.ACTIVE)
 
-    /** Marks the application as withdrawn while the asynchronous cancellation runs. */
-    fun withdraw(): LeasingApplication = copy(status = LeasingStatus.WITHDRAWN)
+    /**
+     * Marks the application as withdrawn while the asynchronous cancellation runs. The customer can
+     * withdraw until the withdrawal period ends, so not once the leasing is active or already closed.
+     */
+    fun withdraw(): LeasingApplication = moveTo(
+        LeasingStatus.WITHDRAWN,
+        allowedFrom = setOf(LeasingStatus.RECEIVED, LeasingStatus.ORDERED, LeasingStatus.HANDED_OVER),
+    )
 
     fun reject(): LeasingApplication = copy(status = LeasingStatus.REJECTED)
 
     fun cancel(): LeasingApplication = copy(status = LeasingStatus.CANCELLED)
+
+    private fun moveTo(target: LeasingStatus, allowedFrom: Set<LeasingStatus>): LeasingApplication {
+        if (status !in allowedFrom) throw TransitionNotAllowedException(id, status, target)
+        return copy(status = target)
+    }
 
     companion object {
         fun receive(

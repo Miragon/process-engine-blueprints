@@ -47,6 +47,21 @@ class SendContractServiceTest {
     }
 
     @Test
+    fun `sendContract neither issues nor announces a second contract when the job is delivered again`() {
+
+        // given: an application whose contract was issued by an earlier delivery of the same job
+        val application = testLeasingApplication(contractId = ContractId("CONTRACT-1"))
+        every { repository.findById(application.id) } returns application
+
+        // when: the engine delivers the send-contract job again
+        underTest.sendContract(application.id)
+
+        // then: no second contract is issued, stored or announced
+        verify { repository.findById(application.id) }
+        confirmVerified(repository, contract, notification)
+    }
+
+    @Test
     fun `sendContract fails for an unknown application`() {
 
         // given: an application id the repository does not know

@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.camunda.client.api.CamundaFuture;
+import io.camunda.client.api.command.ClientException;
 import io.camunda.client.api.command.CompleteJobCommandStep1;
 import io.camunda.client.api.command.FailJobCommandStep1;
 import io.camunda.client.api.command.FailJobCommandStep1.FailJobCommandStep2;
@@ -128,6 +129,22 @@ class OrderBikeWorkerTest {
         verify(client).newFailCommand(job);
         verify(failCommand).retries(2);
         verify(client, never()).newCompleteCommand(any(ActivatedJob.class));
+        verify(client, never()).newThrowErrorCommand(any(ActivatedJob.class));
+    }
+
+    @Test
+    @DisplayName("does not fail the job when Zeebe does not take the completion")
+    void doesNotFailTheJobWhenZeebeDoesNotTakeTheCompletion() {
+        // given: the order was placed, but the completion does not reach Zeebe
+        UUID id = UUID.randomUUID();
+        when(useCase.orderBike(any(), any())).thenReturn(new OrderId("ORDER-1"));
+        when(completeResponse.join()).thenThrow(new ClientException("Zeebe is unreachable"));
+
+        // when
+        worker.handle(client, job, id.toString(), "BIKE-900");
+
+        // then: no retry is spent on work that succeeded; Zeebe hands the job out again once it times out
+        verify(client, never()).newFailCommand(any(ActivatedJob.class));
         verify(client, never()).newThrowErrorCommand(any(ActivatedJob.class));
     }
 }

@@ -1,5 +1,6 @@
 package io.miragon.blueprint.adapter.inbound.zeebe
 
+import io.camunda.client.api.command.ClientException
 import io.camunda.client.api.response.ActivatedJob
 import io.camunda.client.api.worker.JobClient
 import io.miragon.blueprint.adapter.outbound.dealer.BikeDealerAdapter.DealerUnavailableException
@@ -72,6 +73,22 @@ class OrderBikeWorkerTest {
         // then: the job is failed (not completed) with one fewer retry, so Zeebe eventually raises an incident
         verify { client.newFailCommand(job).retries(2) }
         verify(exactly = 0) { client.newCompleteCommand(any<ActivatedJob>()) }
+        verify(exactly = 0) { client.newThrowErrorCommand(any<ActivatedJob>()) }
+    }
+
+    @Test
+    fun `does not fail the job when Zeebe does not take the completion`() {
+        // given: the order was placed, but the completion does not reach Zeebe
+        val id = UUID.randomUUID()
+        every { useCase.orderBike(any(), any()) } returns OrderId("ORDER-1")
+        every { client.newCompleteCommand(job).variables(any<Map<String, Any?>>()).send().join() } throws
+            ClientException("Zeebe is unreachable")
+
+        // when
+        worker.handle(client, job, id.toString(), "BIKE-900")
+
+        // then: no retry is spent on work that succeeded; Zeebe hands the job out again once it times out
+        verify(exactly = 0) { client.newFailCommand(any<ActivatedJob>()) }
         verify(exactly = 0) { client.newThrowErrorCommand(any<ActivatedJob>()) }
     }
 }

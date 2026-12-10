@@ -8,10 +8,12 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
+import java.util.NoSuchElementException;
 import org.cibseven.rest.client.ApiClient;
 import org.cibseven.rest.client.api.MessageApi;
 import org.cibseven.rest.client.api.TaskApi;
@@ -120,6 +122,25 @@ class RemoteLeasingProcessAdapterTest {
         underTest.correlateApplicationWithdrawn(application.id());
 
         // then: the message was sent
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("a 4xx from the engine surfaces as NoSuchElementException")
+    void a4xxFromTheEngineSurfacesAsNoSuchElementException() {
+
+        // given: an engine that rejects the correlation because no token waits for the message
+        LeasingApplication application = testLeasingApplication().build();
+        server.expect(requestTo("http://engine/engine-rest/message"))
+                .andRespond(withBadRequest().body("No matching token"));
+
+        // when: the application-withdrawn message is correlated
+        Throwable error = catchThrowable(() -> underTest.correlateApplicationWithdrawn(application.id()));
+
+        // then: the engine's HTTP error is translated, so no HTTP-client type leaves the adapter
+        assertThat(error)
+                .isInstanceOf(NoSuchElementException.class)
+                .hasMessageContaining("No matching token");
         server.verify();
     }
 

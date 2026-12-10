@@ -23,8 +23,8 @@ import org.junit.jupiter.api.TestInstance;
  * resolved bytecode graph. Naming conventions live in {@link NamingConventionArchitectureTest}.
  *
  * <p>The {@code adapter.process} package holds the <strong>generated</strong> BPMN process API and the
- * VanillaBP workflow aggregate, which the inbound workflow tasks and the outbound persistence both
- * work on. It is a technical seam that does not fit the inbound/outbound split, so it is excluded from
+ * VanillaBP workflow aggregate with its repository, which the inbound workflow tasks, the outbound workflow
+ * adapter and the outbound persistence all work on. It is a technical seam that does not fit the inbound/outbound split, so it is excluded from
  * the adapter-location rule and ignored by the layered-architecture completeness check. It is also the one
  * place besides the workflow adapters which may use the VanillaBP SPI: the aggregate declares what the BPMS
  * gets to see with {@code @SyncWithBPMS} and {@code @NoSyncWithBPMS}.
@@ -221,7 +221,8 @@ public abstract class HexagonalArchitectureTest {
                 .should().beAnnotatedWith(GENERATED_BY_BPMN_TO_CODE)
                 .orShould().haveSimpleNameEndingWith("Configuration")
                 .orShould().haveSimpleNameEndingWith("Aggregate")
-                .because("adapter.process holds only what bpmn-to-code generates, the engine's configuration and the workflow aggregate: "
+                .orShould().haveSimpleNameEndingWith("Repository")
+                .because("adapter.process holds only what bpmn-to-code generates, the engine's configuration and the workflow aggregate with its repository: "
                         + "change the BPMN model and regenerate, and move hand-written code into adapter.inbound or adapter.outbound")
                 .check(productionClasses());
     }

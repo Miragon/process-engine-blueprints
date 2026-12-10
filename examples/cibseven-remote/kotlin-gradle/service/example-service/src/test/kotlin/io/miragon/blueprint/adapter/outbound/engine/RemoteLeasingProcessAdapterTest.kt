@@ -15,6 +15,7 @@ import org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPat
 import org.springframework.test.web.client.match.MockRestRequestMatchers.method
 import org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
+import org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
 
@@ -110,6 +111,24 @@ class RemoteLeasingProcessAdapterTest {
         underTest.correlateApplicationWithdrawn(application.id)
 
         // then: the message was sent
+        server.verify()
+    }
+
+    @Test
+    fun `a 4xx from the engine surfaces as NoSuchElementException`() {
+
+        // given: an engine that rejects the correlation because no token waits for the message
+        val application = testLeasingApplication()
+        server.expect(requestTo("http://engine/engine-rest/message"))
+            .andRespond(withBadRequest().body("No matching token"))
+
+        // when: the application-withdrawn message is correlated
+        val error = runCatching { underTest.correlateApplicationWithdrawn(application.id) }
+
+        // then: the engine's HTTP error is translated, so no HTTP-client type leaves the adapter
+        assertThat(error.exceptionOrNull())
+            .isInstanceOf(NoSuchElementException::class.java)
+            .hasMessageContaining("No matching token")
         server.verify()
     }
 

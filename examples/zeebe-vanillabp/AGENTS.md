@@ -107,12 +107,13 @@ writing code. The hard rules:
   root package, so `io.miragon.blueprint.config` would fail. Cross-cutting `@Configuration` (CORS,
   OpenAPI, error handling) goes in `adapter.inbound.rest` — the `Configuration` suffix is whitelisted
   there.
-- **`adapter/process` holds the generated process API and the workflow aggregate.** Never hand-edit
+- **`adapter/process` holds the generated process API and the workflow aggregate with its repository.** Never hand-edit
   `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/`Errors`/`Escalations`
   files; edit the `.bpmn` and regenerate. The same holds for `openapi/openapi.json`.
-  `.claude/settings.json` denies these edits. `LeasingApplicationAggregate` is
-  hand-written: it is the VanillaBP workflow aggregate the workflow tasks and the persistence share,
-  and it declares with `@SyncWithBPMS` which values the engine sees
+  `.claude/settings.json` denies these edits. `LeasingApplicationAggregate` and its
+  `LeasingApplicationJpaRepository` are hand-written: the workflow tasks, the workflow adapter and the
+  persistence share the VanillaBP workflow aggregate through them, so no adapter reaches into another for
+  it. The aggregate declares with `@SyncWithBPMS` which values the engine sees
   ([ADR-0016](docs/adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md)).
 - **No engine API in the service.** Production code must not depend on `io.camunda` (or any other
   engine API); the VanillaBP SPI is only allowed in `adapter.inbound.workflow`,

@@ -1,5 +1,7 @@
 package io.miragon.blueprint.adapter.outbound.engine;
 
+import static io.miragon.blueprint.adapter.outbound.engine.EngineErrorMapper.translatingErrors;
+
 import io.miragon.blueprint.application.port.outbound.TaskInboxPort;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
@@ -36,15 +38,16 @@ public class TaskInboxAdapter implements TaskInboxPort {
 
     @Override
     public List<OpenClarification> findOpenClarifications() {
-        List<TaskWithAttachmentAndCommentDto> tasks = taskApi.queryTasks(null, null,
-                new TaskQueryDto().taskDefinitionKey(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID));
+        List<TaskWithAttachmentAndCommentDto> tasks = translatingErrors(() -> taskApi.queryTasks(null, null,
+                new TaskQueryDto().taskDefinitionKey(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID)));
         List<OpenClarification> clarifications = new ArrayList<>();
         for (TaskWithAttachmentAndCommentDto task : tasks) {
             String processInstanceId = task.getProcessInstanceId();
             if (processInstanceId == null) {
                 continue;
             }
-            String businessKey = processInstanceApi.getProcessInstance(processInstanceId).getBusinessKey();
+            String businessKey = translatingErrors(() -> processInstanceApi.getProcessInstance(processInstanceId))
+                    .getBusinessKey();
             if (businessKey == null) {
                 continue;
             }

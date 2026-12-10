@@ -1,5 +1,7 @@
 package io.miragon.blueprint.adapter.outbound.engine;
 
+import static io.miragon.blueprint.adapter.outbound.engine.EngineErrorMapper.translatingErrors;
+
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
@@ -32,6 +34,7 @@ import org.springframework.stereotype.Component;
  * {@link ApplicationId} is used as the <strong>process business key</strong>, so messages and user-task
  * lookups correlate to the right instance by business key. Variable and element names come from the
  * typed process API this service generates from its own {@code bike-leasing.bpmn}.
+ * {@link EngineErrorMapper} translates the engine's HTTP errors.
  */
 @Component
 public class RemoteLeasingProcessAdapter implements LeasingProcess {
@@ -57,10 +60,11 @@ public class RemoteLeasingProcessAdapter implements LeasingProcess {
                 typedVar(application.monthlyNetIncome()));
         variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE.getValue(),
                 typedVar(application.age()));
-        messageApi.deliverMessage(new CorrelationMessageDto()
+        CorrelationMessageDto startMessage = new CorrelationMessageDto()
                 .messageName(Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.getValue())
                 .businessKey(application.id().value().toString())
-                .processVariables(variables));
+                .processVariables(variables);
+        translatingErrors(() -> messageApi.deliverMessage(startMessage));
         log.info("Started remote leasing process for application {}", application.id().value());
     }
 
@@ -87,28 +91,29 @@ public class RemoteLeasingProcessAdapter implements LeasingProcess {
         if (bikeId != null) {
             variables.put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), typedVar(bikeId.value()));
         }
-        taskApi.complete(taskId, new CompleteTaskDto().variables(variables));
+        translatingErrors(() -> taskApi.complete(taskId, new CompleteTaskDto().variables(variables)));
         log.info("Completed clarify-alternative task ({}) for application {}", taskId, id.value());
     }
 
     @Override
     public void completeReturnClarification(ApplicationId id) {
         String taskId = findTaskId(id, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
-        taskApi.complete(taskId, new CompleteTaskDto().variables(Map.of()));
+        translatingErrors(() -> taskApi.complete(taskId, new CompleteTaskDto().variables(Map.of())));
         log.info("Completed clarify-return task ({}) for application {}", taskId, id.value());
     }
 
     private void correlateByBusinessKey(String messageName, ApplicationId id) {
-        messageApi.deliverMessage(new CorrelationMessageDto()
+        CorrelationMessageDto message = new CorrelationMessageDto()
                 .messageName(messageName)
-                .businessKey(id.value().toString()));
+                .businessKey(id.value().toString());
+        translatingErrors(() -> messageApi.deliverMessage(message));
         log.info("Correlated '{}' to application {}", messageName, id.value());
     }
 
     private String findTaskId(ApplicationId id, String taskDefinitionKey) {
-        List<TaskWithAttachmentAndCommentDto> tasks = taskApi.queryTasks(null, null, new TaskQueryDto()
+        List<TaskWithAttachmentAndCommentDto> tasks = translatingErrors(() -> taskApi.queryTasks(null, null, new TaskQueryDto()
                 .processInstanceBusinessKey(id.value().toString())
-                .taskDefinitionKey(taskDefinitionKey));
+                .taskDefinitionKey(taskDefinitionKey)));
         if (tasks == null || tasks.isEmpty()) {
             throw new IllegalStateException(
                     "No active task '" + taskDefinitionKey + "' found for application " + id.value());

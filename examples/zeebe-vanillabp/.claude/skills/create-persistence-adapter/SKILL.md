@@ -17,7 +17,7 @@ Copy the shape of the existing adapters:
 
 | Aggregate | Reference | Shows |
 |---|---|---|
-| `LeasingApplication` | `LeasingApplicationAggregate` (in `adapter/process/`), `LeasingApplicationJpaRepository`, `LeasingApplicationPersistenceAdapter` | the VanillaBP workflow aggregate as the entity, mapped by its own `of`/`adopt`/`toDomain`; a filtered and paged query behind the port's own `Criteria`/`Page` |
+| `LeasingApplication` | `LeasingApplicationAggregate` and `LeasingApplicationJpaRepository` (both in `adapter/process/`), `LeasingApplicationPersistenceAdapter` | the VanillaBP workflow aggregate as the entity, mapped by its own `of`/`adopt`/`toDomain`; a filtered and paged query behind the port's own `Criteria`/`Page` |
 | `Bike` | `BikeEntity`, `BikePortfolioJpaRepository`, `BikePortfolioPersistenceAdapter` | a small aggregate mapped inside the adapter |
 
 - The adapter is a `@Component` implementing exactly the outbound `*Repository` port.

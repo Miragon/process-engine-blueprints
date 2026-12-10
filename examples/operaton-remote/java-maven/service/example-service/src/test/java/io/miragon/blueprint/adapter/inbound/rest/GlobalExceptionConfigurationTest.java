@@ -11,16 +11,15 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException;
+import java.util.NoSuchElementException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.web.client.HttpClientErrorException;
 
 @WebMvcTest(ReportHandoverController.class)
 class GlobalExceptionConfigurationTest {
@@ -32,13 +31,13 @@ class GlobalExceptionConfigurationTest {
     private ReportHandoverUseCase useCase;
 
     @Test
-    @DisplayName("a 4xx from the remote engine maps to 409 with problem+json")
-    void a4xxFromTheRemoteEngineMapsTo409WithProblemJson() throws Exception {
+    @DisplayName("an action the process no longer waits for maps to 409 with problem+json")
+    void anActionTheProcessNoLongerWaitsForMapsTo409WithProblemJson() throws Exception {
 
-        // given: the engine rejects the correlation because the token is no longer at that wait state.
-        // Over REST the generated client surfaces this as a 4xx (HttpClientErrorException).
+        // given: the token is no longer at that wait state, which the engine adapter reports as
+        // NoSuchElementException (translated from the engine's 4xx)
         String pathVar = "123e4567-e89b-12d3-a456-426614174000";
-        doThrow(new HttpClientErrorException(HttpStatus.BAD_REQUEST, "No matching token"))
+        doThrow(new NoSuchElementException("No matching token"))
                 .when(useCase).reportHandover(any());
 
         // when: the POST is performed

@@ -3,6 +3,7 @@ package io.miragon.blueprint.adapter.outbound.engine
 import io.miragon.blueprint.application.port.outbound.TaskInboxPort
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
+import io.miragon.blueprint.adapter.outbound.engine.EngineErrorMapper.translatingErrors
 import org.cibseven.rest.client.api.ProcessInstanceApi
 import org.cibseven.rest.client.api.TaskApi
 import org.springframework.stereotype.Component
@@ -25,10 +26,10 @@ class TaskInboxAdapter(
 ) : TaskInboxPort {
 
     override fun findOpenClarifications(): List<TaskInboxPort.OpenClarification> {
-        val tasks = taskApi.getTasks(taskDefinitionKey = FlowNodes.UserTaskClarifyAlternative.id.value)
+        val tasks = translatingErrors { taskApi.getTasks(taskDefinitionKey = FlowNodes.UserTaskClarifyAlternative.id.value) }
         return tasks.mapNotNull { task ->
             val processInstanceId = task.processInstanceId ?: return@mapNotNull null
-            val businessKey = processInstanceApi.getProcessInstance(processInstanceId).businessKey
+            val businessKey = translatingErrors { processInstanceApi.getProcessInstance(processInstanceId) }.businessKey
                 ?: return@mapNotNull null
             val created = task.created ?: return@mapNotNull null
             TaskInboxPort.OpenClarification(

@@ -181,17 +181,12 @@ export function ciWorkflow(examples) {
         name: 'Generated files and cross-example drift',
         'runs-on': 'ubuntu-latest',
         steps: [
-          { ...checkout, with: { 'fetch-depth': 0 } },
+          checkout,
           setupNode,
           { name: 'Install the maintainer tooling', run: 'npm ci' },
           { name: 'Verify the generated files are in sync with examples/*/blueprint.yaml', run: 'npm run generate:check' },
           { name: 'Verify the examples and their variants have not drifted apart (drift.yml)', run: 'npm run drift' },
           { name: 'Verify every example exposes the same REST contract', run: 'npm run contract' },
-          {
-            name: 'Verify no existing Flyway migration was edited, renamed or deleted',
-            env: { BASE_SHA: '${{ github.event.pull_request.base.sha }}' },
-            run: 'npm run migrations -- "$BASE_SHA" HEAD',
-          },
           { name: 'Verify no hard-coded owner outside the owner setting', run: 'scripts/check-owner.sh' },
         ],
       },

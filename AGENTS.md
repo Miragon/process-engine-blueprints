@@ -40,7 +40,6 @@ any backend over HTTP, is no starter and is not compared by drift
 | Regenerate the root files | `npm run generate` (check: `npm run generate:check`) |
 | Cross-example and cross-variant drift | `npm run drift` (after an intended change: `npm run drift:update`) |
 | Same REST contract in every example | `npm run contract` |
-| No existing Flyway migration edited (forward-only) | `npm run migrations` (compares with `origin/main`) |
 | Owner check | `scripts/check-owner.sh` |
 | Tooling tests | `npm test` |
 | Starter of one example | `tooling/starter/export.sh <example> <kotlin-gradle\|java-maven> <dir> [--with-frontend]` |

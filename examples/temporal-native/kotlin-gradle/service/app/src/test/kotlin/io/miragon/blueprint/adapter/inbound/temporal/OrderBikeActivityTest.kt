@@ -43,6 +43,7 @@ class OrderBikeActivityTest {
             .isInstanceOfSatisfying(ApplicationFailure::class.java) { failure ->
                 assertThat(failure.type).isEqualTo(BIKE_UNAVAILABLE_FAILURE)
                 assertThat(failure.isNonRetryable).isTrue()
+                assertThat(failure.cause).isInstanceOf(BikeUnavailableException::class.java)
             }
     }
 

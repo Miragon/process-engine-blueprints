@@ -126,6 +126,7 @@ function jobId(example, workflow) {
 const actionPins = {
   'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1': 'v7.0.1',
   'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1': 'v7.1.0',
+  'actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec': 'v5.0.1',
 };
 const checkout = { name: 'Checkout code', uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' };
 const setupNode = {
@@ -154,7 +155,7 @@ export function ciWorkflow(examples) {
       with: { example: example.name },
     };
   }
-  const gatedJobs = ['changes', 'generated', 'tooling', ...Object.keys(exampleJobs)];
+  const gatedJobs = ['changes', 'generated', 'tooling', 'dependency-review', ...Object.keys(exampleJobs)];
   return {
     name: 'CI',
     on: { pull_request: { branches: ['main'] } },
@@ -194,6 +195,11 @@ export function ciWorkflow(examples) {
         name: 'Tooling tests',
         'runs-on': 'ubuntu-latest',
         steps: [checkout, setupNode, { name: 'Install the maintainer tooling', run: 'npm ci' }, { name: 'Test the generator and the starter CLI', run: 'npm test' }],
+      },
+      'dependency-review': {
+        name: 'Dependency review',
+        'runs-on': 'ubuntu-latest',
+        steps: [checkout, { name: 'Fail on new dependencies with known vulnerabilities', uses: 'actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec' }],
       },
       ...exampleJobs,
       'ci-gate': {

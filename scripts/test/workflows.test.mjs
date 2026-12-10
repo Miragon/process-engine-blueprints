@@ -84,6 +84,12 @@ test('gates a pre-merge workflow on its variant and the blueprint checks on the 
   assert.equal(jobs['demo-embedded--blueprint'].if, "contains(fromJSON(needs.changes.outputs.examples), 'demo-embedded')");
 });
 
+test('the CI gate fails on a new dependency with a known vulnerability', () => {
+  const { jobs } = ciWorkflow([]);
+  assert.match(jobs['dependency-review'].steps.at(-1).uses, /^actions\/dependency-review-action@[0-9a-f]{40}$/);
+  assert.ok(jobs['ci-gate'].needs.includes('dependency-review'));
+});
+
 test('gates a workflow without a variant in its name on the first variant', () => {
   const { jobs } = ciWorkflow([exampleWith('pre-merge.yml', source, { 'java-maven': {} })]);
   assert.equal(jobs['demo-embedded--pre-merge'].if, "contains(fromJSON(needs.changes.outputs.variants), 'demo-embedded/java-maven')");

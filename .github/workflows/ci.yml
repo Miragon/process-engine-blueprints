@@ -75,6 +75,14 @@ jobs:
         run: npm ci
       - name: Test the generator and the starter CLI
         run: npm test
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fail on new dependencies with known vulnerabilities
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
   cibseven-embedded--pre-merge-java-maven:
     name: cibseven-embedded · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -264,6 +272,7 @@ jobs:
       - changes
       - generated
       - tooling
+      - dependency-review
       - cibseven-embedded--pre-merge-java-maven
       - cibseven-embedded--pre-merge-kotlin-gradle
       - cibseven-embedded--blueprint

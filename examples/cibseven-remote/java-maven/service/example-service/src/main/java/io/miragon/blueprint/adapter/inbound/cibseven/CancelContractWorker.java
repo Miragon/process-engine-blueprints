@@ -1,7 +1,9 @@
 package io.miragon.blueprint.adapter.inbound.cibseven;
 
+import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.CancelContractUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.operation.OperationId;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.cibseven.bpm.client.task.ExternalTask;
@@ -13,13 +15,17 @@ public class CancelContractWorker extends BaseExternalTaskWorker {
 
     private final CancelContractUseCase useCase;
 
-    public CancelContractWorker(CancelContractUseCase useCase) {
+    private final IdempotentOperationExecutor operations;
+
+    public CancelContractWorker(CancelContractUseCase useCase, IdempotentOperationExecutor operations) {
         this.useCase = useCase;
+        this.operations = operations;
     }
 
     @Override
     public Outcome executeTask(ExternalTask externalTask) {
-        useCase.cancelContract(ApplicationId.of(externalTask.getBusinessKey()));
+        ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
+        operations.runOnce(OperationId.of(id, externalTask.getActivityInstanceId()), () -> useCase.cancelContract(id));
         return Outcome.completed();
     }
 }

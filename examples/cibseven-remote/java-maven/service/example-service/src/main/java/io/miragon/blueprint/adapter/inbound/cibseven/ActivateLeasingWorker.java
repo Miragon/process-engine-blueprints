@@ -1,7 +1,9 @@
 package io.miragon.blueprint.adapter.inbound.cibseven;
 
+import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.operation.OperationId;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.cibseven.bpm.client.task.ExternalTask;
@@ -19,13 +21,17 @@ public class ActivateLeasingWorker extends BaseExternalTaskWorker {
 
     private final ActivateLeasingUseCase useCase;
 
-    public ActivateLeasingWorker(ActivateLeasingUseCase useCase) {
+    private final IdempotentOperationExecutor operations;
+
+    public ActivateLeasingWorker(ActivateLeasingUseCase useCase, IdempotentOperationExecutor operations) {
         this.useCase = useCase;
+        this.operations = operations;
     }
 
     @Override
     public Outcome executeTask(ExternalTask externalTask) {
-        useCase.activate(ApplicationId.of(externalTask.getBusinessKey()));
+        ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
+        operations.runOnce(OperationId.of(id, externalTask.getActivityInstanceId()), () -> useCase.activate(id));
         return Outcome.completed();
     }
 }

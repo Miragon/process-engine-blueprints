@@ -1,7 +1,9 @@
 package io.miragon.blueprint.adapter.inbound.cibseven;
 
+import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.operation.OperationId;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.cibseven.bpm.client.task.ExternalTask;
@@ -13,13 +15,17 @@ public class CancelPolicyWorker extends BaseExternalTaskWorker {
 
     private final CancelInsurancePolicyUseCase useCase;
 
-    public CancelPolicyWorker(CancelInsurancePolicyUseCase useCase) {
+    private final IdempotentOperationExecutor operations;
+
+    public CancelPolicyWorker(CancelInsurancePolicyUseCase useCase, IdempotentOperationExecutor operations) {
         this.useCase = useCase;
+        this.operations = operations;
     }
 
     @Override
     public Outcome executeTask(ExternalTask externalTask) {
-        useCase.cancelPolicy(ApplicationId.of(externalTask.getBusinessKey()));
+        ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
+        operations.runOnce(OperationId.of(id, externalTask.getActivityInstanceId()), () -> useCase.cancelPolicy(id));
         return Outcome.completed();
     }
 }

@@ -23,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.operaton.bpm.engine.ProcessEngine;
 import org.operaton.bpm.engine.delegate.ExecutionListener;
+import org.operaton.bpm.engine.externaltask.ExternalTask;
 import org.operaton.bpm.engine.delegate.TaskListener;
 import org.operaton.bpm.engine.impl.cfg.StandaloneInMemProcessEngineConfiguration;
 import org.operaton.bpm.engine.impl.mock.MockExpressionManager;
@@ -400,6 +401,34 @@ class BikeLeasingProcessTest {
     }
 
     @Test
+    void operationIdARedeliveredExternalTaskKeepsItsActivityInstanceANewExecutionGetsANewOne() {
+        // given: the order of the bike is waiting for a worker
+        String businessKey = submit(35, 3500.0);
+        ProcessInstance instance = findInstance(engine, businessKey);
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_SEND_CONTRACT);
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
+        correlateMessage(engine, Messages.MIRAVELO_CONTRACT_SIGNED, businessKey);
+        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance));
+        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
+        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
+        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+
+        // when: a worker locks the order and its lock expires, then the order fails and is re-ordered
+        ExternalTask delivered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
+        ExternalTask redelivered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
+        raiseBpmnErrorOnExternalTask(engine, ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE);
+        acceptAlternative();
+        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance));
+        ExternalTask reordered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
+
+        // then
+        Assertions.assertThat(redelivered.getActivityInstanceId()).isEqualTo(delivered.getActivityInstanceId());
+        Assertions.assertThat(reordered.getActivityInstanceId()).isNotEqualTo(delivered.getActivityInstanceId());
+    }
+
+    @Test
     void bikeUnavailableDecliningTheAlternativeReversesContractAndPolicyWithoutCancellingAnOrder() {
         // given
         String businessKey = submitUntilBikeUnavailable();
@@ -554,6 +583,14 @@ class BikeLeasingProcessTest {
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
         raiseBpmnErrorOnExternalTask(engine, ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE); // -> parks on the clarify-alternative task
         return businessKey;
+    }
+
+    /** Locks the waiting external task of {@code topicName} and lets the lock lapse, as when a worker's completion is lost. */
+    private ExternalTask lockExternalTaskOnce(String topicName) {
+        ExternalTask task = engine.getExternalTaskService().createExternalTaskQuery().topicName(topicName).notLocked().singleResult();
+        engine.getExternalTaskService().lock(task.getId(), "lost-worker", 60_000L);
+        engine.getExternalTaskService().unlock(task.getId());
+        return task;
     }
 
     private void acceptAlternative() {

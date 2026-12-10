@@ -87,6 +87,15 @@ without a pointer at the old path.
 See [CONTRIBUTING.md](CONTRIBUTING.md). How CI, Dependabot and drift checks work is described in
 [docs/maintaining.md](docs/maintaining.md), and the decisions behind this repository are in [docs/adr](docs/adr/).
 
+## Credits
+
+Built and maintained by [Miragon](https://miragon.io/), a consultancy for process automation and software
+architecture. It builds on [CIB seven](https://cibseven.org), [Operaton](https://operaton.org) and
+[Camunda 8](https://camunda.com).
+
+Looking for more? See [our other tools](https://miragon.io/tools/), or work with your process engine in our
+[developer trainings](https://miragon.io/trainings/) (in German).
+
 ## License
 
 [MIT](LICENSE)

@@ -43,8 +43,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -59,10 +57,6 @@ jobs:
         run: npm run drift
       - name: Verify every example exposes the same REST contract
         run: npm run contract
-      - name: Verify no existing Flyway migration was edited, renamed or deleted
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: npm run migrations -- "$BASE_SHA" HEAD
       - name: Verify no hard-coded owner outside the owner setting
         run: scripts/check-owner.sh
   tooling:

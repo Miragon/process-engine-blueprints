@@ -72,6 +72,9 @@
                 <groupId>org.finos.fluxnova.bpm.test</groupId>
                 <artifactId>fluxnova-bpm-testing-process-coverage</artifactId>
                 <version>${fluxnova-process-test-coverage.version}</version>
+                <!-- The coverage extension declares fluxnova-engine and fluxnova-engine-spring in the version it was
+                     built against (3.0.1), and nearest-wins would put those into the app instead of ${fluxnova.version}.
+                     Drop the exclusions once the extension is built against the Fluxnova version used here. -->
                 <exclusions>
                     <exclusion>
                         <groupId>org.finos.fluxnova.bpm</groupId>

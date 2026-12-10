@@ -20,14 +20,6 @@ springBoot {
     buildInfo()
 }
 
-// Fluxnova 3.0.1's engine-rest pins the pre-release tools.jackson.datatype:jackson-datatype-jsr310:3.0.0-rc2,
-// which Spring's JSON converter auto-discovers and which breaks java.time (de)serialization on Jackson 3.1
-// (NoSuchFieldError). Jackson 3 handles java.time natively, so the module is dropped — the same fix as
-// upstream (https://github.com/finos/fluxnova-bpm-platform/issues/244). Remove once Fluxnova 3.1.0 is used.
-configurations.all {
-    exclude(group = "tools.jackson.datatype", module = "jackson-datatype-jsr310")
-}
-
 dependencies {
     implementation(libs.bundles.defaultService)
     implementation(libs.bundles.database)

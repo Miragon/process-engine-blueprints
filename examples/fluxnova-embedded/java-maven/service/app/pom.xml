@@ -56,31 +56,14 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <!-- Fluxnova (FINOS fork of Camunda 7) — embedded engine + webapps + REST.
-             Fluxnova 3.0.1's engine-rest pins the pre-release tools.jackson.datatype:jackson-datatype-jsr310:3.0.0-rc2,
-             which Spring's JSON converter auto-discovers and which breaks java.time (de)serialization on
-             Jackson 3.1 (NoSuchFieldError). Jackson 3 handles java.time natively, so the module is dropped —
-             the same fix as upstream (https://github.com/finos/fluxnova-bpm-platform/issues/244).
-             Remove once Fluxnova 3.1.0 is used. -->
+        <!-- Fluxnova (FINOS fork of Camunda 7) — embedded engine + webapps + REST -->
         <dependency>
             <groupId>org.finos.fluxnova.bpm.springboot</groupId>
             <artifactId>fluxnova-bpm-spring-boot-starter-webapp</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>tools.jackson.datatype</groupId>
-                    <artifactId>jackson-datatype-jsr310</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.finos.fluxnova.bpm.springboot</groupId>
             <artifactId>fluxnova-bpm-spring-boot-starter-rest</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>tools.jackson.datatype</groupId>
-                    <artifactId>jackson-datatype-jsr310</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <!-- OpenAPI contract (served at /v3/api-docs + Swagger UI) -->

@@ -41,8 +41,7 @@ Read-only reviewers with their own context, loaded at session start.
 - `settings.json` also enables three pinned plugins from marketplaces fixed to a release tag:
   `bpmn-cli@miragon-bpmn` (skill `bpmn-cli:bpmn`), `bpmn-to-code@bpmn-to-code` (skills
   `bpmn-to-code:*`) and `bpmnlint-rules@miragon-bpmnlint` (skills `bpmnlint-rules:*`). Claude Code
-  installs them once you trust the folder; cloud sessions do not load them. Its `env` sets
-  `BPMN_KEEP_FLOW_IDS=1`, so bpmn-cli keeps flow ids stable.
+  installs them once you trust the folder; cloud sessions do not load them.
 
 ## What goes where
 

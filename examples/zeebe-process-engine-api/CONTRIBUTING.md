@@ -128,7 +128,7 @@ From the repo root:
 
 ```bash
 npm run lint:bpmn        # bpmnlint the .bpmn models
-npx bpmn guide --short   # read, change, validate or render a model
+npx bpmn guide           # read, change, validate or render a model
 ```
 
 bpmn-cli is also a Claude Code plugin (see `AGENTS.md`). Dependabot ignores it: bump it by hand in two

@@ -138,7 +138,7 @@ From the repo root:
 
 ```bash
 npm run lint:bpmn                                    # bpmnlint the .bpmn models
-npx bpmn guide --short                               # read, change, validate or render a model
+npx bpmn guide                                       # read, change, validate or render a model
 npx pulse-cli inspect --business-key <applicationId>   # where a running case waits and why
 npx pulse-cli status                                   # incidents and jobs at a glance
 ```

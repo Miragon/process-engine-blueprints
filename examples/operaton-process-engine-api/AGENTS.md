@@ -125,7 +125,9 @@ Two CLIs come as Claude Code plugins (`.claude/settings.json`) and are pinned in
 `package.json`:
 
 - **bpmn-cli** (`npx bpmn`, skill `bpmn-cli:bpmn`) for every change to a `.bpmn`: semantic edits, no
-  XML by hand, so the diagram (BPMNDI) stays intact. `BPMN_KEEP_FLOW_IDS=1` keeps flow ids stable.
+  XML by hand, so the diagram (BPMNDI) stays intact. An edit that rewires a flow whose id names its
+  source and target renames it and reports `renamed: <old> -> <new>`; regenerate the process API
+  afterwards. Flow ids appear only in the models and the generated API, not in tests or Bruno.
 - **pulse-cli** (`npx pulse-cli`, skill `pulse-cli:pulse-cli`, `/pulse-cli:status`) for the local engine, via
   `.pulse-cli.json` (the engine on :8106). Run `npx pulse-cli guide` before using it. It reads and repairs
   (`inspect --business-key <applicationId>`, `status`, `incident`, history, `retry`). It never

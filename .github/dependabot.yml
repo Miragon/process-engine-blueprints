@@ -109,8 +109,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: cibseven-embedded-backend
-    ignore:
-      - dependency-name: org.jetbrains.kotlin*
     labels:
       - example:cibseven-embedded
   - package-ecosystem: maven
@@ -285,8 +283,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: fluxnova-embedded-backend
-    ignore:
-      - dependency-name: org.jetbrains.kotlin*
     labels:
       - example:fluxnova-embedded
   - package-ecosystem: maven

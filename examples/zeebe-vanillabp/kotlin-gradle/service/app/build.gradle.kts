@@ -20,16 +20,6 @@ springBoot {
     buildInfo()
 }
 
-// Konsist parses the sources with the embedded Kotlin compiler; Spring's dependency management would
-// otherwise align it to the Kotlin plugin version, which Konsist does not support yet.
-configurations.testRuntimeClasspath {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-compiler-embeddable") {
-            useVersion(libs.versions.konsist.kotlin.compiler.version.get())
-        }
-    }
-}
-
 dependencies {
     implementation(libs.bundles.defaultService)
     implementation(libs.bundles.database)

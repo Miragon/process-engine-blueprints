@@ -41,14 +41,14 @@
         <cibseven-process-test-coverage.version>2.2.0</cibseven-process-test-coverage.version>
         <process-test-coverage.minimum>1.0</process-test-coverage.minimum>
         <!-- BPMN-to-code: generates the typed process API from the *.bpmn models; testing = model validation -->
-        <bpmn-to-code.version>7.0.1</bpmn-to-code.version>
+        <bpmn-to-code.version>7.1.0</bpmn-to-code.version>
         <!-- OpenAPI: springdoc generates the worker's contract; the generator builds the engine client -->
         <springdoc.version>3.2.1</springdoc.version>
         <openapi-generator.version>7.28.0</openapi-generator.version>
         <!-- Architecture (bytecode) and source-structure rules -->
         <archunit.version>1.5.1</archunit.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
-        <checkstyle.version>14.4.0</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <!-- Mutation testing (see docs/adr/0004) -->
         <pitest.version>1.30.2</pitest.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>

@@ -5,7 +5,6 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.cibseven.bpm.client.task.ExternalTask;
-import org.cibseven.bpm.client.task.ExternalTaskService;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,8 +24,8 @@ public class ActivateLeasingWorker extends BaseExternalTaskWorker {
     }
 
     @Override
-    public void executeTask(ExternalTask externalTask, ExternalTaskService externalTaskService) {
+    public Outcome executeTask(ExternalTask externalTask) {
         useCase.activate(ApplicationId.of(externalTask.getBusinessKey()));
-        externalTaskService.complete(externalTask);
+        return Outcome.completed();
     }
 }

@@ -8,6 +8,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
 import com.tngtech.archunit.library.Architectures
+import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition
 import io.miragon.common.architecture.condition.InterfaceImplementationConditions
 import io.miragon.common.architecture.condition.UseCaseDependencyConditions.onlyFulfilOneUseCase
 import org.junit.jupiter.api.Nested
@@ -244,6 +245,20 @@ abstract class HexagonalArchitectureTest(
                 .resideInAPackage("..application.port.inbound..")
                 .because("outbound adapters are driven and never call a use case: return the result to the calling service instead")
                 .check(allClasses)
+        }
+
+        @Test
+        fun `adapters do not depend on each other`() {
+            SlicesRuleDefinition
+                .slices()
+                .matching("$rootPackage.adapter.(*).(*)..")
+                .namingSlices("adapter.$1.$2")
+                .should()
+                .notDependOnEachOther()
+                .because(
+                    "adapters do not depend on each other: an adapter uses only application ports, the domain and adapter.process; " +
+                        "translate a technology type, exceptions included, in the adapter that owns it",
+                ).check(productionClasses)
         }
 
         @Test

@@ -3,11 +3,13 @@
 
 package io.miragon.blueprint.adapter.process
 
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode
 import io.miragon.bpmn.runtime.MessageName
 
 /**
  * BPMN message names used to correlate messages to running process instances.
  */
+@GeneratedByBpmnToCode
 object Messages {
   val MIRAVELO_APPLICATION_WITHDRAWN: MessageName = MessageName("miravelo.applicationWithdrawn")
 

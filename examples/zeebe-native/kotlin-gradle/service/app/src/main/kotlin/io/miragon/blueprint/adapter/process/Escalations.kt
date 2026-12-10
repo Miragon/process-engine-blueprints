@@ -4,10 +4,12 @@
 package io.miragon.blueprint.adapter.process
 
 import io.miragon.bpmn.runtime.BpmnEscalationDefinition
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode
 
 /**
  * BPMN escalation definitions with name and code, as thrown and caught by the processes.
  */
+@GeneratedByBpmnToCode
 object Escalations {
   val CONTRACT_NOT_SIGNED: BpmnEscalationDefinition = BpmnEscalationDefinition(
     name = "Contract_Not_Signed",

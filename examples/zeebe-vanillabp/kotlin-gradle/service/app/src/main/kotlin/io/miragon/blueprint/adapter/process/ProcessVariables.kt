@@ -3,10 +3,13 @@
 
 package io.miragon.blueprint.adapter.process
 
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode
+
 /**
  * Names of the process variables used in `@Variable(name = ProcessVariables.X)` annotations.
  * Kept as `const val String` because annotation arguments must be compile-time constants.
  */
+@GeneratedByBpmnToCode
 object ProcessVariables {
   const val AGE: String = "age"
 

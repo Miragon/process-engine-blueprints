@@ -10,6 +10,7 @@ import io.miragon.bpmn.runtime.BpmnEventType
 import io.miragon.bpmn.runtime.ElementId
 import io.miragon.bpmn.runtime.Event
 import io.miragon.bpmn.runtime.FlowNode
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode
 import io.miragon.bpmn.runtime.HasJobType
 import io.miragon.bpmn.runtime.HasSuccessors
 import io.miragon.bpmn.runtime.HasVariables
@@ -18,6 +19,7 @@ import io.miragon.bpmn.runtime.RegisteredVariableDefinitions
 import io.miragon.bpmn.runtime.SequenceFlows
 import io.miragon.bpmn.runtime.VariableName
 
+@GeneratedByBpmnToCode
 object CancelBikeOrderProcessApi {
   val PROCESS_ID: ProcessId = ProcessId("cancelBikeOrder")
 

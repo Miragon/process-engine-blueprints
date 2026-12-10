@@ -2,11 +2,13 @@
 package io.miragon.blueprint.adapter.process;
 
 import io.miragon.bpmn.runtime.BpmnErrorDefinition;
+import io.miragon.bpmn.runtime.GeneratedByBpmnToCode;
 import java.util.List;
 
 /**
  * BPMN error definitions with name and code, as thrown and caught by the processes.
  */
+@GeneratedByBpmnToCode
 public final class Errors {
   public static final BpmnErrorDefinition BIKE_UNAVAILABLE = new BpmnErrorDefinition("Bike_Unavailable", "bikeUnavailable");
 

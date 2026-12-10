@@ -1115,6 +1115,7 @@
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/HexagonalArchitectureTest.java
     - java-maven/service/engine-service/src/main/java/io/miragon/blueprint/listener/BikeOrderAuditListener.java
     - java-maven/service/engine-service/src/main/java/io/miragon/blueprint/listener/ClarifyAlternativeTaskListener.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/IdempotentOperationExecutor.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.java
@@ -1137,6 +1138,9 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapper.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationEntity.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationJpaRepository.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationPersistenceAdapter.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapter.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/engine/EngineErrorMapper.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapter.java
@@ -1176,6 +1180,7 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/port/outbound/LeasingApplicationRepository.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/port/outbound/LeasingProcess.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/port/outbound/NotificationPort.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/port/outbound/ProcessedOperationRepository.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/port/outbound/TaskInboxPort.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/service/ActivateLeasingService.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/service/BookCancellationCostsService.java
@@ -1212,11 +1217,13 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/LeasingStatus.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/PendingClarification.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/TransitionNotAllowedException.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/operation/OperationId.java
     - java-maven/service/example-service/src/main/resources/bpmn/bike-leasing.bpmn
     - java-maven/service/example-service/src/main/resources/bpmn/cancel-bike-order.bpmn
     - java-maven/service/example-service/src/main/resources/db/migration/V1__init.sql
     - java-maven/service/example-service/src/main/resources/dmn/check-credit-rating.dmn
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/ArchitectureTest.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/IdempotentOperationExecutorTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnControllerTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
@@ -1230,11 +1237,15 @@
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SignContractControllerTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationControllerTest.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/{engine}/BookCostsWorkerTest.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/inbound/{engine}/SendContractWorkerTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/contract/LoggingContractAdapterTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/db/BikePortfolioPersistenceAdapterTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationPersistenceAdapterTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapterTest.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/engine/NamastackOutboxSchemaTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapterTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapterTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.java
@@ -1266,7 +1277,9 @@
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/domain/leasing/EmailTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/domain/leasing/LeasingApplicationTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/domain/leasing/TestObjectBuilder.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/domain/operation/OperationIdTest.java
     - java-maven/service/example-service/src/test/resources/application-test.yaml
+    - java-maven/service/example-service/src/test/resources/namastack/outbox-tables.postgres.sql
     - java-maven/service/example-service/src/test/resources/sql/leasing-application.sql
     - kotlin-gradle/run/engine-service.run.xml
     - kotlin-gradle/run/example-service.run.xml
@@ -1274,6 +1287,7 @@
     - kotlin-gradle/service/engine-service/src/main/kotlin/io/miragon/blueprint/listener/BikeOrderAuditListener.kt
     - kotlin-gradle/service/engine-service/src/main/kotlin/io/miragon/blueprint/listener/ClarifyAlternativeTaskListener.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/ExampleServiceApplication.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/IdempotentOperationExecutor.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.kt
@@ -1305,9 +1319,13 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapper.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationEntity.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationJpaRepository.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationPersistenceAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/EngineClientConfiguration.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/EngineErrorMapper.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/ProcessModelDeploymentAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/RemoteLeasingProcessAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/TaskInboxAdapter.kt
@@ -1348,6 +1366,7 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingApplicationRepository.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingProcess.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/port/outbound/NotificationPort.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/port/outbound/ProcessedOperationRepository.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/port/outbound/TaskInboxPort.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/service/ActivateLeasingService.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/service/BookCancellationCostsService.kt
@@ -1384,11 +1403,14 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/LeasingStatus.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/PendingClarification.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/TransitionNotAllowedException.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/operation/OperationId.kt
     - kotlin-gradle/service/example-service/src/main/resources/bpmn/bike-leasing.bpmn
     - kotlin-gradle/service/example-service/src/main/resources/bpmn/cancel-bike-order.bpmn
     - kotlin-gradle/service/example-service/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/example-service/src/main/resources/dmn/check-credit-rating.dmn
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/IdempotentOperationExecutorTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/TransactionalOutboxTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnControllerTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
@@ -1402,12 +1424,18 @@
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SignContractControllerTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationControllerTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/BookCostsWorkerTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/OrderBikeWorkerTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/SendContractWorkerTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/contract/LoggingContractAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/BikePortfolioPersistenceAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/ProcessedOperationPersistenceAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapterTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxAdapterTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/engine/NamastackOutboxSchemaTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/engine/RemoteLeasingProcessAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/engine/TaskInboxAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapterTest.kt
@@ -1441,7 +1469,9 @@
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/domain/leasing/EmailTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/domain/leasing/LeasingApplicationTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/domain/leasing/TestObjectBuilder.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/domain/operation/OperationIdTest.kt
     - kotlin-gradle/service/example-service/src/test/resources/application-test.yaml
+    - kotlin-gradle/service/example-service/src/test/resources/namastack/outbox-tables.postgres.sql
     - kotlin-gradle/service/example-service/src/test/resources/sql/leasing-application.sql
     - stack/init-databases.sql
 - examples:

@@ -245,6 +245,21 @@
                             <version>${checkstyle.version}</version>
                         </dependency>
                     </dependencies>
+                    <configuration>
+                        <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle.xml</configLocation>
+                        <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                        <failOnViolation>true</failOnViolation>
+                        <violationSeverity>warning</violationSeverity>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <id>checkstyle-check</id>
+                            <phase>validate</phase>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                        </execution>
+                    </executions>
                 </plugin>
                 <plugin>
                     <groupId>org.pitest</groupId>
@@ -272,6 +287,11 @@
         </pluginManagement>
 
         <plugins>
+            <!-- Checkstyle on every module, like detekt in the Kotlin build. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+            </plugin>
             <!-- The aggregator has no application: let `spring-boot:run` / `spring-boot:build-image` /
                  `pitest:mutationCoverage` run from the repo root (with `-pl service/app -am`) without
                  tripping over this pom-packaged project. Not inherited by the modules. -->

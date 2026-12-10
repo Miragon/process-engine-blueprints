@@ -182,27 +182,6 @@
                 </configuration>
             </plugin>
 
-            <!-- Checkstyle: no wildcard imports + one top-level type per file (Konsist's source rules). -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-checkstyle-plugin</artifactId>
-                <configuration>
-                    <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle/checkstyle.xml</configLocation>
-                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                    <failOnViolation>true</failOnViolation>
-                    <violationSeverity>warning</violationSeverity>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>checkstyle-check</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>check</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-
             <!-- Fork a fresh JVM per test class — mirrors Gradle forkEvery=1 so the standalone in-memory
                  engine used by the process tests never carries state between classes. -->
             <plugin>

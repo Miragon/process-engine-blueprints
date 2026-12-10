@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Nested
  * - **ArchUnit** reads compiled **bytecode**, so it sees the fully resolved dependency graph. It owns
  *   the *dependency & structure* rules — hexagonal layering, technology-neutrality of domain &
  *   application, port/adapter isolation ([Dependencies]), naming conventions ([Naming]), freedom of
- *   cycles and the no-`println` check ([CodingGuidelines]).
+ *   cycles, the no-`println` check and no disabled tests ([CodingGuidelines]).
  * - **Konsist** reads Kotlin **source**, so it sees things the compiler erases. It owns the
  *   *source-structure* rules — one top-level declaration per file (SRP) and no wildcard imports
  *   ([KotlinSource]).

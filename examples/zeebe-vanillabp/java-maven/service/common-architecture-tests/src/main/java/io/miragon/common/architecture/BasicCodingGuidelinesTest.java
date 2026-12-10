@@ -5,9 +5,12 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo
 import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.name;
 import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition;
 import java.io.PrintStream;
@@ -16,15 +19,24 @@ import org.junit.jupiter.api.TestInstance;
 
 /**
  * General coding guidelines that rely on the resolved bytecode graph (package structure, freedom of
- * cycles, no {@code println}).
+ * cycles, no {@code println}, no disabled tests).
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class BasicCodingGuidelinesTest {
+
+    private static final DescribedPredicate<JavaAnnotation<?>> JUNIT_ANNOTATION_THAT_SKIPS_THE_TEST =
+            DescribedPredicate.describe("a JUnit annotation that skips the test", annotation -> {
+                String annotationName = annotation.getRawType().getName();
+                return annotationName.equals("org.junit.jupiter.api.Disabled")
+                        || annotationName.startsWith("org.junit.jupiter.api.condition.Disabled")
+                        || annotationName.equals("org.junit.Ignore");
+            });
 
     protected abstract String rootPackage();
 
     private JavaClasses allClasses;
     private JavaClasses productionClasses;
+    private JavaClasses testClasses;
 
     private JavaClasses allClasses() {
         if (allClasses == null) {
@@ -40,6 +52,15 @@ public abstract class BasicCodingGuidelinesTest {
                     .importPackages(rootPackage());
         }
         return productionClasses;
+    }
+
+    private JavaClasses testClasses() {
+        if (testClasses == null) {
+            testClasses = new ClassFileImporter()
+                    .withImportOption(new ImportOption.OnlyIncludeTests())
+                    .importPackages(rootPackage());
+        }
+        return testClasses;
     }
 
     @Test
@@ -65,5 +86,13 @@ public abstract class BasicCodingGuidelinesTest {
                 .should().callMethodWhere(target(name("println")).and(target(owner(assignableTo(PrintStream.class)))))
                 .because("diagnostics go through a logger: log through SLF4J instead of println or System.out")
                 .check(productionClasses());
+    }
+
+    @Test
+    void testsAreNotDisabled() {
+        CompositeArchRule.of(ArchRuleDefinition.noClasses().should().beAnnotatedWith(JUNIT_ANNOTATION_THAT_SKIPS_THE_TEST))
+                .and(ArchRuleDefinition.noMethods().should().beAnnotatedWith(JUNIT_ANNOTATION_THAT_SKIPS_THE_TEST))
+                .because("tests are not disabled: fix the behaviour or delete the test; a skipped test hides a broken behaviour")
+                .check(testClasses());
     }
 }

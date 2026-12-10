@@ -1,7 +1,11 @@
 package io.miragon.common.architecture
 
+import com.tngtech.archunit.base.DescribedPredicate
+import com.tngtech.archunit.core.domain.JavaAnnotation
 import com.tngtech.archunit.core.importer.ClassFileImporter
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
+import com.tngtech.archunit.core.importer.ImportOption.OnlyIncludeTests
+import com.tngtech.archunit.lang.CompositeArchRule
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition
 import org.junit.jupiter.api.Test
@@ -9,7 +13,7 @@ import org.junit.jupiter.api.TestInstance
 
 /**
  * ArchUnit half of the combined suite: general coding guidelines that rely on the resolved bytecode
- * graph (package structure, freedom of cycles, no `println`).
+ * graph (package structure, freedom of cycles, no `println`, no disabled tests).
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class BasicCodingGuidelinesTest(
@@ -24,6 +28,19 @@ abstract class BasicCodingGuidelinesTest(
         ClassFileImporter()
             .withImportOption(DoNotIncludeTests())
             .importPackages(pathFromRoot)
+
+    private val testClasses =
+        ClassFileImporter()
+            .withImportOption(OnlyIncludeTests())
+            .importPackages(pathFromRoot)
+
+    private val junitAnnotationThatSkipsTheTest =
+        DescribedPredicate.describe<JavaAnnotation<*>>("a JUnit annotation that skips the test") { annotation ->
+            val annotationName = annotation.rawType.name
+            annotationName == "org.junit.jupiter.api.Disabled" ||
+                annotationName.startsWith("org.junit.jupiter.api.condition.Disabled") ||
+                annotationName == "org.junit.Ignore"
+        }
 
     @Test
     fun `each class has package declaration`() {
@@ -54,5 +71,14 @@ abstract class BasicCodingGuidelinesTest(
             .callMethod(java.io.PrintStream::class.java, "println", Any::class.java)
             .because("diagnostics go through a logger: log through SLF4J instead of println or System.out")
             .check(productionClasses)
+    }
+
+    @Test
+    fun `tests are not disabled`() {
+        CompositeArchRule
+            .of(ArchRuleDefinition.noClasses().should().beAnnotatedWith(junitAnnotationThatSkipsTheTest))
+            .and(ArchRuleDefinition.noMethods().should().beAnnotatedWith(junitAnnotationThatSkipsTheTest))
+            .because("tests are not disabled: fix the behaviour or delete the test; a skipped test hides a broken behaviour")
+            .check(testClasses)
     }
 }

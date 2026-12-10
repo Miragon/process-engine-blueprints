@@ -16,3 +16,10 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
+
+# Flyway is off in tests, so namastack creates its outbox tables itself.
+namastack:
+  outbox:
+    jdbc:
+      schema-initialization:
+        enabled: true

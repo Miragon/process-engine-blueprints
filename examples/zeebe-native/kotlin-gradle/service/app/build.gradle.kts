@@ -23,6 +23,7 @@ springBoot {
 dependencies {
     implementation(libs.bundles.defaultService)
     implementation(libs.bundles.database)
+    implementation(libs.bundles.outbox)
     implementation(project(":service:common-zeebe"))
     implementation(libs.bpmnToCodeRuntime)
     implementation(libs.springdoc)

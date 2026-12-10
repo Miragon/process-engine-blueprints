@@ -19,8 +19,6 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: "backend"
-    ignore:
-      - dependency-name: "org.jetbrains.kotlin*"
   # /variant:kotlin-gradle
 
   # variant:java-maven

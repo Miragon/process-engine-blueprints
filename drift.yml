@@ -771,6 +771,9 @@ differs:
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/TaskLogEntrySchemaTest.kt"
       - "kotlin-gradle/service/app/src/test/resources/process-engine-worker/task-log-entry.postgres.sql"
     reason: "Scans the entity and repository of process-engine-worker's JPA idempotency registry and checks its table against a snapshot; only this example's workers use the registry (#29)."
+  - examples: [temporal-native]
+    files: [docs/adr/0016-no-outbox-starts-are-idempotent-signals-are-not-solved-here.md]
+    reason: "Records why the Temporal beta gets no outbox and no operation log (#29); the BPMN examples record their own mechanism."
   - examples: [cibseven-process-engine-api, operaton-process-engine-api]
     files:
       - "docs/adr/0016-workers-and-engine-commands-share-the-transaction.md"

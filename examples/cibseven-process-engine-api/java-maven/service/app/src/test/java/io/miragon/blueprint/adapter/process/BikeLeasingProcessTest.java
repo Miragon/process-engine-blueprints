@@ -10,6 +10,7 @@ import static org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init;
 import static org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.job;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -17,6 +18,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.bpmcrafters.processengineapi.task.ServiceTaskCompletionApi;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase;
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase;
@@ -40,6 +42,7 @@ import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import io.miragon.bpmn.runtime.path.PathWalk;
 import java.time.LocalDateTime;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.assertj.core.api.Assertions;
 import org.cibseven.bpm.engine.HistoryService;
 import org.cibseven.bpm.engine.ProcessEngine;
@@ -53,6 +56,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /**
  * Drives the deployed model end-to-end. Unlike the classic-delegate blueprint, the service tasks are
@@ -110,6 +114,9 @@ class BikeLeasingProcessTest {
 
     @MockitoBean
     private ActivateLeasingUseCase activateLeasingUseCase;
+
+    @MockitoSpyBean
+    private ServiceTaskCompletionApi serviceTaskCompletion;
 
     @BeforeEach
     void setUp() {
@@ -584,6 +591,33 @@ class BikeLeasingProcessTest {
     }
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
+    @Test
+    @DisplayName("lost completion - the task comes back and is completed without running the worker again")
+    void lostCompletionTheTaskComesBackAndIsCompletedWithoutRunningTheWorkerAgain() throws InterruptedException {
+        // given: the first completion of a service task does not reach the engine
+        AtomicBoolean completionLost = new AtomicBoolean(false);
+        doAnswer(invocation -> {
+            if (completionLost.compareAndSet(false, true)) {
+                throw new IllegalStateException("completion lost");
+            }
+            return invocation.callRealMethod();
+        }).when(serviceTaskCompletion).completeTask(any());
+        ApplicationId id = submit(35, 3500.0);
+        ProcessInstance instance = findProcessInstance(runtimeService, id);
+
+        // when: the send-contract task fails its completion and is delivered again
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        awaitWorkers(processEngine);
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
+
+        // then: the task is completed with the stored result, and the contract went out once
+        assertThat(instance).hasPassed(FlowNodes.ServiceTaskSendContract.ELEMENT_ID).isNotEnded();
+        verify(serviceTaskCompletion, times(2)).completeTask(any());
+        verify(sendContractUseCase, times(1)).sendContract(id);
+        runtimeService.deleteProcessInstance(instance.getId(), "leaves no signature deadline to the other tests");
+    }
+
     private ApplicationId submitUntilBikeUnavailable() throws InterruptedException {
         when(orderBikeUseCase.orderBike(any(), any())).thenThrow(new BikeUnavailableException(new BikeId("BIKE-TEST")));
 

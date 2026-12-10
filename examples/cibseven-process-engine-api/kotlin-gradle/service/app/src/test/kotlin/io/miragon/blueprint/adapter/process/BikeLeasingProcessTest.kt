@@ -1,6 +1,8 @@
 package io.miragon.blueprint.adapter.process
 
 import com.ninjasquad.springmockk.MockkBean
+import com.ninjasquad.springmockk.MockkSpyBean
+import dev.bpmcrafters.processengineapi.task.ServiceTaskCompletionApi
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase
@@ -47,6 +49,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
 import java.time.LocalDateTime
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Drives the deployed model end-to-end. Unlike the classic-delegate blueprint, the service tasks are
@@ -103,6 +106,9 @@ class BikeLeasingProcessTest {
 
     @MockkBean(relaxed = true)
     private lateinit var activateLeasingUseCase: ActivateLeasingUseCase
+
+    @MockkSpyBean
+    private lateinit var serviceTaskCompletion: ServiceTaskCompletionApi
 
     @BeforeEach
     fun setUp() {
@@ -549,6 +555,29 @@ class BikeLeasingProcessTest {
     }
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
+    @Test
+    fun `lost completion - the task comes back and is completed without running the worker again`() {
+        // given: the first completion of a service task does not reach the engine
+        val completionLost = AtomicBoolean(false)
+        every { serviceTaskCompletion.completeTask(any()) } answers {
+            if (completionLost.compareAndSet(false, true)) throw IllegalStateException("completion lost") else callOriginal()
+        }
+        val id = submit(age = 35, income = 3500.0)
+        val instance = runtimeService.findProcessInstance(id)
+
+        // when: the send-contract task fails its completion and is delivered again
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
+        processEngine.awaitWorkers()
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
+
+        // then: the task is completed with the stored result, and the contract went out once
+        assertThat(instance).hasPassed(FlowNodes.ServiceTaskSendContract.ELEMENT_ID).isNotEnded
+        verify(exactly = 2) { serviceTaskCompletion.completeTask(any()) }
+        verify(exactly = 1) { sendContractUseCase.sendContract(id) }
+        runtimeService.deleteProcessInstance(instance.id, "leaves no signature deadline to the other tests")
+    }
+
     private fun submitUntilBikeUnavailable(): ApplicationId {
         every { orderBikeUseCase.orderBike(any(), any()) } throws BikeUnavailableException(BikeId("BIKE-TEST"))
 

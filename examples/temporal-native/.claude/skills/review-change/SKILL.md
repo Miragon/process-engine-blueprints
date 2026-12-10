@@ -1,8 +1,8 @@
 ---
 name: review-change
 argument-hint: "[PR number | branch | commit sha | empty for the working tree against origin/main]"
-description: "Review a change in this repo for business correctness, architecture, security and tests, and report findings ranked by severity, each with file:line and a concrete failure scenario. Checks the repo-specific counterparts a change needs (migration, contract, regenerated process API, process tests, Bruno, the other variant) and delegates the model check to the agent review-process. Use when the user asks to review a PR, a branch or the current diff. Read-only; posts nothing unless asked."
-allowed-tools: Read, Glob, Grep, Bash(git *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh run list *), Bash(gh run view *), Bash(gh issue view *), Bash(gh api repos/*/pulls/*/comments *), Agent
+description: "Review a change in this repo for business correctness, architecture, security and tests, and report findings ranked by severity, each with file:line and a concrete failure scenario. Checks the repo-specific counterparts a change needs (migration, contract, regenerated process API, process tests, Bruno, the other variant) and delegates the model check to the skill review-process. Use when the user asks to review a PR, a branch or the current diff. Read-only; posts nothing unless asked."
+allowed-tools: Read, Glob, Grep, Bash(git *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh run list *), Bash(gh run view *), Bash(gh issue view *), Bash(gh api repos/*/pulls/*/comments *), Skill
 ---
 
 # Skill: review-change
@@ -14,9 +14,6 @@ Do not restate them, check what they cannot see.
 Do check that a gate actually ran: the mutation gate runs nightly on the domain, so a pull request
 never exercises it. Generic code review is what the built-in review tooling does; this skill adds
 what only this repo knows.
-
-The agents `review-process` and `review-vertical-slice` are loaded at session start. If one is not
-available, read its file in `.claude/agents/` and apply it yourself.
 
 ## 1. Collect the context
 
@@ -46,7 +43,7 @@ and packages instead: a leftover reference is the typical defect.
 | a workflow | a process test per new branch, a compensation registered only after its step completed, `Workflow.getVersion` when the order of activities or timers changes |
 | the credit rule | a row in `CreditRatingTest` |
 | an activity or the process adapter | its unit test, a process test for the path it serves |
-| a whole feature | run the agent `review-vertical-slice` |
+| a whole feature | run skill `review-vertical-slice` |
 | a service throwing what an activity maps to an `ApplicationFailure` | `noRollbackFor` on `@Transactional` |
 | a user-visible REST flow | the Bruno scenario, and the scenario list in `bruno/README.md` |
 | the order retry | the outage still shows as a pending activity and the application stays withdrawable |

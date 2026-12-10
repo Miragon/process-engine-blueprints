@@ -1,7 +1,8 @@
 # `.claude/`
 
-Claude Code tooling for this repo. The guidance itself is in [`AGENTS.md`](../AGENTS.md), which
-`CLAUDE.md` imports; this folder holds what only Claude Code uses.
+Agent tooling for this repo. The guidance itself is in [`AGENTS.md`](../AGENTS.md), which `CLAUDE.md`
+imports. The skills use the open Agent Skills format (`SKILL.md`), so any agent can follow them;
+`settings.json` and `hooks/` are Claude Code only.
 
 ## Skills — `.claude/skills/<name>/SKILL.md`
 
@@ -23,11 +24,12 @@ with `bpmn-cli:bpmn`, workflow tasks and the process adapter with `bpmn-to-code:
 Those skills know job workers, not VanillaBP: take the generated names and the test shape from them,
 and the code shape from the existing `@WorkflowTask` classes and `LeasingProcessAdapter`.
 
-## Subagents — `.claude/agents/<name>.md`
+## Review skills
 
-Read-only reviewers with their own context, loaded at session start.
+Read-only reviewers: they report and change nothing. Claude Code runs them in a forked context
+(`context: fork`), so their reading stays out of the main conversation; other agents follow them inline.
 
-| Agent | Does |
+| Skill | Does |
 |---|---|
 | `review-process` | checks the models against their workflow tasks, workflow aggregate, process adapter, tests and modelling conventions |
 | `review-vertical-slice` | walks one feature end to end (BPMN → ports → service → controller or workflow task → process test → `openapi.json` → Bruno) |
@@ -39,8 +41,9 @@ Read-only reviewers with their own context, loaded at session start.
   editable. The patterns name no variant directory, so they hold in both variants and
   in every starter. It allows the build commands and read-only `gh` commands, and wires one hook.
   Personal additions go in `settings.local.json` (git-ignored).
-- `hooks/lint-bpmn.sh` (PostToolUse) runs bpmnlint after every edit of an executable `.bpmn` and
-  hands the findings back to Claude. It changes nothing.
+- `hooks/lint-bpmn.sh` (PostToolUse) runs `npm run lint:bpmn` after every edit of an executable `.bpmn` and
+  hands the findings back to Claude. It changes nothing; the lint itself is defined once in
+  `package.json`, which the pre-commit hook and CI run as well.
 - `settings.json` also enables three pinned plugins from marketplaces fixed to a release tag:
   `bpmn-cli@miragon-bpmn` (skill `bpmn-cli:bpmn`), `bpmn-to-code@bpmn-to-code` (skills
   `bpmn-to-code:*`) and `bpmnlint-rules@miragon-bpmnlint` (skills `bpmnlint-rules:*`). Claude Code
@@ -53,7 +56,7 @@ Read-only reviewers with their own context, loaded at session start.
 |---|---|---|
 | orientation, boundaries, conventions | `AGENTS.md` | "Spring Data types stop at the adapter" |
 | a repeatable workflow | a skill | implementing an issue |
-| an independent read-only review | an agent | model ↔ glue consistency |
+| an independent read-only review | a skill with `context: fork` | model ↔ glue consistency |
 | a rule a machine can check | a test, linter or CI step | ArchUnit, bpmnlint, drift checks |
 | feedback right after an edit | a hook (small, no side effects) | bpmnlint on `.bpmn` |
 | a hard no on a path | a deny rule in `settings.json` | editing generated files |

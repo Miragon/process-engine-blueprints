@@ -26,7 +26,7 @@ In this repository that is one branch and one pull request, not issues in other 
 
 ## 3. Confirm
 
-Show `example | verdict | reason`, then ask with **AskUserQuestion** (`multiSelect`) which to change. Change
+Show `example | verdict | reason`, then ask which to change (several may be picked). Change
 nothing the user did not pick. A business decision that differs per example (a gateway, a deadline, copy users
 read) is the user's, never yours.
 

@@ -2,7 +2,7 @@
 name: implement-issue
 argument-hint: "<issue number or URL>"
 description: "Take one GitHub issue of this repo from its acceptance criteria to a verified change: read the issue, mark assumptions, plan along the chain (model, process API, domain and application, job workers, REST and persistence, contract, Bruno), stop for the user's approval of the plan, implement test-first, verify and report each acceptance criterion with its evidence. Use when the user says implement, build or work on issue #n. Never commits, pushes, opens a PR or changes the issue unless asked."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 
 # Skill: implement-issue
@@ -28,7 +28,7 @@ task) become questions, not choices.
 
 ## 3. Plan, then stop
 
-If the issue changes a model, run the agent `review-process` on the current models now and restate
+If the issue changes a model, run skill `review-process` on the current models now and restate
 the change in business terms (which element, which path, which outcome) with the business questions;
 the model edit comes after the approval.
 
@@ -66,10 +66,9 @@ Run the checks of "Before opening a PR" in `CONTRIBUTING.md` for every variant y
 If the stack runs, drive the new path with Bruno and diagnose a stuck case in Operate
 (<http://localhost:8209>) or over the Zeebe REST API on `:8209/v2`: `POST /process-instances/search`
 filtered on the `applicationId` variable, then `POST /incidents/search` for its `processInstanceKey`
-(the requests in `bruno/06-incident-demo` show both). Then let the agent `review-vertical-slice` walk
+(the requests in `bruno/06-incident-demo` show both). Then let skill `review-vertical-slice` walk
 the feature and run skill `review-change` on the working tree (it covers staged and new files); fix
-what they report. An agent that is not loaded in the session is applied by reading its file in
-`.claude/agents/`.
+what they report.
 
 ## 6. Report
 

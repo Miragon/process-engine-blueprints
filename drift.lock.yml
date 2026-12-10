@@ -753,11 +753,11 @@
     - operaton-embedded
   files:
     - .claude/README.md
-    - .claude/agents/review-process.md
-    - .claude/agents/review-vertical-slice.md
     - .claude/skills/automate-process/references/visual-check.md
     - .claude/skills/implement-issue/SKILL.md
     - .claude/skills/review-change/SKILL.md
+    - .claude/skills/review-process/SKILL.md
+    - .claude/skills/review-vertical-slice/SKILL.md
     - bruno/00-demo-data/07-withdrawn-return-open/04-withdraw.bru
     - bruno/01-happy-path/06-get-withdrawal-timer.bru
     - bruno/02-escalation/03-get-signature-deadline-timer.bru
@@ -1042,12 +1042,12 @@
     - operaton-remote
   files:
     - .claude/README.md
-    - .claude/agents/review-process.md
-    - .claude/agents/review-vertical-slice.md
     - .claude/skills/create-persistence-adapter/SKILL.md
     - .claude/skills/create-rest-controller/SKILL.md
     - .claude/skills/implement-issue/SKILL.md
     - .claude/skills/review-change/SKILL.md
+    - .claude/skills/review-process/SKILL.md
+    - .claude/skills/review-vertical-slice/SKILL.md
     - bruno/01-happy-path/06-get-withdrawal-timer.bru
     - bruno/02-escalation/03-get-signature-deadline-timer.bru
     - bruno/03-abort/05-get-clarify-return-task.bru

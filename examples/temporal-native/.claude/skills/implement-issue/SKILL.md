@@ -2,7 +2,7 @@
 name: implement-issue
 argument-hint: "<issue number or URL>"
 description: "Take one GitHub issue of this repo from its acceptance criteria to a verified change: read the issue, mark assumptions, plan along the chain (workflow, domain and application, activities, REST and persistence, contract, Bruno), stop for the user's approval of the plan, implement test-first, verify and report each acceptance criterion with its evidence. Use when the user says implement, build or work on issue #n. Never commits, pushes, opens a PR or changes the issue unless asked."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 
 # Skill: implement-issue
@@ -55,10 +55,9 @@ in `AGENTS.md`. When the plan turns out wrong, stop and say what changed instead
 Run the checks of "Before opening a PR" in `CONTRIBUTING.md`. A targeted run proves nothing about tests you did not touch.
 If the stack runs, drive the new path with Bruno and diagnose a stuck case in the Temporal UI
 (<http://localhost:8241>): the workflow id is the application id, a pending activity shows its last
-failure. Then let the agent `review-vertical-slice` walk
+failure. Then let skill `review-vertical-slice` walk
 the feature and run skill `review-change` on the working tree (it covers staged and new files); fix
-what they report. An agent that is not loaded in the session is applied by reading its file in
-`.claude/agents/`.
+what they report.
 
 ## 6. Report
 

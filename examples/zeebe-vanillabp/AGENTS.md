@@ -228,11 +228,12 @@ the Zeebe REST API on `:8211/v2` (process-instance and incident search, as in `b
 Moving a case on (correlating a message, completing a user task) is a business action, taken by a
 client of the app's API, not by an agent.
 
-A PostToolUse hook (`.claude/hooks/lint-bpmn.sh`) runs bpmnlint after every edit of an executable
-`.bpmn` and hands the findings back.
+After every edit of an executable `.bpmn`, run `npm run lint:bpmn`; the pre-commit hook and CI run it
+too. In Claude Code a PostToolUse hook (`.claude/hooks/lint-bpmn.sh`) runs it for you and hands the
+findings back.
 
-Skills and agents live in `.claude/` (see [.claude/README.md](.claude/README.md)); other agents can read
-them as recipes:
+Skills live in `.claude/skills/` in the open Agent Skills format (see
+[.claude/README.md](.claude/README.md)); any agent can follow them:
 
 | Use | When |
 |---|---|
@@ -241,8 +242,8 @@ them as recipes:
 | skill `create-adr` | record a decision in `docs/adr/` |
 | skills `create-rest-controller`, `create-persistence-adapter` | one building block of a layer, with its production and test pattern |
 | skills `bpmn-to-code:create-worker`, `bpmn-to-code:create-process-adapter`, `bpmn-to-code:test-worker`, `bpmn-to-code:test-process` | a workflow task, a process-adapter call and their tests |
-| agent `review-process` | read-only audit of the models against their glue code and tests |
-| agent `review-vertical-slice` | read-only walk of one feature from the BPMN element to the Bruno scenario |
+| skill `review-process` | read-only audit of the models against their glue code and tests |
+| skill `review-vertical-slice` | read-only walk of one feature from the BPMN element to the Bruno scenario |
 
 ## Working with GitHub
 

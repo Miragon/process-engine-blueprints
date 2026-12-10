@@ -2,7 +2,7 @@
 name: automate-process
 argument-hint: "[what should change in the process]"
 description: "Change an executable Fluxnova BPMN model of this repo (bike-leasing.bpmn, cancel-bike-order.bpmn) and wire its glue code across the hexagon: edit the model with bpmn-cli, regenerate the typed process API, add ports, services, delegates and process-adapter methods, cover the new paths with process tests and validate the model with bpmnlint and a rendered image. Use when the user asks to automate a process step, add or change a task, event or gateway, or review the diagram after an edit. Business decisions are asked, never assumed."
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill, Agent
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 ---
 
 # Skill: automate-process
@@ -11,9 +11,7 @@ The model is the business's artifact; this skill changes it technically. The rul
 `AGENTS.md` (Architecture, BPMN Quality Gates, Fluxnova specifics, Agent Tooling); read them first.
 
 Paths are relative to the directory that holds `service/`. Glue code and its tests live in the
-package `io.miragon.blueprint` under `service/app/src/main/` and `service/app/src/test/`. The agent
-`review-process` is loaded at session start; if it is not available, read
-`.claude/agents/review-process.md` and apply it yourself.
+package `io.miragon.blueprint` under `service/app/src/main/` and `service/app/src/test/`.
 
 <!-- variant:blueprint -->
 **Two variants.** `kotlin-gradle/` and `java-maven/` each carry a copy of the models and the DMN, and
@@ -48,7 +46,7 @@ to the other, then regenerate, wire and test **both**.
 
 ## Steps
 
-1. **Review first.** Run the agent `review-process` on the current models and report blocking findings
+1. **Review first.** Run skill `review-process` on the current models and report blocking findings
    before changing anything.
 2. **Agree the change.** Restate it in business terms (which element, which path, which outcome) with
    the open questions. Wait for the answer.

@@ -1,8 +1,8 @@
 ---
 name: review-change
 argument-hint: "[PR number | branch | commit sha | empty for the working tree against origin/main]"
-description: "Review a change in this repo for business correctness, architecture, security and tests, and report findings ranked by severity, each with file:line and a concrete failure scenario. Checks the repo-specific counterparts a change needs (migration, contract, regenerated process API, process tests, Bruno, the other variant) and delegates the model check to the agent review-process. Use when the user asks to review a PR, a branch or the current diff. Read-only; posts nothing unless asked."
-allowed-tools: Read, Glob, Grep, Bash(git *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh run list *), Bash(gh run view *), Bash(gh issue view *), Bash(gh api repos/*/pulls/*/comments *), Agent
+description: "Review a change in this repo for business correctness, architecture, security and tests, and report findings ranked by severity, each with file:line and a concrete failure scenario. Checks the repo-specific counterparts a change needs (migration, contract, regenerated process API, process tests, Bruno, the other variant) and delegates the model check to the skill review-process. Use when the user asks to review a PR, a branch or the current diff. Read-only; posts nothing unless asked."
+allowed-tools: Read, Glob, Grep, Bash(git *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh run list *), Bash(gh run view *), Bash(gh issue view *), Bash(gh api repos/*/pulls/*/comments *), Skill
 ---
 
 # Skill: review-change
@@ -14,9 +14,6 @@ Do not restate them, check what they cannot see.
 Do check that a gate actually ran: the mutation gate runs nightly on the domain, so a pull request
 never exercises it. Generic code review is what the built-in review tooling does; this skill adds
 what only this repo knows.
-
-The agents `review-process` and `review-vertical-slice` are loaded at session start. If one is not
-available, read its file in `.claude/agents/` and apply it yourself.
 
 ## 1. Collect the context
 
@@ -43,12 +40,12 @@ and packages instead: a leftover reference is the typical defect.
 |---|---|
 | a JPA entity | a new `V<n>__*.sql` migration; no edited migration |
 | a controller method or a DTO | `@Operation(operationId)` on the method, the re-exported `openapi/openapi.json`, a Bruno request |
-| a `.bpmn` | the regenerated `adapter/process`, a process test per new path, Bruno updated for renamed element ids; run the agent `review-process` |
+| a `.bpmn` | the regenerated `adapter/process`, a process test per new path, Bruno updated for renamed element ids; run skill `review-process` |
 | the DMN | a process test for the decision |
 | a user task | a domain endpoint that completes it (no form, ADR-0014), a process test for the path it serves |
-| a worker | a process test for every path it serves (the process tests cover the workers); run the agent `review-process` |
-| a process adapter method | its unit test (`LeasingProcessAdapterTest`, `TaskInboxAdapterTest`) and a process test for the path it drives; run the agent `review-process` |
-| a whole feature | run the agent `review-vertical-slice` |
+| a worker | a process test for every path it serves (the process tests cover the workers); run skill `review-process` |
+| a process adapter method | its unit test (`LeasingProcessAdapterTest`, `TaskInboxAdapterTest`) and a process test for the path it drives; run skill `review-process` |
+| a whole feature | run skill `review-vertical-slice` |
 | a service throwing what a worker maps to `BpmnErrorOccurred` | `noRollbackFor` on `@Transactional` |
 | a user-visible REST flow | the Bruno scenario, and the scenario list in `bruno/README.md` |
 | the incident demo (`bruno/06-incident-demo`) | still produces its incident |
@@ -59,7 +56,7 @@ A hand-edited generated file is a blocker.
 <!-- variant:blueprint -->
 While both variants live side by side, a change in behaviour also needs the same change with
 equivalent tests in **both** `kotlin-gradle/` and `java-maven/` (models, migrations and
-`application.yaml` byte-identical; the agent `review-process` compares the glue), and stack-specific
+`application.yaml` byte-identical; skill `review-process` compares the glue), and stack-specific
 content in a shared file needs `variant:` markers on lines of their own, so
 `scripts/create-starter.sh` can strip it.
 <!-- /variant:blueprint -->

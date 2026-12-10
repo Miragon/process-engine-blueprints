@@ -164,7 +164,7 @@ unit test is the only isolated check of the mapping.
 1. **Load** the model in `service/app/src/main/resources/bpmn/` and the generated
    `BikeLeasingProcessProcessApi` (or `CancelBikeOrderProcessApi`). The BPMN is the source of truth for
    the element, its `delegateExpression`, its variables and its boundary events.
-2. **Identify the element** from `$ARGUMENTS`, else list the service tasks and listeners and ask.
+2. **Identify the element** from the request, else list the service tasks and listeners and ask.
 3. **Find the inbound port** in `application/port/inbound/` (`*UseCase`/`*Query`). If it is missing,
    create port and service first, or run skill `automate-process` when the model changes too.
 4. **Write the unit test first**, then the delegate; for an existing class add only what is missing.

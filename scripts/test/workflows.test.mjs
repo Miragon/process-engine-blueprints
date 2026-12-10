@@ -66,6 +66,62 @@ test('turns an example workflow into a reusable one rooted in the example', () =
   assert.match(rendered, /uses: actions\/checkout@abc # v7\.0\.1/);
 });
 
+const nightlyCallingMutation = `name: Nightly Checks · Java/Maven
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+
+jobs:
+  mutation:
+    name: Domain mutation testing
+    uses: ./.github/workflows/mutation-java-maven.yml
+    with:
+      target-classes: ''
+`;
+
+const calledMutation = `name: Domain Mutation Testing · Java/Maven
+
+on:
+  workflow_call:
+    inputs:
+      target-classes:
+        type: string
+        default: ''
+
+jobs:
+  pit:
+    runs-on: ubuntu-latest
+    steps:
+      - working-directory: java-maven
+        run: ./mvnw pitest:mutationCoverage
+`;
+
+test('points a call of a local reusable workflow at its generated root copy', () => {
+  const example = exampleWith('nightly-java-maven.yml', nightlyCallingMutation);
+  writeFileSync(join(example.dir, '.github/workflows', 'mutation-java-maven.yml'), calledMutation);
+  const [nightly] = exampleWorkflows(example);
+  const generated = parse(renderWorkflow('# generated', reusableWorkflow(example, nightly)));
+
+  assert.equal(generated.jobs.mutation.uses, './.github/workflows/demo-embedded.mutation-java-maven.yml');
+  assert.deepEqual(generated.jobs.mutation.with, { 'target-classes': '' });
+});
+
+test('generates a locally called workflow with its own inputs and never calls it from the root', () => {
+  const example = exampleWith('nightly-java-maven.yml', nightlyCallingMutation);
+  writeFileSync(join(example.dir, '.github/workflows', 'mutation-java-maven.yml'), calledMutation);
+  writeFileSync(join(example.dir, '.github/workflows', 'unrelated.yml'), calledMutation);
+  const workflows = exampleWorkflows(example);
+  const called = workflows.find((workflow) => workflow.file === 'mutation-java-maven.yml');
+  const generated = parse(renderWorkflow('# generated', reusableWorkflow(example, called)));
+
+  assert.deepEqual(workflows.map((workflow) => workflow.file), ['nightly-java-maven.yml', 'mutation-java-maven.yml']);
+  assert.equal(called.generatedFile, 'demo-embedded.mutation-java-maven.yml');
+  assert.deepEqual(generated.on.workflow_call.inputs['target-classes'], { type: 'string', default: '' });
+  assert.equal(generated.jobs.pit.steps[0]['working-directory'], 'examples/demo-embedded/java-maven');
+  assert.deepEqual(Object.keys(nightlyWorkflow([example]).jobs), ['changes', 'demo-embedded--nightly-java-maven', 'demo-embedded--blueprint']);
+});
+
 test('leaves the backend job of a pre-merge workflow to the starter build', () => {
   const example = exampleWith('pre-merge-java-maven.yml', source);
   const [workflow] = exampleWorkflows(example);

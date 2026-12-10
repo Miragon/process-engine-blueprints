@@ -160,7 +160,7 @@ bumps those versions but not the refs: bump each ref by hand together with its v
   build. The mutation gate (≥ 80)
   runs nightly, on the domain only.
 - **Add tests.** This is a TDD codebase; match the test style to the layer (see `AGENTS.md`).
-  On the domain, a test that runs without asserting fails the nightly mutation gate.
+  On the domain, a test that runs without asserting fails the mutation gate, in the pull request that changes the class or in the nightly run.
 - **Changing the API?** Re-export the spec (the `OpenApiSpecExportTest`, which every full build runs)
   so the committed `openapi/openapi.json` contract stays in sync — it is **drift-gated in CI**.
 - **Changing the process?** Edit the `.bpmn` model under `service/app/src/main/resources/bpmn`,

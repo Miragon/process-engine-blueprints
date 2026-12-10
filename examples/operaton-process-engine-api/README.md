@@ -99,7 +99,7 @@ docs/{README.md, adr/, assets/} ADR index + records + the process diagram
 - **Unit tests** (JUnit 5 + Mockito in BDD style) cover every domain type, application service and adapter with
   given/when/then comments and shared `testLeasingApplication(...)` builders — controllers via
   `@WebMvcTest`, persistence via `@DataJpaTest`. The workers are covered by the process tests.
-- **Mutation testing** (`pitest`) gates the domain at a score of **80**, nightly: coverage says a line ran, mutation
+- **Mutation testing** (`pitest`) gates the domain at a score of **80**, in a pull request on the classes it changes and nightly on all of them: coverage says a line ran, mutation
   says a test would have noticed.
 - **Process tests** (`operaton-bpm-assert`) drive the deployed model — timers and async continuations
   are fired and messages correlated by hand, while the real `@ProcessEngineWorker` beans consume the

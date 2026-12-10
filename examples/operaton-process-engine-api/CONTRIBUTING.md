@@ -139,7 +139,7 @@ of its marketplace in `.claude/settings.json` by hand together with it.
   build. The mutation gate (≥ 80)
   runs nightly, on the domain only.
 - **Add tests.** This is a TDD codebase; match the test style to the layer (see `AGENTS.md`).
-  On the domain, a test that runs without asserting fails the nightly mutation gate.
+  On the domain, a test that runs without asserting fails the mutation gate, in the pull request that changes the class or in the nightly run.
 - **Changing the API?** Regenerate and commit `openapi/openapi.json` in the same change so the drift
   gate stays green. Regenerate on **JDK 21** (Temurin — the CI toolchain): other JDK majors have been
   observed to alter the exported spec. Service tasks are external-topic `@ProcessEngineWorker` beans —

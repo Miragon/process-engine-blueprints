@@ -4,19 +4,29 @@ import { isDocument, parse, parseDocument, stringify } from 'yaml';
 import { isFrontend } from './examples.mjs';
 
 const exampleWorkflowPattern = /^(pre-merge|nightly)(-[a-z-]+)?\.yml$/;
+const localWorkflowCall = /^\.\/\.github\/workflows\/([^/]+\.ya?ml)$/;
 const workspacePathInputs = ['cache-dependency-path', 'node-version-file', 'java-version-file', 'build-root-directory'];
 const actionsWithWorkspacePath = ['actions/upload-artifact', 'actions/download-artifact', 'actions/cache'];
 const callerWorkflows = { 'pre-merge': 'ci', nightly: 'nightly' };
 
 export function exampleWorkflows(example) {
   const workflowsDir = join(example.dir, '.github', 'workflows');
-  return readdirSync(workflowsDir)
+  const workflow = (file, kind) => {
+    const text = readFileSync(join(workflowsDir, file), 'utf8');
+    return { file, kind, generatedFile: `${example.name}.${file}`, text, source: parse(text) };
+  };
+  const callers = readdirSync(workflowsDir)
     .filter((file) => exampleWorkflowPattern.test(file))
     .sort()
-    .map((file) => {
-      const text = readFileSync(join(workflowsDir, file), 'utf8');
-      return { file, kind: file.match(exampleWorkflowPattern)[1], generatedFile: `${example.name}.${file}`, text, source: parse(text) };
-    });
+    .map((file) => workflow(file, file.match(exampleWorkflowPattern)[1]));
+  const calledFiles = [...new Set(callers.flatMap((caller) => locallyCalledFiles(caller.source)))].sort();
+  return [...callers, ...calledFiles.map((file) => workflow(file, 'called'))];
+}
+
+function locallyCalledFiles(source) {
+  return Object.values(source.jobs ?? {})
+    .map((job) => job.uses?.match(localWorkflowCall)?.[1])
+    .filter(Boolean);
 }
 
 export function callerOf(workflow) {
@@ -27,7 +37,9 @@ export function reusableWorkflow(example, workflow) {
   const exampleRoot = `examples/${example.name}`;
   const doc = parseDocument(workflow.text);
   doc.set('name', `${example.name} · ${doc.get('name')}`);
-  doc.set('on', doc.createNode({ workflow_call: {} }));
+  if (workflow.kind !== 'called') {
+    doc.set('on', doc.createNode({ workflow_call: {} }));
+  }
   doc.delete('concurrency');
   if (workflow.kind === 'pre-merge') {
     doc.deleteIn(['jobs', 'backend']);
@@ -48,6 +60,11 @@ function moveAfter(doc, key, anchor) {
 }
 
 function relocateJob(example, exampleRoot, job) {
+  const calledFile = job.get('uses')?.match(localWorkflowCall)?.[1];
+  if (calledFile) {
+    job.set('uses', `./.github/workflows/${example.name}.${calledFile}`);
+    return;
+  }
   const jobWorkingDirectory = job.getIn(['defaults', 'run', 'working-directory']);
   if (jobWorkingDirectory) {
     job.setIn(['defaults', 'run', 'working-directory'], prefixed(exampleRoot, jobWorkingDirectory));

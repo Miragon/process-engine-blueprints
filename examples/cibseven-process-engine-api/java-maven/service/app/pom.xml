@@ -19,6 +19,10 @@
              configuration before build-helper's `cpu-count` (bound to `initialize`) can set it at runtime.
              So run PIT behind a lifecycle phase (`test-compile pitest:mutationCoverage`) or pass
              `-Dpitest.threads=N`. -->
+        <!-- The whole domain, as the nightly run mutates it. The pre-merge job narrows it to the domain classes a
+             pull request changes: -Dpitest.targetClasses=<glob>,<glob> -Dpitest.failWhenNoMutations=false -->
+        <pitest.targetClasses>io.miragon.blueprint.domain.*</pitest.targetClasses>
+        <pitest.failWhenNoMutations>true</pitest.failWhenNoMutations>
     </properties>
 
     <dependencies>
@@ -294,7 +298,7 @@
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
                 <configuration>
-                    <targetClasses>io.miragon.blueprint.domain.*</targetClasses>
+                    <targetClasses>${pitest.targetClasses}</targetClasses>
                     <targetTests>
                         <param>io.miragon.blueprint.*</param>
                     </targetTests>
@@ -316,6 +320,7 @@
                     </outputFormats>
                     <timestampedReports>false</timestampedReports>
                     <mutationThreshold>80</mutationThreshold>
+                    <failWhenNoMutations>${pitest.failWhenNoMutations}</failWhenNoMutations>
                 </configuration>
             </plugin>
             <plugin>

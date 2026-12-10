@@ -15,6 +15,13 @@
     <name>app</name>
     <description>The Fluxnova bike-leasing service (hexagonal)</description>
 
+    <properties>
+        <!-- The whole domain, as the nightly run mutates it. The pre-merge job narrows it to the domain classes a
+             pull request changes: -Dpitest.targetClasses=<glob>,<glob> -Dpitest.failWhenNoMutations=false -->
+        <pitest.targetClasses>io.miragon.blueprint.domain.*</pitest.targetClasses>
+        <pitest.failWhenNoMutations>true</pitest.failWhenNoMutations>
+    </properties>
+
     <dependencies>
         <!-- Web + observability -->
         <dependency>
@@ -264,9 +271,7 @@
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
                 <configuration>
-                    <targetClasses>
-                        <param>io.miragon.blueprint.domain.*</param>
-                    </targetClasses>
+                    <targetClasses>${pitest.targetClasses}</targetClasses>
                     <targetTests>
                         <param>io.miragon.blueprint.*</param>
                     </targetTests>
@@ -288,6 +293,7 @@
                     <timeoutFactor>2.0</timeoutFactor>
                     <threads>4</threads>
                     <mutationThreshold>80</mutationThreshold>
+                    <failWhenNoMutations>${pitest.failWhenNoMutations}</failWhenNoMutations>
                 </configuration>
             </plugin>
         </plugins>

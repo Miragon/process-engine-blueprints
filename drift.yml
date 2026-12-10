@@ -608,3 +608,15 @@ languageOnly:
   - examples: [cibseven-remote, operaton-remote]
     tests: ["service/example-service/src/test/io/miragon/blueprint/domain/leasing/ApplicationIdTest#rejectsAMissingUuid"]
     reason: "Kotlin's non-null type rules out a missing UUID at compile time; only Java needs the test."
+  - examples: [cibseven-embedded, cibseven-process-engine-api, fluxnova-embedded, operaton-embedded, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
+    tests:
+      - "service/app/src/test/io/miragon/blueprint/domain/bike/BikeIdTest#exposes the id through the boxed getter that Java and reflection callers use"
+      - "service/app/src/test/io/miragon/blueprint/domain/leasing/CustomerNameTest#exposes the name through the boxed getter that Java and reflection callers use"
+      - "service/app/src/test/io/miragon/blueprint/domain/leasing/EmailTest#exposes the address through the boxed getter that Java and reflection callers use"
+    reason: "A Kotlin value class has a boxed getter that only Java code and reflection reach (Kotlin inlines the value), so PIT grades it separately; a Java record has no boxed form."
+  - examples: [cibseven-remote, operaton-remote]
+    tests:
+      - "service/example-service/src/test/io/miragon/blueprint/domain/bike/BikeIdTest#exposes the id through the boxed getter that Java and reflection callers use"
+      - "service/example-service/src/test/io/miragon/blueprint/domain/leasing/CustomerNameTest#exposes the name through the boxed getter that Java and reflection callers use"
+      - "service/example-service/src/test/io/miragon/blueprint/domain/leasing/EmailTest#exposes the address through the boxed getter that Java and reflection callers use"
+    reason: "A Kotlin value class has a boxed getter that only Java code and reflection reach (Kotlin inlines the value), so PIT grades it separately; a Java record has no boxed form."

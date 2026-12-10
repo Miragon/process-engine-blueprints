@@ -6,7 +6,7 @@
 
 | File | Generated from |
 |---|---|
-| `.github/workflows/<example>.<file>.yml` | `examples/<example>/.github/workflows/{pre-merge,nightly}*.yml` |
+| `.github/workflows/<example>.<file>.yml` | `examples/<example>/.github/workflows/{pre-merge,nightly}*.yml` and the workflows they call locally (`mutation*.yml`) |
 | `.github/workflows/ci.yml`, `nightly.yml` | the examples and their workflows |
 | `.github/dependabot.yml` | `examples/*/.github/dependabot.yml` |
 | `tooling/create-blueprint/catalog.json` | `examples/*/blueprint.yaml` and the root `package.json` |
@@ -42,7 +42,8 @@ squashed or signed.
 - A change outside `examples/` (except `README.md`, `docs/`, `.claude/`) checks `operaton-remote`, `zeebe-native`
   and `frontend-react` on their first variant, plus every example it touches directly.
 - The pre-merge workflow of a selected variant runs without its `backend` job: the starter build covers it.
-  Mutation testing does not run on pull requests at all.
+  Its `mutation` job runs PIT only on the domain classes the pull request adds or changes (gate 80, ADR-0004 of
+  each example) and is skipped when it changes none.
 - `Dependency review` fails a pull request that adds a dependency with a known vulnerability (runtime scope, any
   severity). It sees what GitHub's dependency graph sees: `pom.xml`, `package-lock.json` and the Actions in
   workflows, not Gradle builds.

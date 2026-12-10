@@ -21,6 +21,13 @@
         the remote engine over REST at start-up, and drives the running process with the generated client.
     </description>
 
+    <properties>
+        <!-- The whole domain, as the nightly run mutates it. The pre-merge job narrows it to the domain classes a
+             pull request changes: -Dpitest.targetClasses=<glob>,<glob> -Dpitest.failWhenNoMutations=false -->
+        <pitest.targetClasses>io.miragon.blueprint.domain.*</pitest.targetClasses>
+        <pitest.failWhenNoMutations>true</pitest.failWhenNoMutations>
+    </properties>
+
     <dependencies>
         <!-- Generated Operaton engine REST client (this repo's sibling module) -->
         <dependency>
@@ -240,9 +247,7 @@
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
                 <configuration>
-                    <targetClasses>
-                        <param>io.miragon.blueprint.domain.*</param>
-                    </targetClasses>
+                    <targetClasses>${pitest.targetClasses}</targetClasses>
                     <targetTests>
                         <param>io.miragon.blueprint.*</param>
                     </targetTests>
@@ -264,6 +269,7 @@
                     <timeoutFactor>2.0</timeoutFactor>
                     <threads>4</threads>
                     <mutationThreshold>80</mutationThreshold>
+                    <failWhenNoMutations>${pitest.failWhenNoMutations}</failWhenNoMutations>
                 </configuration>
             </plugin>
         </plugins>

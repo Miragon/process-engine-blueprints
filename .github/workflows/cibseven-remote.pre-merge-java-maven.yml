@@ -9,6 +9,37 @@ defaults:
 
 jobs:
   
+  # Mutation testing of the domain classes a pull request adds or changes, gated at 80 like the nightly run
+  # over the whole domain. A pull request that changes no domain class skips it. See docs/adr/0004.
+  changed-domain:
+    name: Select the changed domain classes
+    runs-on: ubuntu-latest
+    outputs:
+      classes: ${{ steps.select.outputs.classes }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+
+      # The checkout is the pull request's merge commit; its first parent is the target branch. Each changed
+      # file stands for its top-level class, plus its nested and companion classes (the second glob).
+      - name: List the domain classes the pull request adds or changes
+        id: select
+        run: |
+          classes=$(git diff --relative --name-only --diff-filter=AMR HEAD^1 HEAD -- java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain \
+            | sed -E 's|^.*/src/main/[a-z]+/||; s|\.[a-z]+$||; s|/|.|g; s|.*|&,&$*|' | paste -sd, -)
+          echo "Changed domain classes: ${classes:-none}"
+          echo "classes=$classes" >> "$GITHUB_OUTPUT"
+
+  mutation:
+    name: Domain mutation testing of the changed classes (PIT, gate 80)
+    needs: changed-domain
+    if: needs.changed-domain.outputs.classes != ''
+    uses: ./.github/workflows/cibseven-remote.mutation-java-maven.yml
+    with:
+      target-classes: ${{ needs.changed-domain.outputs.classes }}
+
   bruno:
     name: Bruno end-to-end scenarios (Java/Maven)
     runs-on: ubuntu-latest

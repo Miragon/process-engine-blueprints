@@ -72,7 +72,14 @@ tasks.test {
 
 pitest {
     junit5PluginVersion.set("1.2.2")
-    targetClasses.set(listOf("io.miragon.blueprint.domain.*"))
+    // The whole domain, as the nightly run mutates it. The pre-merge job narrows it to the domain classes a
+    // pull request changes: -Ppitest.targetClasses=<glob>,<glob> -Ppitest.failWhenNoMutations=false
+    targetClasses.set(
+        providers
+            .gradleProperty("pitest.targetClasses")
+            .map { it.split(",") }
+            .orElse(listOf("io.miragon.blueprint.domain.*")),
+    )
     targetTests.set(listOf("io.miragon.blueprint.*"))
     excludedTestClasses.set(
         listOf(
@@ -90,6 +97,7 @@ pitest {
     outputFormats.set(listOf("HTML", "XML"))
     timestampedReports.set(false)
     mutationThreshold.set(80)
+    failWhenNoMutations.set(providers.gradleProperty("pitest.failWhenNoMutations").map(String::toBoolean).orElse(true))
 }
 
 tasks.withType<BootJar> {

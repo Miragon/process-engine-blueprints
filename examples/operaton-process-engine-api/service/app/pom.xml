@@ -18,6 +18,10 @@
     <properties>
         <!-- GitHub-runner vCPUs; override locally with -Dpit.threads=N. -->
         <pit.threads>4</pit.threads>
+        <!-- The whole domain, as the nightly run mutates it. The pre-merge job narrows it to the domain classes a
+             pull request changes: -Dpitest.targetClasses=<glob>,<glob> -Dpitest.failWhenNoMutations=false -->
+        <pitest.targetClasses>io.miragon.blueprint.domain.*</pitest.targetClasses>
+        <pitest.failWhenNoMutations>true</pitest.failWhenNoMutations>
     </properties>
 
     <dependencies>
@@ -208,12 +212,12 @@
                 </configuration>
             </plugin>
 
-            <!-- Mutation testing (gate 80) — see docs/adr/0004. CI runs it nightly on the domain. -->
+            <!-- Mutation testing (gate 80) — see docs/adr/0004. CI runs it on the changed domain classes of a pull request and nightly on the whole domain. -->
             <plugin>
                 <groupId>org.pitest</groupId>
                 <artifactId>pitest-maven</artifactId>
                 <configuration>
-                    <targetClasses>io.miragon.blueprint.domain.*</targetClasses>
+                    <targetClasses>${pitest.targetClasses}</targetClasses>
                     <targetTests>io.miragon.blueprint.*</targetTests>
                     <excludedTestClasses>
                         <param>io.miragon.blueprint.process.*</param>
@@ -233,6 +237,7 @@
                     </outputFormats>
                     <timestampedReports>false</timestampedReports>
                     <mutationThreshold>80</mutationThreshold>
+                    <failWhenNoMutations>${pitest.failWhenNoMutations}</failWhenNoMutations>
                 </configuration>
             </plugin>
         </plugins>

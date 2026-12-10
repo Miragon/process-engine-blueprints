@@ -38,7 +38,7 @@ class OrderBikeServiceTest {
         LeasingApplication application = testLeasingApplication().bikeId(new BikeId("BIKE-900")).build();
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
         when(bikeDealer.checkAvailability(application.bikeId())).thenReturn(true);
-        when(bikeDealer.order(application.bikeId())).thenReturn(new OrderId("ORDER-900"));
+        when(bikeDealer.order(application.bikeId(), application.id())).thenReturn(new OrderId("ORDER-900"));
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the bike is ordered
@@ -47,7 +47,7 @@ class OrderBikeServiceTest {
         // then: the order id is returned and the application moves to ORDERED
         assertThat(orderId).isEqualTo(new OrderId("ORDER-900"));
         verify(bikeDealer).checkAvailability(application.bikeId());
-        verify(bikeDealer).order(application.bikeId());
+        verify(bikeDealer).order(application.bikeId(), application.id());
         verify(repository).save(argThat(saved ->
                 saved.status() == LeasingStatus.ORDERED && new OrderId("ORDER-900").equals(saved.orderId())));
         verify(repository).findById(application.id());
@@ -62,7 +62,7 @@ class OrderBikeServiceTest {
         BikeId alternative = new BikeId("BIKE-ALT");
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
         when(bikeDealer.checkAvailability(alternative)).thenReturn(true);
-        when(bikeDealer.order(alternative)).thenReturn(new OrderId("ORDER-ALT"));
+        when(bikeDealer.order(alternative, application.id())).thenReturn(new OrderId("ORDER-ALT"));
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the process asks for the alternative bike
@@ -71,7 +71,7 @@ class OrderBikeServiceTest {
         // then: the alternative is checked, ordered and stored together with the order
         assertThat(orderId).isEqualTo(new OrderId("ORDER-ALT"));
         verify(bikeDealer).checkAvailability(alternative);
-        verify(bikeDealer).order(alternative);
+        verify(bikeDealer).order(alternative, application.id());
         verify(repository).save(argThat(saved ->
                 saved.bikeId().equals(alternative) && new OrderId("ORDER-ALT").equals(saved.orderId())));
         verify(repository).findById(application.id());
@@ -91,7 +91,7 @@ class OrderBikeServiceTest {
                 .isInstanceOf(BikeUnavailableException.class)
                 .hasMessage("Bike BIKE-OOS is not available at the dealer");
         verify(bikeDealer).checkAvailability(application.bikeId());
-        verify(bikeDealer, never()).order(any());
+        verify(bikeDealer, never()).order(any(), any());
         verify(repository, never()).save(argThat(saved -> saved.orderId() != null));
         verifyNoMoreInteractions(bikeDealer);
     }
@@ -110,7 +110,26 @@ class OrderBikeServiceTest {
                 .isInstanceOf(BikeUnavailableException.class)
                 .hasMessage("Bike BIKE-OOS is not available at the dealer");
         verify(repository).save(argThat(saved -> saved.bikeId().equals(alternative) && saved.orderId() == null));
-        verify(bikeDealer, never()).order(any());
+        verify(bikeDealer, never()).order(any(), any());
+    }
+
+    @Test
+    void orderBike_does_not_order_a_second_bike_when_the_job_is_delivered_again() {
+
+        // given: an application whose bike was ordered by an earlier delivery of the same job
+        LeasingApplication application = testLeasingApplication()
+            .status(LeasingStatus.ORDERED)
+            .orderId(new OrderId("ORDER-900"))
+            .build();
+        when(repository.findById(application.id())).thenReturn(Optional.of(application));
+
+        // when: the engine delivers the order job again
+        OrderId orderId = underTest.orderBike(application.id(), application.bikeId());
+
+        // then: the stored order is returned, and neither the dealer nor the repository is called again
+        assertThat(orderId).isEqualTo(new OrderId("ORDER-900"));
+        verify(repository).findById(application.id());
+        verifyNoMoreInteractions(bikeDealer, repository);
     }
 
     @Test

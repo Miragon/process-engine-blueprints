@@ -52,6 +52,22 @@ class SendContractServiceTest {
     }
 
     @Test
+    @DisplayName("sendContract neither issues nor announces a second contract when the job is delivered again")
+    void sendContractNeitherIssuesNorAnnouncesASecondContractWhenTheJobIsDeliveredAgain() {
+
+        // given: an application whose contract was issued by an earlier delivery of the same job
+        LeasingApplication application = testLeasingApplication().contractId(new ContractId("CONTRACT-1")).build();
+        when(repository.findById(application.id())).thenReturn(Optional.of(application));
+
+        // when: the engine delivers the send-contract job again
+        underTest.sendContract(application.id());
+
+        // then: no second contract is issued, stored or announced
+        verify(repository).findById(application.id());
+        verifyNoMoreInteractions(repository, contract, notification);
+    }
+
+    @Test
     @DisplayName("sendContract fails for an unknown application")
     void sendContractFailsForAnUnknownApplication() {
 

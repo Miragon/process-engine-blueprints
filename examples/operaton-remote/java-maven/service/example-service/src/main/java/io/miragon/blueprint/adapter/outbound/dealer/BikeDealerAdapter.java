@@ -3,6 +3,8 @@ package io.miragon.blueprint.adapter.outbound.dealer;
 import io.miragon.blueprint.application.port.outbound.BikeDealerPort;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.OrderId;
+import io.miragon.blueprint.domain.leasing.ApplicationId;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -49,13 +51,16 @@ public class BikeDealerAdapter implements BikeDealerPort {
         return !outOfStockBikeIds.contains(bikeId.value());
     }
 
+    /** Derives the order id from the idempotency key, so a repeated order returns the same id without state. */
     @Override
-    public OrderId order(BikeId bikeId) {
+    public OrderId order(BikeId bikeId, ApplicationId applicationId) {
         if (unavailableDealerBikeIds.contains(bikeId.value())) {
             throw new DealerUnavailableException(bikeId);
         }
         String prefix = nonCancellableBikeIds.contains(bikeId.value()) ? NON_CANCELLABLE_ORDER_PREFIX : ORDER_PREFIX;
-        OrderId orderId = new OrderId(prefix + UUID.randomUUID());
+        String idempotencyKey = applicationId.value() + "/" + bikeId.value();
+        OrderId orderId = new OrderId(
+                prefix + UUID.nameUUIDFromBytes(idempotencyKey.getBytes(StandardCharsets.UTF_8)));
         log.info("Placed order {} for bike {}", orderId.value(), bikeId.value());
         return orderId;
     }

@@ -28,7 +28,7 @@ class OrderBikeServiceTest {
         // given: an application whose bike is available at the dealer
         LeasingApplication application = testLeasingApplication().bikeId(new BikeId("BIKE-900")).build();
         when(bikeDealer.checkAvailability(application.bikeId())).thenReturn(true);
-        when(bikeDealer.order(application.bikeId())).thenReturn(new OrderId("ORDER-900"));
+        when(bikeDealer.order(application.bikeId(), application.id())).thenReturn(new OrderId("ORDER-900"));
 
         // when: the bike is ordered
         LeasingApplication ordered = underTest.orderBike(application);
@@ -41,7 +41,7 @@ class OrderBikeServiceTest {
                         .status(LeasingStatus.ORDERED)
                         .build());
         verify(bikeDealer).checkAvailability(application.bikeId());
-        verify(bikeDealer).order(application.bikeId());
+        verify(bikeDealer).order(application.bikeId(), application.id());
         verifyNoMoreInteractions(bikeDealer);
     }
 

@@ -1,6 +1,7 @@
 package io.miragon.blueprint.adapter.inbound.rest
 
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException
 import mu.KotlinLogging
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
@@ -50,6 +51,13 @@ class GlobalExceptionConfiguration {
     @ExceptionHandler(NoSuchElementException::class)
     fun handleNoSuchElement(exception: NoSuchElementException): ProblemDetail {
         log.debug { "Action not available: ${exception.message}" }
+        return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.message)
+    }
+
+    /** Action not allowed — the application's status does not lead to the requested one. */
+    @ExceptionHandler(TransitionNotAllowedException::class)
+    fun handleTransitionNotAllowed(exception: TransitionNotAllowedException): ProblemDetail {
+        log.debug { "Action not allowed: ${exception.message}" }
         return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.message)
     }
 

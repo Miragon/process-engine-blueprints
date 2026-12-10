@@ -1,6 +1,7 @@
 package io.miragon.blueprint.adapter.inbound.rest;
 
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException;
 import java.net.URI;
 import java.util.NoSuchElementException;
 import org.slf4j.Logger;
@@ -53,6 +54,13 @@ public class GlobalExceptionConfiguration {
     @ExceptionHandler(NoSuchElementException.class)
     public ProblemDetail handleNoSuchElement(NoSuchElementException exception) {
         log.debug("Action not available: {}", exception.getMessage());
+        return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.getMessage());
+    }
+
+    /** Action not allowed — the application's status does not lead to the requested one. */
+    @ExceptionHandler(TransitionNotAllowedException.class)
+    public ProblemDetail handleTransitionNotAllowed(TransitionNotAllowedException exception) {
+        log.debug("Action not allowed: {}", exception.getMessage());
         return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.getMessage());
     }
 

@@ -7,6 +7,7 @@ import io.miragon.blueprint.domain.leasing.ApplicationId
  * A real integration replaces the logging adapter without touching the application layer.
  */
 interface InsurancePort {
+    /** Binds the policy for the application, once: a repeated call leaves the bound policy as it is. */
     fun issuePolicy(id: ApplicationId)
 
     fun cancelPolicy(id: ApplicationId)

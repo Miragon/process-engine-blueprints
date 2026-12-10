@@ -24,16 +24,25 @@ public class OrderBikeService implements OrderBikeUseCase {
         this.bikeDealer = bikeDealer;
     }
 
+    /**
+     * Orders the bike unless the application already carries an order: the engine delivers a job at
+     * least once, so a repeated delivery returns the stored order instead of ordering a second bike. The
+     * dealer deduplicates the order call itself, which covers an order whose transaction did not commit.
+     */
     @Override
     public OrderId orderBike(ApplicationId id, BikeId bikeId) {
         LeasingApplication storedApplication = repository.findById(id)
                 .orElseThrow(() -> new ApplicationNotFoundException(id));
+        OrderId existingOrderId = storedApplication.orderId();
+        if (existingOrderId != null) {
+            return existingOrderId;
+        }
         LeasingApplication application = storedApplication.selectAlternative(bikeId);
         if (!bikeDealer.checkAvailability(bikeId)) {
             repository.save(application);
             throw new BikeUnavailableException(bikeId);
         }
-        OrderId orderId = bikeDealer.order(bikeId);
+        OrderId orderId = bikeDealer.order(bikeId, id);
         repository.save(application.documentOrder(orderId));
         return orderId;
     }

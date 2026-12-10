@@ -10,6 +10,7 @@ import io.miragon.blueprint.domain.leasing.ContractId;
  */
 public interface ContractPort {
 
+    /** Issues the contract for the application, once: a repeated call returns the contract issued first. */
     ContractId issueContract(ApplicationId id);
 
     void revokeContract(ContractId contractId);

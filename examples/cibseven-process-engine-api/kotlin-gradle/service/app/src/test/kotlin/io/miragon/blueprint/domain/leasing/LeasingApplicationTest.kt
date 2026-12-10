@@ -5,6 +5,8 @@ import io.miragon.blueprint.domain.bike.OrderId
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -59,14 +61,26 @@ class LeasingApplicationTest {
         assertThat(rejected.status).isEqualTo(LeasingStatus.REJECTED)
     }
 
-    @Test
-    fun `withdraw moves the application to WITHDRAWN`() {
-        // given: a handed-over application
-        val application = testLeasingApplication(status = LeasingStatus.HANDED_OVER)
+    @ParameterizedTest
+    @EnumSource(LeasingStatus::class, names = ["RECEIVED", "ORDERED", "HANDED_OVER"])
+    fun `withdraw moves the application to WITHDRAWN until the withdrawal period ends`(status: LeasingStatus) {
+        // given: an application that is still within the withdrawal period
+        val application = testLeasingApplication(status = status)
         // when: the customer withdraws
         val withdrawn = application.withdraw()
-        // then: the status is WITHDRAWN
-        assertThat(withdrawn.status).isEqualTo(LeasingStatus.WITHDRAWN)
+        // then: only the status changes, to WITHDRAWN
+        assertThat(withdrawn).isEqualTo(application.copy(status = LeasingStatus.WITHDRAWN))
+    }
+
+    @ParameterizedTest
+    @EnumSource(LeasingStatus::class, names = ["ACTIVE", "WITHDRAWN", "REJECTED", "CANCELLED"])
+    fun `withdraw is not allowed once the leasing is active or closed`(status: LeasingStatus) {
+        // given: an application past the withdrawal period, or already withdrawn or closed
+        val application = testLeasingApplication(status = status)
+        // when / then: withdrawing fails with the status it cannot leave
+        assertThatThrownBy { application.withdraw() }
+            .isInstanceOf(TransitionNotAllowedException::class.java)
+            .hasMessage("Application ${application.id} cannot move from $status to WITHDRAWN")
     }
 
     @Test
@@ -75,8 +89,19 @@ class LeasingApplicationTest {
         val application = testLeasingApplication(status = LeasingStatus.ORDERED)
         // when: the handover is reported
         val handedOver = application.reportHandover()
-        // then: the status is HANDED_OVER
-        assertThat(handedOver.status).isEqualTo(LeasingStatus.HANDED_OVER)
+        // then: only the status changes, to HANDED_OVER
+        assertThat(handedOver).isEqualTo(application.copy(status = LeasingStatus.HANDED_OVER))
+    }
+
+    @ParameterizedTest
+    @EnumSource(LeasingStatus::class, names = ["ORDERED"], mode = EnumSource.Mode.EXCLUDE)
+    fun `reportHandover is only allowed for an ordered bike`(status: LeasingStatus) {
+        // given: an application whose bike is not ordered, or that has moved on
+        val application = testLeasingApplication(status = status)
+        // when / then: reporting the handover fails with the status it cannot leave
+        assertThatThrownBy { application.reportHandover() }
+            .isInstanceOf(TransitionNotAllowedException::class.java)
+            .hasMessage("Application ${application.id} cannot move from $status to HANDED_OVER")
     }
 
     @Test

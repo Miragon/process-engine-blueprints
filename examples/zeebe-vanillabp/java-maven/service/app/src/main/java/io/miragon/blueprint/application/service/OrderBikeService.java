@@ -23,6 +23,6 @@ public class OrderBikeService implements OrderBikeUseCase {
         if (!bikeDealer.checkAvailability(application.bikeId())) {
             throw new BikeUnavailableException(application.bikeId());
         }
-        return application.documentOrder(bikeDealer.order(application.bikeId()));
+        return application.documentOrder(bikeDealer.order(application.bikeId(), application.id()));
     }
 }

@@ -17,6 +17,7 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -62,6 +63,22 @@ class WithdrawApplicationServiceTest {
         verify(repository).findById(id);
         verify(process).correlateApplicationWithdrawn(id);
         verify(repository, never()).save(any());
+        verifyNoMoreInteractions(process, repository);
+    }
+
+    @Test
+    void withdrawFailsForAnActiveLeasingWithoutCorrelating() {
+
+        // given: a leasing whose withdrawal period has ended
+        ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174002"));
+        when(repository.findById(id))
+                .thenReturn(Optional.of(testLeasingApplication().id(id).status(LeasingStatus.ACTIVE).build()));
+
+        // when / then: the withdrawal is refused, which the REST adapter maps to 409, before it reaches the engine
+        assertThatThrownBy(() -> underTest.withdraw(id))
+                .isInstanceOf(TransitionNotAllowedException.class)
+                .hasMessage("Application " + id + " cannot move from ACTIVE to WITHDRAWN");
+        verify(repository).findById(id);
         verifyNoMoreInteractions(process, repository);
     }
 

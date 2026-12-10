@@ -1,6 +1,7 @@
 package io.miragon.blueprint.adapter.inbound.rest;
 
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException;
 import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,6 +60,13 @@ public class GlobalExceptionConfiguration {
         log.debug("Engine rejected the call ({}): {}", exception.getStatusCode(), exception.getMessage());
         String title = status == HttpStatus.CONFLICT ? "Action not available in the current state" : "Engine error";
         return problem(status, title, exception.getMessage());
+    }
+
+    /** Action not allowed — the application's status does not lead to the requested one. */
+    @ExceptionHandler(TransitionNotAllowedException.class)
+    public ProblemDetail handleTransitionNotAllowed(TransitionNotAllowedException exception) {
+        log.debug("Action not allowed: {}", exception.getMessage());
+        return problem(HttpStatus.CONFLICT, "Action not available in the current state", exception.getMessage());
     }
 
     private ProblemDetail problem(HttpStatus status, String title, String detail) {

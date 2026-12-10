@@ -14,6 +14,6 @@ class OrderBikeService(
     override fun orderBike(application: LeasingApplication): LeasingApplication {
         if (application.orderId != null) return application
         if (!bikeDealer.checkAvailability(application.bikeId)) throw BikeUnavailableException(application.bikeId)
-        return application.documentOrder(bikeDealer.order(application.bikeId))
+        return application.documentOrder(bikeDealer.order(application.bikeId, application.id))
     }
 }

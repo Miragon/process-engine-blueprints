@@ -15,10 +15,14 @@ class ReportHandoverService(
     private val repository: LeasingApplicationRepository,
 ) : ReportHandoverUseCase {
 
-    /** Looks the application up first, so an unknown id fails as such before the engine is asked. */
+    /**
+     * Looks the application up and moves it to HANDED_OVER first, so an unknown id or a bike that is not
+     * ordered fails before the engine is asked.
+     */
     override fun reportHandover(id: ApplicationId) {
         val application = repository.findById(id) ?: throw ApplicationNotFoundException(id)
+        val handedOverApplication = application.reportHandover()
         process.correlateHandoverReported(id)
-        repository.save(application.reportHandover())
+        repository.save(handedOverApplication)
     }
 }

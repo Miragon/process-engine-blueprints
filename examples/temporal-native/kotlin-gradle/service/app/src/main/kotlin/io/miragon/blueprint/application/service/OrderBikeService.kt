@@ -18,14 +18,21 @@ class OrderBikeService(
     private val bikeDealer: BikeDealerPort,
 ) : OrderBikeUseCase {
 
+    /**
+     * Orders the bike unless the application already carries an order: the engine delivers a job at
+     * least once, so a repeated delivery returns the stored order instead of ordering a second bike. The
+     * dealer deduplicates the order call itself, which covers an order whose transaction did not commit.
+     */
     override fun orderBike(id: ApplicationId, bikeId: BikeId): OrderId {
         val storedApplication = repository.findById(id) ?: throw ApplicationNotFoundException(id)
+        val existingOrderId = storedApplication.orderId
+        if (existingOrderId != null) return existingOrderId
         val application = storedApplication.selectAlternative(bikeId)
         if (!bikeDealer.checkAvailability(bikeId)) {
             repository.save(application)
             throw BikeUnavailableException(bikeId)
         }
-        val orderId = bikeDealer.order(bikeId)
+        val orderId = bikeDealer.order(bikeId, id)
         repository.save(application.documentOrder(orderId))
         return orderId
     }

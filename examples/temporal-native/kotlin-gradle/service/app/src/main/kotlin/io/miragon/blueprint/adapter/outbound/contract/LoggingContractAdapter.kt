@@ -16,8 +16,9 @@ class LoggingContractAdapter : ContractPort {
 
     private val log = KotlinLogging.logger {}
 
+    /** Derives the contract id from the application id, so a repeated issue returns the same id without state. */
     override fun issueContract(id: ApplicationId): ContractId {
-        val contractId = ContractId("CONTRACT-${UUID.randomUUID()}")
+        val contractId = ContractId("CONTRACT-${UUID.nameUUIDFromBytes(id.value.toString().toByteArray())}")
         log.info { "Issued contract ${contractId.value} for application ${id.value}" }
         return contractId
     }

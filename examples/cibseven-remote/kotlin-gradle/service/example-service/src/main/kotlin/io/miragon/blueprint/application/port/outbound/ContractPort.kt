@@ -9,6 +9,7 @@ import io.miragon.blueprint.domain.leasing.ContractId
  * A real integration replaces the logging adapter without touching the application layer.
  */
 interface ContractPort {
+    /** Issues the contract for the application, once: a repeated call returns the contract issued first. */
     fun issueContract(id: ApplicationId): ContractId
 
     fun revokeContract(contractId: ContractId)

@@ -16,14 +16,16 @@ class WithdrawApplicationService(
 ) : WithdrawApplicationUseCase {
 
     /**
-     * Looks the application up first, so an unknown id fails as such before the engine is asked.
-     * Then correlates the withdrawal and immediately moves the read model to WITHDRAWN, so the UI shows
-     * the state change right away. The actual cancellation runs asynchronously in the process (it may
-     * park on a return-clarification task) and reaches the terminal CANCELLED only once it completes.
+     * Looks the application up and moves it to WITHDRAWN first, so an unknown id or a status that cannot
+     * be withdrawn fails before the engine is asked. Then correlates the withdrawal and stores the new
+     * status, so the UI shows the state change right away. The actual cancellation runs asynchronously in
+     * the process (it may park on a return-clarification task) and reaches the terminal CANCELLED only
+     * once it completes.
      */
     override fun withdraw(id: ApplicationId) {
         val application = repository.findById(id) ?: throw ApplicationNotFoundException(id)
+        val withdrawnApplication = application.withdraw()
         process.correlateApplicationWithdrawn(id)
-        repository.save(application.withdraw())
+        repository.save(withdrawnApplication)
     }
 }

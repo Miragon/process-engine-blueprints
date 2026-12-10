@@ -8,6 +8,7 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
  */
 public interface InsurancePort {
 
+    /** Binds the policy for the application, once: a repeated call leaves the bound policy as it is. */
     void issuePolicy(ApplicationId id);
 
     void cancelPolicy(ApplicationId id);

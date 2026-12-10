@@ -28,10 +28,17 @@ public class SendContractService implements SendContractUseCase {
         this.notification = notification;
     }
 
+    /**
+     * Issues the contract and asks the customer to sign it, unless the application already carries a
+     * contract: the engine delivers a job at least once, so a repeated delivery issues no second one.
+     */
     @Override
     public void sendContract(ApplicationId id) {
         LeasingApplication application = repository.findById(id)
                 .orElseThrow(() -> new ApplicationNotFoundException(id));
+        if (application.contractId() != null) {
+            return;
+        }
         ContractId contractId = contract.issueContract(id);
         repository.save(application.withContract(contractId));
         notification.send("Please review and sign your leasing contract", application);

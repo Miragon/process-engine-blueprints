@@ -737,7 +737,6 @@
     - kotlin-gradle/gradle.properties
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/BikeLeasingApplication.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt
-    - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.kt
     - openapi/openapi.json
@@ -895,6 +894,12 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendContractServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.kt
 - examples:
+    - temporal-native
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
+- examples:
     - zeebe-native
     - zeebe-process-engine-api
     - zeebe-vanillabp
@@ -924,7 +929,6 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/ServiceTasks.java
-    - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfigurationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
@@ -1455,15 +1459,7 @@
     - java-maven/service/app/src/main/resources/dmn/check-credit-rating.dmn
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/BookCostsWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/CancelContractWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/CancelPolicyWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/IssueInsurancePolicyWorkerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/RequestCancellationWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendCancellationConfirmationWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendContractWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendRejectionWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendReminderMailWorkerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/BookCancellationCostsServiceTest.java
@@ -1489,18 +1485,15 @@
     - kotlin-gradle/service/app/src/main/resources/dmn/check-credit-rating.dmn
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/BookCostsWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/CancelContractWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/CancelPolicyWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/IssueInsurancePolicyWorkerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/RequestCancellationWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendCancellationConfirmationWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendContractWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendRejectionWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendReminderMailWorkerTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/NamingConventionArchitectureTest.kt
 - examples:
     - zeebe-native
     - zeebe-vanillabp
   files:
     - docs/adr/0011-build-and-deployment-approach.md
+- examples:
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - java-maven/service/app/src/main/resources/db/migration/V1__init.sql

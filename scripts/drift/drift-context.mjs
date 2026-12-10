@@ -48,6 +48,10 @@ export class DriftContext {
     return this.lockedCopies.has(copyKey(example, path));
   }
 
+  isSplit(path) {
+    return (this.lockedByPath.get(path) ?? []).length > 1;
+  }
+
   isIdenticalCopy(example, path) {
     return this.isLocked(example, path) || this.currentCopies.has(copyKey(example, path));
   }

@@ -109,7 +109,9 @@ unless each file is
   Dependabot bumps it per example: build files, wrappers, lockfiles, stacks, workflows).
 
 A file that becomes identical to another copy fails until it is locked, and a `differs` entry whose files are all
-identical again fails until it is removed, so the list cannot go stale. The reason is free text: why the file
+identical again fails until it is removed, so the list cannot go stale. A file whose copies split into several
+locked groups (say one per engine family) fails unless it is listed under `differs`: each group being identical
+inside does not make the split intended. The reason is free text: why the file
 differs and whether it is still to be aligned. Prefer exact paths over globs in `differs`, so a new file has to
 be decided on.
 

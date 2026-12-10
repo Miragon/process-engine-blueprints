@@ -8,6 +8,7 @@ import { LanguageOnlyTestsAreUsed } from './rules/language-only-tests-are-used.m
 import { LockedCopiesStayIdentical } from './rules/locked-copies-stay-identical.mjs';
 import { ManifestEntriesHaveReasons } from './rules/manifest-entries-have-reasons.mjs';
 import { ManifestPatternsMatchFiles } from './rules/manifest-patterns-match-files.mjs';
+import { SplitFilesHaveReasons } from './rules/split-files-have-reasons.mjs';
 import { VariantsHaveSameSources } from './rules/variants-have-same-sources.mjs';
 import { VariantsHaveSameTests } from './rules/variants-have-same-tests.mjs';
 
@@ -16,6 +17,7 @@ export class DriftValidator {
     new LockedCopiesStayIdentical(),
     new IdenticalCopiesAreLocked(),
     new EveryFileIsClassified(),
+    new SplitFilesHaveReasons(),
     new ManifestEntriesHaveReasons(),
     new ManifestPatternsMatchFiles(),
     new DiffersEntriesStillDiffer(),

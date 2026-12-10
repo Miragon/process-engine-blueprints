@@ -50,12 +50,6 @@
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
 
         <!--
-            Override of the Boot BOM's Kotlin version: bpmn-to-code is compiled against Kotlin 2.4, and the
-            BOM would otherwise downgrade its kotlin-stdlib to 2.3.x.
-        -->
-        <kotlin.version>2.4.10</kotlin.version>
-
-        <!--
             Spring Boot run / image goals. Skipped everywhere except the executable module (service/app), so
             `./mvnw -pl service/app -am spring-boot:run` works from the root without installing the libraries.
         -->

@@ -7,6 +7,7 @@ zeebe_version = "8.10.13"
 process_engine_api_version = "1.8"
 process_engine_worker_version = "0.9.0"
 process_engine_adapter_c8_version = "2026.11.1"
+namastack_outbox_version = "2.0.0"
 bpmn_to_code_version = "7.3.0"
 bpmn_to_code_testing_version = "7.3.0"
 archunit_version = "1.5.1"
@@ -53,6 +54,10 @@ process-engine-worker-idempotency-jpa = { module = "dev.bpm-crafters.process-eng
 process-engine-adapter-c8 = { module = "dev.bpm-crafters.process-engine-adapters:process-engine-adapter-camunda-platform-c8-spring-boot-starter", version.ref = "process_engine_adapter_c8_version" }
 # The worker library converts variables with a Jackson 2 ObjectMapper, which Spring Boot 4 only provides through this module.
 
+# Transactional outbox: engine commands are stored with the use case and sent after the commit
+namastackOutbox = { module = "io.namastack:namastack-outbox-starter-jdbc", version.ref = "namastack_outbox_version" }
+namastackOutboxObservability = { module = "io.namastack:namastack-outbox-observability", version.ref = "namastack_outbox_version" }
+
 # BPMN-to-code (generates the typed process API from the *.bpmn models; testing = model validation)
 bpmnToCodeRuntime = { module = "io.miragon:bpmn-to-code-runtime", version.ref = "bpmn_to_code_version" }
 bpmnToCodeTesting = { module = "io.miragon:bpmn-to-code-testing", version.ref = "bpmn_to_code_testing_version" }
@@ -78,6 +83,7 @@ junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher",
 defaultService = ["kotlin-reflect", "kotlin_logging", "jackson-kotlin", "jackson3-kotlin", "devtools", "web", "zeebeSdk", "actuator", "prometheus"]
 database = ["jpa", "postgres", "flyway", "flyway-postgres"]
 processEngineApi = ["process-engine-api", "process-engine-adapter-c8", "process-engine-worker", "process-engine-worker-idempotency-jpa"]
+outbox = ["namastackOutbox", "namastackOutboxObservability"]
 test = ["spring_test", "spring_webTest", "spring_dataJpaTest", "mockito", "mockk", "spring_mockk", "kotlin_mockito", "testcontainers"]
 archunit = ["archunit"]
 konsist = ["konsist"]

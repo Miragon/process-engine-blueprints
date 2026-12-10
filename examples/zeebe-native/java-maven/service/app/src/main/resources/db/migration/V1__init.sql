@@ -21,3 +21,11 @@ CREATE TABLE leasing_application (
     created_at         TIMESTAMP(6) NOT NULL,
     CONSTRAINT pk_leasing_application PRIMARY KEY (application_id)
 );
+
+-- The operations the job workers have carried out (IdempotentOperationExecutor), so a redelivered job does not
+-- repeat its work. Rows are never needed again once the process instance has ended; see ADR-0016 on retention.
+CREATE TABLE processed_operations (
+    operation_id VARCHAR(255)                NOT NULL,
+    processed_at TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CONSTRAINT pk_processed_operations PRIMARY KEY (operation_id)
+);

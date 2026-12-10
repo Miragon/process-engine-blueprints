@@ -32,6 +32,7 @@ copied from [`adr/0000-adr-template.md`](adr/0000-adr-template.md).
 | [0013](adr/0013-two-stack-variants-side-by-side-on-main.md) | Two stack variants — Kotlin + Gradle and Java + Maven — side by side on `main`. |
 | [0014](adr/0014-user-tasks-without-forms.md) | User tasks without forms, completed through domain endpoints; other form types in process-engine-recipes. |
 | [0015](adr/0015-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (detekt, Checkstyle) fail the build: a regression guard, changed only on purpose. |
+| [0016](adr/0016-workers-run-once-per-task-engine-commands-share-the-transaction.md) | The idempotency registry of process-engine-worker runs each task's work once; engine commands join the transaction of their use case, so no outbox. |
 
 ## Guides
 

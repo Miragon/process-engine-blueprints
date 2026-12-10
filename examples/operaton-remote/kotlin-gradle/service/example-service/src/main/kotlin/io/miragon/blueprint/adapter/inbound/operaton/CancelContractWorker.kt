@@ -5,7 +5,6 @@ import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import org.operaton.bpm.client.spring.annotation.ExternalTaskSubscription
 import org.operaton.bpm.client.task.ExternalTask
-import org.operaton.bpm.client.task.ExternalTaskService
 import org.springframework.stereotype.Component
 
 @Component
@@ -14,8 +13,8 @@ class CancelContractWorker(
     private val useCase: CancelContractUseCase,
 ) : BaseExternalTaskWorker() {
 
-    override fun executeTask(externalTask: ExternalTask, externalTaskService: ExternalTaskService) {
+    override fun executeTask(externalTask: ExternalTask): Outcome {
         useCase.cancelContract(ApplicationId.of(externalTask.businessKey))
-        externalTaskService.complete(externalTask)
+        return Outcome.Completed()
     }
 }

@@ -7,7 +7,6 @@ import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi.FlowNodes;
 import java.util.Map;
 import org.operaton.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.operaton.bpm.client.task.ExternalTask;
-import org.operaton.bpm.client.task.ExternalTaskService;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -21,11 +20,9 @@ public class RequestCancellationWorker extends BaseExternalTaskWorker {
     }
 
     @Override
-    protected void executeTask(ExternalTask externalTask, ExternalTaskService externalTaskService) {
+    protected Outcome executeTask(ExternalTask externalTask) {
         OrderId orderId = new OrderId(externalTask.getVariable(FlowNodes.StartEventCancellationRequired.Variables.ORDER_ID.getValue()));
         boolean cancellationPossible = useCase.requestCancellation(orderId);
-        externalTaskService.complete(
-                externalTask,
-                Map.of(FlowNodes.ServiceTaskRequestCancellation.Variables.CANCELLATION_POSSIBLE.getValue(), cancellationPossible));
+        return Outcome.completed(Map.of(FlowNodes.ServiceTaskRequestCancellation.Variables.CANCELLATION_POSSIBLE.getValue(), cancellationPossible));
     }
 }

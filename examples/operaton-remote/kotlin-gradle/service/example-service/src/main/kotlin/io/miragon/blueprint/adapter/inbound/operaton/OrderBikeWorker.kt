@@ -9,7 +9,6 @@ import io.miragon.blueprint.adapter.process.ServiceTasks
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import org.operaton.bpm.client.spring.annotation.ExternalTaskSubscription
 import org.operaton.bpm.client.task.ExternalTask
-import org.operaton.bpm.client.task.ExternalTaskService
 import org.springframework.stereotype.Component
 
 @Component
@@ -27,18 +26,16 @@ class OrderBikeWorker(
     override val failureRetries: Int = 3
     override val failureRetryTimeoutMs: Long = 10_000L
 
-    override fun executeTask(externalTask: ExternalTask, externalTaskService: ExternalTaskService) {
+    override fun executeTask(externalTask: ExternalTask): Outcome {
         val bikeId = externalTask.getVariable<String>(FlowNodes.ServiceTaskOrderBike.Variables.BIKE_ID.value)
         val orderId = try {
             useCase.orderBike(ApplicationId.of(externalTask.businessKey), BikeId(bikeId))
         } catch (e: BikeUnavailableException) {
             // Leaving the task through the error boundary event registers no order compensation.
-            externalTaskService.handleBpmnError(externalTask, Errors.BIKE_UNAVAILABLE.code, e.message)
-            return
+            return Outcome.BpmnError(Errors.BIKE_UNAVAILABLE.code, e.message)
         }
         // Output variable the order compensation later reuses.
-        externalTaskService.complete(
-            externalTask,
+        return Outcome.Completed(
             mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to orderId.value),
         )
     }

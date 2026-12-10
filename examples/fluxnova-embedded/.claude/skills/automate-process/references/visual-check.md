@@ -16,7 +16,7 @@ Geometry and wiring, exact and fast. Expected: clean. Missing bpmnlint → `npm 
 
 ```bash
 npx bpmn validate service/app/src/main/resources/bpmn/<name>.bpmn
-npx bpmn metrics service/app/src/main/resources/bpmn/<name>.bpmn
+npx bpmn diagram service/app/src/main/resources/bpmn/<name>.bpmn
 ```
 
 The baseline a change must not worsen: `bike-leasing.bpmn` validates with 3 warnings (the named

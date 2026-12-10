@@ -5,6 +5,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingApplicationReposito
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
+import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +21,14 @@ public class SignContractService implements SignContractUseCase {
         this.repository = repository;
     }
 
-    /** Looks the application up first, so an unknown id fails as such before the engine is asked. */
+    /**
+     * Looks the application up and checks that its contract can be signed first, so an unknown id or a status
+     * without a contract to sign fails before the engine is asked.
+     */
     @Override
     public void signContract(ApplicationId id) {
-        repository.findById(id).orElseThrow(() -> new ApplicationNotFoundException(id));
+        LeasingApplication application = repository.findById(id).orElseThrow(() -> new ApplicationNotFoundException(id));
+        application.checkContractCanBeSigned();
         process.correlateContractSigned(id);
     }
 }

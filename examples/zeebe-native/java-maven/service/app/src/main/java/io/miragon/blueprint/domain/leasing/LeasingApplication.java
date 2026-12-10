@@ -29,6 +29,21 @@ public record LeasingApplication(
                 id, customerName, email, age, monthlyNetIncome, bikeId, status, createdAt, orderId, contractId);
     }
 
+    /**
+     * Checks that the customer can sign the contract: the process sends it and waits for the signature while
+     * the application is RECEIVED. Signing changes no data of the application.
+     */
+    public void checkContractCanBeSigned() {
+        if (status != LeasingStatus.RECEIVED) {
+            throw new TransitionNotAllowedException(
+                    "Application " + id + " cannot sign the contract in status " + status);
+        }
+        if (contractId == null) {
+            throw new TransitionNotAllowedException(
+                    "Application " + id + " cannot sign the contract before it is issued");
+        }
+    }
+
     /** Records the placed order on the application and moves it to ORDERED. */
     public LeasingApplication documentOrder(OrderId orderId) {
         return new LeasingApplication(

@@ -3,6 +3,7 @@ package io.miragon.blueprint.domain.leasing
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.bike.OrderId
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatCode
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -49,6 +50,35 @@ class LeasingApplicationTest {
         val updated = application.withContract(ContractId("CONTRACT-1"))
         // then: the contract id is recorded
         assertThat(updated.contractId).isEqualTo(ContractId("CONTRACT-1"))
+    }
+
+    @Test
+    fun `checkContractCanBeSigned accepts an issued contract of a RECEIVED application`() {
+        // given: a RECEIVED application whose contract was issued
+        val application = testLeasingApplication(contractId = ContractId("CONTRACT-1"))
+        // when / then: the contract can be signed
+        assertThatCode { application.checkContractCanBeSigned() }.doesNotThrowAnyException()
+    }
+
+    @Test
+    fun `checkContractCanBeSigned refuses a contract that was not issued`() {
+        // given: a RECEIVED application without a contract
+        val application = testLeasingApplication(contractId = null)
+        // when / then: signing fails, as there is nothing to sign yet
+        assertThatThrownBy { application.checkContractCanBeSigned() }
+            .isInstanceOf(TransitionNotAllowedException::class.java)
+            .hasMessage("Application ${application.id} cannot sign the contract before it is issued")
+    }
+
+    @ParameterizedTest
+    @EnumSource(LeasingStatus::class, names = ["RECEIVED"], mode = EnumSource.Mode.EXCLUDE)
+    fun `checkContractCanBeSigned refuses every status but RECEIVED`(status: LeasingStatus) {
+        // given: an application with a contract that has moved past the signature
+        val application = testLeasingApplication(status = status, contractId = ContractId("CONTRACT-1"))
+        // when / then: signing fails with the status that does not allow it
+        assertThatThrownBy { application.checkContractCanBeSigned() }
+            .isInstanceOf(TransitionNotAllowedException::class.java)
+            .hasMessage("Application ${application.id} cannot sign the contract in status $status")
     }
 
     @Test

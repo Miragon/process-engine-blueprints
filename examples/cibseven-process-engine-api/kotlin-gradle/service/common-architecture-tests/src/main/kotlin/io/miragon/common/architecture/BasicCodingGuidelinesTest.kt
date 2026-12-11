@@ -53,6 +53,24 @@ abstract class BasicCodingGuidelinesTest(
     }
 
     @Test
+    fun `the root package holds only the Spring Boot application`() {
+        ArchRuleDefinition
+            .classes()
+            .that()
+            .resideInAPackage(pathFromRoot)
+            .and()
+            .areTopLevelClasses()
+            .and()
+            .haveSimpleNameNotEndingWith("Kt") // the file facade that holds `fun main`
+            .should()
+            .beAnnotatedWith(SPRING_BOOT_APPLICATION)
+            .because(
+                "the root package holds only the @SpringBootApplication class: " +
+                    "move every other class into the domain, the application layer or the adapter it belongs to",
+            ).check(productionClasses)
+    }
+
+    @Test
     fun `classes are free of cycles`() {
         SlicesRuleDefinition
             .slices()
@@ -80,5 +98,11 @@ abstract class BasicCodingGuidelinesTest(
             .and(ArchRuleDefinition.noMethods().should().beAnnotatedWith(junitAnnotationThatSkipsTheTest))
             .because("tests are not disabled: fix the behaviour or delete the test; a skipped test hides a broken behaviour")
             .check(testClasses)
+    }
+
+    private companion object {
+
+        /** Named, not referenced: this suite does not depend on Spring Boot. */
+        const val SPRING_BOOT_APPLICATION = "org.springframework.boot.autoconfigure.SpringBootApplication"
     }
 }

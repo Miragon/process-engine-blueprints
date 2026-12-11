@@ -39,7 +39,7 @@ schema and never creates or drops a table.
   Flyway applies pending migrations on start-up, before Hibernate validates, and records each in its
   `flyway_schema_history` table. The baseline `V1__init.sql` reproduces the two current entities.
 - **Seed vs. schema split:** Flyway owns **schema only**. The bike catalogue stays in
-  `BikeCatalogueSeeder` (an idempotent `ApplicationRunner`), because that data — especially the
+  `BikeCatalogueSeedingAdapter` (an idempotent `ApplicationRunner`), because that data — especially the
   `BIKE-OOS` out-of-stock entry — is a **demo/test fixture, not production reference data**, and must
   not be baked into a fork's real database.
 - **Tests keep Flyway off.** The `test` profile runs on in-memory H2 with Hibernate building the

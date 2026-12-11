@@ -32,6 +32,9 @@ public abstract class BasicCodingGuidelinesTest {
                         || annotationName.equals("org.junit.Ignore");
             });
 
+    /** Named, not referenced: this suite does not depend on Spring Boot. */
+    private static final String SPRING_BOOT_APPLICATION = "org.springframework.boot.autoconfigure.SpringBootApplication";
+
     protected abstract String rootPackage();
 
     private JavaClasses allClasses;
@@ -69,6 +72,17 @@ public abstract class BasicCodingGuidelinesTest {
                 .should().resideInAnyPackage(rootPackage() + "..")
                 .because("every class lives below the root package: move it there")
                 .check(allClasses());
+    }
+
+    @Test
+    void theRootPackageHoldsOnlyTheSpringBootApplication() {
+        ArchRuleDefinition.classes()
+                .that().resideInAPackage(rootPackage())
+                .and().areTopLevelClasses()
+                .should().beAnnotatedWith(SPRING_BOOT_APPLICATION)
+                .because("the root package holds only the @SpringBootApplication class: "
+                        + "move every other class into the domain, the application layer or the adapter it belongs to")
+                .check(productionClasses());
     }
 
     @Test

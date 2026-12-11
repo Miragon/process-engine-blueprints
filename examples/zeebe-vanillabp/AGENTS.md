@@ -103,10 +103,11 @@ writing code. The hard rules:
 
 - **One inbound port per controller.** `onlyFulfilOneUseCase` counts constructor params in
   `application.port.inbound` and fails at >1. An inbox listing + a completion are two controllers.
-- **No new top-level `config` package.** The containment rule ignores only *direct* members of the
-  root package, so `io.miragon.blueprint.config` would fail. Cross-cutting `@Configuration` (CORS,
-  OpenAPI, error handling) goes in `adapter.inbound.rest` — the `Configuration` suffix is whitelisted
-  there.
+- **No new top-level `config` package.** The root package holds only the
+  `@SpringBootApplication` class, and `io.miragon.blueprint.config` would fail the containment rule.
+  Cross-cutting `@Configuration` (CORS, OpenAPI, error handling) goes in `adapter.inbound.rest`, the
+  configuration of a technology client in its `adapter.outbound.<technology>` — the `Configuration`
+  suffix is whitelisted in both.
 - **`adapter/process` holds the generated process API and the workflow aggregate with its repository.** Never hand-edit
   `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/`Errors`/`Escalations`
   files; edit the `.bpmn` and regenerate. The same holds for `openapi/openapi.json`.
@@ -123,7 +124,7 @@ writing code. The hard rules:
   ([ADR-0015](docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)).
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
-  `adapter.inbound.workflow` `Task|Workflow`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository`.
+  `adapter.inbound.workflow` `Task|Workflow`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 
 **Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside

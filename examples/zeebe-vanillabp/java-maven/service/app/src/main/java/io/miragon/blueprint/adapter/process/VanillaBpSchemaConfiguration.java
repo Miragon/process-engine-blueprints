@@ -1,4 +1,4 @@
-package io.miragon.blueprint;
+package io.miragon.blueprint.adapter.process;
 
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.config.BeanDefinition;
@@ -27,7 +27,7 @@ import org.springframework.util.StringUtils;
  * database would otherwise get VanillaBP's tables before ours, and Boot's Flyway would refuse a schema it has no history
  * for.
  *
- * <p>It lives in the root package, next to the application class: bootstrap, outside the hexagonal layers. The tests run
+ * <p>It lives in adapter.process, where the engine's configuration belongs. The tests run
  * on H2 with Flyway off ({@code spring.flyway.enabled=false}), where Boot never calls the strategy and VanillaBP creates
  * the tables itself.
  */

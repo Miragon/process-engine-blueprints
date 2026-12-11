@@ -143,17 +143,18 @@ hard rules:
 
 - **One inbound port per controller.** `onlyFulfilOneUseCase` counts constructor params in
   `application.port.inbound` and fails at >1. An inbox listing + a completion are two controllers.
-- **No new top-level `config` package.** The containment rule ignores only *direct* members of the
-  root package, so `io.miragon.blueprint.config` would fail. Cross-cutting `@Configuration` (CORS,
-  OpenAPI, error handling) goes in `adapter.inbound.rest` — the `Configuration` suffix is whitelisted
-  there.
+- **No new top-level `config` package.** The root package holds only the
+  `@SpringBootApplication` class, and `io.miragon.blueprint.config` would fail the containment rule.
+  Cross-cutting `@Configuration` (CORS, OpenAPI, error handling) goes in `adapter.inbound.rest`, the
+  configuration of a technology client in its `adapter.outbound.<technology>` — the `Configuration`
+  suffix is whitelisted in both.
 - **`adapter/process` is generated.** Never hand-edit `*ProcessApi` or the shared
   `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/`Errors`/`Escalations` files; edit the `.bpmn` and
   regenerate. The same holds for `openapi/openapi.json`; `.claude/settings.json` denies these edits.
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
   `adapter.inbound.fluxnova` `Delegate|Worker|Listener`; `adapter.outbound`
-  `PersistenceAdapter|Adapter|Mapper|Entity|Repository`.
+  `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 - **Engine types stay in the engine adapters.** `ArchitectureTest.EngineBoundary` names the engine's
   packages and the adapters allowed to use them. An engine exception the rest of the service must react

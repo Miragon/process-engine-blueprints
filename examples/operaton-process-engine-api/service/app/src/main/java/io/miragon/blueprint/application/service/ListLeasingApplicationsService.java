@@ -3,6 +3,7 @@ package io.miragon.blueprint.application.service;
 import io.miragon.blueprint.application.port.inbound.ListLeasingApplicationsQuery;
 import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
+import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.HashMap;
@@ -32,9 +33,10 @@ public class ListLeasingApplicationsService implements ListLeasingApplicationsQu
                         filter.page(),
                         filter.size()));
         Map<BikeId, String> models = new HashMap<>();
-        bikePortfolio
-                .findAllByIds(page.items().stream().map(LeasingApplication::bikeId).toList())
-                .forEach(bike -> models.put(bike.bikeId(), bike.model()));
+        for (Bike bike : bikePortfolio.findAllByIds(
+                page.items().stream().map(LeasingApplication::bikeId).toList())) {
+            models.put(bike.bikeId(), bike.model());
+        }
         return new ListLeasingApplicationsQuery.Page(
                 page.items().stream()
                         .map(application -> new ListLeasingApplicationsQuery.Item(

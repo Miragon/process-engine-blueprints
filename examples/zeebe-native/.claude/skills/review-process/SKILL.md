@@ -57,11 +57,13 @@ escalation, confirm the throwing and the catching event use the same code.
 
 ### 5. Starts, messages, user tasks and decisions → adapters
 For each message the app publishes and each user task it completes or lists, confirm
-`adapter/outbound/zeebe/` (`LeasingProcessAdapter`, `TaskInboxAdapter`) uses the typed constant.
+`adapter/outbound/zeebe/` (`LeasingProcessAdapter`, `TaskInboxAdapter`) uses the typed constant;
+`LeasingProcessAdapter` stores each command in the transaction of the use case, and
+`LeasingProcessOutboxPublisher` sends it from the outbox after the commit.
 Zeebe has no business key: the process starts through the message start event, and every catch
 event correlates on `=applicationId`, so each published message carries the application id as its
 correlation key. Every user task is completed by the process adapter behind a domain endpoint; a form
-on a user task is a finding ([ADR-0014](../../docs/adr/0014-user-tasks-without-forms.md)). The
+on a user task is a finding ([ADR-0014](../../../docs/adr/0014-user-tasks-without-forms.md)). The
 variables the DMN reads must be set when the process starts.
 
 Known and intended, not a finding: `serviceTask_orderBike` fails on purpose for the bike id

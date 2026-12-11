@@ -20,7 +20,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.RequestBuilder;
 
 @WebMvcTest(GetLeasingApplicationController.class)
 class GetLeasingApplicationControllerTest {
@@ -33,7 +32,7 @@ class GetLeasingApplicationControllerTest {
 
     @Test
     @DisplayName("returns the application with all of its fields mapped when it exists")
-    void returns_the_application_with_all_of_its_fields_mapped_when_it_exists() throws Exception {
+    void returnsTheApplicationWithAllOfItsFieldsMappedWhenItExists() throws Exception {
 
         // given: a fully-populated application (incl. order and contract) the query can find
         LeasingApplication application = testLeasingApplication()
@@ -42,10 +41,9 @@ class GetLeasingApplicationControllerTest {
                 .build();
         when(query.byId(application.id()))
                 .thenReturn(Optional.of(new GetLeasingApplicationQuery.Result(application, "Gravel Explorer 900")));
-        RequestBuilder operation = get("/api/bike-leasing/{applicationId}", application.id().value().toString());
-
-        // when: the request is performed
-        MvcResult response = mockMvc.perform(operation).andReturn();
+        MvcResult response = mockMvc
+                .perform(get("/api/bike-leasing/{applicationId}", application.id().value().toString()))
+                .andReturn();
 
         // then: the response is 200 and every DTO field is mapped from the domain object
         assertThat(response.getResponse().getStatus()).isEqualTo(200);
@@ -53,10 +51,10 @@ class GetLeasingApplicationControllerTest {
                 application.id().value().toString(),
                 application.customerName().value(),
                 application.email().value(),
-                "\"age\":35",
-                "\"monthlyNetIncome\":3500.0",
                 application.bikeId().value(),
                 "Gravel Explorer 900",
+                "\"age\":35",
+                "\"monthlyNetIncome\":3500.0",
                 "RECEIVED",
                 "ORDER-42",
                 "CONTRACT-7",
@@ -67,16 +65,17 @@ class GetLeasingApplicationControllerTest {
 
     @Test
     @DisplayName("maps a not-yet-ordered application with null order and contract")
-    void maps_a_not_yet_ordered_application_with_null_order_and_contract() throws Exception {
+    void mapsANotYetOrderedApplicationWithNullOrderAndContract() throws Exception {
 
         // given: an application still without an order or contract (both nullable fields absent)
         LeasingApplication application = testLeasingApplication().orderId(null).contractId(null).build();
         when(query.byId(application.id()))
                 .thenReturn(Optional.of(new GetLeasingApplicationQuery.Result(application, null)));
-        RequestBuilder operation = get("/api/bike-leasing/{applicationId}", application.id().value().toString());
 
         // when: the request is performed
-        MvcResult response = mockMvc.perform(operation).andReturn();
+        MvcResult response = mockMvc
+                .perform(get("/api/bike-leasing/{applicationId}", application.id().value().toString()))
+                .andReturn();
 
         // then: the response is 200 and the nullable fields are serialised as null
         assertThat(response.getResponse().getStatus()).isEqualTo(200);
@@ -88,15 +87,16 @@ class GetLeasingApplicationControllerTest {
 
     @Test
     @DisplayName("returns 404 when the application does not exist")
-    void returns_404_when_the_application_does_not_exist() throws Exception {
+    void returns404WhenTheApplicationDoesNotExist() throws Exception {
 
         // given: an unknown application id
         ApplicationId id = ApplicationId.of("123e4567-e89b-12d3-a456-426614174000");
         when(query.byId(id)).thenReturn(Optional.empty());
-        RequestBuilder operation = get("/api/bike-leasing/{applicationId}", id.value().toString());
 
         // when: the request is performed
-        MvcResult response = mockMvc.perform(operation).andReturn();
+        MvcResult response = mockMvc
+                .perform(get("/api/bike-leasing/{applicationId}", id.value().toString()))
+                .andReturn();
 
         // then: the response is 404 Not Found
         assertThat(response.getResponse().getStatus()).isEqualTo(404);

@@ -7,8 +7,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 
 # Skill: create-persistence-adapter
 
-Files per aggregate in `adapter/outbound/db/` (package `io.miragon.blueprint` under
-`service/app/src/main/`), the tests next to them in the test tree. The rules are in `AGENTS.md`
+Files per aggregate in `adapter/outbound/db/` (package `io.miragon.blueprint`) of the service module
+that holds the domain, the tests next to them in the test tree. The rules are in `AGENTS.md`
 (Architecture, Testing) and [ADR-0010](../../../docs/adr/0010-flyway-for-database-migrations.md).
 
 ## Production pattern
@@ -26,8 +26,8 @@ Copy the shape of the existing adapters:
 - Columns are `snake_case`, enums `@Enumerated(EnumType.STRING)`, value objects are mapped to
   primitives and back (`ApplicationId(UUID)` ↔ `UUID`).
 - **Flyway owns the schema.** Hibernate only validates (`ddl-auto: validate`), so every entity change
-  ships with the next `service/app/src/main/resources/db/migration/V<n>__<what>.sql`; never edit an
-  applied migration. A new filter or sort column gets an index.
+  ships with the next `db/migration/V<n>__<what>.sql` in the main resources; never edit an applied
+  migration. A new filter or sort column gets an index.
 
 ## Test pattern
 
@@ -37,10 +37,10 @@ empty result:
 
 - **Round trip through a cleared context:** save, `flush()`, `clear()`, then read back, or the test only
   reads the first-level cache.
-- **Read tests seed independently** of the adapter under test: an `@Sql` script in
-  `service/app/src/test/resources/sql/` (see `leasing-application.sql` and the `findById` test), so a
-  broken `save` cannot hide a broken read. The older `findAll` tests and `BikePortfolioPersistenceAdapterTest`
-  still seed through `save`; don't copy that.
+- **Read tests seed independently** of the adapter under test: an `@Sql` script in `sql/` of the test
+  resources (see `leasing-application.sql` and the `findById` test), so a broken `save` cannot hide a
+  broken read. The older `findAll` tests and `BikePortfolioPersistenceAdapterTest` still seed through
+  `save`; don't copy that.
 - **A new column** also goes into the seed script and into the defaults of the domain test factory
   (`TestObjectBuilder`). The test schema is generated from the entities (`ddl-auto: create-drop`), so
   a seed without the column still runs and the round trip silently compares `null`.
@@ -62,6 +62,6 @@ Postgres, so start it once after a schema change.
    Verify After Each Task); with the stack running, start the service once so Hibernate validates the
    schema against the migrated Postgres.
 <!-- variant:blueprint -->
-5. **Both variants:** the same classes and tests in `kotlin-gradle/` and `java-maven/`; the migration
-   is byte-identical in both.
+5. **Both variants,** where the project has `kotlin-gradle/` and `java-maven/`: the same classes and
+   tests in each; the migration is byte-identical in both.
 <!-- /variant:blueprint -->

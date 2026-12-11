@@ -7,8 +7,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 
 # Skill: create-rest-controller
 
-One endpoint per class in `adapter/inbound/rest/` (package `io.miragon.blueprint` under
-`service/app/src/main/`), its test next to it in the test tree. The architecture rules are in
+One endpoint per class in `adapter/inbound/rest/` (package `io.miragon.blueprint`) of the service
+module that holds the domain, its test next to it in the test tree. The architecture rules are in
 `AGENTS.md`; the contract rules in [ADR-0003](../../../docs/adr/0003-openapi-as-the-checked-in-contract.md).
 
 ## Production pattern
@@ -27,23 +27,25 @@ Copy the shape of the existing controllers instead of inventing one:
 - Commands on a case are `POST /api/bike-leasing/{applicationId}/<action>` and answer **202**,
   because the engine continues asynchronously. Reads are `GET` with a `*Query` and a nested `*Dto`; a
   single read answers `ResponseEntity.notFound()` when the query finds nothing.
-- Wrap every request field that has a domain value object (`ApplicationId.of(…)`, `BikeId(…)`) before
+- Wrap every request field that has a domain value object (`ApplicationId.of(…)`, a `BikeId`) before
   calling the port; plain values pass through.
 - **Always set `@Operation(operationId = "…")`** (camelCase). Without it springdoc falls back to the
   method name (`byId`, `list`) as the operationId. Only paths under `/api/**`
   (`springdoc.paths-to-match`) reach the spec.
 - Errors become problem details in `GlobalExceptionConfiguration`: `IllegalArgumentException` → 400,
-  `IllegalStateException` → 404, `NoSuchElementException` → 409 (the user task is no longer open, the
-  case has moved on). Throw those from the domain, the service or the process adapter; don't catch
-  them in the controller.
+  `IllegalStateException` → 404, `NoSuchElementException` → 409 (the case has moved on: no instance
+  waits for the message, or the user task is no longer open). Throw those from the domain, the service
+  or the adapter that drives the engine, which translates the engine's own errors; don't catch them in
+  the controller.
 
 ## Test pattern
 
-`@WebMvcTest(<Controller>.class)` with the port mocked, one test per outcome (references:
-`SelectAlternativeControllerTest`, `GetLeasingApplicationControllerTest`):
+`@WebMvcTest(<Controller>.class)` with the port mocked (`@MockkBean` in Kotlin, `@MockitoBean` in
+Java), one test per outcome (references: `SelectAlternativeControllerTest`,
+`GetLeasingApplicationControllerTest`):
 
 - the success status with the **exact** port call, built from the domain value objects, then the
-  strict check (`confirmVerified` / `verifyNoMoreInteractions`);
+  strict check (`confirmVerified` in Kotlin, `verifyNoMoreInteractions` in Java);
 - each invalid input → 400, and the port is **not** called;
 - for a read, every DTO field in the body (nothing else notices a mapping no test reads) and
   the not-found case → 404.
@@ -59,8 +61,9 @@ tests. Given/when/then comments, as in the existing tests.
 3. **Write the test first**, then the controller; for an existing file add only what is missing. Run
    it by name (`AGENTS.md` → Verify After Each Task).
 4. **Carry the contract through:** regenerate `openapi/openapi.json` with the `OpenApiSpecExportTest`
-   (`AGENTS.md` → Build Commands) and review `git diff -- openapi/openapi.json`: the new path with its
-   operationId and schemas. Never hand-edit the file.
+   (`AGENTS.md` → Build Commands, including what the test needs to run) and review
+   `git diff -- openapi/openapi.json`: the new path with its operationId and schemas. Never hand-edit
+   the file.
 5. **Add the request to `bruno/`**: in the scenario folder of the flow, numbered in order, with
-   assertions on the status and the body; a new flow gets a new folder and a row in
-   `bruno/README.md`.
+   assertions on the status and the body; a new flow gets a new numbered folder, and a row in
+   `bruno/README.md` where the project has one.

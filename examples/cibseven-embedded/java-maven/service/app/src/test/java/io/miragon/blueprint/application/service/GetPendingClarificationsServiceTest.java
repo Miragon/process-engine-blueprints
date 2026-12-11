@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
@@ -47,12 +48,17 @@ class GetPendingClarificationsServiceTest {
 
         // then: the pending clarification carries who, which bike (+ model) and since when — but no task id
         assertThat(result).hasSize(1);
-        PendingClarification clarification = result.get(0);
+        PendingClarification clarification = result.getFirst();
         assertThat(clarification.applicationId()).isEqualTo(id);
         assertThat(clarification.customerName()).isEqualTo(application.customerName());
         assertThat(clarification.requestedBikeId()).isEqualTo(new BikeId("BIKE-OOS"));
         assertThat(clarification.requestedBikeModel()).isEqualTo("Mountain Trail 600");
         assertThat(clarification.waitingSince()).isEqualTo(waitingSince);
+        // and: only the expected reads happened — a read-only query writes nothing
+        verify(taskInbox).findOpenClarifications();
+        verify(repository).findById(id);
+        verify(bikePortfolio).findAllByIds(List.of(new BikeId("BIKE-OOS")));
+        verifyNoMoreInteractions(taskInbox, repository, bikePortfolio);
     }
 
     @Test
@@ -66,6 +72,9 @@ class GetPendingClarificationsServiceTest {
         // when / then: the orphan task is dropped rather than surfacing a half-built row
         assertThat(underTest.pending()).isEmpty();
         verify(bikePortfolio).findAllByIds(List.of());
+        verify(taskInbox).findOpenClarifications();
+        verify(repository).findById(id);
+        verifyNoMoreInteractions(taskInbox, repository, bikePortfolio);
     }
 
     @Test
@@ -77,5 +86,8 @@ class GetPendingClarificationsServiceTest {
         // when / then: the inbox is empty
         assertThat(underTest.pending()).isEmpty();
         verifyNoInteractions(repository);
+        verify(taskInbox).findOpenClarifications();
+        verify(bikePortfolio).findAllByIds(List.of());
+        verifyNoMoreInteractions(taskInbox, bikePortfolio);
     }
 }

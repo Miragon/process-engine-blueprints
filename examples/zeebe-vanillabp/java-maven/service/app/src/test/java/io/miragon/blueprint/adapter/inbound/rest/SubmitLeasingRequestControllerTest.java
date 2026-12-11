@@ -84,6 +84,7 @@ class SubmitLeasingRequestControllerTest {
 
         // then: it is an unreadable request and never reaches the use case
         assertThat(response.getResponse().getStatus()).isEqualTo(400);
+        assertThat(response.getResponse().getContentType()).contains("application/problem+json");
         assertThat(response.getResponse().getContentAsString()).contains("Failed to read request");
         verifyNoInteractions(useCase);
     }
@@ -105,6 +106,7 @@ class SubmitLeasingRequestControllerTest {
 
         // then: it is an unreadable request and never reaches the use case
         assertThat(response.getResponse().getStatus()).isEqualTo(400);
+        assertThat(response.getResponse().getContentType()).contains("application/problem+json");
         assertThat(response.getResponse().getContentAsString()).contains("Failed to read request");
         verifyNoInteractions(useCase);
     }

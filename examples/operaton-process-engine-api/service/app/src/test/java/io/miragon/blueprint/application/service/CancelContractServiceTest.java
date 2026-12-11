@@ -24,7 +24,7 @@ class CancelContractServiceTest {
     private final CancelContractService underTest = new CancelContractService(repository, contract);
 
     @Test
-    void cancelContract_revokes_the_contract_recorded_on_the_application() {
+    void cancelContractRevokesTheContractRecordedOnTheApplication() {
 
         // given: an application that already carries an issued contract
         LeasingApplication application = testLeasingApplication().contractId(new ContractId("CONTRACT-1")).build();
@@ -40,7 +40,7 @@ class CancelContractServiceTest {
     }
 
     @Test
-    void cancelContract_fails_when_the_application_is_unknown() {
+    void cancelContractFailsWhenTheApplicationIsUnknown() {
 
         // given: an id the repository cannot resolve
         ApplicationId id = ApplicationId.of("123e4567-e89b-12d3-a456-426614174000");
@@ -55,7 +55,7 @@ class CancelContractServiceTest {
     }
 
     @Test
-    void cancelContract_fails_when_no_contract_was_issued_for_the_application() {
+    void cancelContractFailsWhenNoContractWasIssuedForTheApplication() {
 
         // given: an application that never received a contract
         LeasingApplication application = testLeasingApplication().contractId(null).build();

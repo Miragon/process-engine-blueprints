@@ -4,7 +4,6 @@ import static io.miragon.blueprint.domain.leasing.TestObjectBuilder.testLeasingA
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -32,27 +31,27 @@ class SendCancellationConfirmationServiceTest {
             new SendCancellationConfirmationService(repository, notification);
 
     @Test
-    void sendCancellationConfirmation_confirms_to_the_customer_and_marks_the_application_cancelled() {
+    void sendCancellationConfirmationConfirmsToTheCustomerAndMarksTheApplicationCancelled() {
 
         // given: an application in the repository
         LeasingApplication application = testLeasingApplication().build();
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
-        ArgumentCaptor<LeasingApplication> saved = ArgumentCaptor.forClass(LeasingApplication.class);
-        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the cancellation confirmation is sent
         underTest.sendCancellationConfirmation(application.id());
 
         // then: the customer is informed and the application is moved to CANCELLED
         verify(repository).findById(application.id());
-        verify(notification).send(anyString(), eq(application));
+        verify(notification).send(any(), eq(application));
+        ArgumentCaptor<LeasingApplication> saved = ArgumentCaptor.forClass(LeasingApplication.class);
         verify(repository).save(saved.capture());
         assertThat(saved.getValue().status()).isEqualTo(LeasingStatus.CANCELLED);
         verifyNoMoreInteractions(repository, notification);
     }
 
     @Test
-    void sendCancellationConfirmation_fails_for_an_unknown_application() {
+    void sendCancellationConfirmationFailsForAnUnknownApplication() {
 
         // given: an application id the repository does not know
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));

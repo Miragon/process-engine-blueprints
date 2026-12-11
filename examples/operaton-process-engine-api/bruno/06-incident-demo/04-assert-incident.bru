@@ -11,9 +11,10 @@ get {
 }
 
 script:pre-request {
-  const pid = bru.getVar('processInstanceId');
+  const pid = bru.getVar("processInstanceId");
   await pollEngine(`/incident?processInstanceId=${pid}&incidentType=failedExternalTask`,
-    (b) => Array.isArray(b) && b.length >= 1, { timeoutMs: 30000 });
+    (b) => Array.isArray(b) && b.length >= 1 && b[0].incidentType === "failedExternalTask",
+    { timeoutMs: 45000 });
 }
 
 assert {

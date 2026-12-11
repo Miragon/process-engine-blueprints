@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{engineRest}}/external-task?processInstanceId={{processInstanceId}}&activityId=serviceTask_orderBike
+  url: {{engineRest}}/external-task?processInstanceId={{processInstanceId}}&noRetriesLeft=true
   body: none
   auth: none
 }
@@ -13,6 +13,7 @@ get {
 assert {
   res.status: eq 200
   res.body[0].id: isDefined
+  res.body[0].activityId: eq serviceTask_orderBike
   res.body[0].retries: eq 0
 }
 

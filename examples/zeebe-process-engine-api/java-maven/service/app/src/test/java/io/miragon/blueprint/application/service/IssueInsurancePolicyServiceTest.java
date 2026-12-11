@@ -7,7 +7,6 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 import io.miragon.blueprint.application.port.outbound.InsurancePort;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class IssueInsurancePolicyServiceTest {
@@ -16,7 +15,6 @@ class IssueInsurancePolicyServiceTest {
     private final IssueInsurancePolicyService underTest = new IssueInsurancePolicyService(insurance);
 
     @Test
-    @DisplayName("issuePolicy delegates to the insurer")
     void issuePolicyDelegatesToTheInsurer() {
         // given: an eligible application
         LeasingApplication application = testLeasingApplication().build();

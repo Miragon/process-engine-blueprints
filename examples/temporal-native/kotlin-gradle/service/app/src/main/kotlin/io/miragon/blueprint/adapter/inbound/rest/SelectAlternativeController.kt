@@ -13,9 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
-/**
- * Resolves the open `Clarify alternative with customer` step of the workflow.
- */
 @RestController
 @RequestMapping("/api/bike-leasing")
 class SelectAlternativeController(

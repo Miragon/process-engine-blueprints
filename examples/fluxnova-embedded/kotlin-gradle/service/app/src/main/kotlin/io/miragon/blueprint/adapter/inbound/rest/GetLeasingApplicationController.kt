@@ -35,8 +35,9 @@ class GetLeasingApplicationController(
         val status: String,
         val orderId: String?,
         val contractId: String?,
-        // Force ISO-8601 string form: the format is pinned at the field so the payload stays in sync
-        // with the springdoc contract regardless of the mapper's date-time configuration.
+        // Force ISO-8601 string form: Jackson 3 (SB4) defaults to a numeric array. The format is pinned
+        // at the field rather than in the global mapper config, so the payload stays in sync with the
+        // springdoc contract whichever Jackson mapper serializes it.
         @field:JsonFormat(shape = JsonFormat.Shape.STRING)
         val createdAt: LocalDateTime,
     )

@@ -14,19 +14,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class GetLeasingApplicationService implements GetLeasingApplicationQuery {
 
     private final LeasingApplicationRepository repository;
-
     private final BikePortfolioRepository bikePortfolio;
 
-    public GetLeasingApplicationService(LeasingApplicationRepository repository, BikePortfolioRepository bikePortfolio) {
+    public GetLeasingApplicationService(
+            LeasingApplicationRepository repository,
+            BikePortfolioRepository bikePortfolio) {
         this.repository = repository;
         this.bikePortfolio = bikePortfolio;
     }
 
     @Override
     public Optional<GetLeasingApplicationQuery.Result> byId(ApplicationId id) {
-        return repository.findById(id).map(application -> {
-            Optional<Bike> bike = bikePortfolio.findByBikeId(application.bikeId());
-            return new GetLeasingApplicationQuery.Result(application, bike.map(Bike::model).orElse(null));
-        });
+        return repository.findById(id)
+                .map(application -> new GetLeasingApplicationQuery.Result(
+                        application,
+                        bikePortfolio.findByBikeId(application.bikeId()).map(Bike::model).orElse(null)));
     }
 }

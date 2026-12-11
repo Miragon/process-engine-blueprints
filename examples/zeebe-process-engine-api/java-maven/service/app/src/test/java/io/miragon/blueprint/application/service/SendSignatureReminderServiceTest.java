@@ -5,8 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -17,17 +17,16 @@ import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class SendSignatureReminderServiceTest {
 
     private final LeasingApplicationRepository repository = mock(LeasingApplicationRepository.class);
     private final NotificationPort notification = mock(NotificationPort.class);
-    private final SendSignatureReminderService underTest = new SendSignatureReminderService(repository, notification);
+    private final SendSignatureReminderService underTest =
+            new SendSignatureReminderService(repository, notification);
 
     @Test
-    @DisplayName("sendSignatureReminder loads the application and reminds the customer")
     void sendSignatureReminderLoadsTheApplicationAndRemindsTheCustomer() {
 
         // given: an application in the repository
@@ -44,17 +43,19 @@ class SendSignatureReminderServiceTest {
     }
 
     @Test
-    @DisplayName("sendSignatureReminder fails for an unknown application")
     void sendSignatureReminderFailsForAnUnknownApplication() {
 
-        // given: no application is stored under the id
-        ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
-        when(repository.findById(id)).thenReturn(Optional.empty());
+        // given: an application id the repository does not know
+        ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
+        when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy(() -> underTest.sendSignatureReminder(id))
-            .isInstanceOf(ApplicationNotFoundException.class)
-            .hasMessage("Unknown application " + id);
-        verify(repository, never()).save(any());
+        // when / then: the lookup fails and nobody is reminded
+        assertThatThrownBy(() -> underTest.sendSignatureReminder(unknownId))
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessage("Unknown application " + unknownId);
+
+        verify(repository).findById(unknownId);
+        verifyNoInteractions(notification);
+        verifyNoMoreInteractions(repository);
     }
 }

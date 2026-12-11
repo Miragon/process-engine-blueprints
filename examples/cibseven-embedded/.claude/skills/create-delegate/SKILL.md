@@ -10,8 +10,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 One `@Component` per piece of work in `adapter/inbound/cibseven/` (package `io.miragon.blueprint`
 under `service/app/src/main/`), plus its tests; one bean may serve several elements
 (`sendCancellationConfirmationDelegate`). CIB seven runs **embedded**; service tasks call
-**JavaDelegates by expression**, not external task workers. The rules are in `AGENTS.md` (Process
-Glue, Architecture); this skill does not repeat them.
+**JavaDelegates by expression**, not external task workers. The architecture rules are in
+`AGENTS.md`; this skill does not repeat them.
 
 ## Production pattern
 
@@ -33,6 +33,13 @@ Copy the shape of the existing classes instead of inventing one:
   name surfaces in the process test.
 - Suffix `Delegate`, `Worker` or `Listener`; at most one inbound port (the architecture tests fail
   above one). A delegate calls exactly one; a listener may call none.
+- The application id comes from the business key (`execution.processBusinessKey`), every other
+  variable through `<Process>ProcessApi.FlowNodes.<Node>.Variables`, never a raw string. Process
+  variables stay minimal: ids, plus what a gateway or the DMN reads.
+- An expected outcome is a return value of the use case (a sealed `Response`, see `OrderBikeUseCase`),
+  never an exception: the delegate maps it with an exhaustive `when` / `switch` and turns the one the
+  model catches into `BpmnError(Errors.<X>.code, …)`. An exception out of the `@Transactional` service
+  marks the job transaction rollback-only, so the error path would never run.
 
 ## Test it twice
 

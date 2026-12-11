@@ -1,7 +1,7 @@
 ---
 name: review-change
 argument-hint: "[PR number | branch | commit sha | empty for the working tree against origin/main]"
-description: "Review a change in this repo for business correctness, architecture, security and tests, and report findings ranked by severity, each with file:line and a concrete failure scenario. Checks the repo-specific counterparts a change needs (migration, contract, regenerated process API, process tests, Bruno, the other variant) and delegates the model check to the skill review-process. Use when the user asks to review a PR, a branch or the current diff. Read-only; posts nothing unless asked."
+description: "Review a change in this repo for business correctness, architecture, security and tests, and report findings ranked by severity, each with file:line and a concrete failure scenario. Checks the repo-specific counterparts a change needs (migration, contract, workflow versioning, activities, process tests, Bruno, the other variant where there is one) and delegates the feature walk to the skill review-vertical-slice. Use when the user asks to review a PR, a branch or the current diff. Read-only; posts nothing unless asked."
 allowed-tools: Read, Glob, Grep, Bash(git *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh run list *), Bash(gh run view *), Bash(gh issue view *), Bash(gh api repos/*/pulls/*/comments *), Skill
 ---
 
@@ -12,8 +12,8 @@ style notes. The machine gates run in CI:
 architecture rules, contract drift, mutation 80.
 Do not restate them, check what they cannot see.
 Do check that a gate actually ran: in a pull request the mutation gate runs only on the domain classes it
-changes, so a pull request that changes only tests never exercises it. Generic code review is what the built-in review tooling does; this skill adds
-what only this repo knows.
+changes, so a pull request that changes only tests never exercises it. Generic code review is what the
+built-in review tooling does; this skill adds what only this repo knows.
 
 ## 1. Collect the context
 
@@ -45,12 +45,11 @@ and packages instead: a leftover reference is the typical defect.
 | an activity or the process adapter | its unit test, a process test for the path it serves |
 | a whole feature | run skill `review-vertical-slice` |
 | an expected outcome an activity maps to an `ApplicationFailure` | a return value of the use case (a sealed `Response`, see `OrderBikeUseCase`) mapped exhaustively, no exception and no `noRollbackFor` |
-| a user-visible REST flow | the Bruno scenario, and the scenario list in `bruno/README.md` |
+| a user-visible REST flow | the Bruno scenario in a numbered folder of `bruno/`, listed in `bruno/README.md` where the project has one |
 | the order retry | the outage still shows as a pending activity and the application stays withdrawable |
 | an accepted ADR | a reversal is a new ADR that supersedes it; no "Update" sections |
 
 A hand-edited generated file is a blocker.
-
 
 ## 4. Security and robustness
 

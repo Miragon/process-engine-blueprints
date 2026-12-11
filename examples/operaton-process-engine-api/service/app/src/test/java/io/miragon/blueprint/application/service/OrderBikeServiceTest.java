@@ -32,7 +32,7 @@ class OrderBikeServiceTest {
     private final OrderBikeService underTest = new OrderBikeService(repository, bikeDealer);
 
     @Test
-    void orderBike_places_an_order_when_the_dealer_has_the_bike_in_stock() {
+    void orderBikePlacesAnOrderWhenTheDealerHasTheBikeInStock() {
 
         // given: an application whose bike is available at the dealer
         LeasingApplication application = testLeasingApplication().bikeId(new BikeId("BIKE-900")).build();
@@ -55,7 +55,7 @@ class OrderBikeServiceTest {
     }
 
     @Test
-    void orderBike_orders_the_bike_the_process_carries_and_stores_it_on_the_application() {
+    void orderBikeOrdersTheBikeTheProcessCarriesAndStoresItOnTheApplication() {
 
         // given: an application still pointing at the bike that was requested first
         LeasingApplication application = testLeasingApplication().bikeId(new BikeId("BIKE-OOS")).build();
@@ -79,7 +79,7 @@ class OrderBikeServiceTest {
     }
 
     @Test
-    void orderBike_reports_an_out_of_stock_bike_as_unavailable_and_places_no_order() {
+    void orderBikeReportsAnOutOfStockBikeAsUnavailableAndPlacesNoOrder() {
 
         // given: an application whose bike is out of stock at the dealer
         LeasingApplication application = testLeasingApplication().bikeId(new BikeId("BIKE-OOS")).build();
@@ -95,7 +95,7 @@ class OrderBikeServiceTest {
     }
 
     @Test
-    void orderBike_keeps_an_unavailable_alternative_on_the_application() {
+    void orderBikeKeepsAnUnavailableAlternativeOnTheApplication() {
 
         // given: an application whose alternative is out of stock as well
         LeasingApplication application = testLeasingApplication().bikeId(new BikeId("BIKE-900")).build();
@@ -110,7 +110,7 @@ class OrderBikeServiceTest {
     }
 
     @Test
-    void orderBike_does_not_order_a_second_bike_when_the_job_is_delivered_again() {
+    void orderBikeDoesNotOrderASecondBikeWhenTheJobIsDeliveredAgain() {
 
         // given: an application whose bike was ordered by an earlier delivery of the same job
         LeasingApplication application = testLeasingApplication()
@@ -129,7 +129,7 @@ class OrderBikeServiceTest {
     }
 
     @Test
-    void orderBike_fails_for_an_unknown_application() {
+    void orderBikeFailsForAnUnknownApplication() {
 
         // given: an id the repository cannot resolve
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));

@@ -44,14 +44,15 @@ class RejectApplicationServiceTest {
     @Test
     fun `reject fails for an unknown application`() {
 
-        // given: no application is stored under the id
-        val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
-        every { repository.findById(id) } returns null
+        // given: an id the repository cannot resolve
+        val unknownId = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"))
+        every { repository.findById(unknownId) } returns null
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy { underTest.reject(id) }
+        // when / then: rejection fails with the unknown-application message, nobody is notified, nothing saved
+        assertThatThrownBy { underTest.reject(unknownId) }
             .isInstanceOf(ApplicationNotFoundException::class.java)
-            .hasMessage("Unknown application $id")
-        verify(exactly = 0) { repository.save(any()) }
+            .hasMessage("Unknown application $unknownId")
+        verify { repository.findById(unknownId) }
+        confirmVerified(repository, notification)
     }
 }

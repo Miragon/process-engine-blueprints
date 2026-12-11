@@ -66,14 +66,14 @@ For each message the app correlates and each user task it completes, confirm
 `adapter/outbound/workflow/LeasingProcessAdapter` uses the typed constant and goes through
 `ProcessService` with the aggregate loaded by its id. Every user task is completed by the process
 adapter behind a domain endpoint; a form on a user task is a finding
-([ADR-0014](../../docs/adr/0014-user-tasks-without-forms.md)). The process starts through the message start
+([ADR-0014](../../../docs/adr/0014-user-tasks-without-forms.md)). The process starts through the message start
 event (`startWorkflowByMessage`); every catch event correlates on `=applicationId`. The inbox
 (`adapter/outbound/db/TaskInboxAdapter`) reads the open clarification from the aggregate, not from
 the engine. The aggregate is `@NoSyncWithBPMS` and releases to the engine only the getters marked
 `@SyncWithBPMS`: the variables the DMN reads (`age`, `monthlyNetIncome`) and the gateway decisions, next to
 the id, which always travels; anything more is a finding, and a value of another type than boolean or text
 must also be listed in `declared-aggregate-values` for **both** processes
-([ADR-0016](../../docs/adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md)).
+([ADR-0016](../../../docs/adr/0016-what-the-engine-sees-of-the-workflow-aggregate.md)).
 
 The concurrency review of ADR-0016 holds only while no two parallel branches write the same attribute of the
 aggregate (it carries `@DynamicUpdate`, and `concurrent-branches-reviewed` is set). A new or moved task, a new
@@ -86,7 +86,7 @@ the clarify-return branch of `bruno/03-abort`.
 
 ### 6. Tests
 The process tests sit in the test tree under `adapter/process/` and run on the Camunda cluster of the JVM
-(`CamundaClusterTest` in `common-zeebe-test`, [ADR-0017](../../docs/adr/0017-process-tests-start-their-own-camunda-cluster.md)),
+(`CamundaClusterTest` in `common-zeebe-test`, [ADR-0017](../../../docs/adr/0017-process-tests-start-their-own-camunda-cluster.md)),
 each finding its instance by the application id it submitted. Confirm they assert each
 walked path as a typed path from the generated API (`ProcessPath` in Kotlin, `PathWalk` in Java), not
 hand-written element-id lists, and that every gateway outcome, boundary event (error, escalation,

@@ -48,7 +48,8 @@ class CancelContractServiceTest {
 
         // when/then: cancellation fails and no contract is touched
         assertThatThrownBy(() -> underTest.cancelContract(id))
-                .isInstanceOf(ApplicationNotFoundException.class);
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessage("Unknown application " + id);
         verify(repository).findById(id);
         verifyNoMoreInteractions(repository, contract);
     }
@@ -62,7 +63,8 @@ class CancelContractServiceTest {
 
         // when/then: cancellation fails and no contract is touched
         assertThatThrownBy(() -> underTest.cancelContract(application.id()))
-                .isInstanceOf(ContractNotIssuedException.class);
+                .isInstanceOf(ContractNotIssuedException.class)
+                .hasMessage("No contract issued for application " + application.id());
         verify(repository).findById(application.id());
         verifyNoMoreInteractions(repository, contract);
     }

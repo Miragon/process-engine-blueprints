@@ -35,47 +35,45 @@ class SubmitLeasingRequestServiceTest {
             new SubmitLeasingRequestService(repository, bikePortfolio, process, clock);
 
     @Test
-    void submit_registers_the_bike_persists_a_received_application_and_starts_the_process() {
+    void submitRegistersTheBikePersistsAReceivedApplicationAndStartsTheProcess() {
 
         // given: a leasing-request command and stubbed out-ports
-        SubmitLeasingRequestUseCase.Command command =
-                new SubmitLeasingRequestUseCase.Command(
-                        new CustomerName("John Doe"),
-                        new Email("john.doe@test.com"),
-                        35,
-                        3500.0,
-                        new BikeId("BIKE-900"),
-                        "Gravel Explorer 900");
-        when(bikePortfolio.save(any())).thenAnswer(inv -> inv.getArgument(0));
-        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        SubmitLeasingRequestUseCase.Command command = new SubmitLeasingRequestUseCase.Command(
+                new CustomerName("John Doe"),
+                new Email("john.doe@test.com"),
+                35,
+                3500.0,
+                new BikeId("BIKE-900"),
+                "Gravel Explorer 900");
+        when(bikePortfolio.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the use case is invoked
         ApplicationId id = underTest.submit(command);
 
-        // then: the bike is stored in the portfolio, a RECEIVED application referencing it is saved, and the process starts
+        // then: the bike is stored, a RECEIVED application referencing it is saved, and the process starts
         verify(bikePortfolio).save(new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"));
-        verify(repository).save(argThat(a ->
-                a.id().equals(id)
-                        && a.status() == LeasingStatus.RECEIVED
-                        && a.bikeId().equals(new BikeId("BIKE-900"))
-                        && a.createdAt().equals(LocalDateTime.now(clock))));
-        verify(process).submitRequest(argThat(a -> a.id().equals(id)));
+        verify(repository).save(argThat(application ->
+                application.id().equals(id)
+                        && application.status() == LeasingStatus.RECEIVED
+                        && application.bikeId().equals(new BikeId("BIKE-900"))
+                        && application.createdAt().equals(LocalDateTime.now(clock))));
+        verify(process).submitRequest(argThat(application -> application.id().equals(id)));
         verifyNoMoreInteractions(repository, bikePortfolio, process);
     }
 
     @Test
-    void submit_rejects_a_request_without_income_and_starts_no_process() {
+    void submitRejectsARequestWithoutIncomeAndStartsNoProcess() {
 
         // given: a leasing-request command without any income
-        SubmitLeasingRequestUseCase.Command command =
-                new SubmitLeasingRequestUseCase.Command(
-                        new CustomerName("John Doe"),
-                        new Email("john.doe@test.com"),
-                        35,
-                        0.0,
-                        new BikeId("BIKE-900"),
-                        "Gravel Explorer 900");
-        when(bikePortfolio.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        SubmitLeasingRequestUseCase.Command command = new SubmitLeasingRequestUseCase.Command(
+                new CustomerName("John Doe"),
+                new Email("john.doe@test.com"),
+                35,
+                0.0,
+                new BikeId("BIKE-900"),
+                "Gravel Explorer 900");
+        when(bikePortfolio.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when / then: the request is refused before anything is persisted or started
         assertThatThrownBy(() -> underTest.submit(command)).isInstanceOf(IllegalArgumentException.class);

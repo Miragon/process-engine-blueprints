@@ -6,8 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -19,7 +19,6 @@ import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class RejectApplicationServiceTest {
@@ -29,7 +28,6 @@ class RejectApplicationServiceTest {
     private final RejectApplicationService underTest = new RejectApplicationService(repository, notification);
 
     @Test
-    @DisplayName("reject notifies the customer and persists the rejected status")
     void rejectNotifiesTheCustomerAndPersistsTheRejectedStatus() {
 
         // given: an application in the repository
@@ -43,22 +41,23 @@ class RejectApplicationServiceTest {
         // then: the application is loaded, the customer notified and the application saved as REJECTED
         verify(repository).findById(application.id());
         verify(notification).send(any(), eq(application));
-        verify(repository).save(argThat(it -> it.status() == LeasingStatus.REJECTED));
+        verify(repository).save(argThat(app -> app.status() == LeasingStatus.REJECTED));
         verifyNoMoreInteractions(repository, notification);
     }
 
     @Test
-    @DisplayName("reject fails for an unknown application")
     void rejectFailsForAnUnknownApplication() {
 
-        // given: no application is stored under the id
-        ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
-        when(repository.findById(id)).thenReturn(Optional.empty());
+        // given: an id the repository cannot resolve
+        ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
+        when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy(() -> underTest.reject(id))
-            .isInstanceOf(ApplicationNotFoundException.class)
-            .hasMessage("Unknown application " + id);
-        verify(repository, never()).save(any());
+        // when / then: rejection fails with the unknown-application message, nobody is notified, nothing saved
+        assertThatThrownBy(() -> underTest.reject(unknownId))
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessage("Unknown application " + unknownId);
+        verify(repository).findById(unknownId);
+        verifyNoMoreInteractions(repository);
+        verifyNoInteractions(notification);
     }
 }

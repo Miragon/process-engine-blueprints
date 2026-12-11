@@ -11,7 +11,7 @@ One `@Component` per piece of work in `adapter/inbound/operaton/` (package `io.m
 under `service/app/src/main/`), plus its tests; one bean may serve several elements
 (`sendCancellationConfirmationDelegate`). Operaton runs **embedded**; service tasks call
 **JavaDelegates by expression**, not external task workers. The architecture rules are in
-`AGENTS.md` (Architecture); this skill does not repeat them.
+`AGENTS.md`; this skill does not repeat them.
 
 ## Production pattern
 

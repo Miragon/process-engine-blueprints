@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Completes the {@code Clarify alternative with customer} user task through the domain. */
 @RestController
 @RequestMapping("/api/bike-leasing")
 public class SelectAlternativeController {

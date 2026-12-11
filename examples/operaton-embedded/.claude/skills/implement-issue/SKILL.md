@@ -40,12 +40,12 @@ Write the plan as a checklist along the chain, skipping hops the issue does not 
 4. REST and persistence (skills `create-rest-controller`, `create-persistence-adapter`), including the
    re-exported `openapi/openapi.json` and the Flyway migration
 5. A Bruno scenario for every path a client drives over REST
-6. Docs: `bruno/README.md`, `docs/assets/bike-leasing.png` if the picture changed, an ADR if a decision
-   is taken (skill `create-adr`)
+6. Docs: `bruno/README.md` where the project has one, `docs/assets/bike-leasing.png` if the picture
+   changed, an ADR if a decision is taken (skill `create-adr`)
 <!-- variant:blueprint -->
 
-Every behaviour item lands in **both** variants with equivalent tests; models, migrations and
-`application.yaml` are copied byte-identically.
+Where the project has both `kotlin-gradle/` and `java-maven/`, every behaviour item lands in **both**
+with equivalent tests; models, migrations and `application.yaml` are copied byte-identically.
 <!-- /variant:blueprint -->
 
 Per item: the files, the test that proves it, the acceptance criterion it serves. Show the plan with
@@ -61,9 +61,9 @@ in `AGENTS.md`. When the plan turns out wrong, stop and say what changed instead
 Run the checks of "Before opening a PR" in `CONTRIBUTING.md` for every variant you touched, plus
 `npm run lint:bpmn` if a model changed. A targeted run proves nothing about tests you did not touch.
 If the stack runs, drive the new path with Bruno and diagnose a stuck case with
-`npx pulse-cli inspect --business-key <applicationId>`. Then let skill `review-vertical-slice` walk
-the feature and run skill `review-change` on the working tree (it covers staged and new files); fix
-what they report.
+`npx pulse-cli inspect --business-key <applicationId>`.
+Then let skill `review-vertical-slice` walk the feature and run skill `review-change` on the working
+tree (it covers staged and new files); fix what they report.
 
 ## 6. Report
 

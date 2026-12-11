@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -22,7 +23,6 @@ import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class OrderBikeServiceTest {
@@ -32,7 +32,6 @@ class OrderBikeServiceTest {
     private final OrderBikeService underTest = new OrderBikeService(repository, bikeDealer);
 
     @Test
-    @DisplayName("orderBike places an order when the dealer has the bike in stock")
     void orderBikePlacesAnOrderWhenTheDealerHasTheBikeInStock() {
 
         // given: an application whose bike is available at the dealer
@@ -49,13 +48,13 @@ class OrderBikeServiceTest {
         assertThat(response).isEqualTo(new Response.Ordered(new OrderId("ORDER-900")));
         verify(bikeDealer).checkAvailability(application.bikeId());
         verify(bikeDealer).order(application.bikeId(), application.id());
-        verify(repository).save(argThat(it ->
-            it.status() == LeasingStatus.ORDERED && new OrderId("ORDER-900").equals(it.orderId())));
-        verifyNoMoreInteractions(bikeDealer);
+        verify(repository).save(argThat(saved ->
+                saved.status() == LeasingStatus.ORDERED && new OrderId("ORDER-900").equals(saved.orderId())));
+        verify(repository).findById(application.id());
+        verifyNoMoreInteractions(bikeDealer, repository);
     }
 
     @Test
-    @DisplayName("orderBike orders the bike the process carries and stores it on the application")
     void orderBikeOrdersTheBikeTheProcessCarriesAndStoresItOnTheApplication() {
 
         // given: an application still pointing at the bike that was requested first
@@ -73,13 +72,13 @@ class OrderBikeServiceTest {
         assertThat(response).isEqualTo(new Response.Ordered(new OrderId("ORDER-ALT")));
         verify(bikeDealer).checkAvailability(alternative);
         verify(bikeDealer).order(alternative, application.id());
-        verify(repository).save(argThat(it ->
-            it.bikeId().equals(alternative) && new OrderId("ORDER-ALT").equals(it.orderId())));
-        verifyNoMoreInteractions(bikeDealer);
+        verify(repository).save(argThat(saved ->
+                saved.bikeId().equals(alternative) && new OrderId("ORDER-ALT").equals(saved.orderId())));
+        verify(repository).findById(application.id());
+        verifyNoMoreInteractions(bikeDealer, repository);
     }
 
     @Test
-    @DisplayName("orderBike reports an out-of-stock bike as unavailable and places no order")
     void orderBikeReportsAnOutOfStockBikeAsUnavailableAndPlacesNoOrder() {
 
         // given: an application whose bike is out of stock at the dealer
@@ -91,12 +90,11 @@ class OrderBikeServiceTest {
         assertThat(underTest.orderBike(application.id(), application.bikeId())).isEqualTo(new Response.Unavailable());
         verify(bikeDealer).checkAvailability(application.bikeId());
         verify(bikeDealer, never()).order(any(), any());
-        verify(repository, never()).save(argThat(it -> it.orderId() != null));
+        verify(repository, never()).save(argThat(saved -> saved.orderId() != null));
         verifyNoMoreInteractions(bikeDealer);
     }
 
     @Test
-    @DisplayName("orderBike keeps an unavailable alternative on the application")
     void orderBikeKeepsAnUnavailableAlternativeOnTheApplication() {
 
         // given: an application whose alternative is out of stock as well
@@ -107,12 +105,11 @@ class OrderBikeServiceTest {
 
         // when / then: the alternative is reported as unavailable, yet the application points at it
         assertThat(underTest.orderBike(application.id(), alternative)).isEqualTo(new Response.Unavailable());
-        verify(repository).save(argThat(it -> it.bikeId().equals(alternative) && it.orderId() == null));
+        verify(repository).save(argThat(saved -> saved.bikeId().equals(alternative) && saved.orderId() == null));
         verify(bikeDealer, never()).order(any(), any());
     }
 
     @Test
-    @DisplayName("orderBike does not order a second bike when the job is delivered again")
     void orderBikeDoesNotOrderASecondBikeWhenTheJobIsDeliveredAgain() {
 
         // given: an application whose bike was ordered by an earlier delivery of the same job
@@ -132,17 +129,18 @@ class OrderBikeServiceTest {
     }
 
     @Test
-    @DisplayName("orderBike fails for an unknown application")
     void orderBikeFailsForAnUnknownApplication() {
 
-        // given: no application is stored under the id
-        ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
-        when(repository.findById(id)).thenReturn(Optional.empty());
+        // given: an id the repository cannot resolve
+        ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
+        when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy(() -> underTest.orderBike(id, new BikeId("BIKE-900")))
-            .isInstanceOf(ApplicationNotFoundException.class)
-            .hasMessage("Unknown application " + id);
-        verify(repository, never()).save(any());
+        // when / then: ordering fails with the unknown-application message, the dealer is never asked
+        assertThatThrownBy(() -> underTest.orderBike(unknownId, new BikeId("BIKE-900")))
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessage("Unknown application " + unknownId);
+        verify(repository).findById(unknownId);
+        verifyNoMoreInteractions(repository);
+        verifyNoInteractions(bikeDealer);
     }
 }

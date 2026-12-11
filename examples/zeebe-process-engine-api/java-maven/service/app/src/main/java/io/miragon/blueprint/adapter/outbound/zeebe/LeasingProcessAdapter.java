@@ -1,112 +1,137 @@
 package io.miragon.blueprint.adapter.outbound.zeebe;
 
-import dev.bpmcrafters.processengineapi.correlation.CorrelateMessageCmd;
-import dev.bpmcrafters.processengineapi.correlation.Correlation;
-import dev.bpmcrafters.processengineapi.correlation.CorrelationApi;
-import dev.bpmcrafters.processengineapi.process.StartProcessApi;
-import dev.bpmcrafters.processengineapi.process.StartProcessByMessageCmd;
-import dev.bpmcrafters.processengineapi.task.CompleteTaskCmd;
-import dev.bpmcrafters.processengineapi.task.UserTaskCompletionApi;
+import dev.bpmcrafters.processengineapi.CommonRestrictions;
+import dev.bpmcrafters.processengineapi.task.TaskInformation;
 import dev.bpmcrafters.processengineapi.task.support.UserTaskSupport;
-import io.namastack.outbox.annotation.OutboxFallbackHandler;
-import io.namastack.outbox.annotation.OutboxHandler;
-import io.namastack.outbox.handler.OutboxFailureContext;
-import io.namastack.outbox.handler.OutboxFallbackDisposition;
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessOutboxPublisher.EngineCommand;
+import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
+import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi;
+import io.miragon.blueprint.adapter.process.Messages;
+import io.miragon.blueprint.application.port.outbound.LeasingProcess;
+import io.miragon.blueprint.domain.bike.BikeId;
+import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.LeasingApplication;
+import io.namastack.outbox.Outbox;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Sends the engine commands that {@link LeasingProcessOutboxAdapter} scheduled to Camunda 8 / Zeebe through the
- * process-engine-api, once their transaction has committed. namastack-outbox calls {@link #send} for every record, in
- * the order of their application, and repeats a command that fails until its retries are spent.
+ * Drives the Camunda 8 / Zeebe engine through a transactional outbox: every command is stored in the transaction
+ * of the use case and sent by {@link LeasingProcessOutboxPublisher} after the commit. A use case that rolls back tells the
+ * engine nothing, and a worker never reads data the use case has not committed yet. The application id is the outbox
+ * key, so the commands of one application reach the engine in order.
  *
- * <p>Zeebe has no business key, so the application id travels as a process variable and is the correlation key of
- * every message. The process-engine-api carries no message id, so Zeebe cannot recognise a repeated message: a start
- * or a message whose first attempt did reach the engine is published again on a retry. A user task whose completion
- * fails and that has left the {@link UserTaskSupport} pool was completed before, by an earlier attempt or by the
- * process moving on.
+ * <p>Completing a user task needs its id, which only the engine knows: the adapter looks the task up in the
+ * {@link UserTaskSupport} pool (fed by the adapter's user-task delivery) in the request, so a missing task still
+ * answers the caller (→ 409), and stores the id in the command. The process-engine-api has no server-side task query.
  */
 @Component
-public class LeasingProcessAdapter {
+public class LeasingProcessAdapter implements LeasingProcess {
 
-    private static final Logger log = LoggerFactory.getLogger(LeasingProcessAdapter.class);
+    private static final int TASK_LOOKUP_ATTEMPTS = 50;
+    private static final long TASK_LOOKUP_INTERVAL_MS = 200L;
 
-    private final StartProcessApi startProcessApi;
-    private final CorrelationApi correlationApi;
+    private final Outbox outbox;
     private final UserTaskSupport userTaskSupport;
-    private final UserTaskCompletionApi userTaskCompletionApi;
 
-    public LeasingProcessAdapter(
-            StartProcessApi startProcessApi,
-            CorrelationApi correlationApi,
-            UserTaskSupport userTaskSupport,
-            UserTaskCompletionApi userTaskCompletionApi) {
-        this.startProcessApi = startProcessApi;
-        this.correlationApi = correlationApi;
+    public LeasingProcessAdapter(Outbox outbox, UserTaskSupport userTaskSupport) {
+        this.outbox = outbox;
         this.userTaskSupport = userTaskSupport;
-        this.userTaskCompletionApi = userTaskCompletionApi;
+    }
+
+    @Override
+    public void submitRequest(LeasingApplication application) {
+        String applicationId = application.id().value().toString();
+        Map<String, Object> variables = new LinkedHashMap<>();
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID.getValue(), applicationId);
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.BIKE_ID.getValue(), application.bikeId().value());
+        variables.put(
+                FlowNodes.StartEventLeasingRequestReceived.Variables.MONTHLY_NET_INCOME.getValue(),
+                application.monthlyNetIncome());
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE.getValue(), application.age());
+        schedule(new EngineCommand.StartProcessByMessage(
+                applicationId, Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.getValue(), variables));
+    }
+
+    @Override
+    public void correlateContractSigned(ApplicationId id) {
+        correlate(Messages.MIRAVELO_CONTRACT_SIGNED.getValue(), id);
+    }
+
+    @Override
+    public void correlateHandoverReported(ApplicationId id) {
+        correlate(Messages.MIRAVELO_HANDOVER_REPORTED.getValue(), id);
+    }
+
+    @Override
+    public void correlateApplicationWithdrawn(ApplicationId id) {
+        correlate(Messages.MIRAVELO_APPLICATION_WITHDRAWN.getValue(), id);
+    }
+
+    @Override
+    public void completeAlternativeClarification(ApplicationId id, boolean alternativeFound, BikeId bikeId) {
+        String taskId = awaitTaskId(id, FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID);
+        Map<String, Object> variables = new LinkedHashMap<>();
+        variables.put(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.getValue(), alternativeFound);
+        if (bikeId != null) {
+            variables.put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), bikeId.value());
+        }
+        schedule(new EngineCommand.CompleteUserTask(id.value().toString(), taskId, variables));
+    }
+
+    @Override
+    public void completeReturnClarification(ApplicationId id) {
+        String taskId = awaitTaskId(id, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
+        schedule(new EngineCommand.CompleteUserTask(id.value().toString(), taskId, Map.of()));
+    }
+
+    private void correlate(String messageName, ApplicationId id) {
+        schedule(new EngineCommand.CorrelateMessage(id.value().toString(), messageName));
+    }
+
+    private void schedule(EngineCommand command) {
+        outbox.schedule(command, command.applicationId());
     }
 
     /**
-     * A command for the engine, stored as JSON in the outbox. namastack keeps the class name in {@code record_type}
-     * to read the record back, so renaming or moving these classes strands the records still waiting: let the outbox
-     * drain before such a change.
+     * Resolves the open {@code taskDefinitionKey} task id for {@code id} from the {@link UserTaskSupport}
+     * pool, waiting briefly for the adapter's user-task delivery to hand it over. Fails with
+     * {@link NoSuchElementException}, which the REST advice maps to a 409: the token is not at this task.
      */
-    public sealed interface EngineCommand {
-
-        String applicationId();
-
-        record StartProcessByMessage(String applicationId, String messageName, Map<String, Object> variables)
-                implements EngineCommand {
-        }
-
-        record CorrelateMessage(String applicationId, String messageName) implements EngineCommand {
-        }
-
-        record CompleteUserTask(String applicationId, String taskId, Map<String, Object> variables)
-                implements EngineCommand {
-        }
-    }
-
-    @OutboxHandler(id = "process-engine-api-command")
-    public void send(EngineCommand command) {
-        switch (command) {
-            case EngineCommand.StartProcessByMessage start -> start(start);
-            case EngineCommand.CorrelateMessage message -> correlate(message);
-            case EngineCommand.CompleteUserTask completion -> complete(completion);
-        }
-    }
-
-    /** Leaves the record FAILED, so the later commands of the application wait until an operator steps in. */
-    @OutboxFallbackHandler(disposition = OutboxFallbackDisposition.FAIL)
-    public void giveUp(EngineCommand command, OutboxFailureContext failure) {
-        log.error("Gave up sending {} after {} attempts; the later commands of application {} wait for it",
-                command, failure.getFailureCount(), command.applicationId(), failure.getLastFailure());
-    }
-
-    private void start(EngineCommand.StartProcessByMessage command) {
-        startProcessApi.startProcess(new StartProcessByMessageCmd(command.messageName(), command.variables())).join();
-        log.info("Started the leasing process for application {}", command.applicationId());
-    }
-
-    private void correlate(EngineCommand.CorrelateMessage command) {
-        correlationApi.correlateMessage(new CorrelateMessageCmd(
-                        command.messageName(), Map.of(), Correlation.withKey(command.applicationId()), Map.of()))
-                .join();
-        log.info("Published '{}' for application {}", command.messageName(), command.applicationId());
-    }
-
-    private void complete(EngineCommand.CompleteUserTask command) {
-        try {
-            userTaskCompletionApi.completeTask(new CompleteTaskCmd(command.taskId(), command.variables())).join();
-            log.info("Completed task {} of application {}", command.taskId(), command.applicationId());
-        } catch (RuntimeException exception) {
-            if (userTaskSupport.getAllTasks().stream().anyMatch(task -> task.getTaskId().equals(command.taskId()))) {
-                throw exception;
+    private String awaitTaskId(ApplicationId id, String taskDefinitionKey) {
+        String applicationId = id.value().toString();
+        String applicationIdKey = FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID.getValue();
+        for (int attempt = 0; attempt < TASK_LOOKUP_ATTEMPTS; attempt++) {
+            Optional<TaskInformation> task = userTaskSupport.getAllTasks().stream()
+                    .filter(it -> taskDefinitionKey.equals(it.getMeta().get(CommonRestrictions.ACTIVITY_ID)))
+                    .filter(it -> hasApplicationId(it, applicationIdKey, applicationId))
+                    .findFirst();
+            if (task.isPresent()) {
+                return task.get().getTaskId();
             }
-            log.info("Task {} of application {} was completed before", command.taskId(), command.applicationId());
+            try {
+                Thread.sleep(TASK_LOOKUP_INTERVAL_MS);
+            } catch (InterruptedException e) {
+                // Keep the interrupt visible and fail with an unchecked exception, which also rolls back the
+                // surrounding @Transactional use case; Spring's default rule would commit a checked one.
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while waiting for the '" + taskDefinitionKey + "' task", e);
+            }
+        }
+        throw new NoSuchElementException(
+                "No active '" + taskDefinitionKey + "' task for application " + applicationId);
+    }
+
+    /** Whether the pooled task's payload carries the application id; a failing payload lookup is no match. */
+    private boolean hasApplicationId(TaskInformation task, String applicationIdKey, String applicationId) {
+        try {
+            return Objects.equals(userTaskSupport.getPayload(task.getTaskId()).get(applicationIdKey), applicationId);
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 }

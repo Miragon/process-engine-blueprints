@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,13 +28,13 @@ import java.util.Objects;
  * model-agnostic and this outbound adapter pushes its BPMN/DMN to
  * {@code POST /engine-rest/deployment/create}. The deployment is <b>idempotent</b> ({@code enable-duplicate-filtering}
  * + {@code deploy-changed-only}), so restarts and multiple worker instances never create duplicate
- * deployments. It retries briefly so the worker can start alongside a not-yet-ready engine.
+ * deployments.
  *
  * <p>Start-up <b>fails fast</b>, like the Camunda 8 SDK's {@code @Deployment} and the embedded engines'
- * auto-deployment: it throws when the engine is still unreachable after the last attempt. A service without models
- * deploys nothing. The exception leaves {@code SpringApplication.run} through this {@link ApplicationReadyEvent}
- * listener, so Spring Boot closes the context before the service reports itself ready, and the worker never runs
- * without its process.
+ * auto-deployment: it deploys once and throws when that fails, e.g. because the engine is not running, so start
+ * the engine first. A service without models deploys nothing. The exception leaves {@code SpringApplication.run}
+ * through this {@link ApplicationReadyEvent} listener, so Spring Boot closes the context before the service
+ * reports itself ready, and the worker never runs without its process.
  *
  * <p>(For the alternative "the engine owns the model" pattern — a shared process fulfilled by several
  * services — remove this bean and let the engine deploy from its own classpath; see the engine-service
@@ -53,8 +54,6 @@ public class ProcessModelDeploymentAdapter {
     private static final String DEPLOYMENT_NAME = "bike-leasing";
     private static final List<String> MODEL_PATTERNS =
             List.of("classpath*:**/*.bpmn", "classpath*:**/*.dmn");
-    private static final int MAX_ATTEMPTS = 20;
-    private static final long RETRY_DELAY_MS = 3_000L;
 
     private final RestClient engineRestClient;
     private final PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
@@ -73,35 +72,16 @@ public class ProcessModelDeploymentAdapter {
             log.info("No process models (.bpmn/.dmn) on the classpath, nothing to deploy");
             return;
         }
-        for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-            try {
-                deploy(resources);
-                log.info(
-                        "Deployed {} process resources to the remote engine: {}",
-                        resources.size(),
-                        resources.stream().map(Resource::getFilename).filter(Objects::nonNull).toList());
-                return;
-            } catch (Exception e) {
-                if (attempt == MAX_ATTEMPTS - 1) {
-                    throw new IllegalStateException(
-                            "Could not deploy the process model after " + MAX_ATTEMPTS
-                                    + " attempts — is the engine running?",
-                            e);
-                }
-                log.warn(
-                        "Engine not reachable yet (attempt {}/{}), retrying in {}ms",
-                        attempt + 1,
-                        MAX_ATTEMPTS,
-                        RETRY_DELAY_MS);
-                try {
-                    Thread.sleep(RETRY_DELAY_MS);
-                } catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException(
-                            "Interrupted while waiting for the engine to deploy the process model", interrupted);
-                }
-            }
+        try {
+            deploy(resources);
+        } catch (RestClientException e) {
+            throw new IllegalStateException(
+                    "Could not deploy the process models to the engine — is the engine running?", e);
         }
+        log.info(
+                "Deployed {} process resources to the remote engine: {}",
+                resources.size(),
+                resources.stream().map(Resource::getFilename).filter(Objects::nonNull).toList());
     }
 
     private void deploy(List<Resource> resources) {

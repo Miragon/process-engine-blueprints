@@ -10,6 +10,7 @@ import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.web.client.RestClient
+import org.springframework.web.client.RestClientException
 
 /**
  * Deploys the process model (owned and carried by this service, from its own `src/main/resources`) into
@@ -20,12 +21,13 @@ import org.springframework.web.client.RestClient
  * model-agnostic and this outbound adapter pushes its BPMN/DMN to
  * `POST /engine-rest/deployment/create`. The deployment is **idempotent** (`enable-duplicate-filtering`
  * + `deploy-changed-only`), so restarts and multiple worker instances never create duplicate
- * deployments. It retries briefly so the worker can start alongside a not-yet-ready engine.
+ * deployments.
  *
  * Start-up **fails fast**, like the Camunda 8 SDK's `@Deployment` and the embedded engines' auto-deployment: it
- * throws when the engine is still unreachable after the last attempt. A service without models deploys nothing. The
- * exception leaves `SpringApplication.run` through this [ApplicationReadyEvent] listener, so Spring Boot closes
- * the context before the service reports itself ready, and the worker never runs without its process.
+ * deploys once and throws when that fails, e.g. because the engine is not running, so start the engine first. A
+ * service without models deploys nothing. The exception leaves `SpringApplication.run` through this
+ * [ApplicationReadyEvent] listener, so Spring Boot closes the context before the service reports itself ready, and
+ * the worker never runs without its process.
  *
  * (For the alternative "the engine owns the model" pattern — a shared process fulfilled by several
  * services — remove this bean and let the engine deploy from its own classpath; see the engine-service
@@ -52,22 +54,12 @@ class ProcessModelDeploymentAdapter(
             log.info { "No process models (.bpmn/.dmn) on the classpath, nothing to deploy" }
             return
         }
-        repeat(MAX_ATTEMPTS) { attempt ->
-            try {
-                deploy(resources)
-                log.info { "Deployed ${resources.size} process resources to the remote engine: ${resources.mapNotNull { it.filename }}" }
-                return
-            } catch (e: Exception) {
-                if (attempt == MAX_ATTEMPTS - 1) {
-                    throw IllegalStateException(
-                        "Could not deploy the process model after $MAX_ATTEMPTS attempts — is the engine running?",
-                        e,
-                    )
-                }
-                log.warn { "Engine not reachable yet (attempt ${attempt + 1}/$MAX_ATTEMPTS), retrying in ${RETRY_DELAY_MS}ms" }
-                Thread.sleep(RETRY_DELAY_MS)
-            }
+        try {
+            deploy(resources)
+        } catch (e: RestClientException) {
+            throw IllegalStateException("Could not deploy the process models to the engine — is the engine running?", e)
         }
+        log.info { "Deployed ${resources.size} process resources to the remote engine: ${resources.mapNotNull { it.filename }}" }
     }
 
     private fun deploy(resources: List<Resource>) {
@@ -89,7 +81,5 @@ class ProcessModelDeploymentAdapter(
     private companion object {
         const val DEPLOYMENT_NAME = "bike-leasing"
         val MODEL_PATTERNS = listOf("classpath*:**/*.bpmn", "classpath*:**/*.dmn")
-        const val MAX_ATTEMPTS = 20
-        const val RETRY_DELAY_MS = 3_000L
     }
 }

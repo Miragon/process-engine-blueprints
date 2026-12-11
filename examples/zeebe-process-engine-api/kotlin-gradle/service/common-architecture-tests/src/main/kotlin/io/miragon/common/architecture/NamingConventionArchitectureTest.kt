@@ -117,6 +117,7 @@ abstract class NamingConventionArchitectureTest(
                         AllowedSuffix("Entity", "JPA entity mapped to a database table"),
                         AllowedSuffix("Repository", "Spring Data repository backing a persistence adapter"),
                         AllowedSuffix("Configuration", "Spring configuration of the adapter's technology client"),
+                        AllowedSuffix("Publisher", "sends outbox records once their transaction has committed"),
                     ),
             )
         }

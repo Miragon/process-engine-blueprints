@@ -150,7 +150,7 @@ source-level tool for the rules bytecode cannot express) and **fail the build**.
   regenerate. The same holds for `openapi/openapi.json`. `.claude/settings.json` denies these edits.
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
-  `adapter.inbound.zeebe` `Worker`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
+  `adapter.inbound.zeebe` `Worker`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration|Publisher`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 - **Engine types stay in the engine adapters.** `ArchitectureTest.EngineBoundary` names the engine's
   packages and the adapters allowed to use them. An engine exception the rest of the service must react

@@ -46,18 +46,18 @@ Resolve each topic to a `@Component` in `adapter/inbound/cibseven/` annotated
 `@ExternalTaskSubscription(topicName = ServiceTasks.<TOPIC>)`. Report topics with **no worker** and
 workers subscribed to **no** topic of the models. A worker extends `BaseExternalTaskWorker`, injects
 exactly one inbound port, reads the application id from the business key
-(`externalTask.businessKey`) and completes the task, passing output variables where the model needs
-them (`orderId` from `OrderBikeWorker`). The listener expressions (`#{bikeOrderAuditListener}`,
+(`externalTask.businessKey`) and returns `Outcome.Completed`, with output variables where the model needs
+them (`orderId` from `OrderBikeWorker`); the base reports the outcome to the engine. The listener expressions (`#{bikeOrderAuditListener}`,
 `#{clarifyAlternativeTaskListener}`) resolve to beans in the **engine host**
 (`service/engine-service/…/listener/`), not in the worker; they only need to resolve. The test
 `ServiceTaskExternalTopicRule` (test tree, under `adapter/process/`) enforces the external-task form.
 
 ### 4. Error and escalation coverage
-For each `handleBpmnError(…, Errors.<X>.code, …)` in a worker, confirm a boundary event with the same
+For each `Outcome.BpmnError(Errors.<X>.code, …)` in a worker, confirm a boundary event with the same
 `errorCode` exists, and vice versa. A `@Transactional` service behind that worker declares the domain
 exception in `noRollbackFor` (see `OrderBikeService`). An unexpected exception becomes
 `handleFailure` in `BaseExternalTaskWorker`; retries are set per worker (`failureRetries`), not in the
-model. For each escalation, confirm the throwing and the catching event use the same code.
+model. A failed `complete` or `handleBpmnError` is only logged, so it spends no retry. For each escalation, confirm the throwing and the catching event use the same code.
 
 ### 5. Messages, user tasks and decisions → adapters
 For each message the app correlates and each user task it completes or lists, confirm

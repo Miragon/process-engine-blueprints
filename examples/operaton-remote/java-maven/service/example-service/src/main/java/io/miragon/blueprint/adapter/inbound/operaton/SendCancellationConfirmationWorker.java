@@ -5,7 +5,6 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import org.operaton.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.operaton.bpm.client.task.ExternalTask;
-import org.operaton.bpm.client.task.ExternalTaskService;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -19,8 +18,8 @@ public class SendCancellationConfirmationWorker extends BaseExternalTaskWorker {
     }
 
     @Override
-    protected void executeTask(ExternalTask externalTask, ExternalTaskService externalTaskService) {
+    protected Outcome executeTask(ExternalTask externalTask) {
         useCase.sendCancellationConfirmation(ApplicationId.of(externalTask.getBusinessKey()));
-        externalTaskService.complete(externalTask);
+        return Outcome.completed();
     }
 }

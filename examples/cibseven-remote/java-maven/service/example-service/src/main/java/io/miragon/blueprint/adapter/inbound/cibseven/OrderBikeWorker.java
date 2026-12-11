@@ -10,7 +10,6 @@ import io.miragon.blueprint.adapter.process.Errors;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.cibseven.bpm.client.task.ExternalTask;
-import org.cibseven.bpm.client.task.ExternalTaskService;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -42,19 +41,16 @@ public class OrderBikeWorker extends BaseExternalTaskWorker {
     }
 
     @Override
-    public void executeTask(ExternalTask externalTask, ExternalTaskService externalTaskService) {
+    public Outcome executeTask(ExternalTask externalTask) {
         String bikeId = externalTask.getVariable(FlowNodes.ServiceTaskOrderBike.Variables.BIKE_ID.getValue());
         OrderId orderId;
         try {
             orderId = useCase.orderBike(ApplicationId.of(externalTask.getBusinessKey()), new BikeId(bikeId));
         } catch (BikeUnavailableException e) {
             // Leaving the task through the error boundary event registers no order compensation.
-            externalTaskService.handleBpmnError(externalTask, Errors.BIKE_UNAVAILABLE.getCode(), e.getMessage());
-            return;
+            return Outcome.bpmnError(Errors.BIKE_UNAVAILABLE.getCode(), e.getMessage());
         }
         // Output variable the order compensation later reuses.
-        externalTaskService.complete(
-                externalTask,
-                Map.of(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.getValue(), orderId.value()));
+        return Outcome.completed(Map.of(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.getValue(), orderId.value()));
     }
 }

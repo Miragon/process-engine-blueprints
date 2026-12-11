@@ -2,6 +2,7 @@ package io.miragon.blueprint.adapter.inbound.zeebe;
 
 import io.camunda.client.annotation.JobWorker;
 import io.camunda.client.annotation.Variable;
+import io.camunda.client.api.command.ClientException;
 import io.camunda.client.api.response.ActivatedJob;
 import io.camunda.client.api.worker.JobClient;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
@@ -14,6 +15,8 @@ import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import java.time.Duration;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,10 +28,13 @@ import org.springframework.stereotype.Component;
  * demo (bike id {@code BIKE-FAIL}, see the {@code 06-incident-demo} Bruno collection); the poison-id logic itself
  * lives in the simulated dealer, which throws. An out-of-stock bike is no failure: it is signalled to
  * the process as the BPMN error {@code bikeUnavailable}, which the error boundary event on the service task
- * catches. {@code autoComplete} is off so we own the complete/throw/fail decision explicitly.
+ * catches. {@code autoComplete} is off so we own the complete/throw/fail decision explicitly. Only a failure of the use
+ * case fails the job: a command that does not reach Zeebe is logged (see {@link #report}).
  */
 @Component
 public class OrderBikeWorker {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderBikeWorker.class);
 
     private final OrderBikeUseCase useCase;
 
@@ -40,28 +46,56 @@ public class OrderBikeWorker {
 
     @JobWorker(type = ServiceTasks.MIRAVELO_ORDER_BIKE, autoComplete = false)
     public void handle(JobClient client, ActivatedJob job, @Variable String applicationId, @Variable String bikeId) {
+        OrderId orderId;
         try {
-            OrderId orderId = useCase.orderBike(ApplicationId.of(applicationId), new BikeId(bikeId));
-            client.newCompleteCommand(job)
-                .variables(Map.of(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.getValue(), orderId.value()))
-                .send()
-                .join();
+            orderId = useCase.orderBike(ApplicationId.of(applicationId), new BikeId(bikeId));
         } catch (BikeUnavailableException e) {
             // Leaving the task through the error boundary event registers no order compensation.
-            client.newThrowErrorCommand(job)
-                .errorCode(Errors.BIKE_UNAVAILABLE.getCode())
-                .errorMessage(e.getMessage())
-                .send()
-                .join();
+            report(job, () -> throwBikeUnavailable(client, job, e));
+            return;
         } catch (RuntimeException e) {
             // Incident demo: the dealer "outage" throws. Fail the job with one fewer retry and a 10s
             // backoff so the retries count down visibly; at 0 retries Zeebe raises the incident.
-            client.newFailCommand(job)
-                .retries(job.getRetries() - 1)
-                .retryBackoff(retryBackoff)
-                .errorMessage(e.getMessage())
-                .send()
-                .join();
+            report(job, () -> fail(client, job, e));
+            return;
+        }
+        report(job, () -> complete(client, job, orderId));
+    }
+
+    private void complete(JobClient client, ActivatedJob job, OrderId orderId) {
+        client.newCompleteCommand(job)
+            .variables(Map.of(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.getValue(), orderId.value()))
+            .send()
+            .join();
+    }
+
+    private void throwBikeUnavailable(JobClient client, ActivatedJob job, BikeUnavailableException e) {
+        client.newThrowErrorCommand(job)
+            .errorCode(Errors.BIKE_UNAVAILABLE.getCode())
+            .errorMessage(e.getMessage())
+            .send()
+            .join();
+    }
+
+    private void fail(JobClient client, ActivatedJob job, RuntimeException e) {
+        client.newFailCommand(job)
+            .retries(job.getRetries() - 1)
+            .retryBackoff(retryBackoff)
+            .errorMessage(e.getMessage())
+            .send()
+            .join();
+    }
+
+    /**
+     * The work is done once the use case returned; a command the engine did not take must not fail the job and
+     * spend a retry on work that succeeded. The job times out, Zeebe hands it out again, and the guards of the
+     * use case answer the repeated delivery.
+     */
+    private void report(ActivatedJob job, Runnable command) {
+        try {
+            command.run();
+        } catch (ClientException e) {
+            log.warn("Could not report job {} to Zeebe; it is delivered again once it times out", job.getKey(), e);
         }
     }
 }

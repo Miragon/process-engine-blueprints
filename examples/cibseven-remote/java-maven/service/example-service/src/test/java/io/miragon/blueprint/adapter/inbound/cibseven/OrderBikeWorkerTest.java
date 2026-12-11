@@ -19,6 +19,8 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -67,6 +69,37 @@ class OrderBikeWorkerTest {
         // then: the BPMN error is raised and the task is neither completed nor reported as a failure
         verify(service).handleBpmnError(task, "bikeUnavailable", "Bike BIKE-OOS is not available at the dealer");
         verify(service, never()).complete(any(ExternalTask.class), anyMap());
+        verify(service, never()).handleFailure(any(ExternalTask.class), anyString(), anyString(), anyInt(), anyLong());
+    }
+
+    @Test
+    @DisplayName("reports a failure of the use case with the retry budget of the order")
+    void reportsAFailureOfTheUseCaseWithTheRetryBudgetOfTheOrder() {
+
+        // given: the dealer is down on the first attempt
+        when(task.getRetries()).thenReturn(null);
+        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenThrow(new IllegalStateException("Dealer is down"));
+
+        // when: the worker runs
+        underTest.execute(task, service);
+
+        // then: the engine retries the task 3 times, 10 s apart, before it raises an incident
+        verify(service).handleFailure(eq(task), eq("Dealer is down"), anyString(), eq(3), eq(10_000L));
+        verify(service, never()).complete(any(ExternalTask.class), anyMap());
+    }
+
+    @Test
+    @DisplayName("does not report a failure when the engine does not take the completion")
+    void doesNotReportAFailureWhenTheEngineDoesNotTakeTheCompletion() {
+
+        // given: the order was placed, but the completion does not reach the engine
+        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenReturn(new OrderId("ORDER-1"));
+        doThrow(new IllegalStateException("Engine is unreachable")).when(service).complete(eq(task), anyMap());
+
+        // when: the worker runs
+        underTest.execute(task, service);
+
+        // then: no retry is spent on work that succeeded; the engine delivers the task again once its lock expires
         verify(service, never()).handleFailure(any(ExternalTask.class), anyString(), anyString(), anyInt(), anyLong());
     }
 }

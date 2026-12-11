@@ -53,4 +53,33 @@ class OrderBikeWorkerTest {
         verify(exactly = 0) { service.complete(any(), any()) }
         verify(exactly = 0) { service.handleFailure(any<ExternalTask>(), any(), any(), any(), any()) }
     }
+
+    @Test
+    fun `reports a failure of the use case with the retry budget of the order`() {
+
+        // given: the dealer is down on the first attempt
+        every { task.retries } returns null
+        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } throws IllegalStateException("Dealer is down")
+
+        // when: the worker runs
+        underTest.execute(task, service)
+
+        // then: the engine retries the task 3 times, 10 s apart, before it raises an incident
+        verify { service.handleFailure(task, "Dealer is down", any(), 3, 10_000L) }
+        verify(exactly = 0) { service.complete(any(), any()) }
+    }
+
+    @Test
+    fun `does not report a failure when the engine does not take the completion`() {
+
+        // given: the order was placed, but the completion does not reach the engine
+        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } returns OrderId("ORDER-1")
+        every { service.complete(task, any()) } throws IllegalStateException("Engine is unreachable")
+
+        // when: the worker runs
+        underTest.execute(task, service)
+
+        // then: no retry is spent on work that succeeded; the engine delivers the task again once its lock expires
+        verify(exactly = 0) { service.handleFailure(any<ExternalTask>(), any(), any(), any(), any()) }
+    }
 }

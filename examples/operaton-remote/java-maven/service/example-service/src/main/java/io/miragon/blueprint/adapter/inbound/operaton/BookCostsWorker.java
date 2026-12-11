@@ -6,7 +6,6 @@ import io.miragon.blueprint.adapter.process.ServiceTasks;
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi.FlowNodes;
 import org.operaton.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.operaton.bpm.client.task.ExternalTask;
-import org.operaton.bpm.client.task.ExternalTaskService;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -20,10 +19,10 @@ public class BookCostsWorker extends BaseExternalTaskWorker {
     }
 
     @Override
-    protected void executeTask(ExternalTask externalTask, ExternalTaskService externalTaskService) {
+    protected Outcome executeTask(ExternalTask externalTask) {
         // `orderId` is handed to the cancelBikeOrder sub-process by the calling activity.
         OrderId orderId = new OrderId(externalTask.getVariable(FlowNodes.StartEventCancellationRequired.Variables.ORDER_ID.getValue()));
         useCase.bookCosts(orderId);
-        externalTaskService.complete(externalTask);
+        return Outcome.completed();
     }
 }

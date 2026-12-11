@@ -5,7 +5,6 @@ import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription
 import org.cibseven.bpm.client.task.ExternalTask
-import org.cibseven.bpm.client.task.ExternalTaskService
 import org.springframework.stereotype.Component
 
 @Component
@@ -14,8 +13,8 @@ class SendCancellationConfirmationWorker(
     private val useCase: SendCancellationConfirmationUseCase,
 ) : BaseExternalTaskWorker() {
 
-    override fun executeTask(externalTask: ExternalTask, externalTaskService: ExternalTaskService) {
+    override fun executeTask(externalTask: ExternalTask): Outcome {
         useCase.sendCancellationConfirmation(ApplicationId.of(externalTask.businessKey))
-        externalTaskService.complete(externalTask)
+        return Outcome.Completed()
     }
 }

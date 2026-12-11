@@ -1,14 +1,8 @@
 package io.miragon.blueprint.adapter.outbound.zeebe
 
 import dev.bpmcrafters.processengineapi.CommonRestrictions
-import dev.bpmcrafters.processengineapi.correlation.CorrelateMessageCmd
-import dev.bpmcrafters.processengineapi.correlation.Correlation
-import dev.bpmcrafters.processengineapi.correlation.CorrelationApi
-import dev.bpmcrafters.processengineapi.process.StartProcessApi
-import dev.bpmcrafters.processengineapi.process.StartProcessByMessageCmd
-import dev.bpmcrafters.processengineapi.task.CompleteTaskCmd
-import dev.bpmcrafters.processengineapi.task.UserTaskCompletionApi
 import dev.bpmcrafters.processengineapi.task.support.UserTaskSupport
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessOutboxPublisher.EngineCommand
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi
 import io.miragon.blueprint.adapter.process.Messages
@@ -16,39 +10,40 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.LeasingApplication
+import io.namastack.outbox.Outbox
 import org.springframework.stereotype.Component
 
 /**
- * Drives the Camunda 8 / Zeebe engine through the process-engine-api. Zeebe has no business key, so the
- * application id travels as a process variable and is declared as the message subscription correlation
- * key on every catch event; messages are published with that id as their correlation key. The variable
- * and element names come from the typed process API generated from `bike-leasing.bpmn`.
+ * Drives the Camunda 8 / Zeebe engine through a transactional outbox: every command is stored in the transaction
+ * of the use case and sent by [LeasingProcessOutboxPublisher] after the commit. A use case that rolls back tells the engine
+ * nothing, and a worker never reads data the use case has not committed yet. The application id is the outbox key,
+ * so the commands of one application reach the engine in order.
  *
- * The user tasks are looked up in the [UserTaskSupport] pool (fed by the adapter's
- * user-task delivery) and then completed via the [UserTaskCompletionApi] — the process-engine-api
- * has no server-side task query, so completion always goes through a resolved task id.
+ * Completing a user task needs its id, which only the engine knows: the adapter looks the task up in the
+ * [UserTaskSupport] pool (fed by the adapter's user-task delivery) in the request, so a missing task still answers
+ * the caller (→ 409), and stores the id in the command. The process-engine-api has no server-side task query.
  */
 @Component
 class LeasingProcessAdapter(
-    private val startProcessApi: StartProcessApi,
-    private val correlationApi: CorrelationApi,
+    private val outbox: Outbox,
     private val userTaskSupport: UserTaskSupport,
-    private val userTaskCompletionApi: UserTaskCompletionApi,
 ) : LeasingProcess {
 
     override fun submitRequest(application: LeasingApplication) {
         val start = FlowNodes.StartEventLeasingRequestReceived.Variables
-        startProcessApi.startProcess(
-            cmd = StartProcessByMessageCmd(
+        val applicationId = application.id.value.toString()
+        schedule(
+            EngineCommand.StartProcessByMessage(
+                applicationId = applicationId,
                 messageName = Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.value,
-                payload = mapOf(
-                    start.APPLICATION_ID.value to application.id.value.toString(),
+                variables = mapOf(
+                    start.APPLICATION_ID.value to applicationId,
                     start.BIKE_ID.value to application.bikeId.value,
                     start.MONTHLY_NET_INCOME.value to application.monthlyNetIncome,
                     start.AGE.value to application.age,
                 ),
             ),
-        ).join()
+        )
     }
 
     override fun correlateContractSigned(id: ApplicationId) =
@@ -60,33 +55,28 @@ class LeasingProcessAdapter(
     override fun correlateApplicationWithdrawn(id: ApplicationId) =
         correlate(Messages.MIRAVELO_APPLICATION_WITHDRAWN.value, id)
 
-    private fun correlate(messageName: String, id: ApplicationId) {
-        correlationApi.correlateMessage(
-            cmd = CorrelateMessageCmd(
-                messageName = messageName,
-                payload = emptyMap(),
-                correlation = Correlation.withKey(id.value.toString()),
-            ),
-        ).join()
-    }
-
     override fun completeAlternativeClarification(
         id: ApplicationId,
         alternativeFound: Boolean,
         bikeId: BikeId?,
     ) {
         val taskId = awaitTaskId(id, FlowNodes.UserTaskClarifyAlternative.id.value)
-        val variables = buildMap<String, Any?> {
+        val variables = buildMap<String, Any> {
             put(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value, alternativeFound)
             bikeId?.let { put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.value, it.value) }
         }
-        userTaskCompletionApi.completeTask(CompleteTaskCmd(taskId, variables)).join()
+        schedule(EngineCommand.CompleteUserTask(id.value.toString(), taskId, variables))
     }
 
     override fun completeReturnClarification(id: ApplicationId) {
         val taskId = awaitTaskId(id, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.id.value)
-        userTaskCompletionApi.completeTask(CompleteTaskCmd(taskId, emptyMap())).join()
+        schedule(EngineCommand.CompleteUserTask(id.value.toString(), taskId, emptyMap()))
     }
+
+    private fun correlate(messageName: String, id: ApplicationId) =
+        schedule(EngineCommand.CorrelateMessage(id.value.toString(), messageName))
+
+    private fun schedule(command: EngineCommand) = outbox.schedule(command, command.applicationId)
 
     /**
      * Resolves the open [taskDefinitionKey] task id for [id] from the [UserTaskSupport] pool, waiting

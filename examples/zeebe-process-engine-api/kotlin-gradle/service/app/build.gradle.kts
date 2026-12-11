@@ -26,6 +26,7 @@ dependencies {
     // process-engine-api: the abstraction used to drive the engine (start/correlate/complete) and to
     // consume the service tasks with @ProcessEngineWorker beans.
     implementation(libs.bundles.processEngineApi)
+    implementation(libs.bundles.outbox)
     implementation(project(":service:common-zeebe"))
     implementation(libs.bpmnToCodeRuntime)
     implementation(libs.springdoc)

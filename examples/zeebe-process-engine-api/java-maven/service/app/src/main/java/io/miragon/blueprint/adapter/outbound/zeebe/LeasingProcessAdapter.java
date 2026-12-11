@@ -1,15 +1,9 @@
 package io.miragon.blueprint.adapter.outbound.zeebe;
 
 import dev.bpmcrafters.processengineapi.CommonRestrictions;
-import dev.bpmcrafters.processengineapi.correlation.CorrelateMessageCmd;
-import dev.bpmcrafters.processengineapi.correlation.Correlation;
-import dev.bpmcrafters.processengineapi.correlation.CorrelationApi;
-import dev.bpmcrafters.processengineapi.process.StartProcessApi;
-import dev.bpmcrafters.processengineapi.process.StartProcessByMessageCmd;
-import dev.bpmcrafters.processengineapi.task.CompleteTaskCmd;
 import dev.bpmcrafters.processengineapi.task.TaskInformation;
-import dev.bpmcrafters.processengineapi.task.UserTaskCompletionApi;
 import dev.bpmcrafters.processengineapi.task.support.UserTaskSupport;
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessOutboxPublisher.EngineCommand;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi;
 import io.miragon.blueprint.adapter.process.Messages;
@@ -17,6 +11,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
+import io.namastack.outbox.Outbox;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -25,14 +20,14 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Drives the Camunda 8 / Zeebe engine through the process-engine-api. Zeebe has no business key, so the
- * application id travels as a process variable and is declared as the message subscription correlation
- * key on every catch event; messages are published with that id as their correlation key. The variable
- * and element names come from the typed process API generated from {@code bike-leasing.bpmn}.
+ * Drives the Camunda 8 / Zeebe engine through a transactional outbox: every command is stored in the transaction
+ * of the use case and sent by {@link LeasingProcessOutboxPublisher} after the commit. A use case that rolls back tells the
+ * engine nothing, and a worker never reads data the use case has not committed yet. The application id is the outbox
+ * key, so the commands of one application reach the engine in order.
  *
- * <p>The user tasks are looked up in the {@link UserTaskSupport} pool (fed by the adapter's user-task
- * delivery) and then completed via the {@link UserTaskCompletionApi} — the
- * process-engine-api has no server-side task query, so completion always goes through a resolved task id.
+ * <p>Completing a user task needs its id, which only the engine knows: the adapter looks the task up in the
+ * {@link UserTaskSupport} pool (fed by the adapter's user-task delivery) in the request, so a missing task still
+ * answers the caller (→ 409), and stores the id in the command. The process-engine-api has no server-side task query.
  */
 @Component
 public class LeasingProcessAdapter implements LeasingProcess {
@@ -40,36 +35,26 @@ public class LeasingProcessAdapter implements LeasingProcess {
     private static final int TASK_LOOKUP_ATTEMPTS = 50;
     private static final long TASK_LOOKUP_INTERVAL_MS = 200L;
 
-    private final StartProcessApi startProcessApi;
-    private final CorrelationApi correlationApi;
+    private final Outbox outbox;
     private final UserTaskSupport userTaskSupport;
-    private final UserTaskCompletionApi userTaskCompletionApi;
 
-    public LeasingProcessAdapter(
-            StartProcessApi startProcessApi,
-            CorrelationApi correlationApi,
-            UserTaskSupport userTaskSupport,
-            UserTaskCompletionApi userTaskCompletionApi) {
-        this.startProcessApi = startProcessApi;
-        this.correlationApi = correlationApi;
+    public LeasingProcessAdapter(Outbox outbox, UserTaskSupport userTaskSupport) {
+        this.outbox = outbox;
         this.userTaskSupport = userTaskSupport;
-        this.userTaskCompletionApi = userTaskCompletionApi;
     }
 
     @Override
     public void submitRequest(LeasingApplication application) {
-        Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put(
-                FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID.getValue(),
-                application.id().value().toString());
-        payload.put(FlowNodes.StartEventLeasingRequestReceived.Variables.BIKE_ID.getValue(), application.bikeId().value());
-        payload.put(
+        String applicationId = application.id().value().toString();
+        Map<String, Object> variables = new LinkedHashMap<>();
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID.getValue(), applicationId);
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.BIKE_ID.getValue(), application.bikeId().value());
+        variables.put(
                 FlowNodes.StartEventLeasingRequestReceived.Variables.MONTHLY_NET_INCOME.getValue(),
                 application.monthlyNetIncome());
-        payload.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE.getValue(), application.age());
-        startProcessApi.startProcess(
-                new StartProcessByMessageCmd(Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.getValue(), payload))
-                .join();
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE.getValue(), application.age());
+        schedule(new EngineCommand.StartProcessByMessage(
+                applicationId, Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.getValue(), variables));
     }
 
     @Override
@@ -87,16 +72,6 @@ public class LeasingProcessAdapter implements LeasingProcess {
         correlate(Messages.MIRAVELO_APPLICATION_WITHDRAWN.getValue(), id);
     }
 
-    private void correlate(String messageName, ApplicationId id) {
-        correlationApi.correlateMessage(
-                new CorrelateMessageCmd(
-                        messageName,
-                        Map.of(),
-                        Correlation.withKey(id.value().toString()),
-                        Map.of()))
-                .join();
-    }
-
     @Override
     public void completeAlternativeClarification(ApplicationId id, boolean alternativeFound, BikeId bikeId) {
         String taskId = awaitTaskId(id, FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID);
@@ -105,13 +80,21 @@ public class LeasingProcessAdapter implements LeasingProcess {
         if (bikeId != null) {
             variables.put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), bikeId.value());
         }
-        userTaskCompletionApi.completeTask(new CompleteTaskCmd(taskId, variables)).join();
+        schedule(new EngineCommand.CompleteUserTask(id.value().toString(), taskId, variables));
     }
 
     @Override
     public void completeReturnClarification(ApplicationId id) {
         String taskId = awaitTaskId(id, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
-        userTaskCompletionApi.completeTask(new CompleteTaskCmd(taskId, Map.of())).join();
+        schedule(new EngineCommand.CompleteUserTask(id.value().toString(), taskId, Map.of()));
+    }
+
+    private void correlate(String messageName, ApplicationId id) {
+        schedule(new EngineCommand.CorrelateMessage(id.value().toString(), messageName));
+    }
+
+    private void schedule(EngineCommand command) {
+        outbox.schedule(command, command.applicationId());
     }
 
     /**

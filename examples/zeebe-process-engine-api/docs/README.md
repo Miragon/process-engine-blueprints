@@ -32,6 +32,8 @@ copied from [`adr/0000-adr-template.md`](adr/0000-adr-template.md).
 | [0014](adr/0014-process-engine-api-on-camunda-8.md) | The process-engine-api on Camunda 8: what it needs, what it costs, when to pick it. |
 | [0015](adr/0015-user-tasks-without-forms.md) | User tasks without forms, completed through domain endpoints; other form types in process-engine-recipes. |
 | [0016](adr/0016-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (detekt, Checkstyle) fail the build: a regression guard, changed only on purpose. |
+| [0017](adr/0017-job-workers-run-their-work-once-per-job.md) | The idempotency registry of process-engine-worker completes a redelivered job without running the worker again. |
+| [0018](adr/0018-engine-commands-through-a-transactional-outbox.md) | Engine commands go through a transactional outbox (namastack-outbox), keyed by the application id. |
 
 ## Diagrams
 

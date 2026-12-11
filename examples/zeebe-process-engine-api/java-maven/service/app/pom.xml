@@ -80,6 +80,21 @@
             <groupId>dev.bpm-crafters.process-engine-worker</groupId>
             <artifactId>process-engine-worker-spring-boot-starter</artifactId>
         </dependency>
+        <!-- Stores the result of a worker invocation, so a job redelivered after a lost completion skips the
+             worker (task_log_entry_). -->
+        <dependency>
+            <groupId>dev.bpm-crafters.process-engine-worker</groupId>
+            <artifactId>process-engine-worker-spring-boot-idempotency-registry-jpa</artifactId>
+        </dependency>
+        <!-- Transactional outbox: engine commands are stored with the use case and sent after the commit -->
+        <dependency>
+            <groupId>io.namastack</groupId>
+            <artifactId>namastack-outbox-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.namastack</groupId>
+            <artifactId>namastack-outbox-observability</artifactId>
+        </dependency>
         <dependency>
             <groupId>dev.bpm-crafters.process-engine-adapters</groupId>
             <artifactId>process-engine-adapter-camunda-platform-c8-spring-boot-starter</artifactId>

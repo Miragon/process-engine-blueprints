@@ -6,6 +6,7 @@ import io.miragon.blueprint.adapter.process.ServiceTasks;
 import io.miragon.blueprint.application.port.inbound.CancelContractUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class CancelContractWorker {
@@ -16,6 +17,7 @@ public class CancelContractWorker {
         this.useCase = useCase;
     }
 
+    @Transactional
     @ProcessEngineWorker(topic = ServiceTasks.MIRAVELO_CANCEL_CONTRACT)
     public void handle(@Variable String applicationId) {
         useCase.cancelContract(ApplicationId.of(applicationId));

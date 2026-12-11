@@ -28,3 +28,10 @@ dev:
             delivery-strategy: custom
             # The retry countdown of a failed job would outlast the process test's assertion timeout at its 10s.
             retry-timeout-in-seconds: 1
+
+# Flyway is off in tests, so namastack creates its outbox tables itself.
+namastack:
+  outbox:
+    jdbc:
+      schema-initialization:
+        enabled: true

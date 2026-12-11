@@ -11,8 +11,14 @@ import org.junit.jupiter.api.Test
 /**
  * Runs the reusable ArchUnit + Konsist suite against this service's base package.
  * The rules live in the `:service:common-architecture-tests` module.
+ *
+ * The job workers are transactional too: process-engine-worker writes its idempotency registry in the transaction
+ * it opens around a worker (ADR-0017).
  */
-class ArchitectureTest : ServiceArchitectureTest("io.miragon.blueprint") {
+class ArchitectureTest : ServiceArchitectureTest(
+    rootPackage = "io.miragon.blueprint",
+    transactionalPackages = listOf("..application.service..", "..adapter.inbound.zeebe.."),
+) {
 
     /** Engine types stay in the engine adapters; the rest of the service reaches the engine through ports. */
     @Nested

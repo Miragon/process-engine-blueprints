@@ -437,8 +437,6 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SelectAlternativeService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendContractService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderService.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/CancelContractServiceTest.kt
@@ -504,6 +502,16 @@
     - bruno/01-happy-path/08-assert-leasing-active.bru
     - bruno/01-happy-path/09-get-application.bru
     - bruno/03-abort/08-assert-contract-compensated.bru
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - fluxnova-embedded
+    - operaton-embedded
+    - temporal-native
+    - zeebe-native
+  files:
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.kt
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -1446,7 +1454,6 @@
     - java-maven/service/app/src/main/resources/dmn/check-credit-rating.dmn
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/BookCostsWorkerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/CancelContractWorkerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/CancelPolicyWorkerTest.java

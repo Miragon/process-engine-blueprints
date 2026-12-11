@@ -168,6 +168,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListBikesController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ReportHandoverController.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SignContractController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationController.java
@@ -188,6 +189,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ListLeasingApplicationsQuery.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ReportHandoverUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/RequestOrderCancellationUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SignContractUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SubmitLeasingRequestUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/WithdrawApplicationUseCase.java
@@ -228,6 +230,7 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ListBikesControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ReportHandoverControllerTest.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SignContractControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationControllerTest.java
@@ -293,6 +296,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ListLeasingApplicationsQuery.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ReportHandoverUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/RequestOrderCancellationUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SignContractUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SubmitLeasingRequestUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/WithdrawApplicationUseCase.kt
@@ -333,6 +337,7 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ListBikesControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ReportHandoverControllerTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SignContractControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationControllerTest.kt
@@ -444,11 +449,9 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/ProcessVariables.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/OrderBikeUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/outbound/LeasingProcess.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/OrderBikeService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SelectAlternativeService.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/OrderBikeServiceTest.java
@@ -486,11 +489,9 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/OrderBikeUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingProcess.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/OrderBikeService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SelectAlternativeService.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/OrderBikeServiceTest.kt
@@ -614,7 +615,6 @@
     - zeebe-process-engine-api
     - zeebe-vanillabp
   files:
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/Messages.java
 - examples:
     - cibseven-embedded
@@ -731,7 +731,6 @@
     - bruno/collection.bru
     - docs/adr/0002-hexagonal-architecture-for-the-backend.md
     - docs/assets/bike-leasing.png
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/{engine}/ActivateLeasingDelegate.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/{engine}/BaseDelegate.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/{engine}/BikeOrderAuditListener.java

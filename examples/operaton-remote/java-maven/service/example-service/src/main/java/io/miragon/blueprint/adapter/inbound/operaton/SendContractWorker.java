@@ -1,6 +1,5 @@
 package io.miragon.blueprint.adapter.inbound.operaton;
 
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.operation.OperationId;
@@ -15,17 +14,14 @@ public class SendContractWorker extends BaseExternalTaskWorker {
 
     private final SendContractUseCase useCase;
 
-    private final IdempotentOperationExecutor operations;
-
-    public SendContractWorker(SendContractUseCase useCase, IdempotentOperationExecutor operations) {
+    public SendContractWorker(SendContractUseCase useCase) {
         this.useCase = useCase;
-        this.operations = operations;
     }
 
     @Override
     protected Outcome executeTask(ExternalTask externalTask) {
         ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
-        operations.runOnce(OperationId.of(id, externalTask.getActivityInstanceId()), () -> useCase.sendContract(id));
+        useCase.sendContract(id, OperationId.of(id, externalTask.getActivityInstanceId()));
         return Outcome.completed();
     }
 }

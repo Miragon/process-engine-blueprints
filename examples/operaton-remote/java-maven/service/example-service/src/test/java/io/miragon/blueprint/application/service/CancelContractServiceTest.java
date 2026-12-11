@@ -2,26 +2,34 @@ package io.miragon.blueprint.application.service;
 
 import static io.miragon.blueprint.domain.leasing.TestObjectBuilder.testLeasingApplication;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.outbound.ContractPort;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
+import io.miragon.blueprint.application.port.outbound.ProcessedOperationRepository;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.ContractId;
 import io.miragon.blueprint.domain.leasing.ContractNotIssuedException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
+import io.miragon.blueprint.domain.operation.OperationId;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class CancelContractServiceTest {
 
     private final LeasingApplicationRepository repository = mock(LeasingApplicationRepository.class);
     private final ContractPort contract = mock(ContractPort.class);
-    private final CancelContractService underTest = new CancelContractService(repository, contract);
+    private final ProcessedOperationRepository processedOperations = mock(ProcessedOperationRepository.class);
+    private final OperationId operationId = new OperationId("operation-1");
+    private final CancelContractService underTest = new CancelContractService(repository, contract, processedOperations);
 
     @Test
     void cancelContractRevokesTheContractRecordedOnTheApplication() {
@@ -31,11 +39,12 @@ class CancelContractServiceTest {
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
 
         // when: the contract is cancelled as part of the compensation
-        underTest.cancelContract(application.id());
+        underTest.cancelContract(application.id(), operationId);
 
         // then: the recorded contract id is revoked in the contract system
         verify(repository).findById(application.id());
         verify(contract).revokeContract(new ContractId("CONTRACT-1"));
+        verify(processedOperations).save(operationId);
         verifyNoMoreInteractions(repository, contract);
     }
 
@@ -47,7 +56,7 @@ class CancelContractServiceTest {
         when(repository.findById(id)).thenReturn(Optional.empty());
 
         // when/then: cancellation fails and no contract is touched
-        assertThatThrownBy(() -> underTest.cancelContract(id))
+        assertThatThrownBy(() -> underTest.cancelContract(id, operationId))
                 .isInstanceOf(ApplicationNotFoundException.class);
         verify(repository).findById(id);
         verifyNoMoreInteractions(repository, contract);
@@ -61,9 +70,23 @@ class CancelContractServiceTest {
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
 
         // when/then: cancellation fails and no contract is touched
-        assertThatThrownBy(() -> underTest.cancelContract(application.id()))
+        assertThatThrownBy(() -> underTest.cancelContract(application.id(), operationId))
                 .isInstanceOf(ContractNotIssuedException.class);
         verify(repository).findById(application.id());
         verifyNoMoreInteractions(repository, contract);
+    }
+
+    @Test
+    void cancelContractRepeatsNoWorkForAnOperationThatWasCarriedOutBefore() {
+
+        // given: an earlier delivery of the job already carried out the operation
+        when(processedOperations.exists(operationId)).thenReturn(true);
+
+        // when: the job is delivered again
+        underTest.cancelContract(new ApplicationId(UUID.randomUUID()), operationId);
+
+        // then: no port is called and the operation is not recorded again
+        verify(processedOperations, never()).save(any());
+        verifyNoInteractions(repository, contract);
     }
 }

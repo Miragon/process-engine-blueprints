@@ -22,8 +22,8 @@ CREATE TABLE leasing_application (
     CONSTRAINT pk_leasing_application PRIMARY KEY (application_id)
 );
 
--- The operations the external-task workers have carried out (IdempotentOperationExecutor), so a redelivered task
--- does not repeat its work. Rows are never needed again once the process instance has ended; see the ADR
+-- The operations the services have carried out for an external task (ProcessedOperationRepository), so a
+-- redelivered task does not repeat its work. Rows are never needed again once the process instance has ended; see the ADR
 -- "External-task workers run their work once per operation" on retention.
 CREATE TABLE processed_operations (
     operation_id VARCHAR(255)                NOT NULL,

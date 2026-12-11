@@ -1,6 +1,5 @@
 package io.miragon.blueprint.adapter.inbound.cibseven;
 
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.operation.OperationId;
@@ -15,17 +14,14 @@ public class CancelPolicyWorker extends BaseExternalTaskWorker {
 
     private final CancelInsurancePolicyUseCase useCase;
 
-    private final IdempotentOperationExecutor operations;
-
-    public CancelPolicyWorker(CancelInsurancePolicyUseCase useCase, IdempotentOperationExecutor operations) {
+    public CancelPolicyWorker(CancelInsurancePolicyUseCase useCase) {
         this.useCase = useCase;
-        this.operations = operations;
     }
 
     @Override
     public Outcome executeTask(ExternalTask externalTask) {
         ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
-        operations.runOnce(OperationId.of(id, externalTask.getActivityInstanceId()), () -> useCase.cancelPolicy(id));
+        useCase.cancelPolicy(id, OperationId.of(id, externalTask.getActivityInstanceId()));
         return Outcome.completed();
     }
 }

@@ -1,6 +1,5 @@
 package io.miragon.blueprint.adapter.inbound.cibseven;
 
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.operation.OperationId;
@@ -15,17 +14,14 @@ public class SendCancellationConfirmationWorker extends BaseExternalTaskWorker {
 
     private final SendCancellationConfirmationUseCase useCase;
 
-    private final IdempotentOperationExecutor operations;
-
-    public SendCancellationConfirmationWorker(SendCancellationConfirmationUseCase useCase, IdempotentOperationExecutor operations) {
+    public SendCancellationConfirmationWorker(SendCancellationConfirmationUseCase useCase) {
         this.useCase = useCase;
-        this.operations = operations;
     }
 
     @Override
     public Outcome executeTask(ExternalTask externalTask) {
         ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
-        operations.runOnce(OperationId.of(id, externalTask.getActivityInstanceId()), () -> useCase.sendCancellationConfirmation(id));
+        useCase.sendCancellationConfirmation(id, OperationId.of(id, externalTask.getActivityInstanceId()));
         return Outcome.completed();
     }
 }

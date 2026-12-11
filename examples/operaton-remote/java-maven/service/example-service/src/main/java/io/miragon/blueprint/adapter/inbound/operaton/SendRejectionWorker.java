@@ -1,6 +1,5 @@
 package io.miragon.blueprint.adapter.inbound.operaton;
 
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.operation.OperationId;
@@ -15,17 +14,14 @@ public class SendRejectionWorker extends BaseExternalTaskWorker {
 
     private final RejectApplicationUseCase useCase;
 
-    private final IdempotentOperationExecutor operations;
-
-    public SendRejectionWorker(RejectApplicationUseCase useCase, IdempotentOperationExecutor operations) {
+    public SendRejectionWorker(RejectApplicationUseCase useCase) {
         this.useCase = useCase;
-        this.operations = operations;
     }
 
     @Override
     protected Outcome executeTask(ExternalTask externalTask) {
         ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
-        operations.runOnce(OperationId.of(id, externalTask.getActivityInstanceId()), () -> useCase.reject(id));
+        useCase.reject(id, OperationId.of(id, externalTask.getActivityInstanceId()));
         return Outcome.completed();
     }
 }

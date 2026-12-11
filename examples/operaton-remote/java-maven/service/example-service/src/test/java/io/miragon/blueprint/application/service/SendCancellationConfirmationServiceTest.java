@@ -14,10 +14,12 @@ import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.NotificationPort;
+import io.miragon.blueprint.application.port.outbound.ProcessedOperationRepository;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
+import io.miragon.blueprint.domain.operation.OperationId;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -27,8 +29,10 @@ class SendCancellationConfirmationServiceTest {
 
     private final LeasingApplicationRepository repository = mock(LeasingApplicationRepository.class);
     private final NotificationPort notification = mock(NotificationPort.class);
+    private final ProcessedOperationRepository processedOperations = mock(ProcessedOperationRepository.class);
+    private final OperationId operationId = new OperationId("operation-1");
     private final SendCancellationConfirmationService underTest =
-            new SendCancellationConfirmationService(repository, notification);
+            new SendCancellationConfirmationService(repository, notification, processedOperations);
 
     @Test
     void sendCancellationConfirmationConfirmsToTheCustomerAndMarksTheApplicationCancelled() {
@@ -39,7 +43,7 @@ class SendCancellationConfirmationServiceTest {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the cancellation confirmation is sent
-        underTest.sendCancellationConfirmation(application.id());
+        underTest.sendCancellationConfirmation(application.id(), operationId);
 
         // then: the customer is informed and the application is moved to CANCELLED
         verify(repository).findById(application.id());
@@ -47,6 +51,7 @@ class SendCancellationConfirmationServiceTest {
         ArgumentCaptor<LeasingApplication> saved = ArgumentCaptor.forClass(LeasingApplication.class);
         verify(repository).save(saved.capture());
         assertThat(saved.getValue().status()).isEqualTo(LeasingStatus.CANCELLED);
+        verify(processedOperations).save(operationId);
         verifyNoMoreInteractions(repository, notification);
     }
 
@@ -58,7 +63,7 @@ class SendCancellationConfirmationServiceTest {
         when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
         // when / then: the lookup fails, nobody is notified and nothing is persisted
-        assertThatThrownBy(() -> underTest.sendCancellationConfirmation(unknownId))
+        assertThatThrownBy(() -> underTest.sendCancellationConfirmation(unknownId, operationId))
                 .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
 
@@ -66,5 +71,19 @@ class SendCancellationConfirmationServiceTest {
         verify(repository, never()).save(any());
         verifyNoInteractions(notification);
         verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    void sendCancellationConfirmationRepeatsNoWorkForAnOperationThatWasCarriedOutBefore() {
+
+        // given: an earlier delivery of the job already carried out the operation
+        when(processedOperations.exists(operationId)).thenReturn(true);
+
+        // when: the job is delivered again
+        underTest.sendCancellationConfirmation(new ApplicationId(UUID.randomUUID()), operationId);
+
+        // then: no port is called and the operation is not recorded again
+        verify(processedOperations, never()).save(any());
+        verifyNoInteractions(repository, notification);
     }
 }

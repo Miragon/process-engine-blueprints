@@ -1,5 +1,12 @@
 package io.miragon.blueprint.process;
 
+import static io.miragon.blueprint.process.util.ProcessInstanceUtils.findProcessInstance;
+import static io.miragon.blueprint.process.util.WorkerUtils.awaitWorkers;
+import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.assertThat;
+import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.execute;
+import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init;
+import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.job;
+
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
@@ -20,13 +27,6 @@ import org.operaton.bpm.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-
-import static io.miragon.blueprint.process.util.ProcessInstanceUtils.findProcessInstance;
-import static io.miragon.blueprint.process.util.WorkerUtils.awaitWorkers;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.assertThat;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.execute;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.job;
 
 /**
  * Runs the out-of-stock order with the <strong>real</strong> use cases instead of mocks. The

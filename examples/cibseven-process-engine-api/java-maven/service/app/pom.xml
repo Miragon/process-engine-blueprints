@@ -155,11 +155,20 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- JGiven: no test uses JGiven yet; kept so scenario tests can be added without touching the
-             build. -->
+        <!-- Process test: process-engine-api-testing scenarios, each on an engine of its own, with coverage -->
         <dependency>
-            <groupId>org.cibseven.community</groupId>
-            <artifactId>cibseven-bpm-jgiven</artifactId>
+            <groupId>org.cibseven.community.process_test_coverage</groupId>
+            <artifactId>cibseven-process-test-coverage-junit5-platform-7</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.bpm-crafters.process-engine-api-testing</groupId>
+            <artifactId>process-engine-api-testing-jgiven</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.bpm-crafters.process-engine-adapters</groupId>
+            <artifactId>process-engine-adapter-cib-seven-embedded-testing</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

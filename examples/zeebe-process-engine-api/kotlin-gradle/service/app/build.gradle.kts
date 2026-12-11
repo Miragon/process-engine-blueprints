@@ -31,6 +31,7 @@ dependencies {
     implementation(libs.springdoc)
     testImplementation(libs.bundles.test)
     testImplementation(libs.bundles.zeebeProcessTest)
+    testImplementation(libs.bundles.processEngineApiTesting)
     testImplementation(libs.bpmnToCodeTesting)
     testImplementation(project(":service:common-zeebe-test"))
     testImplementation(project(":service:common-architecture-tests"))
@@ -54,7 +55,6 @@ tasks.named("classes") {
 
 tasks.test {
     useJUnitPlatform()
-    systemProperty("camunda.process-test.coverage.report-directory", "${layout.buildDirectory.get()}/reports/process-test-coverage")
     // In-memory Camunda process tests are mildly async; retry to keep CI stable.
     retry {
         maxRetries.set(3)

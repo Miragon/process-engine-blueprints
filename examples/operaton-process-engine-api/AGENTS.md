@@ -108,7 +108,7 @@ TDD. Match the test style to the layer:
 | application service | Mockito (BDD style) unit tests (mock the ports) |
 | `adapter.inbound.rest` | `@WebMvcTest` + `@MockitoBean` |
 | `adapter.outbound.db` | `@DataJpaTest` |
-| process end-to-end | Operaton process tests (the real `@ProcessEngineWorker` beans consume the external service tasks) |
+| process end-to-end | JGiven scenarios on process-engine-api-testing without Spring: each scenario gets an engine of its own (`StandaloneEngineProcessTestInitializer`, job executor on), the test registers the real `@ProcessEngineWorker` beans on mocked use cases, sends business events and lets time pass; paths asserted via the generated process API |
 
 **Mutation testing gates the domain at 80** (`./mvnw -pl service/app org.pitest:pitest-maven:mutationCoverage`): a test that executes without asserting fails the pull request that changes the domain class, and the nightly run. Coverage says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only: in a pull request the classes it changes, nightly all of them. See ADR-0004.
 

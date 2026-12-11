@@ -74,11 +74,12 @@ the clarify-return branch of `bruno/03-abort`.
 The process tests sit in the test tree under `process/`. Confirm they assert each walked path with
 the generated constants (`FlowNodes.<Node>.ELEMENT_ID`), never element ids as string literals, and
 that every gateway outcome, boundary event (error, escalation, timer, compensation) and event
-subprocess has a path, in `bikeLeasingProcess` **and** in the called `cancelBikeOrder`. The real
-workers consume the external tasks; `process/util/WorkerUtils.awaitWorkers` waits for them, each
-async continuation runs with its own `execute(job(...))`, one job per call, and
-`process/util/TimerUtils` fires timers. Report a
-missing path per element.
+subprocess has a path, in `bikeLeasingProcess` **and** in the called `cancelBikeOrder`. The scenarios
+run on process-engine-api-testing without Spring, each on an engine of its own
+(`StandaloneEngineProcessTestInitializer`): they only send business events through `LeasingActions`, let
+time pass and wait, while the real workers, registered by the test on mocked use cases, consume the external
+tasks and the job executor runs the async continuations and due timers. A scenario that completes a service
+task itself hides a missing worker. Report a missing path per element.
 
 ### 7. Modelling conventions
 Tasks are named verb + object ("Send contract"), events as a state in the past ("Contract signed"),

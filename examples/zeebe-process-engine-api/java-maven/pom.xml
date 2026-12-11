@@ -41,6 +41,8 @@
         <process-engine-api.version>1.8</process-engine-api.version>
         <process-engine-worker.version>0.9.0</process-engine-worker.version>
         <process-engine-adapter-c8.version>2026.11.1</process-engine-adapter-c8.version>
+        <!-- Process test: process-engine-api-testing, engine-agnostic JGiven scenarios -->
+        <process-engine-api-testing.version>2026.11.1</process-engine-api-testing.version>
 
         <!-- BPMN-to-code (typed process API generation, runtime and model validation) -->
         <bpmn-to-code.version>7.3.0</bpmn-to-code.version>
@@ -68,6 +70,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Process test — process-engine-api-testing -->
+            <dependency>
+                <groupId>dev.bpm-crafters.process-engine-api-testing</groupId>
+                <artifactId>process-engine-api-testing-jgiven</artifactId>
+                <version>${process-engine-api-testing.version}</version>
+            </dependency>
             <!-- Internal modules -->
             <dependency>
                 <groupId>io.miragon.blueprint</groupId>

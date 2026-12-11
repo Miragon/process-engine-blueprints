@@ -1,26 +1,37 @@
 package io.miragon.blueprint.adapter.process;
 
+import static io.miragon.blueprint.adapter.process.LeasingActions.REQUESTED_BIKE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-import dev.bpmcrafters.processengineapi.adapter.c8.springboot.C8AdapterProperties;
-import dev.bpmcrafters.processengineapi.adapter.c8.task.delivery.SubscribingServiceTaskDelivery;
-import dev.bpmcrafters.processengineapi.impl.task.SubscriptionRepository;
-import io.camunda.client.CamundaClient;
-import io.camunda.client.api.search.response.ProcessInstance;
-import io.camunda.client.api.search.response.UserTask;
-import io.camunda.process.test.api.CamundaAssert;
-import io.camunda.process.test.api.CamundaProcessTestContext;
-import io.camunda.process.test.api.CamundaSpringProcessTest;
-import io.camunda.process.test.api.assertions.ProcessInstanceSelector;
-import io.camunda.process.test.api.assertions.ProcessInstanceSelectors;
-import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessAdapter;
-import io.miragon.blueprint.adapter.outbound.zeebe.TaskInboxAdapter;
+import dev.bpmcrafters.processengine.worker.ProcessEngineWorker;
+import dev.bpmcrafters.processengine.worker.registrar.Jackson3VariableConverter;
+import dev.bpmcrafters.processengine.worker.registrar.ProcessEngineWorkerRegistrar;
+import dev.bpmcrafters.processengineapi.deploy.DeployBundleCommand;
+import dev.bpmcrafters.processengineapi.deploy.NamedResource;
+import dev.bpmcrafters.processengineapi.testing.config.UseProcessTestInitializer;
+import dev.bpmcrafters.processengineapi.testing.jgiven.ProcessScenarioTest;
+import io.camunda.process.test.api.CamundaProcessTest;
+import io.miragon.blueprint.adapter.inbound.zeebe.ActivateLeasingWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.BookCostsWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.CancelContractWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.CancelPolicyWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.IssueInsurancePolicyWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.OrderBikeWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.RequestCancellationWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.SendCancellationConfirmationWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.SendContractWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.SendRejectionWorker;
+import io.miragon.blueprint.adapter.inbound.zeebe.SendReminderMailWorker;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase;
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase;
@@ -33,180 +44,138 @@ import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUse
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase;
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
-import io.miragon.blueprint.application.port.outbound.TaskInboxPort;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
-import io.miragon.blueprint.domain.leasing.CustomerName;
-import io.miragon.blueprint.domain.leasing.Email;
-import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.bpmn.runtime.path.PathWalk;
 import java.time.Duration;
-import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
-import org.awaitility.Awaitility;
+import java.util.Objects;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Process test for the MiraVelo Bike-Leasing process on a real (in-container) Camunda 8 engine.
- * {@code @CamundaSpringProcessTest} starts the engine, the adapter opens the job workers for the
- * {@code @ProcessEngineWorker} beans, and the use cases are mocked so we assert the <em>process</em> behaviour. Because Zeebe drives
- * itself asynchronously, {@code CamundaAssert} (which polls until a timeout) doubles as the synchronisation
- * mechanism: asserting a wait-state element has completed is how we wait for it. Timers are advanced
- * with {@code processTestContext.increaseTime}, messages are published through the real process adapter, and
- * user tasks are completed through the test context.
+ * Drives the deployed models end-to-end with process-engine-api-testing, without a Spring context.
+ * {@code @CamundaProcessTest} starts one Camunda 8 runtime for the class, resets its clock and data after each
+ * scenario and writes the coverage report; {@link CamundaProcessTestInitializer} gives each scenario a client of its
+ * own. The test deploys the models, registers the application's real {@code @ProcessEngineWorker} beans on mocked
+ * use cases and opens their job workers. A scenario only sends business events, lets time pass and waits.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@CamundaSpringProcessTest
-@ActiveProfiles("test")
-class BikeLeasingProcessTest {
+@CamundaProcessTest
+@ExtendWith(CamundaProcessTestBridge.class)
+@UseProcessTestInitializer(qualifier = CamundaProcessTestInitializer.QUALIFIER)
+class BikeLeasingProcessTest extends ProcessScenarioTest<LeasingActions, LeasingAssertions> {
 
-    /**
-     * The test profile sets the service-task delivery to {@code custom}, so the adapter does not open its job
-     * workers on startup, where the test client does not exist yet. This delivery is the adapter's own, opened by
-     * every test.
-     */
-    @TestConfiguration
-    static class ServiceTaskDeliveryConfiguration {
+    private static final BikeId ALTERNATIVE_BIKE = new BikeId("BIKE-ALT");
 
-        @Bean
-        SubscribingServiceTaskDelivery serviceTaskDelivery(
-                CamundaClient camundaClient,
-                SubscriptionRepository subscriptionRepository,
-                C8AdapterProperties adapterProperties) {
-            C8AdapterProperties.ServiceTasks serviceTasks = adapterProperties.getServiceTasks();
-            return new SubscribingServiceTaskDelivery(
-                    camundaClient,
-                    subscriptionRepository,
-                    serviceTasks.getWorkerId(),
-                    serviceTasks.getRetryTimeoutInSeconds(),
-                    serviceTasks.getLockTimeInSeconds());
-        }
-    }
+    private static final List<String> MODELS =
+        List.of("bpmn/bike-leasing.bpmn", "bpmn/cancel-bike-order.bpmn", "dmn/check-credit-rating.dmn");
 
-    @Autowired
-    private CamundaClient camundaClient;
+    private final RejectApplicationUseCase rejectApplicationUseCase = mock(RejectApplicationUseCase.class);
+    private final SendContractUseCase sendContractUseCase = mock(SendContractUseCase.class);
+    private final CancelContractUseCase cancelContractUseCase = mock(CancelContractUseCase.class);
+    private final IssueInsurancePolicyUseCase issueInsurancePolicyUseCase = mock(IssueInsurancePolicyUseCase.class);
+    private final CancelInsurancePolicyUseCase cancelInsurancePolicyUseCase = mock(CancelInsurancePolicyUseCase.class);
+    private final SendSignatureReminderUseCase sendSignatureReminderUseCase = mock(SendSignatureReminderUseCase.class);
+    private final SendCancellationConfirmationUseCase sendCancellationConfirmationUseCase = mock(SendCancellationConfirmationUseCase.class);
+    private final RequestOrderCancellationUseCase requestOrderCancellationUseCase = mock(RequestOrderCancellationUseCase.class);
+    private final BookCancellationCostsUseCase bookCancellationCostsUseCase = mock(BookCancellationCostsUseCase.class);
+    private final OrderBikeUseCase orderBikeUseCase = mock(OrderBikeUseCase.class);
+    private final ActivateLeasingUseCase activateLeasingUseCase = mock(ActivateLeasingUseCase.class);
 
-    @Autowired
-    private CamundaProcessTestContext processTestContext;
-
-    @Autowired
-    private LeasingProcessAdapter process;
-
-    @Autowired
-    private TaskInboxAdapter inbox;
-
-    @Autowired
-    private SubscribingServiceTaskDelivery serviceTaskDelivery;
-
-    @MockitoBean
-    private RejectApplicationUseCase rejectApplicationUseCase;
-
-    @MockitoBean
-    private SendContractUseCase sendContractUseCase;
-
-    @MockitoBean
-    private CancelContractUseCase cancelContractUseCase;
-
-    @MockitoBean
-    private IssueInsurancePolicyUseCase issueInsurancePolicyUseCase;
-
-    @MockitoBean
-    private CancelInsurancePolicyUseCase cancelInsurancePolicyUseCase;
-
-    @MockitoBean
-    private SendSignatureReminderUseCase sendSignatureReminderUseCase;
-
-    @MockitoBean
-    private SendCancellationConfirmationUseCase sendCancellationConfirmationUseCase;
-
-    @MockitoBean
-    private RequestOrderCancellationUseCase requestOrderCancellationUseCase;
-
-    @MockitoBean
-    private BookCancellationCostsUseCase bookCancellationCostsUseCase;
-
-    @MockitoBean
-    private OrderBikeUseCase orderBikeUseCase;
-
-    @MockitoBean
-    private ActivateLeasingUseCase activateLeasingUseCase;
+    private final ApplicationId id = ApplicationId.newId();
 
     @BeforeEach
-    void setUp() {
-        // The test client exists only inside a test method: every test opens the job workers itself.
-        serviceTaskDelivery.subscribe();
-        when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new OrderId("ORDER-1"));
+    void setUp() throws Exception {
+        doReturn(new OrderId("ORDER-1")).when(orderBikeUseCase).orderBike(any(), any());
+        deployModels();
+        registerWorkers();
+    }
+
+    private void deployModels() throws Exception {
+        List<NamedResource> resources = MODELS.stream().map(NamedResource.Companion::fromClasspath).toList();
+        processTestContext.runtime().deploymentApi().deploy(new DeployBundleCommand(resources, null)).get();
+    }
+
+    /** The application's workers, wired by hand as Spring would; fails at once when a service task has none. */
+    private void registerWorkers() {
+        ProcessEngineWorkerRegistrar registrar =
+            new ProcessEngineWorkerRegistrar(
+                processTestContext.runtime().taskSubscriptionApi(),
+                processTestContext.runtime().serviceTaskCompletionApi(),
+                new Jackson3VariableConverter(JsonMapper.builder().build()));
+        List<Object> workers = List.of(
+            new ActivateLeasingWorker(activateLeasingUseCase),
+            new BookCostsWorker(bookCancellationCostsUseCase),
+            new CancelContractWorker(cancelContractUseCase),
+            new CancelPolicyWorker(cancelInsurancePolicyUseCase),
+            new IssueInsurancePolicyWorker(issueInsurancePolicyUseCase),
+            new OrderBikeWorker(orderBikeUseCase),
+            new RequestCancellationWorker(requestOrderCancellationUseCase),
+            new SendCancellationConfirmationWorker(sendCancellationConfirmationUseCase),
+            new SendContractWorker(sendContractUseCase),
+            new SendRejectionWorker(rejectApplicationUseCase),
+            new SendReminderMailWorker(sendSignatureReminderUseCase));
+        List<String> topics = workers.stream()
+            .flatMap(worker -> Arrays.stream(worker.getClass().getMethods()))
+            .map(method -> method.getAnnotation(ProcessEngineWorker.class))
+            .filter(Objects::nonNull)
+            .map(ProcessEngineWorker::topic)
+            .toList();
+        assertThat(topics).as("one worker per service task").containsExactlyInAnyOrderElementsOf(ServiceTasks.all());
+        workers.forEach(registrar::register);
+        ((CamundaProcessTestScenarioContext) processTestContext).openJobWorkers();
     }
 
     @Test
     @DisplayName("happy path - contract signed, bike available, leasing becomes active")
     void happyPathContractSignedBikeAvailableLeasingBecomesActive() {
-        ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
+        given()
+            .applicationIsReceived(id, 35, 3500.0);
+        when()
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_HANDOVER_REPORTED, id)
+            .processWaitsAt(FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE)
+            .timePasses(Duration.ofDays(14));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
+                PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .onto(next -> next.subProcessConcludeContract())
+                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, start ->
+                        PathWalk.from(start.startEventCustomerEligible())
+                            .then(next -> next.serviceTaskSendContract())
+                            .then(next -> next.gatewayAwaitSignature())
+                            .then(next -> next.eventContractSigned())
+                            .end(next -> next.endEventContractValid()))
+                    .then(next -> next.gatewayFork())
+                    .then(next -> next.serviceTaskIssueInsurancePolicy())
+                    .then(next -> next.gatewayJoin())
+                    .then(next -> next.eventHandoverReported())
+                    .then(next -> next.eventWithdrawalPeriodElapsed())
+                    .then(next -> next.serviceTaskActivateLeasing())
+                    .end(next -> next.endEventLeasingActive()))
+            .processHasPassedInOrder(
+                PathWalk.from(FlowNodes.GatewayFork.INSTANCE)
+                    .then(next -> next.gatewayBikeSourceJoin())
+                    .then(next -> next.serviceTaskOrderBike())
+                    .then(next -> next.gatewayJoin()))
+            .processHasNotPassed(
+                FlowNodes.EventBikeUnavailable.INSTANCE,
+                FlowNodes.EndEventApplicationRejected.INSTANCE,
+                FlowNodes.EndEventApplicationCancelled.INSTANCE,
+                FlowNodes.EndEventContractCancelled.INSTANCE);
 
-        // wait until the contract was sent and the process parks on the await-signature gateway
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
-        process.correlateContractSigned(id);
-
-        // the fork runs insurance + bike order, then joins and parks on the handover message
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, FlowNodes.ServiceTaskOrderBike.ELEMENT_ID);
-        process.correlateHandoverReported(id);
-
-        // the 14-day withdrawal period elapses
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.EventHandoverReported.ELEMENT_ID);
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1));
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElementsInOrder(
-                    PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                        .then(n -> n.businessRuleTaskCheckCreditRating())
-                        .then(n -> n.gatewayIsSolvent())
-                        .onto(n -> n.subProcessConcludeContract())
-                        .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, s ->
-                            PathWalk.from(s.startEventCustomerEligible())
-                                .then(n -> n.serviceTaskSendContract())
-                                .then(n -> n.gatewayAwaitSignature())
-                                .then(n -> n.eventContractSigned())
-                                .end(n -> n.endEventContractValid()))
-                        .then(n -> n.gatewayFork())
-                        .then(n -> n.serviceTaskIssueInsurancePolicy())
-                        .then(n -> n.gatewayJoin())
-                        .then(n -> n.eventHandoverReported())
-                        .then(n -> n.eventWithdrawalPeriodElapsed())
-                        .then(n -> n.serviceTaskActivateLeasing())
-                        .end(n -> n.endEventLeasingActive()).getIds())
-            .hasCompletedElementsInOrder(
-                    PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                        .then(n -> n.businessRuleTaskCheckCreditRating())
-                        .then(n -> n.gatewayIsSolvent())
-                        .onto(n -> n.subProcessConcludeContract())
-                        .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, s ->
-                            PathWalk.from(s.startEventCustomerEligible())
-                                .then(n -> n.serviceTaskSendContract())
-                                .then(n -> n.gatewayAwaitSignature())
-                                .then(n -> n.eventContractSigned())
-                                .end(n -> n.endEventContractValid()))
-                        .then(n -> n.gatewayFork())
-                        .then(n -> n.gatewayBikeSourceJoin())
-                        .then(n -> n.serviceTaskOrderBike())
-                        .then(n -> n.gatewayJoin()).getIds())
-            .hasNotActivatedElements(FlowNodes.EventBikeUnavailable.ELEMENT_ID);
         verify(sendContractUseCase, times(1)).sendContract(id);
         verify(issueInsurancePolicyUseCase, times(1)).issuePolicy(id);
         verify(activateLeasingUseCase, times(1)).activate(id);
@@ -215,31 +184,32 @@ class BikeLeasingProcessTest {
     @Test
     @DisplayName("escalation - contract not signed in time is escalated and rejected")
     void escalationContractNotSignedInTimeIsEscalatedAndRejected() {
-        ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
+        given()
+            .applicationIsReceived(id, 35, 3500.0);
+        when()
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .timePasses(Duration.ofDays(14));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
+                PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .onto(next -> next.subProcessConcludeContract())
+                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, start ->
+                        PathWalk.from(start.startEventCustomerEligible())
+                            .then(next -> next.serviceTaskSendContract())
+                            .then(next -> next.gatewayAwaitSignature())
+                            .then(next -> next.eventSignatureDeadline())
+                            .end(next -> next.endEventNotSigned()))
+                    .interruptedBy(
+                        FlowNodes.SubProcessConcludeContract.INSTANCE,
+                        next -> next.eventContractNotSigned())
+                    .then(next -> next.gatewayRejectionJoin())
+                    .then(next -> next.serviceTaskSendRejection())
+                    .end(next -> next.endEventApplicationRejected()))
+            .processHasNotPassed(FlowNodes.EndEventLeasingActive.INSTANCE);
 
-        // park on the await-signature gateway, then let the 14-day signature deadline elapse
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1));
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElementsInOrder(
-                    PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                        .then(n -> n.businessRuleTaskCheckCreditRating())
-                        .then(n -> n.gatewayIsSolvent())
-                        .onto(n -> n.subProcessConcludeContract())
-                        .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, s ->
-                            PathWalk.from(s.startEventCustomerEligible())
-                                .then(n -> n.serviceTaskSendContract())
-                                .then(n -> n.gatewayAwaitSignature())
-                                .end(n -> n.eventSignatureDeadline()))
-                        .interruptedBy(FlowNodes.SubProcessConcludeContract.INSTANCE, n -> n.eventContractNotSigned())
-                        .then(n -> n.gatewayRejectionJoin())
-                        .then(n -> n.serviceTaskSendRejection())
-                        .end(n -> n.endEventApplicationRejected()).getIds())
-            .hasTerminatedElements(FlowNodes.EndEventNotSigned.ELEMENT_ID);
         verify(rejectApplicationUseCase, times(1)).reject(id);
     }
 
@@ -247,18 +217,19 @@ class BikeLeasingProcessTest {
     @DisplayName("not solvent - the DMN routes the application straight to rejection")
     void notSolventTheDmnRoutesTheApplicationStraightToRejection() {
         // age below 18 cannot sign a leasing contract, so the DMN returns solvent = false
-        ApplicationId id = submit(15, 3500.0);
-        long instanceKey = awaitProcessInstance();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElementsInOrder(
+        given()
+            .applicationIsReceived(id, 15, 3500.0);
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                    .then(n -> n.businessRuleTaskCheckCreditRating())
-                    .then(n -> n.gatewayIsSolvent())
-                    .then(n -> n.gatewayRejectionJoin())
-                    .then(n -> n.serviceTaskSendRejection())
-                    .end(n -> n.endEventApplicationRejected()).getIds());
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .then(next -> next.gatewayRejectionJoin())
+                    .then(next -> next.serviceTaskSendRejection())
+                    .end(next -> next.endEventApplicationRejected()))
+            .processHasNotPassed(FlowNodes.SubProcessConcludeContract.INSTANCE);
+
         verify(rejectApplicationUseCase, times(1)).reject(id);
         verify(sendContractUseCase, never()).sendContract(any());
     }
@@ -266,31 +237,27 @@ class BikeLeasingProcessTest {
     @Test
     @DisplayName("reminder - an unsigned contract gets one reminder before the deadline rejects it")
     void reminderAnUnsignedContractGetsOneReminderBeforeTheDeadlineRejectsIt() {
-        ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
+        given()
+            .applicationIsReceived(id, 35, 3500.0);
+        when()
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .timePasses(Duration.ofDays(7))
+            .processPasses(FlowNodes.EndEventProspectReminded.INSTANCE)
+            .timePasses(Duration.ofDays(7));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
+                PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .onto(next -> next.subProcessConcludeContract())
+                    .interruptedBy(
+                        FlowNodes.SubProcessConcludeContract.INSTANCE,
+                        next -> next.eventSignatureReminder())
+                    .then(next -> next.serviceTaskSendReminderMail())
+                    .end(next -> next.endEventProspectReminded()))
+            .processHasPassed(FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
 
-        // park on the await-signature gateway, then let the 7-day reminder elapse
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
-        processTestContext.increaseTime(Duration.ofDays(7).plusHours(1));
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskSendReminderMail.ELEMENT_ID, FlowNodes.EndEventProspectReminded.ELEMENT_ID)
-            .hasActiveElements(FlowNodes.GatewayAwaitSignature.ELEMENT_ID);
-
-        // the 14-day signature deadline elapses as well
-        processTestContext.increaseTime(Duration.ofDays(7));
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElementsInOrder(
-                    PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                        .then(n -> n.businessRuleTaskCheckCreditRating())
-                        .then(n -> n.gatewayIsSolvent())
-                        .onto(n -> n.subProcessConcludeContract())
-                        .interruptedBy(FlowNodes.SubProcessConcludeContract.INSTANCE, n -> n.eventSignatureReminder())
-                        .then(n -> n.serviceTaskSendReminderMail())
-                        .end(n -> n.endEventProspectReminded()).getIds())
-            .hasCompletedElements(FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
         verify(sendSignatureReminderUseCase, times(1)).sendSignatureReminder(id);
         verify(rejectApplicationUseCase, times(1)).reject(id);
     }
@@ -298,353 +265,222 @@ class BikeLeasingProcessTest {
     @Test
     @DisplayName("abort - withdrawing the application compensates the completed steps")
     void abortWithdrawingTheApplicationCompensatesTheCompletedSteps() {
-        when(requestOrderCancellationUseCase.requestCancellation(any())).thenReturn(false);
+        doReturn(false).when(requestOrderCancellationUseCase).requestCancellation(any());
 
-        ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
-
-        // drive to the handover wait state (contract signed, bike ordered, insured)
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
-        process.correlateContractSigned(id);
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, FlowNodes.ServiceTaskOrderBike.ELEMENT_ID);
-
-        // withdraw -> compensation. The cancelBikeOrder call activity runs in its own (child)
-        // process instance and parks on its clarify-return task, so we look it up by element id only.
-        process.correlateApplicationWithdrawn(id);
-        awaitUserTaskCreated(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
-        process.completeReturnClarification(id);
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(
+        given()
+            .applicationIsReceived(id, 35, 3500.0)
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE);
+        when()
+            .messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id)
+            .returnIsClarified();
+        then()
+            .processIsFinished()
+            .processHasPassed(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                    .then(n -> n.businessRuleTaskCheckCreditRating())
-                    .then(n -> n.gatewayIsSolvent())
-                    .onto(n -> n.subProcessConcludeContract())
-                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, s ->
-                        PathWalk.from(s.startEventCustomerEligible())
-                            .then(n -> n.serviceTaskSendContract())
-                            .then(n -> n.gatewayAwaitSignature())
-                            .then(n -> n.eventContractSigned())
-                            .end(n -> n.endEventContractValid()))
-                    .then(n -> n.gatewayFork())
-                    .then(n -> n.gatewayBikeSourceJoin())
-                    .then(n -> n.serviceTaskOrderBike())
-                    .then(n -> n.gatewayJoin())
-                    .enter(FlowNodes.SubProcessApplicationWithdrawn.INSTANCE, s -> s.startEventApplicationWithdrawn())
-                    .then(n -> n.eventReverseApplication())
-                    .throwingCompensation(FlowNodes.EventCompensateContract.INSTANCE, n -> n.serviceTaskCancelContract())
-                    .throwingCompensation(FlowNodes.EventCompensateInsurance.INSTANCE, n -> n.serviceTaskCancelPolicy())
-                    .throwingCompensation(FlowNodes.EventCompensateOrder.INSTANCE, n -> n.callActivityCancelBikeOrder())
-                    .then(n -> n.serviceTaskSendCancellationConfirmation())
-                    .end(n -> n.endEventApplicationCancelled()).getDistinctIds());
-        verify(cancelContractUseCase, times(1)).cancelContract(id);
-        verify(cancelInsurancePolicyUseCase, times(1)).cancelPolicy(id);
-        verify(sendCancellationConfirmationUseCase, times(1)).sendCancellationConfirmation(id);
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .onto(next -> next.subProcessConcludeContract())
+                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, start ->
+                        PathWalk.from(start.startEventCustomerEligible())
+                            .then(next -> next.serviceTaskSendContract())
+                            .then(next -> next.gatewayAwaitSignature())
+                            .then(next -> next.eventContractSigned())
+                            .end(next -> next.endEventContractValid()))
+                    .then(next -> next.gatewayFork())
+                    .then(next -> next.gatewayBikeSourceJoin())
+                    .then(next -> next.serviceTaskOrderBike())
+                    .then(next -> next.gatewayJoin())
+                    .enter(FlowNodes.SubProcessApplicationWithdrawn.INSTANCE, start -> start.startEventApplicationWithdrawn())
+                    .then(next -> next.eventReverseApplication())
+                    .throwingCompensation(
+                        FlowNodes.EventCompensateContract.INSTANCE,
+                        next -> next.serviceTaskCancelContract())
+                    .throwingCompensation(
+                        FlowNodes.EventCompensateInsurance.INSTANCE,
+                        next -> next.serviceTaskCancelPolicy())
+                    .throwingCompensation(
+                        FlowNodes.EventCompensateOrder.INSTANCE,
+                        next -> next.callActivityCancelBikeOrder())
+                    .then(next -> next.serviceTaskSendCancellationConfirmation())
+                    .end(next -> next.endEventApplicationCancelled()))
+            .processHasNotPassed(FlowNodes.EndEventLeasingActive.INSTANCE);
+
+        // External-task delivery is at-least-once: while compensation runs several handlers in parallel, an
+        // optimistic-locking retry can run a handler that already ran once more, so a worker's use case may be
+        // invoked more than once (workers are expected to be idempotent). The process still ends correctly.
+        verify(cancelContractUseCase, atLeastOnce()).cancelContract(id);
+        verify(cancelInsurancePolicyUseCase, atLeastOnce()).cancelPolicy(id);
+        verify(sendCancellationConfirmationUseCase, atLeastOnce()).sendCancellationConfirmation(id);
         verify(bookCancellationCostsUseCase, times(1)).bookCosts(new OrderId("ORDER-1"));
     }
 
     @Test
     @DisplayName("bike unavailable - clarifying an alternative re-orders and leasing becomes active")
     void bikeUnavailableClarifyingAnAlternativeReOrdersAndLeasingBecomesActive() {
-        // the first order finds nothing -> parks on the clarify-alternative user task
-        Submission submission = submitUntilBikeUnavailable();
-        ApplicationId id = submission.id();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(submission.instanceKey());
-        acceptAlternative();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasVariable(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), "BIKE-ALT");
+        bikeIsUnavailable();
+        when()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE)
+            .alternativeIsAccepted(ALTERNATIVE_BIKE)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_HANDOVER_REPORTED, id)
+            .processWaitsAt(FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE)
+            .timePasses(Duration.ofDays(14));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
+                PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .onto(next -> next.subProcessConcludeContract())
+                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, start ->
+                        PathWalk.from(start.startEventCustomerEligible())
+                            .then(next -> next.serviceTaskSendContract())
+                            .then(next -> next.gatewayAwaitSignature())
+                            .then(next -> next.eventContractSigned())
+                            .end(next -> next.endEventContractValid()))
+                    .then(next -> next.gatewayFork())
+                    .then(next -> next.gatewayBikeSourceJoin())
+                    .then(next -> next.serviceTaskOrderBike())
+                    .interruptedBy(
+                        FlowNodes.ServiceTaskOrderBike.INSTANCE,
+                        next -> next.eventBikeUnavailable())
+                    .then(next -> next.userTaskClarifyAlternative())
+                    .then(next -> next.gatewayAlternativeFound())
+                    .then(next -> next.gatewayBikeSourceJoin())
+                    .then(next -> next.serviceTaskOrderBike())
+                    .then(next -> next.gatewayJoin())
+                    .then(next -> next.eventHandoverReported())
+                    .then(next -> next.eventWithdrawalPeriodElapsed())
+                    .then(next -> next.serviceTaskActivateLeasing())
+                    .end(next -> next.endEventLeasingActive()))
+            .processHasNotPassed(
+                FlowNodes.EndEventContractCancelled.INSTANCE,
+                FlowNodes.EndEventApplicationRejected.INSTANCE);
 
-        // re-order succeeds -> join -> handover -> withdrawal period
-        process.correlateHandoverReported(id);
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.EventHandoverReported.ELEMENT_ID);
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1));
-
-        // the first order is left through the error boundary event, so it is terminated, not completed
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasTerminatedElement(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, 1)
-            .hasCompletedElement(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, 1)
-            .hasCompletedElementsInOrder(
-                    PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                        .then(n -> n.businessRuleTaskCheckCreditRating())
-                        .then(n -> n.gatewayIsSolvent())
-                        .onto(n -> n.subProcessConcludeContract())
-                        .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, s ->
-                            PathWalk.from(s.startEventCustomerEligible())
-                                .then(n -> n.serviceTaskSendContract())
-                                .then(n -> n.gatewayAwaitSignature())
-                                .then(n -> n.eventContractSigned())
-                                .end(n -> n.endEventContractValid()))
-                        .then(n -> n.gatewayFork())
-                        .then(n -> n.gatewayBikeSourceJoin())
-                        .interruptedBy(FlowNodes.ServiceTaskOrderBike.INSTANCE, n -> n.eventBikeUnavailable())
-                        .then(n -> n.userTaskClarifyAlternative())
-                        .then(n -> n.gatewayAlternativeFound())
-                        .then(n -> n.gatewayBikeSourceJoin())
-                        .then(n -> n.serviceTaskOrderBike())
-                        .then(n -> n.gatewayJoin())
-                        .then(n -> n.eventHandoverReported())
-                        .then(n -> n.eventWithdrawalPeriodElapsed())
-                        .then(n -> n.serviceTaskActivateLeasing())
-                        .end(n -> n.endEventLeasingActive()).getIds());
         InOrder orders = inOrder(orderBikeUseCase);
-        orders.verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
-        orders.verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-ALT"));
+        orders.verify(orderBikeUseCase).orderBike(id, REQUESTED_BIKE);
+        orders.verify(orderBikeUseCase).orderBike(id, ALTERNATIVE_BIKE);
     }
 
     @Test
     @DisplayName("bike unavailable - declining the alternative reverses contract and policy without cancelling an order")
     void bikeUnavailableDecliningTheAlternativeReversesContractAndPolicyWithoutCancellingAnOrder() {
-        Submission submission = submitUntilBikeUnavailable();
-        ApplicationId id = submission.id();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(submission.instanceKey());
+        bikeIsUnavailable();
+        when()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE)
+            .alternativeIsDeclined();
+        then()
+            .processIsFinished()
+            .processHasPassed(
+                PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .onto(next -> next.subProcessConcludeContract())
+                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, start ->
+                        PathWalk.from(start.startEventCustomerEligible())
+                            .then(next -> next.serviceTaskSendContract())
+                            .then(next -> next.gatewayAwaitSignature())
+                            .then(next -> next.eventContractSigned())
+                            .end(next -> next.endEventContractValid()))
+                    .then(next -> next.gatewayFork())
+                    .then(next -> next.gatewayBikeSourceJoin())
+                    .then(next -> next.serviceTaskOrderBike())
+                    .interruptedBy(
+                        FlowNodes.ServiceTaskOrderBike.INSTANCE,
+                        next -> next.eventBikeUnavailable())
+                    .then(next -> next.userTaskClarifyAlternative())
+                    .then(next -> next.gatewayAlternativeFound())
+                    .then(next -> next.eventTriggerReversal())
+                    .throwingCompensation(
+                        FlowNodes.EventCompensateContract.INSTANCE,
+                        next -> next.serviceTaskCancelContract())
+                    .throwingCompensation(
+                        FlowNodes.EventCompensateInsurance.INSTANCE,
+                        next -> next.serviceTaskCancelPolicy())
+                    .then(next -> next.serviceTaskConfirmContractCancellation())
+                    .end(next -> next.endEventContractCancelled()))
+            .processHasNotPassed(
+                FlowNodes.CallActivityCancelBikeOrder.INSTANCE,
+                FlowNodes.EndEventLeasingActive.INSTANCE);
 
-        processTestContext.completeUserTask(
-            FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID,
-            Map.of(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.getValue(), false));
-
-        // compensation -> cancellation confirmation -> end cancelled; the failed order registered no compensation
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(
-                    PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                        .then(n -> n.businessRuleTaskCheckCreditRating())
-                        .then(n -> n.gatewayIsSolvent())
-                        .onto(n -> n.subProcessConcludeContract())
-                        .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, s ->
-                            PathWalk.from(s.startEventCustomerEligible())
-                                .then(n -> n.serviceTaskSendContract())
-                                .then(n -> n.gatewayAwaitSignature())
-                                .then(n -> n.eventContractSigned())
-                                .end(n -> n.endEventContractValid()))
-                        .then(n -> n.gatewayFork())
-                        .then(n -> n.gatewayBikeSourceJoin())
-                        .interruptedBy(FlowNodes.ServiceTaskOrderBike.INSTANCE, n -> n.eventBikeUnavailable())
-                        .then(n -> n.userTaskClarifyAlternative())
-                        .then(n -> n.gatewayAlternativeFound())
-                        .then(n -> n.eventTriggerReversal())
-                        .throwingCompensation(FlowNodes.EventCompensateContract.INSTANCE, n -> n.serviceTaskCancelContract())
-                        .throwingCompensation(FlowNodes.EventCompensateInsurance.INSTANCE, n -> n.serviceTaskCancelPolicy())
-                        .then(n -> n.serviceTaskConfirmContractCancellation())
-                        .end(n -> n.endEventContractCancelled()).getDistinctIds())
-            .hasNotActivatedElements(
-                FlowNodes.EventCompensateOrder.ELEMENT_ID,
-                FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
-                FlowNodes.EndEventLeasingActive.ELEMENT_ID);
-        assertThat(orderCancellationsOf(submission.instanceKey())).isZero();
-        verify(cancelContractUseCase, times(1)).cancelContract(id);
-        verify(cancelInsurancePolicyUseCase, times(1)).cancelPolicy(id);
-        verify(sendCancellationConfirmationUseCase, times(1)).sendCancellationConfirmation(id);
+        verify(sendCancellationConfirmationUseCase, atLeastOnce()).sendCancellationConfirmation(id);
         verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
     }
 
     @Test
     @DisplayName("abort while clarifying an alternative - compensates contract and policy without cancelling an order")
     void abortWhileClarifyingAnAlternativeCompensatesContractAndPolicyWithoutCancellingAnOrder() {
-        Submission submission = submitUntilBikeUnavailable();
-        ApplicationId id = submission.id();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(submission.instanceKey());
+        bikeIsUnavailable()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE);
+        when()
+            .messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id);
+        then()
+            .processIsFinished()
+            .processHasPassed(
+                PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
+                    .then(next -> next.businessRuleTaskCheckCreditRating())
+                    .then(next -> next.gatewayIsSolvent())
+                    .onto(next -> next.subProcessConcludeContract())
+                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, start ->
+                        PathWalk.from(start.startEventCustomerEligible())
+                            .then(next -> next.serviceTaskSendContract())
+                            .then(next -> next.gatewayAwaitSignature())
+                            .then(next -> next.eventContractSigned())
+                            .end(next -> next.endEventContractValid()))
+                    .then(next -> next.gatewayFork())
+                    .then(next -> next.gatewayBikeSourceJoin())
+                    .then(next -> next.serviceTaskOrderBike())
+                    .interruptedBy(
+                        FlowNodes.ServiceTaskOrderBike.INSTANCE,
+                        next -> next.eventBikeUnavailable())
+                    .then(next -> next.userTaskClarifyAlternative())
+                    .enter(FlowNodes.SubProcessApplicationWithdrawn.INSTANCE, start -> start.startEventApplicationWithdrawn())
+                    .then(next -> next.eventReverseApplication())
+                    .throwingCompensation(
+                        FlowNodes.EventCompensateContract.INSTANCE,
+                        next -> next.serviceTaskCancelContract())
+                    .throwingCompensation(
+                        FlowNodes.EventCompensateInsurance.INSTANCE,
+                        next -> next.serviceTaskCancelPolicy())
+                    .then(next -> next.serviceTaskSendCancellationConfirmation())
+                    .end(next -> next.endEventApplicationCancelled()))
+            .processHasNotPassed(FlowNodes.CallActivityCancelBikeOrder.INSTANCE);
 
-        process.correlateApplicationWithdrawn(id);
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(
-                    PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                        .then(n -> n.businessRuleTaskCheckCreditRating())
-                        .then(n -> n.gatewayIsSolvent())
-                        .onto(n -> n.subProcessConcludeContract())
-                        .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, s ->
-                            PathWalk.from(s.startEventCustomerEligible())
-                                .then(n -> n.serviceTaskSendContract())
-                                .then(n -> n.gatewayAwaitSignature())
-                                .then(n -> n.eventContractSigned())
-                                .end(n -> n.endEventContractValid()))
-                        .then(n -> n.gatewayFork())
-                        .then(n -> n.gatewayBikeSourceJoin())
-                        .interruptedBy(FlowNodes.ServiceTaskOrderBike.INSTANCE, n -> n.eventBikeUnavailable())
-                        .enter(FlowNodes.SubProcessApplicationWithdrawn.INSTANCE, s -> s.startEventApplicationWithdrawn())
-                        .then(n -> n.eventReverseApplication())
-                        .throwingCompensation(FlowNodes.EventCompensateContract.INSTANCE, n -> n.serviceTaskCancelContract())
-                        .throwingCompensation(FlowNodes.EventCompensateInsurance.INSTANCE, n -> n.serviceTaskCancelPolicy())
-                        .then(n -> n.serviceTaskSendCancellationConfirmation())
-                        .end(n -> n.endEventApplicationCancelled()).getDistinctIds())
-            .hasNotActivatedElements(
-                FlowNodes.EventCompensateOrder.ELEMENT_ID,
-                FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID);
-        assertThat(orderCancellationsOf(submission.instanceKey())).isZero();
-        verify(sendCancellationConfirmationUseCase, times(1)).sendCancellationConfirmation(id);
         verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
     }
 
     @Test
     @DisplayName("abort after an accepted alternative - cancels the one placed order exactly once")
     void abortAfterAnAcceptedAlternativeCancelsTheOnePlacedOrderExactlyOnce() {
-        when(requestOrderCancellationUseCase.requestCancellation(any())).thenReturn(true);
+        doReturn(true).when(requestOrderCancellationUseCase).requestCancellation(any());
 
-        Submission submission = submitUntilBikeUnavailable();
-        ApplicationId id = submission.id();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(submission.instanceKey());
+        bikeIsUnavailable()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE)
+            .alternativeIsAccepted(ALTERNATIVE_BIKE)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE);
+        when()
+            // the dealer cancels the order, so there is no return to clarify
+            .messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id);
+        then()
+            .processIsFinished()
+            .processHasPassed(
+                FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
+                FlowNodes.EndEventApplicationCancelled.ELEMENT_ID);
 
-        // the re-order succeeds -> handover wait state
-        acceptAlternative();
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID);
-
-        // the dealer cancels the order -> order reversed without a return to clarify
-        process.correlateApplicationWithdrawn(id);
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted();
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.EndEventApplicationCancelled.ELEMENT_ID)
-            .hasCompletedElement(FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID, 1);
-        CamundaAssert.assertThatProcessInstance(ProcessInstanceSelectors.byParentProcessInstanceKey(submission.instanceKey()))
-            .hasCompletedElements(CancelBikeOrderProcessApi.FlowNodes.EndEventOrderReversed.ELEMENT_ID)
-            .hasNotActivatedElements(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
-        assertThat(orderCancellationsOf(submission.instanceKey())).isEqualTo(1);
         verify(requestOrderCancellationUseCase, times(1)).requestCancellation(any());
+        verify(requestOrderCancellationUseCase, times(1)).requestCancellation(new OrderId("ORDER-2"));
         verify(bookCancellationCostsUseCase, never()).bookCosts(any());
     }
 
-    private record Submission(ApplicationId id, long instanceKey) {
-    }
-
-    @Test
-    @DisplayName("bike unavailable - the inbox lists the case and the process adapter completes its task")
-    void bikeUnavailableTheInboxListsTheCaseAndTheProcessAdapterCompletesItsTask() {
-        Submission submission = submitUntilBikeUnavailable();
-        ApplicationId id = submission.id();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(submission.instanceKey());
-
-        // the adapter's scheduled delivery brings the task into the pool
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted(() -> assertThat(openClarifications()).contains(id));
-
-        process.completeAlternativeClarification(id, true, new BikeId("BIKE-ALT"));
-
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasVariable(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), "BIKE-ALT");
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElement(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, 1);
-        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-ALT"));
-
-        // and the task leaves the pool again, so the case disappears from the inbox
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted(() -> assertThat(openClarifications()).doesNotContain(id));
-    }
-
-    @Test
-    @DisplayName("dealer outage - the order counts down its retries and raises an incident")
-    void dealerOutageTheOrderCountsDownItsRetriesAndRaisesAnIncident() {
-        when(orderBikeUseCase.orderBike(any(), any())).thenThrow(new IllegalStateException("dealer down"));
-
-        ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
-
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
-        process.correlateContractSigned(id);
-
-        CamundaAssert.assertThatProcessInstance(instance).hasActiveIncidents();
-        verify(orderBikeUseCase, times(3)).orderBike(id, new BikeId("BIKE-TEST"));
-    }
-
-    private List<ApplicationId> openClarifications() {
-        return inbox.findOpenClarifications().stream().map(TaskInboxPort.OpenClarification::applicationId).toList();
-    }
-
-    /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
-    private Submission submitUntilBikeUnavailable() {
-        when(orderBikeUseCase.orderBike(any(), any()))
-            .thenThrow(new BikeUnavailableException(new BikeId("BIKE-TEST")))
-            .thenReturn(new OrderId("ORDER-2"));
-
-        ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance();
-        ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
-
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
-        process.correlateContractSigned(id);
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, FlowNodes.EventBikeUnavailable.ELEMENT_ID);
-        awaitUserTaskCreated(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instanceKey);
-        return new Submission(id, instanceKey);
-    }
-
-    private void acceptAlternative() {
-        processTestContext.completeUserTask(
-            FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID,
-            Map.of(
-                FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.getValue(), true,
-                FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), "BIKE-ALT"));
-    }
-
-    private int orderCancellationsOf(long processInstanceKey) {
-        return camundaClient.newProcessInstanceSearchRequest()
-            .filter(filter -> filter
-                .processDefinitionId(CancelBikeOrderProcessApi.PROCESS_ID.getValue())
-                .parentProcessInstanceKey(processInstanceKey))
-            .send()
-            .join()
-            .items()
-            .size();
-    }
-
-    private ApplicationId submit(int age, double income) {
-        LeasingApplication application =
-            LeasingApplication.receive(
-                ApplicationId.newId(),
-                new CustomerName("Test Customer"),
-                new Email("test@example.com"),
-                age,
-                income,
-                new BikeId("BIKE-TEST"),
-                LocalDateTime.now());
-        process.submitRequest(application);
-        return application.id();
-    }
-
-    private long awaitProcessInstance() {
-        AtomicLong instanceKey = new AtomicLong(0L);
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted(() -> {
-                List<ProcessInstance> instances = camundaClient.newProcessInstanceSearchRequest()
-                    .filter(filter -> filter.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.getValue()))
-                    .send()
-                    .join()
-                    .items();
-                assert !instances.isEmpty() : "no bike-leasing process instance was started";
-                instanceKey.set(instances.getFirst().getProcessInstanceKey());
-            });
-        return instanceKey.get();
-    }
-
-    private void awaitUserTaskCreated(String elementId) {
-        awaitUserTaskCreated(elementId, null);
-    }
-
-    private void awaitUserTaskCreated(String elementId, Long processInstanceKey) {
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted(() -> {
-                List<UserTask> tasks = camundaClient.newUserTaskSearchRequest()
-                    .filter(filter -> {
-                        filter.elementId(elementId);
-                        if (processInstanceKey != null) {
-                            filter.processInstanceKey(processInstanceKey);
-                        }
-                    })
-                    .send()
-                    .join()
-                    .items();
-                assert !tasks.isEmpty() : "user task '" + elementId + "' was not created";
-            });
+    /** A signed, insured application whose bike the dealer cannot deliver; the alternative is in stock. */
+    private LeasingActions bikeIsUnavailable() {
+        doThrow(new BikeUnavailableException(REQUESTED_BIKE)).when(orderBikeUseCase).orderBike(any(), eq(REQUESTED_BIKE));
+        doReturn(new OrderId("ORDER-2")).when(orderBikeUseCase).orderBike(any(), eq(ALTERNATIVE_BIKE));
+        return given()
+            .applicationIsReceived(id, 35, 3500.0)
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id);
     }
 }

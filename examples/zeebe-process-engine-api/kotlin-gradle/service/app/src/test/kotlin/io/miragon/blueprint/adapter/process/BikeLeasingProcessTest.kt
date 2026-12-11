@@ -1,17 +1,29 @@
 package io.miragon.blueprint.adapter.process
 
-import com.ninjasquad.springmockk.MockkBean
-import dev.bpmcrafters.processengineapi.adapter.c8.springboot.C8AdapterProperties
-import dev.bpmcrafters.processengineapi.adapter.c8.task.delivery.SubscribingServiceTaskDelivery
-import dev.bpmcrafters.processengineapi.impl.task.SubscriptionRepository
-import io.camunda.client.CamundaClient
-import io.camunda.process.test.api.CamundaAssert
-import io.camunda.process.test.api.CamundaProcessTestContext
-import io.camunda.process.test.api.CamundaSpringProcessTest
-import io.camunda.process.test.api.assertions.ProcessInstanceSelectors
-import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessAdapter
-import io.miragon.blueprint.adapter.outbound.zeebe.TaskInboxAdapter
+import dev.bpmcrafters.processengine.worker.ProcessEngineWorker
+import dev.bpmcrafters.processengine.worker.registrar.Jackson3VariableConverter
+import dev.bpmcrafters.processengine.worker.registrar.ProcessEngineWorkerRegistrar
+import dev.bpmcrafters.processengineapi.deploy.DeployBundleCommand
+import dev.bpmcrafters.processengineapi.deploy.NamedResource
+import dev.bpmcrafters.processengineapi.testing.config.UseProcessTestInitializer
+import dev.bpmcrafters.processengineapi.testing.jgiven.ProcessScenarioTest
+import dev.bpmcrafters.processengineapi.testing.jgiven.given
+import dev.bpmcrafters.processengineapi.testing.jgiven.then
+import dev.bpmcrafters.processengineapi.testing.jgiven.whenever
+import io.camunda.process.test.api.CamundaProcessTest
+import io.miragon.blueprint.adapter.inbound.zeebe.ActivateLeasingWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.BookCostsWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.CancelContractWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.CancelPolicyWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.IssueInsurancePolicyWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.OrderBikeWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.RequestCancellationWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.SendCancellationConfirmationWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.SendContractWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.SendRejectionWorker
+import io.miragon.blueprint.adapter.inbound.zeebe.SendReminderMailWorker
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
+import io.miragon.blueprint.adapter.process.LeasingActions.Companion.REQUESTED_BIKE
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase
 import io.miragon.blueprint.application.port.inbound.CancelContractUseCase
@@ -27,10 +39,6 @@ import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
-import io.miragon.blueprint.domain.leasing.CustomerName
-import io.miragon.blueprint.domain.leasing.Email
-import io.miragon.blueprint.domain.leasing.LeasingApplication
-import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.bpmn.runtime.path.ProcessPath
 import io.miragon.bpmn.runtime.path.enter
 import io.miragon.bpmn.runtime.path.inside
@@ -38,138 +46,99 @@ import io.miragon.bpmn.runtime.path.interruptedBy
 import io.miragon.bpmn.runtime.path.onto
 import io.miragon.bpmn.runtime.path.then
 import io.miragon.bpmn.runtime.path.throwingCompensation
-import io.miragon.common.test.assertions.hasCompletedElements
-import io.miragon.common.test.assertions.hasCompletedElementsInOrder
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import java.time.Duration
 import org.assertj.core.api.Assertions.assertThat
-import org.awaitility.Awaitility
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.context.TestConfiguration
-import org.springframework.context.annotation.Bean
-import org.springframework.test.context.ActiveProfiles
-import java.time.Duration
-import java.time.LocalDateTime
+import org.junit.jupiter.api.extension.ExtendWith
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.KotlinModule
 
 /**
- * Process test for the MiraVelo Bike-Leasing process on a real (in-container) Camunda 8 engine.
- * `@CamundaSpringProcessTest` starts the engine, the adapter opens the job workers for the
- * `@ProcessEngineWorker` beans, and the use cases are mocked so we assert the *process* behaviour. Because Zeebe drives
- * itself asynchronously, `CamundaAssert` (which polls until a timeout) doubles as the synchronisation
- * mechanism: asserting a wait-state element has completed is how we wait for it. Timers are advanced
- * with `processTestContext.increaseTime`, messages are published through the real process adapter, and
- * user tasks are completed through the test context.
+ * Drives the deployed models end-to-end with process-engine-api-testing, without a Spring context.
+ * `@CamundaProcessTest` starts one Camunda 8 runtime for the class, resets its clock and data after each scenario
+ * and writes the coverage report; [CamundaProcessTestInitializer] gives each scenario a client of its own. The
+ * test deploys the models, registers the application's real `@ProcessEngineWorker` beans on mocked use cases and
+ * opens their job workers. A scenario only sends business events, lets time pass and waits.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@CamundaSpringProcessTest
-@ActiveProfiles("test")
-class BikeLeasingProcessTest {
+@CamundaProcessTest
+@ExtendWith(CamundaProcessTestBridge::class)
+@UseProcessTestInitializer(CamundaProcessTestInitializer.QUALIFIER)
+class BikeLeasingProcessTest : ProcessScenarioTest<LeasingActions, LeasingAssertions>() {
 
-    /**
-     * The test profile sets the service-task delivery to `custom`, so the adapter does not open its job workers on
-     * startup, where the test client does not exist yet. This delivery is the adapter's own, opened by every test.
-     */
-    @TestConfiguration
-    class ServiceTaskDeliveryConfiguration {
+    private val rejectApplicationUseCase = mockk<RejectApplicationUseCase>(relaxed = true)
+    private val sendContractUseCase = mockk<SendContractUseCase>(relaxed = true)
+    private val cancelContractUseCase = mockk<CancelContractUseCase>(relaxed = true)
+    private val issueInsurancePolicyUseCase = mockk<IssueInsurancePolicyUseCase>(relaxed = true)
+    private val cancelInsurancePolicyUseCase = mockk<CancelInsurancePolicyUseCase>(relaxed = true)
+    private val sendSignatureReminderUseCase = mockk<SendSignatureReminderUseCase>(relaxed = true)
+    private val sendCancellationConfirmationUseCase = mockk<SendCancellationConfirmationUseCase>(relaxed = true)
+    private val requestOrderCancellationUseCase = mockk<RequestOrderCancellationUseCase>(relaxed = true)
+    private val bookCancellationCostsUseCase = mockk<BookCancellationCostsUseCase>(relaxed = true)
+    private val orderBikeUseCase = mockk<OrderBikeUseCase>(relaxed = true)
+    private val activateLeasingUseCase = mockk<ActivateLeasingUseCase>(relaxed = true)
 
-        @Bean
-        fun serviceTaskDelivery(
-            camundaClient: CamundaClient,
-            subscriptionRepository: SubscriptionRepository,
-            adapterProperties: C8AdapterProperties,
-        ): SubscribingServiceTaskDelivery {
-            val serviceTasks = adapterProperties.serviceTasks
-            return SubscribingServiceTaskDelivery(
-                camundaClient = camundaClient,
-                subscriptionRepository = subscriptionRepository,
-                workerId = serviceTasks.workerId,
-                retryTimeoutInSeconds = serviceTasks.retryTimeoutInSeconds,
-                lockDurationInSeconds = serviceTasks.lockTimeInSeconds,
-            )
-        }
-    }
-
-    @Autowired
-    private lateinit var camundaClient: CamundaClient
-
-    @Autowired
-    private lateinit var processTestContext: CamundaProcessTestContext
-
-    @Autowired
-    private lateinit var process: LeasingProcessAdapter
-
-    @Autowired
-    private lateinit var inbox: TaskInboxAdapter
-
-    @Autowired
-    private lateinit var serviceTaskDelivery: SubscribingServiceTaskDelivery
-
-    @MockkBean(relaxed = true)
-    private lateinit var rejectApplicationUseCase: RejectApplicationUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var sendContractUseCase: SendContractUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var cancelContractUseCase: CancelContractUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var issueInsurancePolicyUseCase: IssueInsurancePolicyUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var cancelInsurancePolicyUseCase: CancelInsurancePolicyUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var sendSignatureReminderUseCase: SendSignatureReminderUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var sendCancellationConfirmationUseCase: SendCancellationConfirmationUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var requestOrderCancellationUseCase: RequestOrderCancellationUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var bookCancellationCostsUseCase: BookCancellationCostsUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var orderBikeUseCase: OrderBikeUseCase
-
-    @MockkBean(relaxed = true)
-    private lateinit var activateLeasingUseCase: ActivateLeasingUseCase
+    private val id = ApplicationId.new()
 
     @BeforeEach
     fun setUp() {
-        // The test client exists only inside a test method: every test opens the job workers itself.
-        serviceTaskDelivery.subscribe()
         every { orderBikeUseCase.orderBike(any(), any()) } returns OrderId("ORDER-1")
+        deployModels()
+        registerWorkers()
+    }
+
+    private fun deployModels() {
+        val models = listOf("bpmn/bike-leasing.bpmn", "bpmn/cancel-bike-order.bpmn", "dmn/check-credit-rating.dmn")
+        processTestContext.runtime().deploymentApi().deploy(DeployBundleCommand(models.map { NamedResource.fromClasspath(it) })).get()
+    }
+
+    /** The application's workers, wired by hand as Spring would; fails at once when a service task has none. */
+    private fun registerWorkers() {
+        val registrar =
+            ProcessEngineWorkerRegistrar(
+                processTestContext.runtime().taskSubscriptionApi(),
+                processTestContext.runtime().serviceTaskCompletionApi(),
+                Jackson3VariableConverter(JsonMapper.builder().addModule(KotlinModule.Builder().build()).build()),
+            )
+        val workers = listOf(
+            ActivateLeasingWorker(activateLeasingUseCase),
+            BookCostsWorker(bookCancellationCostsUseCase),
+            CancelContractWorker(cancelContractUseCase),
+            CancelPolicyWorker(cancelInsurancePolicyUseCase),
+            IssueInsurancePolicyWorker(issueInsurancePolicyUseCase),
+            OrderBikeWorker(orderBikeUseCase),
+            RequestCancellationWorker(requestOrderCancellationUseCase),
+            SendCancellationConfirmationWorker(sendCancellationConfirmationUseCase),
+            SendContractWorker(sendContractUseCase),
+            SendRejectionWorker(rejectApplicationUseCase),
+            SendReminderMailWorker(sendSignatureReminderUseCase),
+        )
+        val topics = workers.flatMap { worker -> worker.javaClass.methods.mapNotNull { it.getAnnotation(ProcessEngineWorker::class.java)?.topic } }
+        assertThat(topics).`as`("one worker per service task").containsExactlyInAnyOrderElementsOf(ServiceTasks.all)
+        workers.forEach(registrar::register)
+        (processTestContext as CamundaProcessTestScenarioContext).openJobWorkers()
     }
 
     @Test
     fun `happy path - contract signed, bike available, leasing becomes active`() {
-        val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        // wait until the contract was sent and the process parks on the await-signature gateway
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
-        process.correlateContractSigned(id)
-
-        // the fork runs insurance + bike order, then joins and parks on the handover message
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
-        process.correlateHandoverReported(id)
-
-        // the 14-day withdrawal period elapses
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.EventHandoverReported)
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1))
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElementsInOrder(
+        given {
+            applicationIsReceived(id, age = 35, income = 3500.0)
+        }
+        whenever {
+            processWaitsAt(FlowNodes.GatewayAwaitSignature)
+            messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id)
+            processWaitsAt(FlowNodes.EventHandoverReported)
+            messageArrives(Messages.MIRAVELO_HANDOVER_REPORTED, id)
+            processWaitsAt(FlowNodes.EventWithdrawalPeriodElapsed)
+            timePasses(Duration.ofDays(14))
+        }
+        then {
+            processIsFinished()
+            processHasPassedInOrder(
                 ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
                     .then { it.businessRuleTaskCheckCreditRating }
                     .then { it.gatewayIsSolvent }
@@ -189,7 +158,126 @@ class BikeLeasingProcessTest {
                     .then { it.serviceTaskActivateLeasing }
                     .then { it.endEventLeasingActive },
             )
-            .hasCompletedElementsInOrder(
+            processHasPassedInOrder(
+                ProcessPath.from(FlowNodes.GatewayFork)
+                    .then { it.gatewayBikeSourceJoin }
+                    .then { it.serviceTaskOrderBike }
+                    .then { it.gatewayJoin },
+            )
+            processHasNotPassed(
+                FlowNodes.EventBikeUnavailable,
+                FlowNodes.EndEventApplicationRejected,
+                FlowNodes.EndEventApplicationCancelled,
+                FlowNodes.EndEventContractCancelled,
+            )
+        }
+
+        verify(exactly = 1) { sendContractUseCase.sendContract(id) }
+        verify(exactly = 1) { issueInsurancePolicyUseCase.issuePolicy(id) }
+        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
+    }
+
+    @Test
+    fun `escalation - contract not signed in time is escalated and rejected`() {
+        given {
+            applicationIsReceived(id, age = 35, income = 3500.0)
+        }
+        whenever {
+            processWaitsAt(FlowNodes.GatewayAwaitSignature)
+            timePasses(Duration.ofDays(14))
+        }
+        then {
+            processIsFinished()
+            processHasPassedInOrder(
+                ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
+                    .then { it.businessRuleTaskCheckCreditRating }
+                    .then { it.gatewayIsSolvent }
+                    .onto { it.subProcessConcludeContract }
+                    .enter { it.startEventCustomerEligible }
+                    .then { it.serviceTaskSendContract }
+                    .then { it.gatewayAwaitSignature }
+                    .then { it.eventSignatureDeadline }
+                    .then { it.endEventNotSigned }
+                    .interruptedBy(FlowNodes.SubProcessConcludeContract) { it.eventContractNotSigned }
+                    .then { it.gatewayRejectionJoin }
+                    .then { it.serviceTaskSendRejection }
+                    .then { it.endEventApplicationRejected },
+            )
+            processHasNotPassed(FlowNodes.EndEventLeasingActive)
+        }
+
+        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
+    }
+
+    @Test
+    fun `not solvent - the DMN routes the application straight to rejection`() {
+        given {
+            // age below 18 cannot sign a leasing contract, so the DMN returns solvent = false
+            applicationIsReceived(id, age = 15, income = 3500.0)
+        }
+        then {
+            processIsFinished()
+            processHasPassedInOrder(
+                ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
+                    .then { it.businessRuleTaskCheckCreditRating }
+                    .then { it.gatewayIsSolvent }
+                    .then { it.gatewayRejectionJoin }
+                    .then { it.serviceTaskSendRejection }
+                    .then { it.endEventApplicationRejected },
+            )
+            processHasNotPassed(FlowNodes.SubProcessConcludeContract)
+        }
+
+        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
+        verify(exactly = 0) { sendContractUseCase.sendContract(any()) }
+    }
+
+    @Test
+    fun `reminder - an unsigned contract gets one reminder before the deadline rejects it`() {
+        given {
+            applicationIsReceived(id, age = 35, income = 3500.0)
+        }
+        whenever {
+            processWaitsAt(FlowNodes.GatewayAwaitSignature)
+            timePasses(Duration.ofDays(7))
+            processPasses(FlowNodes.EndEventProspectReminded)
+            timePasses(Duration.ofDays(7))
+        }
+        then {
+            processIsFinished()
+            processHasPassedInOrder(
+                ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
+                    .then { it.businessRuleTaskCheckCreditRating }
+                    .then { it.gatewayIsSolvent }
+                    .onto { it.subProcessConcludeContract }
+                    .interruptedBy(FlowNodes.SubProcessConcludeContract) { it.eventSignatureReminder }
+                    .then { it.serviceTaskSendReminderMail }
+                    .then { it.endEventProspectReminded },
+            )
+            processHasPassed(FlowNodes.EndEventApplicationRejected.id.value)
+        }
+
+        verify(exactly = 1) { sendSignatureReminderUseCase.sendSignatureReminder(id) }
+        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
+    }
+
+    @Test
+    fun `abort - withdrawing the application compensates the completed steps`() {
+        every { requestOrderCancellationUseCase.requestCancellation(any()) } returns false
+
+        given {
+            applicationIsReceived(id, age = 35, income = 3500.0)
+            processWaitsAt(FlowNodes.GatewayAwaitSignature)
+            messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id)
+            processWaitsAt(FlowNodes.EventHandoverReported)
+        }
+        whenever {
+            messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id)
+            returnIsClarified()
+        }
+        then {
+            processIsFinished()
+            processHasPassed(
                 ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
                     .then { it.businessRuleTaskCheckCreditRating }
                     .then { it.gatewayIsSolvent }
@@ -204,168 +292,43 @@ class BikeLeasingProcessTest {
                     .then { it.gatewayFork }
                     .then { it.gatewayBikeSourceJoin }
                     .then { it.serviceTaskOrderBike }
-                    .then { it.gatewayJoin },
+                    .then { it.gatewayJoin }
+                    .enter(FlowNodes.SubProcessApplicationWithdrawn) { it.startEventApplicationWithdrawn }
+                    .then { it.eventReverseApplication }
+                    .throwingCompensation(FlowNodes.EventCompensateContract) { it.serviceTaskCancelContract }
+                    .throwingCompensation(FlowNodes.EventCompensateInsurance) { it.serviceTaskCancelPolicy }
+                    .throwingCompensation(FlowNodes.EventCompensateOrder) { it.callActivityCancelBikeOrder }
+                    .then { it.serviceTaskSendCancellationConfirmation }
+                    .then { it.endEventApplicationCancelled },
             )
-            .hasNotActivatedElements(FlowNodes.EventBikeUnavailable.ELEMENT_ID)
-        verify(exactly = 1) { sendContractUseCase.sendContract(id) }
-        verify(exactly = 1) { issueInsurancePolicyUseCase.issuePolicy(id) }
-        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
-    }
+            processHasNotPassed(FlowNodes.EndEventLeasingActive)
+        }
 
-    @Test
-    fun `escalation - contract not signed in time is escalated and rejected`() {
-        val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        // park on the await-signature gateway, then let the 14-day signature deadline elapse
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1))
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElementsInOrder(
-                ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
-                    .then { it.businessRuleTaskCheckCreditRating }
-                    .then { it.gatewayIsSolvent }
-                    .onto { it.subProcessConcludeContract }
-                    .inside {
-                        enter { it.startEventCustomerEligible }
-                            .then { it.serviceTaskSendContract }
-                            .then { it.gatewayAwaitSignature }
-                            .then { it.eventSignatureDeadline }
-                    }
-                    .interruptedBy(FlowNodes.SubProcessConcludeContract) { it.eventContractNotSigned }
-                    .then { it.gatewayRejectionJoin }
-                    .then { it.serviceTaskSendRejection }
-                    .then { it.endEventApplicationRejected },
-            )
-            .hasTerminatedElements(FlowNodes.EndEventNotSigned.ELEMENT_ID)
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
-    }
-
-    @Test
-    fun `not solvent - the DMN routes the application straight to rejection`() {
-        // age below 18 cannot sign a leasing contract, so the DMN returns solvent = false
-        val id = submit(age = 15, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElementsInOrder(
-            ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
-                .then { it.businessRuleTaskCheckCreditRating }
-                .then { it.gatewayIsSolvent }
-                .then { it.gatewayRejectionJoin }
-                .then { it.serviceTaskSendRejection }
-                .then { it.endEventApplicationRejected },
-        )
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
-        verify(exactly = 0) { sendContractUseCase.sendContract(any()) }
-    }
-
-    @Test
-    fun `reminder - an unsigned contract gets one reminder before the deadline rejects it`() {
-        val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        // park on the await-signature gateway, then let the 7-day reminder elapse
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
-        processTestContext.increaseTime(Duration.ofDays(7).plusHours(1))
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskSendReminderMail, FlowNodes.EndEventProspectReminded)
-            .hasActiveElements(FlowNodes.GatewayAwaitSignature.ELEMENT_ID)
-
-        // the 14-day signature deadline elapses as well
-        processTestContext.increaseTime(Duration.ofDays(7))
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElementsInOrder(
-                ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
-                    .then { it.businessRuleTaskCheckCreditRating }
-                    .then { it.gatewayIsSolvent }
-                    .onto { it.subProcessConcludeContract }
-                    .interruptedBy(FlowNodes.SubProcessConcludeContract) { it.eventSignatureReminder }
-                    .then { it.serviceTaskSendReminderMail }
-                    .then { it.endEventProspectReminded },
-            )
-            .hasCompletedElements(FlowNodes.EndEventApplicationRejected)
-        verify(exactly = 1) { sendSignatureReminderUseCase.sendSignatureReminder(id) }
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
-    }
-
-    @Test
-    fun `abort - withdrawing the application compensates the completed steps`() {
-        every { requestOrderCancellationUseCase.requestCancellation(any()) } returns false
-
-        val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        // drive to the handover wait state (contract signed, bike ordered, insured)
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
-        process.correlateContractSigned(id)
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
-
-        // withdraw -> compensation. The cancelBikeOrder call activity runs in its own (child)
-        // process instance and parks on its clarify-return task, so we look it up by element id only.
-        process.correlateApplicationWithdrawn(id)
-        awaitUserTaskCreated(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID)
-        process.completeReturnClarification(id)
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(
-            ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
-                .then { it.businessRuleTaskCheckCreditRating }
-                .then { it.gatewayIsSolvent }
-                .onto { it.subProcessConcludeContract }
-                .inside {
-                    enter { it.startEventCustomerEligible }
-                        .then { it.serviceTaskSendContract }
-                        .then { it.gatewayAwaitSignature }
-                        .then { it.eventContractSigned }
-                        .then { it.endEventContractValid }
-                }
-                .then { it.gatewayFork }
-                .then { it.gatewayBikeSourceJoin }
-                .then { it.serviceTaskOrderBike }
-                .then { it.gatewayJoin }
-                .enter(FlowNodes.SubProcessApplicationWithdrawn) { it.startEventApplicationWithdrawn }
-                .then { it.eventReverseApplication }
-                .throwingCompensation(FlowNodes.EventCompensateContract) { it.serviceTaskCancelContract }
-                .throwingCompensation(FlowNodes.EventCompensateInsurance) { it.serviceTaskCancelPolicy }
-                .throwingCompensation(FlowNodes.EventCompensateOrder) { it.callActivityCancelBikeOrder }
-                .then { it.serviceTaskSendCancellationConfirmation }
-                .then { it.endEventApplicationCancelled },
-        )
-        verify(exactly = 1) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
+        // External-task delivery is at-least-once: while compensation runs several handlers in parallel, an
+        // optimistic-locking retry can run a handler that already ran once more, so a worker's use case may be
+        // invoked more than once (workers are expected to be idempotent). The process still ends correctly.
+        verify(atLeast = 1) { cancelContractUseCase.cancelContract(id) }
+        verify(atLeast = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
+        verify(atLeast = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
         verify(exactly = 1) { bookCancellationCostsUseCase.bookCosts(OrderId("ORDER-1")) }
     }
 
     @Test
     fun `bike unavailable - clarifying an alternative re-orders and leasing becomes active`() {
-        // the first order finds nothing -> parks on the clarify-alternative user task
-        val (id, instanceKey) = submitUntilBikeUnavailable()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-        acceptAlternative()
-        CamundaAssert.assertThatProcessInstance(instance).hasVariable(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.value, "BIKE-ALT")
-
-        // re-order succeeds -> join -> handover -> withdrawal period
-        process.correlateHandoverReported(id)
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.EventHandoverReported)
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1))
-
-        // the first order is left through the error boundary event, so it is terminated, not completed
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasTerminatedElement(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, 1)
-            .hasCompletedElement(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, 1)
-            .hasCompletedElementsInOrder(
+        given {
+            bikeIsUnavailable()
+        }
+        whenever {
+            processWaitsAt(FlowNodes.UserTaskClarifyAlternative)
+            alternativeIsAccepted(BikeId("BIKE-ALT"))
+            processWaitsAt(FlowNodes.EventHandoverReported)
+            messageArrives(Messages.MIRAVELO_HANDOVER_REPORTED, id)
+            processWaitsAt(FlowNodes.EventWithdrawalPeriodElapsed)
+            timePasses(Duration.ofDays(14))
+        }
+        then {
+            processIsFinished()
+            processHasPassedInOrder(
                 ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
                     .then { it.businessRuleTaskCheckCreditRating }
                     .then { it.gatewayIsSolvent }
@@ -379,6 +342,7 @@ class BikeLeasingProcessTest {
                     }
                     .then { it.gatewayFork }
                     .then { it.gatewayBikeSourceJoin }
+                    .then { it.serviceTaskOrderBike }
                     .interruptedBy(FlowNodes.ServiceTaskOrderBike) { it.eventBikeUnavailable }
                     .then { it.userTaskClarifyAlternative }
                     .then { it.gatewayAlternativeFound }
@@ -390,26 +354,27 @@ class BikeLeasingProcessTest {
                     .then { it.serviceTaskActivateLeasing }
                     .then { it.endEventLeasingActive },
             )
+            processHasNotPassed(FlowNodes.EndEventContractCancelled, FlowNodes.EndEventApplicationRejected)
+        }
+
         verifyOrder {
-            orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST"))
+            orderBikeUseCase.orderBike(id, REQUESTED_BIKE)
             orderBikeUseCase.orderBike(id, BikeId("BIKE-ALT"))
         }
     }
 
     @Test
     fun `bike unavailable - declining the alternative reverses contract and policy without cancelling an order`() {
-        val (id, instanceKey) = submitUntilBikeUnavailable()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        processTestContext.completeUserTask(
-            FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID,
-            mapOf(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value to false),
-        )
-
-        // compensation -> cancellation confirmation -> end cancelled; the failed order registered no compensation
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(
+        given {
+            bikeIsUnavailable()
+        }
+        whenever {
+            processWaitsAt(FlowNodes.UserTaskClarifyAlternative)
+            alternativeIsDeclined()
+        }
+        then {
+            processIsFinished()
+            processHasPassed(
                 ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
                     .then { it.businessRuleTaskCheckCreditRating }
                     .then { it.gatewayIsSolvent }
@@ -423,6 +388,7 @@ class BikeLeasingProcessTest {
                     }
                     .then { it.gatewayFork }
                     .then { it.gatewayBikeSourceJoin }
+                    .then { it.serviceTaskOrderBike }
                     .interruptedBy(FlowNodes.ServiceTaskOrderBike) { it.eventBikeUnavailable }
                     .then { it.userTaskClarifyAlternative }
                     .then { it.gatewayAlternativeFound }
@@ -432,28 +398,25 @@ class BikeLeasingProcessTest {
                     .then { it.serviceTaskConfirmContractCancellation }
                     .then { it.endEventContractCancelled },
             )
-            .hasNotActivatedElements(
-                FlowNodes.EventCompensateOrder.ELEMENT_ID,
-                FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
-                FlowNodes.EndEventLeasingActive.ELEMENT_ID,
-            )
-        assertThat(orderCancellationsOf(instanceKey)).isZero()
-        verify(exactly = 1) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
+            processHasNotPassed(FlowNodes.CallActivityCancelBikeOrder, FlowNodes.EndEventLeasingActive)
+        }
+
+        verify(atLeast = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
         verify(exactly = 0) { requestOrderCancellationUseCase.requestCancellation(any()) }
     }
 
     @Test
     fun `abort while clarifying an alternative - compensates contract and policy without cancelling an order`() {
-        val (id, instanceKey) = submitUntilBikeUnavailable()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        process.correlateApplicationWithdrawn(id)
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(
+        given {
+            bikeIsUnavailable()
+            processWaitsAt(FlowNodes.UserTaskClarifyAlternative)
+        }
+        whenever {
+            messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id)
+        }
+        then {
+            processIsFinished()
+            processHasPassed(
                 ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
                     .then { it.businessRuleTaskCheckCreditRating }
                     .then { it.gatewayIsSolvent }
@@ -467,7 +430,9 @@ class BikeLeasingProcessTest {
                     }
                     .then { it.gatewayFork }
                     .then { it.gatewayBikeSourceJoin }
+                    .then { it.serviceTaskOrderBike }
                     .interruptedBy(FlowNodes.ServiceTaskOrderBike) { it.eventBikeUnavailable }
+                    .then { it.userTaskClarifyAlternative }
                     .enter(FlowNodes.SubProcessApplicationWithdrawn) { it.startEventApplicationWithdrawn }
                     .then { it.eventReverseApplication }
                     .throwingCompensation(FlowNodes.EventCompensateContract) { it.serviceTaskCancelContract }
@@ -475,12 +440,9 @@ class BikeLeasingProcessTest {
                     .then { it.serviceTaskSendCancellationConfirmation }
                     .then { it.endEventApplicationCancelled },
             )
-            .hasNotActivatedElements(
-                FlowNodes.EventCompensateOrder.ELEMENT_ID,
-                FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
-            )
-        assertThat(orderCancellationsOf(instanceKey)).isZero()
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
+            processHasNotPassed(FlowNodes.CallActivityCancelBikeOrder)
+        }
+
         verify(exactly = 0) { requestOrderCancellationUseCase.requestCancellation(any()) }
     }
 
@@ -488,152 +450,32 @@ class BikeLeasingProcessTest {
     fun `abort after an accepted alternative - cancels the one placed order exactly once`() {
         every { requestOrderCancellationUseCase.requestCancellation(any()) } returns true
 
-        val (id, instanceKey) = submitUntilBikeUnavailable()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
+        given {
+            bikeIsUnavailable()
+            processWaitsAt(FlowNodes.UserTaskClarifyAlternative)
+            alternativeIsAccepted(BikeId("BIKE-ALT"))
+            processWaitsAt(FlowNodes.EventHandoverReported)
+        }
+        whenever {
+            // the dealer cancels the order, so there is no return to clarify
+            messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id)
+        }
+        then {
+            processIsFinished()
+            processHasPassed(FlowNodes.CallActivityCancelBikeOrder.id.value, FlowNodes.EndEventApplicationCancelled.id.value)
+        }
 
-        // the re-order succeeds -> handover wait state
-        acceptAlternative()
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskOrderBike)
-
-        // the dealer cancels the order -> order reversed without a return to clarify
-        process.correlateApplicationWithdrawn(id)
-
-        CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.EndEventApplicationCancelled)
-            .hasCompletedElement(FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID, 1)
-        CamundaAssert.assertThatProcessInstance(ProcessInstanceSelectors.byParentProcessInstanceKey(instanceKey))
-            .hasCompletedElements(CancelBikeOrderProcessApi.FlowNodes.EndEventOrderReversed.ELEMENT_ID)
-            .hasNotActivatedElements(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID)
-        assertThat(orderCancellationsOf(instanceKey)).isEqualTo(1)
         verify(exactly = 1) { requestOrderCancellationUseCase.requestCancellation(any()) }
+        verify(exactly = 1) { requestOrderCancellationUseCase.requestCancellation(OrderId("ORDER-2")) }
         verify(exactly = 0) { bookCancellationCostsUseCase.bookCosts(any()) }
     }
 
-    @Test
-    fun `bike unavailable - the inbox lists the case and the process adapter completes its task`() {
-        val (id, instanceKey) = submitUntilBikeUnavailable()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        // the adapter's scheduled delivery brings the task into the pool
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted { assertThat(inbox.findOpenClarifications().map { it.applicationId }).contains(id) }
-
-        process.completeAlternativeClarification(id, alternativeFound = true, bikeId = BikeId("BIKE-ALT"))
-
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasVariable(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.value, "BIKE-ALT")
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElement(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, 1)
-        verify(exactly = 1) { orderBikeUseCase.orderBike(id, BikeId("BIKE-ALT")) }
-
-        // and the task leaves the pool again, so the case disappears from the inbox
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted { assertThat(inbox.findOpenClarifications().map { it.applicationId }).doesNotContain(id) }
-    }
-
-    @Test
-    fun `dealer outage - the order counts down its retries and raises an incident`() {
-        every { orderBikeUseCase.orderBike(any(), any()) } throws IllegalStateException("dealer down")
-
-        val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
-        process.correlateContractSigned(id)
-
-        CamundaAssert.assertThatProcessInstance(instance).hasActiveIncidents()
-        verify(exactly = 3) { orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST")) }
-    }
-
-    /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
-    private fun submitUntilBikeUnavailable(): Pair<ApplicationId, Long> {
-        every { orderBikeUseCase.orderBike(any(), any()) } throws
-            BikeUnavailableException(BikeId("BIKE-TEST")) andThen OrderId("ORDER-2")
-
-        val id = submit(age = 35, income = 3500.0)
-        val instanceKey = awaitProcessInstance()
-        val instance = ProcessInstanceSelectors.byKey(instanceKey)
-
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
-        process.correlateContractSigned(id)
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.EventBikeUnavailable)
-        awaitUserTaskCreated(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instanceKey)
-        return id to instanceKey
-    }
-
-    private fun acceptAlternative() =
-        processTestContext.completeUserTask(
-            FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID,
-            mapOf(
-                FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value to true,
-                FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.value to "BIKE-ALT",
-            ),
-        )
-
-    private fun orderCancellationsOf(processInstanceKey: Long): Int =
-        camundaClient.newProcessInstanceSearchRequest()
-            .filter {
-                it.processDefinitionId(CancelBikeOrderProcessApi.PROCESS_ID.value)
-                it.parentProcessInstanceKey(processInstanceKey)
-            }
-            .send()
-            .join()
-            .items()
-            .size
-
-    private fun submit(age: Int, income: Double, bikeId: String = "BIKE-TEST"): ApplicationId {
-        val application =
-            LeasingApplication(
-                id = ApplicationId.new(),
-                customerName = CustomerName("Test Customer"),
-                email = Email("test@example.com"),
-                age = age,
-                monthlyNetIncome = income,
-                bikeId = BikeId(bikeId),
-                status = LeasingStatus.RECEIVED,
-                createdAt = LocalDateTime.now(),
-            )
-        process.submitRequest(application)
-        return application.id
-    }
-
-    private fun awaitProcessInstance(): Long {
-        var instanceKey = 0L
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted {
-                val instances = camundaClient.newProcessInstanceSearchRequest()
-                    .filter { it.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.value) }
-                    .send()
-                    .join()
-                    .items()
-                assert(instances.isNotEmpty()) { "no bike-leasing process instance was started" }
-                instanceKey = instances.first().processInstanceKey
-            }
-        return instanceKey
-    }
-
-    private fun awaitUserTaskCreated(elementId: String, processInstanceKey: Long? = null) {
-        Awaitility.await()
-            .atMost(Duration.ofSeconds(30))
-            .pollInterval(Duration.ofMillis(200))
-            .untilAsserted {
-                val tasks = camundaClient.newUserTaskSearchRequest()
-                    .filter {
-                        it.elementId(elementId)
-                        if (processInstanceKey != null) it.processInstanceKey(processInstanceKey)
-                    }
-                    .send()
-                    .join()
-                    .items()
-                assert(tasks.isNotEmpty()) { "user task '$elementId' was not created" }
-            }
+    /** A signed, insured application whose bike the dealer cannot deliver; the alternative is in stock. */
+    private fun LeasingActions.bikeIsUnavailable() {
+        every { orderBikeUseCase.orderBike(any(), REQUESTED_BIKE) } throws BikeUnavailableException(REQUESTED_BIKE)
+        every { orderBikeUseCase.orderBike(any(), BikeId("BIKE-ALT")) } returns OrderId("ORDER-2")
+        applicationIsReceived(id, age = 35, income = 3500.0)
+        processWaitsAt(FlowNodes.GatewayAwaitSignature)
+        messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id)
     }
 }

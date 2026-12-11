@@ -653,8 +653,6 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessPathAssertions.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/TimerUtils.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/OrderBikeServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RejectApplicationServiceTest.kt
@@ -781,9 +779,7 @@
     - cibseven-process-engine-api
     - fluxnova-embedded
   files:
-    - java-maven/service/app/src/test/resources/META-INF/spring.factories
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessInstanceUtils.kt
-    - kotlin-gradle/service/app/src/test/resources/META-INF/spring.factories
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -890,6 +886,8 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeUnavailableTransactionTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessPathAssertions.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/TimerUtils.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskDelegateExpressionRule.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/NamingConventionArchitectureTest.kt
@@ -976,9 +974,7 @@
   files:
     - docs/adr/0008-track-the-latest-major-versions.md
     - docs/adr/0010-flyway-for-database-migrations.md
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/ProcessTestCoverageContextCustomizerFactory.java
     - java-maven/service/app/src/test/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessTestCoverageContextCustomizerFactory.kt
     - kotlin-gradle/service/app/src/test/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
     - openapi/openapi.json
 - examples:
@@ -998,9 +994,11 @@
     - bruno/07-list-and-inbox/07-inbox-empty.bru
     - docs/adr/0012-polling-for-eventual-consistency-in-e2e-tests.md
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/GetPendingClarificationsServiceTest.java
+    - java-maven/service/app/src/test/resources/META-INF/spring.factories
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapter.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/LeasingProcessAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessTest.kt
+    - kotlin-gradle/service/app/src/test/resources/META-INF/spring.factories
 - examples:
     - cibseven-embedded
     - operaton-embedded
@@ -1080,6 +1078,12 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendContractServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SubmitLeasingRequestServiceTest.java
+- examples:
+    - cibseven-process-engine-api
+    - zeebe-process-engine-api
+  files:
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/LeasingAssertions.java
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/LeasingAssertions.kt
 - examples:
     - cibseven-remote
     - operaton-remote

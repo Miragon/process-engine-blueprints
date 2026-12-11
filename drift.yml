@@ -129,7 +129,6 @@ differs:
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/LeasingApplicationAggregateTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/ProcessDeploymentTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/ProcessInstanceUtils.java"
-      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/TimerUtils.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/WorkerUtils.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/ServiceTaskExternalTopicRule.java"
@@ -342,6 +341,49 @@ differs:
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/model/ServiceTaskExternalTopicRule.java"
       - "checkstyle.xml"
     reason: "Only in this single-variant example (its own modules and checks), so there is no counterpart to compare with."
+  - examples: [cibseven-process-engine-api]
+    files:
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/ProcessTestCoverageExtension.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/StandaloneEngineProcessTestContext.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/StandaloneEngineProcessTestInitializer.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/LeasingActions.java"
+      - "java-maven/service/app/src/test/resources/META-INF/services/dev.bpmcrafters.processengineapi.testing.bootstrap.ProcessTestInitializer"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessTestCoverageExtension.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/StandaloneEngineProcessTestContext.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/StandaloneEngineProcessTestInitializer.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/LeasingActions.kt"
+      - "kotlin-gradle/service/app/src/test/resources/META-INF/services/dev.bpmcrafters.processengineapi.testing.bootstrap.ProcessTestInitializer"
+    reason: "Process tests on process-engine-api-testing (#275): engine-specific initializer and context, and only CIB seven has a Process Test Coverage extension to attach."
+  - examples: [operaton-process-engine-api]
+    files:
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/LeasingActions.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/LeasingAssertions.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/StandaloneEngineProcessTestContext.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/StandaloneEngineProcessTestInitializer.java"
+      - "java-maven/service/app/src/test/resources/META-INF/services/dev.bpmcrafters.processengineapi.testing.bootstrap.ProcessTestInitializer"
+    reason: "Process tests on process-engine-api-testing (#275), in this example's own test package (process/ instead of adapter/process/) and without coverage, because no Process Test Coverage extension exists for Operaton."
+  - examples: [zeebe-process-engine-api]
+    files:
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/CamundaProcessTestAssertApi.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/CamundaProcessTestBridge.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/CamundaProcessTestInitializer.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/CamundaProcessTestPayloadApi.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/CamundaProcessTestQueryApi.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/CamundaProcessTestRuntimeApis.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/CamundaProcessTestScenarioContext.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/LeasingActions.java"
+      - "java-maven/service/app/src/test/resources/META-INF/services/dev.bpmcrafters.processengineapi.testing.bootstrap.ProcessTestInitializer"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CamundaProcessTestAssertApi.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CamundaProcessTestBridge.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CamundaProcessTestInitializer.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CamundaProcessTestPayloadApi.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CamundaProcessTestQueryApi.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CamundaProcessTestRuntimeApis.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/CamundaProcessTestScenarioContext.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/LeasingActions.kt"
+      - "kotlin-gradle/service/app/src/test/resources/META-INF/services/dev.bpmcrafters.processengineapi.testing.bootstrap.ProcessTestInitializer"
+      - "kotlin-gradle/service/app/src/test/resources/camunda-container-runtime.properties"
+    reason: "Process tests on process-engine-api-testing (#275) on the Camunda Process Test runtime: Camunda 8 needs its own initializer, scenario context and search-based query and assert APIs (the library keeps its C8 ones internal), and correlates messages by key instead of a process variable."
   - examples: [zeebe-vanillabp]
     reason: "VanillaBP 2 needs a Camunda cluster before the Spring context starts, owns four tables next to ours (applied by Flyway), reads its workflow module from a descriptor, and writes an outbox and a delivery record; the process tests therefore run on a cluster of their own and show those two, and so do the two tests which start the application (ActuatorEndpointsTest, OpenApiSpecExportTest). ADR-0009, 0010 and 0012 carry the consequences: a health component which is DOWN while the cluster is gone, a second Flyway history, an outbox hop in every call. The other examples run their engine in the process or reach it through an SDK."
     files:
@@ -495,7 +537,6 @@ differs:
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/BikeUnavailableTransactionTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/model/BikeLeasingModelValidationTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/util/ProcessInstanceUtils.java"
-      - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/util/TimerUtils.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/util/WorkerUtils.java"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.kt"
       - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt"
@@ -775,9 +816,6 @@ languageOnly:
   - examples: [zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
     sources: [service/common-zeebe-test/src/main/io/miragon/common/test/assertions/CamundaAssertExtensions]
     reason: "Kotlin extension functions over the Camunda assertions; Java calls the assertions directly."
-  - examples: [cibseven-process-engine-api]
-    sources: [service/app/src/test/io/miragon/blueprint/adapter/process/ProcessPathAssertions]
-    reason: "Missing in Java so far, the Java process tests assert the path inline. To be ported, then remove the entry."
   - examples: [cibseven-remote, operaton-remote]
     sources: [service/example-service/src/test/io/miragon/blueprint/adapter/process/ProcessPathAssertions]
     reason: "Missing in Java so far, the Java process tests assert the path inline. To be ported, then remove the entry."

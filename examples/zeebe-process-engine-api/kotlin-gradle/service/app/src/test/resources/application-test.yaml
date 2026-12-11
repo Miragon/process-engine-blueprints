@@ -17,11 +17,14 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
 
-# The retry countdown of a failed job would outlast the process test's assertion timeout at its 10s.
 dev:
   bpm-crafters:
     process-api:
       adapter:
         c8:
           service-tasks:
+            # The adapter opens its job workers when the application starts, but the process test's client
+            # exists only inside a test method: BikeLeasingProcessTest opens them itself in every test.
+            delivery-strategy: custom
+            # The retry countdown of a failed job would outlast the process test's assertion timeout at its 10s.
             retry-timeout-in-seconds: 1

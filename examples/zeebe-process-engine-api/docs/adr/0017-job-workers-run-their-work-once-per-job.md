@@ -28,8 +28,17 @@ The service uses the JPA idempotency registry of process-engine-worker 0.9.0
   which rolls back on every exception, and would undo the alternative-bike flag that `OrderBikeService` keeps through
   the `bikeUnavailable` BPMN error (`noRollbackFor`). Without the annotation the registry still records its result,
   and `OrderBikeService` returns the stored order on a repeat.
+- **Workers are the one transaction outside the services.** Everywhere else the service that implements a use case
+  owns the transaction. The registry cannot follow it there: the library opens the transaction around reading the
+  entry, calling the worker and writing the entry, so a transaction of the service alone would commit before the
+  entry is written, and a crash in between would run the work again. `ArchitectureTest` names
+  `..adapter.inbound.zeebe..` as a transactional package for this example only; `TransactionBoundary` fails the
+  build on `@Transactional` anywhere else.
 - **Schema.** Flyway owns `task_log_entry_` (`V1__init.sql`), matching the library's `TaskLogEntry` entity; the
-  application scans the library's entity and repository package (`IdempotencyRegistryConfiguration`).
+  application scans the library's entity and repository package (`IdempotencyRegistryConfiguration`). The library
+  ships no SQL, so `TaskLogEntrySchemaTest` compares the Postgres DDL Hibernate derives from the entity with a
+  snapshot: a library update that changes the entity fails the build until a migration carries the change and the
+  snapshot is updated. Hibernate's `validate` checks the migrated schema against the entity at start-up.
 - **Library versions.** Worker 0.9.0 needs process-engine-api 1.8, so the Camunda 8 adapter moves to 2026.11.1. That
   adapter opens its job workers once the application has started, before the client of `@CamundaSpringProcessTest`
   exists; the process test switches the delivery to `custom` and opens the same `SubscribingServiceTaskDelivery`

@@ -1,4 +1,4 @@
-package io.miragon.blueprint
+package io.miragon.blueprint.adapter.outbound.db
 
 import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Configuration

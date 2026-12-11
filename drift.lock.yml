@@ -911,7 +911,7 @@
     - operaton-process-engine-api
     - zeebe-process-engine-api
   files:
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/IdempotencyRegistryConfiguration.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/IdempotencyRegistryConfiguration.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/TaskLogEntrySchemaTest.java
     - java-maven/service/app/src/test/resources/process-engine-worker/task-log-entry.postgres.sql
 - examples:
@@ -1086,7 +1086,7 @@
     - cibseven-process-engine-api
     - zeebe-process-engine-api
   files:
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/IdempotencyRegistryConfiguration.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/IdempotencyRegistryConfiguration.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/TaskLogEntrySchemaTest.kt
     - kotlin-gradle/service/app/src/test/resources/process-engine-worker/task-log-entry.postgres.sql
 - examples:

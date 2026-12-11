@@ -33,7 +33,7 @@
         <cibseven-process-test-coverage.version>2.2.0</cibseven-process-test-coverage.version>
         <process-test-coverage.minimum>1.0</process-test-coverage.minimum>
         <springdoc.version>3.2.1</springdoc.version>
-        <bpmn-to-code.version>7.2.0</bpmn-to-code.version>
+        <bpmn-to-code.version>7.3.0</bpmn-to-code.version>
         <archunit.version>1.5.1</archunit.version>
         <postgresql.version>42.7.15</postgresql.version>
         <h2.version>2.5.252</h2.version>

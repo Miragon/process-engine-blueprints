@@ -43,7 +43,7 @@
         <process-engine-adapter-c8.version>2026.11.1</process-engine-adapter-c8.version>
 
         <!-- BPMN-to-code (typed process API generation, runtime and model validation) -->
-        <bpmn-to-code.version>7.2.0</bpmn-to-code.version>
+        <bpmn-to-code.version>7.3.0</bpmn-to-code.version>
 
         <!-- OpenAPI — 3.x is the Spring Boot 4 line -->
         <springdoc.version>3.2.1</springdoc.version>

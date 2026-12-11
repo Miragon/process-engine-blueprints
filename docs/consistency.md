@@ -16,11 +16,18 @@ its integration allows:
 |---|---|---|
 | [`cibseven-embedded`](../examples/cibseven-embedded/README.md), [`operaton-embedded`](../examples/operaton-embedded/README.md), [`fluxnova-embedded`](../examples/fluxnova-embedded/README.md) | JavaDelegates run inside the engine's job transaction: the work and the completion commit together | The engine runs in the use case's transaction |
 | [`cibseven-process-engine-api`](../examples/cibseven-process-engine-api/README.md), [`operaton-process-engine-api`](../examples/operaton-process-engine-api/README.md) | Idempotency registry of process-engine-worker (`task_log_entry_`) | The engine shares data source and transaction manager; commands run on the caller's thread, so no outbox |
-| [`cibseven-remote`](../examples/cibseven-remote/README.md), [`operaton-remote`](../examples/operaton-remote/README.md) | Operation log of its own (`processed_operations`) | Transactional outbox (namastack-outbox) over the engine REST API |
-| [`zeebe-native`](../examples/zeebe-native/README.md) | Operation log of its own (`processed_operations`) | Transactional outbox (namastack-outbox) with message ids |
+| [`cibseven-remote`](../examples/cibseven-remote/README.md), [`operaton-remote`](../examples/operaton-remote/README.md) | Operation log of its own (`processed_operations`), checked by the services | Transactional outbox (namastack-outbox) over the engine REST API |
+| [`zeebe-native`](../examples/zeebe-native/README.md) | Operation log of its own (`processed_operations`), checked by the services | Transactional outbox (namastack-outbox) with message ids |
 | [`zeebe-process-engine-api`](../examples/zeebe-process-engine-api/README.md) | Idempotency registry of process-engine-worker (`task_log_entry_`) | Transactional outbox (namastack-outbox) over the process-engine-api, until the Camunda 8 adapter ships one |
 | [`zeebe-vanillabp`](../examples/zeebe-vanillabp/README.md) | VanillaBP's delivery record | VanillaBP's outbox |
 | [`temporal-native`](../examples/temporal-native/README.md) (beta) | Domain guards only | None: starts are idempotent by workflow id, signals set flags; the order against the commit is not solved |
+
+Transactions belong to the service that implements a use case. `TransactionBoundaryArchitectureTest`, part of every
+example's architecture tests, fails the build on `@Transactional` anywhere else, and the operation logs are checked
+and written inside that transaction. The process-engine-api examples are the one exception: process-engine-worker
+opens the transaction around a worker to write its registry, so their workers stay `@Transactional` and their
+`ArchitectureTest` names the worker package. The library ships no SQL for `task_log_entry_`;
+`TaskLogEntrySchemaTest` compares the table the library's entity needs with a snapshot.
 
 The reasons are in each example's ADRs:
 

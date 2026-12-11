@@ -60,7 +60,7 @@ The resources are kept identical to the other variant's; CI fails when they diff
 - **The worker owns and deploys the model.** `ProcessModelDeploymentAdapter` deploys the BPMN and DMN
   into the engine at start-up (idempotent via duplicate filtering), so the engine stays a
   generic host. This is the right default when a single service owns the process. If the engine is not reachable, the worker fails to start.
-- **Driving the process goes through a generated client.** `RemoteLeasingProcessAdapter` starts the
+- **Driving the process goes through a generated client.** `LeasingProcessOutboxPublisher` starts the
   process by message, correlates the messages that release the wait states and completes the
   user tasks — all against `/engine-rest`, all correlated by the `ApplicationId`
   business key. See [`service/common-operaton-client`](service/common-operaton-client/README.md). The commands leave

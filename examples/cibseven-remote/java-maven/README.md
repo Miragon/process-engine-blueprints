@@ -60,7 +60,7 @@ The resources are kept identical to the other variant's; CI fails when they diff
 - **The worker owns and deploys the model.** `ProcessModelDeploymentAdapter` deploys the `.bpmn` and
   `.dmn` files at start-up (idempotent through duplicate filtering), so the engine stays a generic
   host. If the engine is not reachable, the worker fails to start.
-- **The process is driven over REST.** `RemoteLeasingProcessAdapter` starts the process through its
+- **The process is driven over REST.** `LeasingProcessOutboxPublisher` starts the process through its
   message start event, correlates the messages that release the wait states and completes the
   user tasks — all correlated by the `ApplicationId` business key, through the
   client generated in [`common-cibseven-client`](service/common-cibseven-client/README.md). The commands

@@ -21,13 +21,13 @@ REST API inside the transaction of the use case:
 The engine commands go through a transactional outbox, with
 [namastack-outbox](https://github.com/namastack/namastack-outbox) (JDBC starter 2.0.0) rather than a relay of our own.
 
-- **Transaction boundary.** `LeasingProcessOutboxAdapter` implements `LeasingProcess` and stores every command in
-  the transaction of the use case (`Outbox.schedule`). A rollback leaves no command; a commit leaves exactly one.
-  `RemoteLeasingProcessAdapter` sends the stored commands after the commit, from namastack's `@OutboxHandler`,
+- **Transaction boundary.** `RemoteLeasingProcessAdapter` still implements `LeasingProcess`, but now stores every
+  command in the transaction of the use case (`Outbox.schedule`). A rollback leaves no command; a commit leaves exactly one.
+  `LeasingProcessOutboxPublisher` sends the stored commands after the commit, from namastack's `@OutboxHandler`,
   through the generated REST client.
 - **Order.** The outbox key is the application id, so the commands of one application reach the engine in the order
   the use cases ran. A command that keeps failing holds back the later commands of its application.
-- **Payload.** `RemoteLeasingProcessAdapter.EngineCommand` is a sealed type: start the process through its message
+- **Payload.** `LeasingProcessOutboxPublisher.EngineCommand` is a sealed type: start the process through its message
   start event, correlate a message by business key, complete a user task by its id. namastack stores the class name
   in `record_type`, so a rename or move strands the records still waiting: drain the outbox first.
 - **Repeated sending.** namastack delivers at least once, and the engine keeps no message ids. So a command that is

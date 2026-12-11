@@ -766,9 +766,9 @@ differs:
     reason: "zeebe-native sends its engine commands through a transactional outbox (namastack-outbox, #29) to Zeebe; the remote examples send theirs over the engine REST API."
   - examples: [cibseven-remote, operaton-remote]
     files:
-      - "java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxAdapter.java"
+      - "java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxPublisher.java"
       - "java-maven/service/example-service/src/test/java/io/miragon/blueprint/TransactionalOutboxTest.java"
-      - "java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxAdapterTest.java"
+      - "java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxPublisherTest.java"
     reason: "The generated Java clients look tasks up differently: CIB seven's with a GET request object, Operaton's with a POST of a TaskQueryDto (#29)."
   - examples: [cibseven-remote, operaton-remote]
     files:

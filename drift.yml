@@ -455,15 +455,6 @@ differs:
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.kt"
     reason: "The Zeebe examples exclude the Camunda client auto-configuration and mock the client, because no broker runs in these tests; the Temporal copy names its in-memory test server."
   - files:
-      - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeController.java"
-    reason: "The embedded examples declare the Jackson creator of the request record explicitly (@JsonCreator, @JsonProperty); to be checked whether their engine's Jackson setup still needs it."
-  - files:
-      - "java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.java"
-      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.kt"
-      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java"
-      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.kt"
-    reason: "zeebe-vanillabp's command does not yet require an accepted alternative to name a bike, so it has no test for that 400 either; to be closed, then remove the paths here."
-  - files:
       - ".claude/skills/implement-issue/SKILL.md"
       - ".claude/skills/review-change/SKILL.md"
       - ".claude/skills/review-process/SKILL.md"

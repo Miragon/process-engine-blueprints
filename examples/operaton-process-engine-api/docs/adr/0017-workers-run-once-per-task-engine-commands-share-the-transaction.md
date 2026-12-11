@@ -27,8 +27,16 @@ service, which raises the question whether it needs one too.
   `OrderBikeService` keeps through the `bikeUnavailable` BPMN error (`noRollbackFor`, see
   `BikeUnavailableTransactionTest`). Without the annotation the registry still records its result, and
   `OrderBikeService` returns the stored order on a repeat.
+- The workers are the one transaction outside the services. Everywhere else the service that implements a use case
+  owns the transaction. The registry cannot follow it there: the library opens the transaction around reading the
+  entry, calling the worker and writing the entry, so a transaction of the service alone would commit before the
+  entry is written, and a crash in between would run the work again. `ArchitectureTest` names
+  `..adapter.inbound.operaton..` as a transactional package for this example only; `TransactionBoundary` fails the
+  build on `@Transactional` anywhere else.
 - Flyway owns `task_log_entry_` (`V1__init.sql`), matching the library's `TaskLogEntry` entity;
-  `IdempotencyRegistryConfiguration` scans the library's entity and repository package.
+  `IdempotencyRegistryConfiguration` scans the library's entity and repository package. The library ships no SQL, so
+  `TaskLogEntrySchemaTest` compares the Postgres DDL Hibernate derives from the entity with a snapshot: a library
+  update that changes the entity fails the build until a migration carries the change and the snapshot is updated.
 
 **The engine commands need no outbox.** The engine works on the service's data source and with its transaction
 manager, and `EngineApiConfiguration` runs the commands of the process-engine-api on the caller's thread instead of

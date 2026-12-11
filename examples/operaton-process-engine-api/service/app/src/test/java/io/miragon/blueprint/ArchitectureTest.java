@@ -8,12 +8,20 @@ import org.junit.jupiter.api.Nested;
 /**
  * Runs the reusable ArchUnit suite against this service's base package.
  * The rules live in the {@code common-architecture-tests} module.
+ *
+ * <p>The external-task workers are transactional too: process-engine-worker writes its idempotency registry in the
+ * transaction it opens around a worker (ADR-0017).
  */
 class ArchitectureTest extends ServiceArchitectureTest {
 
     @Override
     protected String rootPackage() {
         return "io.miragon.blueprint";
+    }
+
+    @Override
+    protected List<String> transactionalPackages() {
+        return List.of("..application.service..", "..adapter.inbound.operaton..");
     }
 
     /** Engine types stay in the engine adapters; the rest of the service reaches the engine through ports. */

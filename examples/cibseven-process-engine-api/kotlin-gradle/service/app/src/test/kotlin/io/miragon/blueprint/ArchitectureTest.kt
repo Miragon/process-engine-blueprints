@@ -7,8 +7,14 @@ import org.junit.jupiter.api.Nested
 /**
  * Runs the reusable ArchUnit + Konsist suite against this service's base package.
  * The rules live in the `:service:common-architecture-tests` module.
+ *
+ * The external-task workers are transactional too: process-engine-worker writes its idempotency registry in the
+ * transaction it opens around a worker (ADR-0016).
  */
-class ArchitectureTest : ServiceArchitectureTest("io.miragon.blueprint") {
+class ArchitectureTest : ServiceArchitectureTest(
+    rootPackage = "io.miragon.blueprint",
+    transactionalPackages = listOf("..application.service..", "..adapter.inbound.cibseven.."),
+) {
 
     /** Engine types stay in the engine adapters; the rest of the service reaches the engine through ports. */
     @Nested

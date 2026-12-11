@@ -192,6 +192,9 @@ green: that is the user's decision, and Claude Code asks before it edits these f
 
 - The worker **owns** the `.bpmn`/`.dmn` models under
   `service/example-service/src/main/resources` and deploys them into the remote engine at start-up.
+- The engine host deploys **no** model: no `.bpmn`/`.dmn` in its resources and an empty
+  `operaton.bpm.deployment-resource-pattern`. `EngineServiceDeploysNoModelsTest` in `service/engine-service`
+  guards both; when it fails, move the model to the worker instead of loosening the test.
 - `bpmn-to-code` generates typed process constants from the models. Since bpmn-to-code 6 the API is
   node-centric: `<Process>ProcessApi.FlowNodes.<Node>` carries the element (`ELEMENT_ID`), its
   `Variables` and its successors, and topics, messages and variable names live in shared files

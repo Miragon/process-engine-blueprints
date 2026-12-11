@@ -1,0 +1,59 @@
+package io.miragon.blueprint
+
+import org.assertj.core.api.Assertions.assertThat
+import org.cibseven.bpm.spring.boot.starter.property.CamundaBpmProperties
+import org.junit.jupiter.api.Test
+import org.springframework.boot.context.properties.bind.Binder
+import org.springframework.boot.context.properties.source.ConfigurationPropertySources
+import org.springframework.boot.env.YamlPropertySourceLoader
+import org.springframework.core.io.ClassPathResource
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.isRegularFile
+
+/**
+ * Guards that this engine host stays model-agnostic: the example-service owns the BPMN/DMN models and deploys
+ * them over REST at start-up (`ProcessModelDeploymentAdapter`). A model shipped here, or the engine's classpath
+ * auto-deployment switched back on, would deploy a model past its owner. Plain JUnit, no engine started.
+ */
+class EngineServiceDeploysNoModelsTest {
+
+    @Test
+    fun `ships no bpmn or dmn models because the example-service owns and deploys them`() {
+        val models = Files.walk(MAIN_RESOURCES).use { paths ->
+            paths.filter { it.isRegularFile() }
+                .map { MAIN_RESOURCES.relativize(it).toString() }
+                .filter { name -> MODEL_EXTENSIONS.any { name.endsWith(it) } }
+                .toList()
+        }
+
+        assertThat(models)
+            .withFailMessage(
+                "The engine-service ships the models %s. Move them to example-service/src/main/resources: " +
+                    "the example-service owns the models and deploys them at start-up.",
+                models,
+            )
+            .isEmpty()
+    }
+
+    @Test
+    fun `keeps the classpath auto-deployment off because the example-service deploys the models`() {
+        val applicationYaml = YamlPropertySourceLoader().load("application.yaml", ClassPathResource("application.yaml"))
+        val engineProperties = Binder(ConfigurationPropertySources.from(applicationYaml))
+            .bindOrCreate(CamundaBpmProperties.PREFIX, CamundaBpmProperties::class.java)
+
+        assertThat(engineProperties.deploymentResourcePattern)
+            .withFailMessage(
+                "%s.deployment-resource-pattern is %s, so the engine deploys models from its own classpath. " +
+                    "Set it to []: the example-service owns the models and deploys them at start-up.",
+                CamundaBpmProperties.PREFIX,
+                engineProperties.deploymentResourcePattern.contentToString(),
+            )
+            .isEmpty()
+    }
+
+    private companion object {
+        val MAIN_RESOURCES: Path = Path.of("src/main/resources")
+        val MODEL_EXTENSIONS = listOf(".bpmn", ".dmn")
+    }
+}

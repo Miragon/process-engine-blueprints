@@ -24,6 +24,11 @@ dependencies {
     implementation(libs.bundles.defaultService)
     implementation(libs.bundles.database)
     implementation(libs.bundles.cibseven)
+    testImplementation(libs.spring.test)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.withType<BootJar> {

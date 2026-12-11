@@ -159,16 +159,17 @@ source-level tool for the rules bytecode cannot express) and **fail the build**.
 
 - **One inbound port per controller/worker.** `onlyFulfilOneUseCase` counts constructor params in
   `application.port.inbound` and fails at >1.
-- **No new top-level `config` package** in the worker. The containment rule ignores only *direct*
-  members of the root package, so `io.miragon.blueprint.config` would fail. Cross-cutting
-  `@Configuration` (CORS, OpenAPI, error handling) goes in `adapter.inbound.rest` — the
-  `Configuration` suffix is whitelisted there.
+- **No new top-level `config` package** in the worker. The root package holds only the
+  `@SpringBootApplication` class, and `io.miragon.blueprint.config` would fail the containment rule.
+  Cross-cutting `@Configuration` (CORS, OpenAPI, error handling) goes in `adapter.inbound.rest`, the
+  configuration of a technology client in its `adapter.outbound.<technology>` — the `Configuration`
+  suffix is whitelisted in both.
 - **The `adapter.process` package is generated.** Never hand-edit `*ProcessApi` or the shared
   `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/`Errors`/`Escalations` files; edit the `.bpmn` and
   regenerate. The same holds for `openapi/openapi.json`. `.claude/settings.json` denies these edits.
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
-  `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository`.
+  `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 - **External-task workers** live under `adapter/inbound/operaton`, subscribe by topic, and extend
   `BaseExternalTaskWorker`. They are inbound adapters — the same one-use-case rule applies.

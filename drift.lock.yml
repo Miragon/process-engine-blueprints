@@ -131,7 +131,6 @@
     - zeebe-process-engine-api
     - zeebe-vanillabp
   files:
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/BikeCatalogueSeeder.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GlobalExceptionConfiguration.java
@@ -141,6 +140,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/contract/LoggingContractAdapter.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikeCatalogueSeedingAdapter.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikeEntity.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikePortfolioJpaRepository.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikePortfolioPersistenceAdapter.java
@@ -224,7 +224,6 @@
     - zeebe-vanillabp
   files:
     - docs/adr/0004-mutation-testing-as-a-blocking-pr-gate.md
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/BikeCatalogueSeeder.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetPendingClarificationsController.kt
@@ -236,6 +235,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestController.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationController.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/contract/LoggingContractAdapter.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikeCatalogueSeedingAdapter.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikeEntity.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikePortfolioJpaRepository.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikePortfolioPersistenceAdapter.kt
@@ -1081,7 +1081,6 @@
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/HexagonalArchitectureTest.java
     - java-maven/service/engine-service/src/main/java/io/miragon/blueprint/listener/BikeOrderAuditListener.java
     - java-maven/service/engine-service/src/main/java/io/miragon/blueprint/listener/ClarifyAlternativeTaskListener.java
-    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/BikeCatalogueSeeder.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationController.java
@@ -1096,6 +1095,7 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestController.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/WithdrawApplicationController.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/contract/LoggingContractAdapter.java
+    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikeCatalogueSeedingAdapter.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikeEntity.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikePortfolioJpaRepository.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/db/BikePortfolioPersistenceAdapter.java
@@ -1239,7 +1239,6 @@
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/HexagonalArchitectureTest.kt
     - kotlin-gradle/service/engine-service/src/main/kotlin/io/miragon/blueprint/listener/BikeOrderAuditListener.kt
     - kotlin-gradle/service/engine-service/src/main/kotlin/io/miragon/blueprint/listener/ClarifyAlternativeTaskListener.kt
-    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/BikeCatalogueSeeder.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/ExampleServiceApplication.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/DevCorsConfiguration.kt
@@ -1264,6 +1263,7 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/SendRejectionWorker.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/SendReminderMailWorker.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/contract/LoggingContractAdapter.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikeCatalogueSeedingAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikeEntity.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikePortfolioJpaRepository.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/BikePortfolioPersistenceAdapter.kt
@@ -1272,6 +1272,7 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapter.kt
+    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/EngineClientConfiguration.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/EngineErrorMapper.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/ProcessModelDeploymentAdapter.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/outbound/engine/RemoteLeasingProcessAdapter.kt

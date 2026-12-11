@@ -1,4 +1,4 @@
-package io.miragon.blueprint;
+package io.miragon.blueprint.adapter.outbound.db;
 
 import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.domain.bike.Bike;
@@ -18,13 +18,13 @@ import org.springframework.stereotype.Component;
  * drives the bike-unavailable → alternative-selection scenario end to end. Availability itself is
  * decided by the dealer, not stored here.
  *
- * <p>It lives in the root package next to the application class — application bootstrap, outside the
- * hexagonal layers — and is excluded from mutation testing for the same reason.
+ * <p>It belongs to the db adapter: it only fills the store behind {@link BikePortfolioRepository} with
+ * reference data and drives no use case.
  */
 @Component
-public class BikeCatalogueSeeder implements ApplicationRunner {
+public class BikeCatalogueSeedingAdapter implements ApplicationRunner {
 
-    private static final Logger log = LoggerFactory.getLogger(BikeCatalogueSeeder.class);
+    private static final Logger log = LoggerFactory.getLogger(BikeCatalogueSeedingAdapter.class);
 
     private static final List<Bike> CATALOGUE = List.of(
             new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"),
@@ -33,7 +33,7 @@ public class BikeCatalogueSeeder implements ApplicationRunner {
 
     private final BikePortfolioRepository bikePortfolio;
 
-    public BikeCatalogueSeeder(BikePortfolioRepository bikePortfolio) {
+    public BikeCatalogueSeedingAdapter(BikePortfolioRepository bikePortfolio) {
         this.bikePortfolio = bikePortfolio;
     }
 

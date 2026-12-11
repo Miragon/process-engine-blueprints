@@ -115,14 +115,15 @@ source-level tool for the rules bytecode cannot express) and **fail the build**.
   `application.port.inbound` and fails at >1.
 - **`adapter/process` stays deterministic.** It may depend on Temporal, Kotlin, Java and itself only.
   Time, randomness, I/O and Spring beans belong in an activity.
-- **No new top-level `config` package.** The containment rule ignores only *direct* members of the
-  root package, so `io.miragon.blueprint.config` would fail. Cross-cutting `@Configuration` (CORS,
-  OpenAPI, error handling) goes in `adapter.inbound.rest` — the `Configuration` suffix is whitelisted
-  there. Engine wiring belongs in `common-temporal`.
+- **No new top-level `config` package.** The root package holds only the
+  `@SpringBootApplication` class, and `io.miragon.blueprint.config` would fail the containment rule.
+  Cross-cutting `@Configuration` (CORS, OpenAPI, error handling) goes in `adapter.inbound.rest`, the
+  configuration of a technology client in its `adapter.outbound.<technology>` — the `Configuration`
+  suffix is whitelisted in both. Engine wiring belongs in `common-temporal`.
 - **The workflow owns the order of steps.** An activity calls one use case and decides nothing.
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
-  `adapter.inbound.temporal` `Activity`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository`.
+  `adapter.inbound.temporal` `Activity`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 - **Engine types stay in the engine adapters.** `ArchitectureTest.EngineBoundary` names the engine's
   packages and the adapters allowed to use them. An engine exception the rest of the service must react

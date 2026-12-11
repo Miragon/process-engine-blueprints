@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test
 
 /**
  * Validates the BPMN models themselves (structure, not behaviour) with the `bpmn-to-code-testing`
- * rule engine: all built-in Zeebe rules ([BpmnRules.all]). Runs at build time from the classpath —
- * no engine required.
+ * rule engine: all built-in Zeebe rules ([BpmnRules.all]) and the opt-in [BpmnRules.NO_SCRIPT]. Runs at build
+ * time from the classpath — no engine required.
  */
 class BikeLeasingModelValidationTest {
 
@@ -17,7 +17,7 @@ class BikeLeasingModelValidationTest {
         BpmnValidator
             .fromClasspath("bpmn/")
             .engine(ProcessEngine.ZEEBE)
-            .withRules(BpmnRules.all())
+            .withRules(BpmnRules.all() + BpmnRules.NO_SCRIPT)
             .validate()
             .assertNoViolations()
     }

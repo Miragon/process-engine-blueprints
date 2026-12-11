@@ -10,14 +10,15 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Validates the BPMN models themselves (structure, not behaviour) with the {@code bpmn-to-code-testing}
- * rule engine: all built-in rules ({@link BpmnRules#all()}) plus the custom
- * {@link ServiceTaskExternalTopicRule}. Runs at build time from the classpath — no engine required.
+ * rule engine: all built-in rules ({@link BpmnRules#all()}), the opt-in {@link BpmnRules#NO_SCRIPT} and
+ * the custom {@link ServiceTaskExternalTopicRule}. Runs at build time from the classpath — no engine required.
  */
 class BikeLeasingModelValidationTest {
 
     @Test
     void theBpmnModelsSatisfyAllRulesAndOnlyUseExternalTaskTopics() {
         List<ValidationRule> rules = new ArrayList<>(BpmnRules.all());
+        rules.add(BpmnRules.NO_SCRIPT);
         rules.add(new ServiceTaskExternalTopicRule());
         BpmnValidator
                 .fromClasspath("bpmn/")

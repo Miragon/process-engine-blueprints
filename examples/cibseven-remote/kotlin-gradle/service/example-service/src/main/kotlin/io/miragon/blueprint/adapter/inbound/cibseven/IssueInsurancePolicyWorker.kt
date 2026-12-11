@@ -2,6 +2,7 @@ package io.miragon.blueprint.adapter.inbound.cibseven
 
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.operation.OperationId
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription
 import org.cibseven.bpm.client.task.ExternalTask
@@ -14,7 +15,8 @@ class IssueInsurancePolicyWorker(
 ) : BaseExternalTaskWorker() {
 
     override fun executeTask(externalTask: ExternalTask): Outcome {
-        useCase.issuePolicy(ApplicationId.of(externalTask.businessKey))
+        val id = ApplicationId.of(externalTask.businessKey)
+        useCase.issuePolicy(id, OperationId.of(id, externalTask.activityInstanceId))
         return Outcome.Completed()
     }
 }

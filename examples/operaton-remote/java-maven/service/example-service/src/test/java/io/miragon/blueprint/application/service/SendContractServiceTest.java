@@ -15,10 +15,12 @@ import static org.mockito.Mockito.when;
 import io.miragon.blueprint.application.port.outbound.ContractPort;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.NotificationPort;
+import io.miragon.blueprint.application.port.outbound.ProcessedOperationRepository;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.ContractId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
+import io.miragon.blueprint.domain.operation.OperationId;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -28,8 +30,10 @@ class SendContractServiceTest {
     private final LeasingApplicationRepository repository = mock(LeasingApplicationRepository.class);
     private final ContractPort contract = mock(ContractPort.class);
     private final NotificationPort notification = mock(NotificationPort.class);
+    private final ProcessedOperationRepository processedOperations = mock(ProcessedOperationRepository.class);
+    private final OperationId operationId = new OperationId("operation-1");
     private final SendContractService underTest =
-            new SendContractService(repository, contract, notification);
+            new SendContractService(repository, contract, notification, processedOperations);
 
     @Test
     void sendContractIssuesTheContractRecordsItsIdOnTheApplicationAndNotifiesTheCustomer() {
@@ -41,13 +45,14 @@ class SendContractServiceTest {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the contract is sent
-        underTest.sendContract(application.id());
+        underTest.sendContract(application.id(), operationId);
 
         // then: the contract is issued, its id is stored on the application and the customer is asked to sign
         verify(repository).findById(application.id());
         verify(contract).issueContract(application.id());
         verify(repository).save(argThat(app -> new ContractId("CONTRACT-1").equals(app.contractId())));
         verify(notification).send(any(), eq(application));
+        verify(processedOperations).save(operationId);
         verifyNoMoreInteractions(repository, contract, notification);
     }
 
@@ -59,7 +64,7 @@ class SendContractServiceTest {
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
 
         // when: the engine delivers the send-contract job again
-        underTest.sendContract(application.id());
+        underTest.sendContract(application.id(), operationId);
 
         // then: no second contract is issued, stored or announced
         verify(repository).findById(application.id());
@@ -74,7 +79,7 @@ class SendContractServiceTest {
         when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
         // when / then: the lookup fails before a contract is issued, persisted or announced
-        assertThatThrownBy(() -> underTest.sendContract(unknownId))
+        assertThatThrownBy(() -> underTest.sendContract(unknownId, operationId))
                 .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
 
@@ -82,5 +87,19 @@ class SendContractServiceTest {
         verify(repository, never()).save(any());
         verifyNoInteractions(contract, notification);
         verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    void sendContractRepeatsNoWorkForAnOperationThatWasCarriedOutBefore() {
+
+        // given: an earlier delivery of the job already carried out the operation
+        when(processedOperations.exists(operationId)).thenReturn(true);
+
+        // when: the job is delivered again
+        underTest.sendContract(new ApplicationId(UUID.randomUUID()), operationId);
+
+        // then: no port is called and the operation is not recorded again
+        verify(processedOperations, never()).save(any());
+        verifyNoInteractions(repository, contract, notification);
     }
 }

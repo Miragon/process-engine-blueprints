@@ -1,0 +1,40 @@
+package io.miragon.blueprint.adapter.inbound.operaton;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
+import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.operation.OperationId;
+import java.util.Map;
+import java.util.UUID;
+import org.operaton.bpm.client.task.ExternalTask;
+import org.operaton.bpm.client.task.ExternalTaskService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class SendContractWorkerTest {
+
+    private final SendContractUseCase useCase = mock(SendContractUseCase.class);
+    private final SendContractWorker underTest = new SendContractWorker(useCase);
+
+    private final ApplicationId applicationId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
+    private final ExternalTask task = mock(ExternalTask.class);
+    private final ExternalTaskService service = mock(ExternalTaskService.class);
+
+    @Test
+    @DisplayName("delegates to the use case with the operation of the task")
+    void delegatesToTheUseCaseWithTheOperationOfTheTask() {
+        // given: a task of a new operation
+        when(task.getBusinessKey()).thenReturn(applicationId.value().toString());
+        when(task.getActivityInstanceId()).thenReturn("serviceTask_sendContract:42");
+
+        // when
+        underTest.execute(task, service);
+
+        // then: the contract is sent under the operation of this activity instance, and the task completed
+        verify(useCase).sendContract(applicationId, OperationId.of(applicationId, "serviceTask_sendContract:42"));
+        verify(service).complete(task, Map.of());
+    }
+}

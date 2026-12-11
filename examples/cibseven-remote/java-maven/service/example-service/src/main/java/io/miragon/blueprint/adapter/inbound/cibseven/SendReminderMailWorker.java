@@ -2,6 +2,7 @@ package io.miragon.blueprint.adapter.inbound.cibseven;
 
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.operation.OperationId;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import org.cibseven.bpm.client.spring.annotation.ExternalTaskSubscription;
 import org.cibseven.bpm.client.task.ExternalTask;
@@ -19,7 +20,8 @@ public class SendReminderMailWorker extends BaseExternalTaskWorker {
 
     @Override
     public Outcome executeTask(ExternalTask externalTask) {
-        useCase.sendSignatureReminder(ApplicationId.of(externalTask.getBusinessKey()));
+        ApplicationId id = ApplicationId.of(externalTask.getBusinessKey());
+        useCase.sendSignatureReminder(id, OperationId.of(id, externalTask.getActivityInstanceId()));
         return Outcome.completed();
     }
 }

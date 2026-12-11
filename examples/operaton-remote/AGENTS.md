@@ -59,7 +59,7 @@ service/
   example-service/             the worker (:8107, hexagonal), owns and deploys the models
     adapter/inbound/rest        domain REST controllers + OpenAPI / problem-details config
     adapter/inbound/operaton    external-task workers (subscribe to the BPMN topics)
-    adapter/outbound/engine     deploys the model + drives the remote engine via the generated client
+    adapter/outbound/engine     deploys the model + drives the remote engine through a transactional outbox (generated client)
     adapter/outbound/db         JPA persistence (leasing applications + bike portfolio)
     adapter/outbound/…          simulated dealer / contract / insurance / notification adapters
     adapter/process             generated *ProcessApi (bpmn-to-code)

@@ -1,8 +1,9 @@
 package io.miragon.blueprint.application.port.inbound
 
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.operation.OperationId
 
 /** Confirms to the customer that the application was cancelled. */
 fun interface SendCancellationConfirmationUseCase {
-    fun sendCancellationConfirmation(id: ApplicationId)
+    fun sendCancellationConfirmation(id: ApplicationId, operationId: OperationId)
 }

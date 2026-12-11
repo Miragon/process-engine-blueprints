@@ -37,7 +37,7 @@ The generated packages consumers use:
 ## Using it (see `example-service`)
 
 `EngineClientConfiguration` (in `adapter.outbound.engine`) builds one `RestClient` pointed at the engine base URL and exposes the
-`…Api` beans from it; `RemoteLeasingProcessAdapter` injects `MessageApi` / `TaskApi` and calls typed
+`…Api` beans from it; `LeasingProcessOutboxPublisher` injects `MessageApi` / `TaskApi` and calls typed
 methods instead of hand-built REST.
 
 > **One exception:** `POST /deployment/create` is a multipart upload of *several* files with dynamic

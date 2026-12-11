@@ -2,6 +2,7 @@ package io.miragon.blueprint.adapter.inbound.operaton
 
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.operation.OperationId
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import org.operaton.bpm.client.spring.annotation.ExternalTaskSubscription
 import org.operaton.bpm.client.task.ExternalTask
@@ -14,7 +15,8 @@ class SendCancellationConfirmationWorker(
 ) : BaseExternalTaskWorker() {
 
     override fun executeTask(externalTask: ExternalTask): Outcome {
-        useCase.sendCancellationConfirmation(ApplicationId.of(externalTask.businessKey))
+        val id = ApplicationId.of(externalTask.businessKey)
+        useCase.sendCancellationConfirmation(id, OperationId.of(id, externalTask.activityInstanceId))
         return Outcome.Completed()
     }
 }

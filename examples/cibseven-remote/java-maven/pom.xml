@@ -62,6 +62,9 @@
         <spring-boot.build-image.skip>true</spring-boot.build-image.skip>
         <!-- Mutation testing runs only where it is configured (example-service). -->
         <skipPitest>true</skipPitest>
+
+        <!-- Transactional outbox for the engine commands -->
+        <namastack-outbox.version>2.0.0</namastack-outbox.version>
     </properties>
 
     <dependencyManagement>
@@ -118,6 +121,18 @@
                 <groupId>org.cibseven.bpm</groupId>
                 <artifactId>cibseven-engine</artifactId>
                 <version>${cibseven.version}</version>
+            </dependency>
+
+            <!-- Transactional outbox -->
+            <dependency>
+                <groupId>io.namastack</groupId>
+                <artifactId>namastack-outbox-starter-jdbc</artifactId>
+                <version>${namastack-outbox.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.namastack</groupId>
+                <artifactId>namastack-outbox-observability</artifactId>
+                <version>${namastack-outbox.version}</version>
             </dependency>
 
             <!-- BPMN-to-code -->

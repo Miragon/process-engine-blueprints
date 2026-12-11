@@ -49,6 +49,9 @@
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <pitest-maven.version>1.30.2</pitest-maven.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
+
+        <!-- Transactional outbox for the engine commands -->
+        <namastack-outbox.version>2.0.0</namastack-outbox.version>
     </properties>
 
     <dependencyManagement>
@@ -97,6 +100,18 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- Transactional outbox -->
+            <dependency>
+                <groupId>io.namastack</groupId>
+                <artifactId>namastack-outbox-starter-jdbc</artifactId>
+                <version>${namastack-outbox.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.namastack</groupId>
+                <artifactId>namastack-outbox-observability</artifactId>
+                <version>${namastack-outbox.version}</version>
             </dependency>
 
             <!-- bpmn-to-code — runtime consumed by the generated process API; testing = model validation -->

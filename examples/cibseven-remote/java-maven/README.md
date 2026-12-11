@@ -37,7 +37,7 @@ service/
   example-service/             the worker on :8103, package root io.miragon.blueprint
     adapter/inbound/rest        REST controllers + OpenAPI / problem-details config
     adapter/inbound/cibseven    external-task workers, one per BPMN topic
-    adapter/outbound/engine     deploys the model and drives the remote engine via the generated client
+    adapter/outbound/engine     deploys the model and drives the remote engine through a transactional outbox (generated client)
     adapter/outbound/db         JPA persistence (leasing applications + bike portfolio)
     adapter/outbound/…          simulated dealer / contract / insurance / notification adapters
     adapter/process             generated *ProcessApi and shared constants (bpmn-to-code)
@@ -60,10 +60,11 @@ The resources are kept identical to the other variant's; CI fails when they diff
 - **The worker owns and deploys the model.** `ProcessModelDeploymentAdapter` deploys the `.bpmn` and
   `.dmn` files at start-up (idempotent through duplicate filtering), so the engine stays a generic
   host. If the engine is not reachable, the worker fails to start.
-- **The process is driven over REST.** `RemoteLeasingProcessAdapter` starts the process through its
+- **The process is driven over REST.** `LeasingProcessOutboxPublisher` starts the process through its
   message start event, correlates the messages that release the wait states and completes the
   user tasks — all correlated by the `ApplicationId` business key, through the
-  client generated in [`common-cibseven-client`](service/common-cibseven-client/README.md).
+  client generated in [`common-cibseven-client`](service/common-cibseven-client/README.md). The commands
+  leave the worker through a transactional outbox, after the use case has committed (ADR-0017).
 - **Listeners run in the engine.** A listener has no external-task equivalent, so the two examples are
   Spring beans in [`engine-service`](service/engine-service/README.md) and reference process variables
   by plain string name.

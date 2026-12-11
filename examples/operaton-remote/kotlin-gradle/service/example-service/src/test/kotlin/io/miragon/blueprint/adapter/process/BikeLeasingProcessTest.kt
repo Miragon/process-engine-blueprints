@@ -11,6 +11,7 @@ import io.miragon.bpmn.runtime.path.throwingCompensation
 import org.assertj.core.api.Assertions
 import org.operaton.bpm.engine.ProcessEngine
 import org.operaton.bpm.engine.delegate.ExecutionListener
+import org.operaton.bpm.engine.externaltask.ExternalTask
 import org.operaton.bpm.engine.delegate.TaskListener
 import org.operaton.bpm.engine.impl.cfg.StandaloneInMemProcessEngineConfiguration
 import org.operaton.bpm.engine.runtime.ProcessInstance
@@ -381,6 +382,34 @@ class BikeLeasingProcessTest {
     }
 
     @Test
+    fun `operation id - a redelivered external task keeps its activity instance, a new execution gets a new one`() {
+        // given: the order of the bike is waiting for a worker
+        val businessKey = submit(age = 35, income = 3500.0)
+        val instance = engine.findInstance(businessKey)
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
+        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CONTRACT)
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
+        engine.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey)
+        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance))
+        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY)
+        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
+        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
+
+        // when: a worker locks the order and its lock expires, then the order fails and is re-ordered
+        val delivered = engine.lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
+        val redelivered = engine.lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
+        engine.raiseBpmnErrorOnExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE)
+        engine.acceptAlternative()
+        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance))
+        val reordered = engine.lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
+
+        // then
+        Assertions.assertThat(redelivered.activityInstanceId).isEqualTo(delivered.activityInstanceId)
+        Assertions.assertThat(reordered.activityInstanceId).isNotEqualTo(delivered.activityInstanceId)
+    }
+
+    @Test
     fun `bike unavailable - declining the alternative reverses contract and policy without cancelling an order`() {
         // given
         val businessKey = submitUntilBikeUnavailable()
@@ -521,6 +550,14 @@ class BikeLeasingProcessTest {
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
         engine.raiseBpmnErrorOnExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE) // -> parks on the clarify-alternative task
         return businessKey
+    }
+
+    /** Locks the waiting external task of [topicName] and lets the lock lapse, as when a worker's completion is lost. */
+    private fun ProcessEngine.lockExternalTaskOnce(topicName: String): ExternalTask {
+        val task = checkNotNull(externalTaskService.createExternalTaskQuery().topicName(topicName).notLocked().singleResult())
+        externalTaskService.lock(task.id, "lost-worker", 60_000L)
+        externalTaskService.unlock(task.id)
+        return task
     }
 
     private fun ProcessEngine.acceptAlternative() =

@@ -329,7 +329,6 @@ differs:
       - "kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/OrderBikeWorker.kt"
       - "kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/RequestCancellationWorker.kt"
       - "kotlin-gradle/service/example-service/src/main/resources/application.yaml"
-      - "kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/engine/RemoteLeasingProcessAdapterTest.kt"
       - "kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingModelValidationTest.kt"
       - "kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessTest.kt"
       - "kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessDriveUtils.kt"
@@ -764,7 +763,20 @@ differs:
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessOutboxPublisherTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/NamastackOutboxSchemaTest.kt"
       - "kotlin-gradle/service/app/src/test/resources/namastack/outbox-tables.postgres.sql"
-    reason: "zeebe-native sends its engine commands through a transactional outbox (namastack-outbox, #29); the other examples do not have one yet."
+    reason: "zeebe-native sends its engine commands through a transactional outbox (namastack-outbox, #29) to Zeebe; the remote examples send theirs over the engine REST API."
+  - examples: [cibseven-remote, operaton-remote]
+    files:
+      - "java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxPublisher.java"
+      - "java-maven/service/example-service/src/test/java/io/miragon/blueprint/TransactionalOutboxTest.java"
+      - "java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxPublisherTest.java"
+    reason: "The generated Java clients look tasks up differently: CIB seven's with a GET request object, Operaton's with a POST of a TaskQueryDto (#29)."
+  - examples: [cibseven-remote, operaton-remote]
+    files:
+      - "docs/adr/0016-external-task-workers-run-their-work-once-per-operation.md"
+      - "docs/adr/0017-engine-commands-through-a-transactional-outbox.md"
+      - "docs/adr/0017-external-task-workers-run-their-work-once-per-operation.md"
+      - "docs/adr/0018-engine-commands-through-a-transactional-outbox.md"
+    reason: "The remote examples record their operation log and outbox (#29) under the next free ADR number, which differs between them, and name their engine."
 languageOnly:
   - examples: [cibseven-embedded, cibseven-process-engine-api, cibseven-remote, fluxnova-embedded, operaton-embedded, operaton-remote, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
     sources: [service/common-architecture-tests/src/main/io/miragon/common/architecture/KotlinSourceGuidelinesTest]

@@ -1,6 +1,5 @@
 package io.miragon.blueprint.adapter.inbound.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.ninjasquad.springmockk.MockkBean
 import io.miragon.blueprint.application.port.inbound.SelectAlternativeUseCase
 import io.miragon.blueprint.domain.leasing.ApplicationId
@@ -17,6 +16,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import tools.jackson.databind.ObjectMapper
 
 @WebMvcTest(SelectAlternativeController::class)
 class SelectAlternativeControllerTest {
@@ -95,6 +95,7 @@ class SelectAlternativeControllerTest {
 
         // then: it is an unreadable request and never reaches the use case
         assertThat(response.response.status).isEqualTo(400)
+        assertThat(response.response.contentType).contains("application/problem+json")
         assertThat(response.response.contentAsString).contains("Failed to read request")
         confirmVerified(useCase)
     }

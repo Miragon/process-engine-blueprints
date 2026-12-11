@@ -11,7 +11,9 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
+import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.util.UUID
@@ -23,35 +25,38 @@ class SendCancellationConfirmationServiceTest {
     private val underTest = SendCancellationConfirmationService(repository = repository, notification = notification)
 
     @Test
-    fun `sendCancellationConfirmation loads the application, notifies the customer and persists the cancelled status`() {
+    fun `sendCancellationConfirmation confirms to the customer and marks the application cancelled`() {
 
         // given: an application in the repository
         val application = testLeasingApplication()
         every { repository.findById(application.id) } returns application
         every { notification.send(any(), application) } just Runs
-        every { repository.save(any()) } answers { firstArg() }
+        val saved = slot<io.miragon.blueprint.domain.leasing.LeasingApplication>()
+        every { repository.save(capture(saved)) } answers { saved.captured }
 
         // when: the cancellation confirmation is sent
         underTest.sendCancellationConfirmation(application.id)
 
-        // then: the application is loaded, the customer informed and the application saved as CANCELLED
+        // then: the customer is informed and the application is moved to CANCELLED
         verify { repository.findById(application.id) }
         verify { notification.send(any(), application) }
-        verify { repository.save(match { it.status == LeasingStatus.CANCELLED }) }
+        verify { repository.save(any()) }
+        assertThat(saved.captured.status).isEqualTo(LeasingStatus.CANCELLED)
         confirmVerified(repository, notification)
     }
 
     @Test
     fun `sendCancellationConfirmation fails for an unknown application`() {
 
-        // given: no application is stored under the id
-        val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
-        every { repository.findById(id) } returns null
+        // given: an application id the repository does not know
+        val unknownId = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"))
+        every { repository.findById(unknownId) } returns null
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy { underTest.sendCancellationConfirmation(id) }
+        // when / then: the lookup fails, nobody is notified and nothing is persisted
+        assertThatThrownBy { underTest.sendCancellationConfirmation(unknownId) }
             .isInstanceOf(ApplicationNotFoundException::class.java)
-            .hasMessage("Unknown application $id")
-        verify(exactly = 0) { repository.save(any()) }
+            .hasMessage("Unknown application $unknownId")
+        verify { repository.findById(unknownId) }
+        confirmVerified(repository, notification)
     }
 }

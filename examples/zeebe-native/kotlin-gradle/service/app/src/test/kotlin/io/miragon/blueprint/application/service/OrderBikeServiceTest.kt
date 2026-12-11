@@ -119,14 +119,15 @@ class OrderBikeServiceTest {
     @Test
     fun `orderBike fails for an unknown application`() {
 
-        // given: no application is stored under the id
-        val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
-        every { repository.findById(id) } returns null
+        // given: an id the repository cannot resolve
+        val unknownId = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"))
+        every { repository.findById(unknownId) } returns null
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy { underTest.orderBike(id, BikeId("BIKE-900")) }
+        // when / then: ordering fails with the unknown-application message, the dealer is never asked
+        assertThatThrownBy { underTest.orderBike(unknownId, BikeId("BIKE-900")) }
             .isInstanceOf(ApplicationNotFoundException::class.java)
-            .hasMessage("Unknown application $id")
-        verify(exactly = 0) { repository.save(any()) }
+            .hasMessage("Unknown application $unknownId")
+        verify { repository.findById(unknownId) }
+        confirmVerified(repository, bikeDealer)
     }
 }

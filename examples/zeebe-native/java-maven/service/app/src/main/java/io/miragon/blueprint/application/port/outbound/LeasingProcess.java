@@ -5,11 +5,12 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 
 /**
- * Outbound port that drives the BPMN engine: it starts a process instance, correlates the messages
- * that release the process's wait states, and completes the user tasks. Implemented by the Camunda 8 /
- * Zeebe adapter.
+ * Outbound port that drives the process engine: it starts a process instance, correlates the messages
+ * that release the process's wait states, and completes the user tasks. Implemented by the engine
+ * adapter.
  */
 public interface LeasingProcess {
+
     void submitRequest(LeasingApplication application);
 
     void correlateContractSigned(ApplicationId id);
@@ -18,8 +19,12 @@ public interface LeasingProcess {
 
     void correlateApplicationWithdrawn(ApplicationId id);
 
-    /** @param bikeId the newly chosen bike carried into the re-order; {@code null} when no alternative was found */
     void completeAlternativeClarification(ApplicationId id, boolean alternativeFound, BikeId bikeId);
+
+    /** Convenience overload for the no-alternative case. */
+    default void completeAlternativeClarification(ApplicationId id, boolean alternativeFound) {
+        completeAlternativeClarification(id, alternativeFound, null);
+    }
 
     void completeReturnClarification(ApplicationId id);
 }

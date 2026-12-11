@@ -25,9 +25,9 @@ public class GetLeasingApplicationService implements GetLeasingApplicationQuery 
 
     @Override
     public Optional<GetLeasingApplicationQuery.Result> byId(ApplicationId id) {
-        return repository.findById(id).map(application -> {
-            Optional<Bike> bike = bikePortfolio.findByBikeId(application.bikeId());
-            return new GetLeasingApplicationQuery.Result(application, bike.map(Bike::model).orElse(null));
-        });
+        return repository.findById(id)
+                .map(application -> new GetLeasingApplicationQuery.Result(
+                        application,
+                        bikePortfolio.findByBikeId(application.bikeId()).map(Bike::model).orElse(null)));
     }
 }

@@ -6,16 +6,12 @@ import java.util.Optional;
 
 public interface GetLeasingApplicationQuery {
 
-    /** The application with the given id, or {@link Optional#empty()} if there is none. */
     Optional<Result> byId(ApplicationId id);
 
     /**
      * The application together with the model of its bike, resolved from the portfolio.
-     *
-     * @param bikeModel the bike's model; {@code null} if the bike is not in the portfolio
+     * {@code bikeModel} may be {@code null} when the bike is not in the portfolio.
      */
-    record Result(
-            LeasingApplication application,
-            String bikeModel) {
+    record Result(LeasingApplication application, String bikeModel) {
     }
 }

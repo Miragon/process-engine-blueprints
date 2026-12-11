@@ -9,25 +9,18 @@ import java.util.List;
 
 /**
  * Reads a page of leasing applications for the customer-portal list, optionally filtered by status.
- * The port owns its {@link Filter}/{@link Item}/{@link Page} types; Spring Data paging never crosses into the
- * application layer.
+ * The port owns its {@link Filter}/{@link Item}/{@link Page} types; Spring Data paging never crosses
+ * into the application layer.
  */
 public interface ListLeasingApplicationsQuery {
 
     Page list(Filter filter);
 
-    /**
-     * @param status the status to filter by; {@code null} lists applications in every status
-     */
-    record Filter(
-            LeasingStatus status,
-            int page,
-            int size) {
+    /** {@code status} may be {@code null} to list applications of every status. */
+    record Filter(LeasingStatus status, int page, int size) {
     }
 
-    /**
-     * @param bikeModel the bike's model; {@code null} if the bike is not in the portfolio
-     */
+    /** {@code bikeModel} may be {@code null} when the bike is not in the portfolio. */
     record Item(
             ApplicationId applicationId,
             CustomerName customerName,

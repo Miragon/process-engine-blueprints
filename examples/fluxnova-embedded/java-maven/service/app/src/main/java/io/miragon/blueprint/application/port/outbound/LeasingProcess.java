@@ -5,8 +5,8 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 
 /**
- * Outbound port that drives the BPMN engine: it starts a process instance, correlates the messages
- * that release the process's wait states, and completes the user tasks. Implemented by the Fluxnova
+ * Outbound port that drives the process engine: it starts a process instance, correlates the messages
+ * that release the process's wait states, and completes the user tasks. Implemented by the engine
  * adapter.
  */
 public interface LeasingProcess {

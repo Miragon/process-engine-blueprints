@@ -22,7 +22,7 @@ class ListBikesServiceTest {
     private final ListBikesService underTest = new ListBikesService(bikePortfolio, bikeDealer);
 
     @Test
-    void enriches_each_catalogue_bike_with_its_dealer_availability() {
+    void enrichesEachCatalogueBikeWithItsDealerAvailability() {
         // given: a catalogue (already ordered by the portfolio) where one bike is out of stock
         when(bikePortfolio.findAll()).thenReturn(List.of(
                 new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"),
@@ -51,7 +51,7 @@ class ListBikesServiceTest {
     }
 
     @Test
-    void returns_an_empty_list_for_an_empty_catalogue() {
+    void returnsAnEmptyListForAnEmptyCatalogue() {
         // given: no bikes
         when(bikePortfolio.findAll()).thenReturn(List.of());
 

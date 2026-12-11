@@ -33,17 +33,16 @@ class SelectAlternativeServiceTest {
             new SelectAlternativeService(repository, bikePortfolio, process);
 
     @Test
-    void an_accepted_alternative_registers_the_new_bike_and_hands_it_to_the_process() {
+    void anAcceptedAlternativeRegistersTheNewBikeAndHandsItToTheProcess() {
 
         // given: an application whose requested bike was unavailable
         LeasingApplication application = testLeasingApplication().build();
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
-        when(bikePortfolio.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(bikePortfolio.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: an alternative bike is selected
         underTest.selectAlternative(
-                new SelectAlternativeUseCase.Command(
-                        application.id(), true, new BikeId("BIKE-ALT"), "Aero Road 700"));
+                new SelectAlternativeUseCase.Command(application.id(), true, new BikeId("BIKE-ALT"), "Aero Road 700"));
 
         // then: the alternative is registered in the portfolio and the task is completed with it; the order step stores it
         verify(repository).findById(application.id());
@@ -53,7 +52,7 @@ class SelectAlternativeServiceTest {
     }
 
     @Test
-    void no_alternative_completes_the_user_task_without_touching_the_bike() {
+    void noAlternativeCompletesTheUserTaskWithoutTouchingTheBike() {
 
         // given: an application whose requested bike was unavailable
         LeasingApplication application = testLeasingApplication().build();
@@ -69,7 +68,7 @@ class SelectAlternativeServiceTest {
     }
 
     @Test
-    void selectAlternative_fails_for_an_unknown_application() {
+    void selectAlternativeFailsForAnUnknownApplication() {
 
         // given: a decision for an application the repository does not know
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));

@@ -4,6 +4,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 /**
  * OpenAPI metadata for the generated contract served at {@code /v3/api-docs}.
@@ -16,7 +17,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfiguration {
 
+    // An engine webapp may register its own OpenAPI bean. @Primary makes springdoc's openAPIBuilder
+    // pick ours for the /api/** contract we publish to API consumers.
     @Bean
+    @Primary
     public OpenAPI bikeLeasingOpenApi() {
         return new OpenAPI()
                 .info(new Info()

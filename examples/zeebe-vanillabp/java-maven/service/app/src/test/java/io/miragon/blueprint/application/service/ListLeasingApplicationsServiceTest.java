@@ -29,16 +29,19 @@ class ListLeasingApplicationsServiceTest {
     @Test
     void mapsAPageOfApplicationsAndResolvesEachBikeModelInOneBatchQuery() {
         // given: a page with two applications on different bikes
-        LeasingApplication a =
-                testLeasingApplication().bikeId(new BikeId("BIKE-900")).status(LeasingStatus.RECEIVED).build();
-        LeasingApplication b =
-                testLeasingApplication().bikeId(new BikeId("BIKE-800")).status(LeasingStatus.ACTIVE).build();
+        LeasingApplication a = testLeasingApplication()
+                .bikeId(new BikeId("BIKE-900"))
+                .status(LeasingStatus.RECEIVED)
+                .build();
+        LeasingApplication b = testLeasingApplication()
+                .bikeId(new BikeId("BIKE-800"))
+                .status(LeasingStatus.ACTIVE)
+                .build();
         when(repository.findAll(any()))
                 .thenReturn(new LeasingApplicationRepository.Page(List.of(a, b), 0, 20, 2, 1));
-        when(bikePortfolio.findAllByIds(any()))
-                .thenReturn(List.of(
-                        new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"),
-                        new Bike(new BikeId("BIKE-800"), "Carbon Road 800")));
+        when(bikePortfolio.findAllByIds(any())).thenReturn(List.of(
+                new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"),
+                new Bike(new BikeId("BIKE-800"), "Carbon Road 800")));
 
         // when: the first page is requested without a status filter
         ListLeasingApplicationsQuery.Page result =
@@ -52,6 +55,8 @@ class ListLeasingApplicationsServiceTest {
         assertThat(result.items().get(1).bikeModel()).isEqualTo("Carbon Road 800");
         // and: exactly one batch lookup was issued for the bikes, not one per row
         verify(bikePortfolio, times(1)).findAllByIds(List.of(new BikeId("BIKE-900"), new BikeId("BIKE-800")));
+        verify(repository).findAll(new LeasingApplicationRepository.Criteria(null, 0, 20));
+        verifyNoMoreInteractions(repository, bikePortfolio);
     }
 
     @Test
@@ -85,5 +90,8 @@ class ListLeasingApplicationsServiceTest {
         // then: the missing model surfaces as null rather than throwing
         assertThat(result.items()).hasSize(1);
         assertThat(result.items().get(0).bikeModel()).isNull();
+        verify(repository).findAll(new LeasingApplicationRepository.Criteria(null, 0, 20));
+        verify(bikePortfolio).findAllByIds(List.of(new BikeId("BIKE-GONE")));
+        verifyNoMoreInteractions(repository, bikePortfolio);
     }
 }

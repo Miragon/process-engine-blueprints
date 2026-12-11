@@ -1,9 +1,10 @@
 package io.miragon.blueprint.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.InstanceOfAssertFactories.BOOLEAN;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.inbound.ListBikesQuery;
@@ -12,7 +13,6 @@ import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
 import java.util.List;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class ListBikesServiceTest {
@@ -22,14 +22,11 @@ class ListBikesServiceTest {
     private final ListBikesService underTest = new ListBikesService(bikePortfolio, bikeDealer);
 
     @Test
-    @DisplayName("enriches each catalogue bike with its dealer availability")
     void enrichesEachCatalogueBikeWithItsDealerAvailability() {
         // given: a catalogue (already ordered by the portfolio) where one bike is out of stock
-        when(bikePortfolio.findAll())
-            .thenReturn(
-                List.of(
-                    new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"),
-                    new Bike(new BikeId("BIKE-OOS"), "Mountain Trail 600")));
+        when(bikePortfolio.findAll()).thenReturn(List.of(
+                new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"),
+                new Bike(new BikeId("BIKE-OOS"), "Mountain Trail 600")));
         when(bikeDealer.checkAvailability(new BikeId("BIKE-900"))).thenReturn(true);
         when(bikeDealer.checkAvailability(new BikeId("BIKE-OOS"))).thenReturn(false);
 
@@ -38,20 +35,22 @@ class ListBikesServiceTest {
 
         // then: the portfolio's order is preserved and each item's availability comes from the dealer
         assertThat(result).extracting(item -> item.bikeId().value()).containsExactly("BIKE-900", "BIKE-OOS");
-        assertThat(result)
-            .filteredOn(item -> item.bikeId().value().equals("BIKE-900"))
-            .singleElement()
-            .extracting(ListBikesQuery.Item::available, BOOLEAN)
-            .isTrue();
-        assertThat(result)
-            .filteredOn(item -> item.bikeId().value().equals("BIKE-OOS"))
-            .singleElement()
-            .extracting(ListBikesQuery.Item::available, BOOLEAN)
-            .isFalse();
+        assertThat(result).filteredOn(item -> item.bikeId().value().equals("BIKE-900"))
+                .singleElement()
+                .extracting(ListBikesQuery.Item::available)
+                .isEqualTo(true);
+        assertThat(result).filteredOn(item -> item.bikeId().value().equals("BIKE-OOS"))
+                .singleElement()
+                .extracting(ListBikesQuery.Item::available)
+                .isEqualTo(false);
+        // and: listing only reads — one availability check per bike, nothing else
+        verify(bikePortfolio).findAll();
+        verify(bikeDealer).checkAvailability(new BikeId("BIKE-900"));
+        verify(bikeDealer).checkAvailability(new BikeId("BIKE-OOS"));
+        verifyNoMoreInteractions(bikePortfolio, bikeDealer);
     }
 
     @Test
-    @DisplayName("returns an empty list for an empty catalogue")
     void returnsAnEmptyListForAnEmptyCatalogue() {
         // given: no bikes
         when(bikePortfolio.findAll()).thenReturn(List.of());
@@ -59,5 +58,7 @@ class ListBikesServiceTest {
         // when / then: nothing is listed and the dealer is never consulted
         assertThat(underTest.all()).isEmpty();
         verifyNoInteractions(bikeDealer);
+        verify(bikePortfolio).findAll();
+        verifyNoMoreInteractions(bikePortfolio);
     }
 }

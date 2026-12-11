@@ -34,7 +34,7 @@ class GetPendingClarificationsServiceTest {
     private final LocalDateTime waitingSince = LocalDateTime.of(2026, 8, 17, 9, 30);
 
     @Test
-    void enriches_each_open_task_with_its_application_and_requested_bike_model() {
+    void enrichesEachOpenTaskWithItsApplicationAndRequestedBikeModel() {
         // given: one open clarification whose application requested BIKE-OOS
         LeasingApplication application = testLeasingApplication().id(id).bikeId(new BikeId("BIKE-OOS")).build();
         when(taskInbox.findOpenClarifications())
@@ -62,7 +62,7 @@ class GetPendingClarificationsServiceTest {
     }
 
     @Test
-    void skips_tasks_whose_application_can_no_longer_be_found() {
+    void skipsTasksWhoseApplicationCanNoLongerBeFound() {
         // given: an open task pointing at a vanished application
         when(taskInbox.findOpenClarifications())
                 .thenReturn(List.of(new TaskInboxPort.OpenClarification(id, waitingSince)));
@@ -78,7 +78,7 @@ class GetPendingClarificationsServiceTest {
     }
 
     @Test
-    void returns_nothing_when_no_clarification_is_open() {
+    void returnsNothingWhenNoClarificationIsOpen() {
         // given: an empty task list
         when(taskInbox.findOpenClarifications()).thenReturn(List.of());
         when(bikePortfolio.findAllByIds(List.of())).thenReturn(List.of());

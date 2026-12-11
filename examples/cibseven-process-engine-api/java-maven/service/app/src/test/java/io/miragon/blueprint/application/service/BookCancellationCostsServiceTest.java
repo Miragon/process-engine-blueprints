@@ -14,7 +14,7 @@ class BookCancellationCostsServiceTest {
     private final BookCancellationCostsService underTest = new BookCancellationCostsService(bikeDealer);
 
     @Test
-    void bookCosts_delegates_the_cost_booking_to_the_dealer() {
+    void bookCostsDelegatesTheCostBookingToTheDealer() {
         // given: a placed order
         OrderId orderId = new OrderId("ORDER-900");
         // when: the costs are booked

@@ -4,6 +4,7 @@ import io.miragon.blueprint.application.port.inbound.GetPendingClarificationsQue
 import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.TaskInboxPort;
+import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.PendingClarification;
@@ -40,20 +41,17 @@ public class GetPendingClarificationsService implements GetPendingClarifications
                         .stream())
                 .toList();
         Map<BikeId, String> models = new HashMap<>();
-        bikePortfolio
-                .findAllByIds(cases.stream().map(entry -> entry.getValue().bikeId()).toList())
-                .forEach(bike -> models.put(bike.bikeId(), bike.model()));
+        for (Bike bike : bikePortfolio.findAllByIds(
+                cases.stream().map(c -> c.getValue().bikeId()).toList())) {
+            models.put(bike.bikeId(), bike.model());
+        }
         return cases.stream()
-                .map(entry -> {
-                    TaskInboxPort.OpenClarification task = entry.getKey();
-                    LeasingApplication application = entry.getValue();
-                    return new PendingClarification(
-                            application.id(),
-                            application.customerName(),
-                            application.bikeId(),
-                            models.get(application.bikeId()),
-                            task.waitingSince());
-                })
+                .map(c -> new PendingClarification(
+                        c.getValue().id(),
+                        c.getValue().customerName(),
+                        c.getValue().bikeId(),
+                        models.get(c.getValue().bikeId()),
+                        c.getKey().waitingSince()))
                 .toList();
     }
 }

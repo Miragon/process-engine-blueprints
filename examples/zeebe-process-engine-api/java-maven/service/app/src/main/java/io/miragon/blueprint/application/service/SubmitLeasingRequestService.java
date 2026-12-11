@@ -17,19 +17,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class SubmitLeasingRequestService implements SubmitLeasingRequestUseCase {
 
     private final LeasingApplicationRepository repository;
-
     private final BikePortfolioRepository bikePortfolio;
-
     private final LeasingProcess process;
-
     private final Clock clock;
 
     public SubmitLeasingRequestService(
-        LeasingApplicationRepository repository,
-        BikePortfolioRepository bikePortfolio,
-        LeasingProcess process,
-        Clock clock
-    ) {
+            LeasingApplicationRepository repository,
+            BikePortfolioRepository bikePortfolio,
+            LeasingProcess process,
+            Clock clock) {
         this.repository = repository;
         this.bikePortfolio = bikePortfolio;
         this.process = process;
@@ -37,10 +33,9 @@ public class SubmitLeasingRequestService implements SubmitLeasingRequestUseCase 
     }
 
     @Override
-    public ApplicationId submit(SubmitLeasingRequestUseCase.Command command) {
+    public ApplicationId submit(Command command) {
         bikePortfolio.save(new Bike(command.bikeId(), command.bikeModel()));
-        LeasingApplication application =
-            LeasingApplication.receive(
+        LeasingApplication application = LeasingApplication.receive(
                 ApplicationId.newId(),
                 command.customerName(),
                 command.email(),

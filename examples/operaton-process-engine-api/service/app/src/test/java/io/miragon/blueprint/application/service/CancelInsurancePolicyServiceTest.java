@@ -15,7 +15,7 @@ class CancelInsurancePolicyServiceTest {
     private final CancelInsurancePolicyService underTest = new CancelInsurancePolicyService(insurance);
 
     @Test
-    void cancelPolicy_delegates_the_compensation_to_the_insurer() {
+    void cancelPolicyDelegatesTheCompensationToTheInsurer() {
         // given: an application whose policy must be revoked
         LeasingApplication application = testLeasingApplication().build();
         // when: the policy is cancelled

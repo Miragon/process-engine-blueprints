@@ -48,9 +48,10 @@ class OrderBikeServiceTest {
         assertThat(response).isEqualTo(new Response.Ordered(new OrderId("ORDER-900")));
         verify(bikeDealer).checkAvailability(application.bikeId());
         verify(bikeDealer).order(application.bikeId(), application.id());
-        verify(repository).save(argThat(app ->
-                app.status() == LeasingStatus.ORDERED && app.orderId().equals(new OrderId("ORDER-900"))));
-        verifyNoMoreInteractions(bikeDealer);
+        verify(repository).save(argThat(saved ->
+                saved.status() == LeasingStatus.ORDERED && new OrderId("ORDER-900").equals(saved.orderId())));
+        verify(repository).findById(application.id());
+        verifyNoMoreInteractions(bikeDealer, repository);
     }
 
     @Test
@@ -71,9 +72,10 @@ class OrderBikeServiceTest {
         assertThat(response).isEqualTo(new Response.Ordered(new OrderId("ORDER-ALT")));
         verify(bikeDealer).checkAvailability(alternative);
         verify(bikeDealer).order(alternative, application.id());
-        verify(repository).save(argThat(app ->
-                app.bikeId().equals(alternative) && new OrderId("ORDER-ALT").equals(app.orderId())));
-        verifyNoMoreInteractions(bikeDealer);
+        verify(repository).save(argThat(saved ->
+                saved.bikeId().equals(alternative) && new OrderId("ORDER-ALT").equals(saved.orderId())));
+        verify(repository).findById(application.id());
+        verifyNoMoreInteractions(bikeDealer, repository);
     }
 
     @Test
@@ -88,7 +90,7 @@ class OrderBikeServiceTest {
         assertThat(underTest.orderBike(application.id(), application.bikeId())).isEqualTo(new Response.Unavailable());
         verify(bikeDealer).checkAvailability(application.bikeId());
         verify(bikeDealer, never()).order(any(), any());
-        verify(repository, never()).save(argThat(app -> app.orderId() != null));
+        verify(repository, never()).save(argThat(saved -> saved.orderId() != null));
         verifyNoMoreInteractions(bikeDealer);
     }
 
@@ -103,7 +105,7 @@ class OrderBikeServiceTest {
 
         // when / then: the alternative is reported as unavailable, yet the application points at it
         assertThat(underTest.orderBike(application.id(), alternative)).isEqualTo(new Response.Unavailable());
-        verify(repository).save(argThat(app -> app.bikeId().equals(alternative) && app.orderId() == null));
+        verify(repository).save(argThat(saved -> saved.bikeId().equals(alternative) && saved.orderId() == null));
         verify(bikeDealer, never()).order(any(), any());
     }
 

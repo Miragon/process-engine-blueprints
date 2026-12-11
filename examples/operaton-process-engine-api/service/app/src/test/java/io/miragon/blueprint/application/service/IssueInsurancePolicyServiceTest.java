@@ -15,7 +15,7 @@ class IssueInsurancePolicyServiceTest {
     private final IssueInsurancePolicyService underTest = new IssueInsurancePolicyService(insurance);
 
     @Test
-    void issuePolicy_delegates_to_the_insurer() {
+    void issuePolicyDelegatesToTheInsurer() {
         // given: an eligible application
         LeasingApplication application = testLeasingApplication().build();
         // when: the policy is issued

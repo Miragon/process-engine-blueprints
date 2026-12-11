@@ -16,7 +16,6 @@ import io.miragon.blueprint.domain.leasing.Email;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -40,8 +39,7 @@ class SubmitLeasingRequestControllerTest {
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Test
-    @DisplayName("user submits a leasing request")
-    void user_submits_a_leasing_request() throws Exception {
+    void userSubmitsALeasingRequest() throws Exception {
 
         // given: valid input data & rest-operation
         Map<String, Object> input = validInput();
@@ -71,8 +69,7 @@ class SubmitLeasingRequestControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"customerName", "email", "age", "monthlyNetIncome", "bikeId", "bikeModel"})
-    @DisplayName("a request without a required field is rejected")
-    void a_request_without_a_required_field_is_rejected(String missingField) throws Exception {
+    void aRequestWithoutARequiredFieldIsRejected(String missingField) throws Exception {
 
         // given: an otherwise valid request that lacks one required field
         Map<String, Object> input = validInput();
@@ -94,8 +91,7 @@ class SubmitLeasingRequestControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"customerName", "email", "bikeId", "bikeModel"})
-    @DisplayName("a request with a required text field set to null is rejected as unreadable")
-    void a_request_with_a_required_text_field_set_to_null_is_rejected_as_unreadable(String nullField) throws Exception {
+    void aRequestWithARequiredTextFieldSetToNullIsRejectedAsUnreadable(String nullField) throws Exception {
 
         // given: an otherwise valid request that carries null for one required field
         Map<String, Object> input = validInput();

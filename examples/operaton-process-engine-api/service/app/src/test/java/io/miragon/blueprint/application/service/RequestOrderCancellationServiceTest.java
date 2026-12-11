@@ -16,7 +16,7 @@ class RequestOrderCancellationServiceTest {
     private final RequestOrderCancellationService underTest = new RequestOrderCancellationService(bikeDealer);
 
     @Test
-    void requestCancellation_asks_the_dealer_and_returns_its_answer() {
+    void requestCancellationAsksTheDealerAndReturnsItsAnswer() {
         // given: a placed order the dealer allows cancelling
         OrderId orderId = new OrderId("ORDER-900");
         when(bikeDealer.requestCancellation(orderId)).thenReturn(true);
@@ -29,7 +29,7 @@ class RequestOrderCancellationServiceTest {
     }
 
     @Test
-    void requestCancellation_returns_false_when_the_dealer_refuses() {
+    void requestCancellationReturnsFalseWhenTheDealerRefuses() {
         // given: an order the dealer will not allow cancelling
         OrderId orderId = new OrderId("ORDER-901");
         when(bikeDealer.requestCancellation(orderId)).thenReturn(false);

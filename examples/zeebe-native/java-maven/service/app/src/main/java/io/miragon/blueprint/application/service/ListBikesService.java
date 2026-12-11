@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class ListBikesService implements ListBikesQuery {
 
     private final BikePortfolioRepository bikePortfolio;
-
     private final BikeDealerPort bikeDealer;
 
     public ListBikesService(BikePortfolioRepository bikePortfolio, BikeDealerPort bikeDealer) {
@@ -27,13 +26,11 @@ public class ListBikesService implements ListBikesQuery {
     @Override
     public List<ListBikesQuery.Item> all() {
         // The portfolio returns the catalogue already ordered by id; the service only enriches each
-        // bike with its dealer availability. (Sorting belongs in the adapter: a helper type such as an
-        // anonymous Comparator would land in application.service, where the architecture tests require
-        // every class to implement exactly one use case.)
-        return bikePortfolio
-            .findAll()
-            .stream()
-            .map(bike -> new ListBikesQuery.Item(bike.bikeId(), bike.model(), bikeDealer.checkAvailability(bike.bikeId())))
-            .toList();
+        // bike with its dealer availability. (Sorting here would emit a synthetic Comparator class in
+        // the application.service package, which the architecture tests rightly reject.)
+        return bikePortfolio.findAll().stream()
+                .map(bike -> new ListBikesQuery.Item(
+                        bike.bikeId(), bike.model(), bikeDealer.checkAvailability(bike.bikeId())))
+                .toList();
     }
 }

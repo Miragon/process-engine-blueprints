@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -17,7 +16,6 @@ import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class ActivateLeasingServiceTest {
@@ -26,7 +24,6 @@ class ActivateLeasingServiceTest {
     private final ActivateLeasingService underTest = new ActivateLeasingService(repository);
 
     @Test
-    @DisplayName("activate loads the application, activates it, and persists the ACTIVE status")
     void activateLoadsTheApplicationActivatesItAndPersistsTheActiveStatus() {
 
         // given: a handed-over application
@@ -40,22 +37,22 @@ class ActivateLeasingServiceTest {
 
         // then: the application is persisted with ACTIVE
         verify(repository).findById(id);
-        verify(repository).save(argThat(it -> it.status() == LeasingStatus.ACTIVE));
+        verify(repository).save(argThat(app -> app.status() == LeasingStatus.ACTIVE));
         verifyNoMoreInteractions(repository);
     }
 
     @Test
-    @DisplayName("activate fails for an unknown application")
     void activateFailsForAnUnknownApplication() {
 
-        // given: no application is stored under the id
-        ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
-        when(repository.findById(id)).thenReturn(Optional.empty());
+        // given: an id the repository cannot resolve
+        ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
+        when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy(() -> underTest.activate(id))
-            .isInstanceOf(ApplicationNotFoundException.class)
-            .hasMessage("Unknown application " + id);
-        verify(repository, never()).save(any());
+        // when / then: activation fails with the unknown-application message and nothing is persisted
+        assertThatThrownBy(() -> underTest.activate(unknownId))
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessage("Unknown application " + unknownId);
+        verify(repository).findById(unknownId);
+        verifyNoMoreInteractions(repository);
     }
 }

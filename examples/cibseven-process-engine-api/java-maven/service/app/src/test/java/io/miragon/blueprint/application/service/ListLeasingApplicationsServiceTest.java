@@ -27,7 +27,7 @@ class ListLeasingApplicationsServiceTest {
             new ListLeasingApplicationsService(repository, bikePortfolio);
 
     @Test
-    void maps_a_page_of_applications_and_resolves_each_bike_model_in_one_batch_query() {
+    void mapsAPageOfApplicationsAndResolvesEachBikeModelInOneBatchQuery() {
         // given: a page with two applications on different bikes
         LeasingApplication a = testLeasingApplication()
                 .bikeId(new BikeId("BIKE-900"))
@@ -60,7 +60,7 @@ class ListLeasingApplicationsServiceTest {
     }
 
     @Test
-    void passes_the_status_filter_through_to_the_repository_criteria() {
+    void passesTheStatusFilterThroughToTheRepositoryCriteria() {
         // given: a repository that records the criteria it was asked for
         when(repository.findAll(any()))
                 .thenReturn(new LeasingApplicationRepository.Page(List.of(), 1, 5, 0, 0));
@@ -76,7 +76,7 @@ class ListLeasingApplicationsServiceTest {
     }
 
     @Test
-    void leaves_the_model_null_when_the_bike_is_not_in_the_portfolio() {
+    void leavesTheModelNullWhenTheBikeIsNotInThePortfolio() {
         // given: an application whose bike is missing from the portfolio
         LeasingApplication orphan = testLeasingApplication().bikeId(new BikeId("BIKE-GONE")).build();
         when(repository.findAll(any()))

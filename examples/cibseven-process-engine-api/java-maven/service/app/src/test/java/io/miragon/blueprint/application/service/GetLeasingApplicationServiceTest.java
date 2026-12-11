@@ -25,7 +25,7 @@ class GetLeasingApplicationServiceTest {
             new GetLeasingApplicationService(repository, bikePortfolio);
 
     @Test
-    void byId_returns_the_application_with_its_bike_model_resolved_from_the_portfolio() {
+    void byIdReturnsTheApplicationWithItsBikeModelResolvedFromThePortfolio() {
 
         // given: an application and its bike in the portfolio
         LeasingApplication application = testLeasingApplication().build();
@@ -46,13 +46,13 @@ class GetLeasingApplicationServiceTest {
     }
 
     @Test
-    void byId_returns_null_when_the_application_does_not_exist() {
+    void byIdReturnsEmptyWhenTheApplicationDoesNotExist() {
 
         // given: an unknown application id
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
         when(repository.findById(id)).thenReturn(Optional.empty());
 
-        // when / then: the query returns nothing (an empty Optional) and the portfolio is never consulted
+        // when / then: the query returns empty and the portfolio is never consulted
         assertThat(underTest.byId(id)).isEmpty();
         verify(repository).findById(id);
         verifyNoMoreInteractions(repository, bikePortfolio);

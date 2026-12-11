@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -20,7 +21,6 @@ import io.miragon.blueprint.domain.leasing.ContractId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class SendContractServiceTest {
@@ -28,10 +28,10 @@ class SendContractServiceTest {
     private final LeasingApplicationRepository repository = mock(LeasingApplicationRepository.class);
     private final ContractPort contract = mock(ContractPort.class);
     private final NotificationPort notification = mock(NotificationPort.class);
-    private final SendContractService underTest = new SendContractService(repository, contract, notification);
+    private final SendContractService underTest =
+            new SendContractService(repository, contract, notification);
 
     @Test
-    @DisplayName("sendContract issues the contract, records its id on the application and notifies the customer")
     void sendContractIssuesTheContractRecordsItsIdOnTheApplicationAndNotifiesTheCustomer() {
 
         // given: an application whose contract the contract system will issue
@@ -46,13 +46,12 @@ class SendContractServiceTest {
         // then: the contract is issued, its id is stored on the application and the customer is asked to sign
         verify(repository).findById(application.id());
         verify(contract).issueContract(application.id());
-        verify(repository).save(argThat(it -> new ContractId("CONTRACT-1").equals(it.contractId())));
+        verify(repository).save(argThat(app -> new ContractId("CONTRACT-1").equals(app.contractId())));
         verify(notification).send(any(), eq(application));
         verifyNoMoreInteractions(repository, contract, notification);
     }
 
     @Test
-    @DisplayName("sendContract neither issues nor announces a second contract when the job is delivered again")
     void sendContractNeitherIssuesNorAnnouncesASecondContractWhenTheJobIsDeliveredAgain() {
 
         // given: an application whose contract was issued by an earlier delivery of the same job
@@ -68,17 +67,20 @@ class SendContractServiceTest {
     }
 
     @Test
-    @DisplayName("sendContract fails for an unknown application")
     void sendContractFailsForAnUnknownApplication() {
 
-        // given: no application is stored under the id
-        ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
-        when(repository.findById(id)).thenReturn(Optional.empty());
+        // given: an application id the repository does not know
+        ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));
+        when(repository.findById(unknownId)).thenReturn(Optional.empty());
 
-        // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy(() -> underTest.sendContract(id))
-            .isInstanceOf(ApplicationNotFoundException.class)
-            .hasMessage("Unknown application " + id);
+        // when / then: the lookup fails before a contract is issued, persisted or announced
+        assertThatThrownBy(() -> underTest.sendContract(unknownId))
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessage("Unknown application " + unknownId);
+
+        verify(repository).findById(unknownId);
         verify(repository, never()).save(any());
+        verifyNoInteractions(contract, notification);
+        verifyNoMoreInteractions(repository);
     }
 }

@@ -15,7 +15,6 @@ import io.miragon.blueprint.domain.leasing.ContractId;
 import io.miragon.blueprint.domain.leasing.ContractNotIssuedException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.util.Optional;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class CancelContractServiceTest {
@@ -25,7 +24,6 @@ class CancelContractServiceTest {
     private final CancelContractService underTest = new CancelContractService(repository, contract);
 
     @Test
-    @DisplayName("cancelContract revokes the contract recorded on the application")
     void cancelContractRevokesTheContractRecordedOnTheApplication() {
 
         // given: an application that already carries an issued contract
@@ -42,7 +40,6 @@ class CancelContractServiceTest {
     }
 
     @Test
-    @DisplayName("cancelContract fails when the application is unknown")
     void cancelContractFailsWhenTheApplicationIsUnknown() {
 
         // given: an id the repository cannot resolve
@@ -51,13 +48,13 @@ class CancelContractServiceTest {
 
         // when/then: cancellation fails and no contract is touched
         assertThatThrownBy(() -> underTest.cancelContract(id))
-            .isInstanceOf(ApplicationNotFoundException.class);
+                .isInstanceOf(ApplicationNotFoundException.class)
+                .hasMessage("Unknown application " + id);
         verify(repository).findById(id);
         verifyNoMoreInteractions(repository, contract);
     }
 
     @Test
-    @DisplayName("cancelContract fails when no contract was issued for the application")
     void cancelContractFailsWhenNoContractWasIssuedForTheApplication() {
 
         // given: an application that never received a contract
@@ -66,7 +63,8 @@ class CancelContractServiceTest {
 
         // when/then: cancellation fails and no contract is touched
         assertThatThrownBy(() -> underTest.cancelContract(application.id()))
-            .isInstanceOf(ContractNotIssuedException.class);
+                .isInstanceOf(ContractNotIssuedException.class)
+                .hasMessage("No contract issued for application " + application.id());
         verify(repository).findById(application.id());
         verifyNoMoreInteractions(repository, contract);
     }

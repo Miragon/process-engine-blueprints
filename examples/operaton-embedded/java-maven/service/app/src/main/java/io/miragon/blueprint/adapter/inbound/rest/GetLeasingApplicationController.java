@@ -44,9 +44,8 @@ public class GetLeasingApplicationController {
             @Schema(requiredMode = REQUIRED) String status,
             @Schema(nullable = true) String orderId,
             @Schema(nullable = true) String contractId,
-            // Force ISO-8601 string form: Jackson 3 (SB4) defaults to a numeric array, but the Operaton
-            // webapp serves /api with its own Jackson mapper that ignores our global date-time config, so
-            // the format is pinned at the field to keep the payload in sync with the springdoc contract.
+            // Force ISO-8601 string form: the format is pinned at the field so the payload stays in sync
+            // with the springdoc contract regardless of the mapper's date-time configuration.
             @Schema(requiredMode = REQUIRED)
             @JsonFormat(shape = JsonFormat.Shape.STRING)
             LocalDateTime createdAt) {

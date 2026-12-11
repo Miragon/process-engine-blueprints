@@ -2,7 +2,7 @@ package io.miragon.blueprint.application.service;
 
 import static io.miragon.blueprint.domain.leasing.TestObjectBuilder.testLeasingApplication;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -23,10 +23,11 @@ class SendSignatureReminderServiceTest {
 
     private final LeasingApplicationRepository repository = mock(LeasingApplicationRepository.class);
     private final NotificationPort notification = mock(NotificationPort.class);
-    private final SendSignatureReminderService underTest = new SendSignatureReminderService(repository, notification);
+    private final SendSignatureReminderService underTest =
+            new SendSignatureReminderService(repository, notification);
 
     @Test
-    void sendSignatureReminder_loads_the_application_and_reminds_the_customer() {
+    void sendSignatureReminderLoadsTheApplicationAndRemindsTheCustomer() {
 
         // given: an application in the repository
         LeasingApplication application = testLeasingApplication().build();
@@ -37,12 +38,12 @@ class SendSignatureReminderServiceTest {
 
         // then: the application is loaded and the customer is reminded
         verify(repository).findById(application.id());
-        verify(notification).send(anyString(), eq(application));
+        verify(notification).send(any(), eq(application));
         verifyNoMoreInteractions(repository, notification);
     }
 
     @Test
-    void sendSignatureReminder_fails_for_an_unknown_application() {
+    void sendSignatureReminderFailsForAnUnknownApplication() {
 
         // given: an application id the repository does not know
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));

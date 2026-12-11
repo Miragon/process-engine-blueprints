@@ -5,8 +5,8 @@ import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 
 /**
- * Outbound port that drives the BPMN engine: it starts a process instance, correlates the messages
- * that release the process's wait states, and completes the user tasks. Implemented by the CIB seven
+ * Outbound port that drives the process engine: it starts a process instance, correlates the messages
+ * that release the process's wait states, and completes the user tasks. Implemented by the engine
  * adapter.
  */
 public interface LeasingProcess {
@@ -19,14 +19,12 @@ public interface LeasingProcess {
 
     void correlateApplicationWithdrawn(ApplicationId id);
 
-    /**
-     * @param bikeId the alternative bike to re-order; {@code null} when no alternative was found (or the
-     *               requested bike is kept)
-     */
-    void completeAlternativeClarification(
-            ApplicationId id,
-            boolean alternativeFound,
-            BikeId bikeId);
+    void completeAlternativeClarification(ApplicationId id, boolean alternativeFound, BikeId bikeId);
+
+    /** Convenience overload for the no-alternative case. */
+    default void completeAlternativeClarification(ApplicationId id, boolean alternativeFound) {
+        completeAlternativeClarification(id, alternativeFound, null);
+    }
 
     void completeReturnClarification(ApplicationId id);
 }

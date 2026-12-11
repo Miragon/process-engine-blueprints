@@ -24,7 +24,7 @@ class ActivateLeasingServiceTest {
     private final ActivateLeasingService underTest = new ActivateLeasingService(repository);
 
     @Test
-    void activate_loads_the_application_activates_it_and_persists_the_ACTIVE_status() {
+    void activateLoadsTheApplicationActivatesItAndPersistsTheActiveStatus() {
 
         // given: a handed-over application
         ApplicationId id = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"));
@@ -37,12 +37,12 @@ class ActivateLeasingServiceTest {
 
         // then: the application is persisted with ACTIVE
         verify(repository).findById(id);
-        verify(repository).save(argThat(saved -> saved.status() == LeasingStatus.ACTIVE));
+        verify(repository).save(argThat(app -> app.status() == LeasingStatus.ACTIVE));
         verifyNoMoreInteractions(repository);
     }
 
     @Test
-    void activate_fails_for_an_unknown_application() {
+    void activateFailsForAnUnknownApplication() {
 
         // given: an id the repository cannot resolve
         ApplicationId unknownId = new ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174999"));

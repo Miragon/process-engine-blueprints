@@ -19,16 +19,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class GetPendingClarificationsService implements GetPendingClarificationsQuery {
 
     private final TaskInboxPort taskInbox;
-
     private final LeasingApplicationRepository repository;
-
     private final BikePortfolioRepository bikePortfolio;
 
     public GetPendingClarificationsService(
-        TaskInboxPort taskInbox,
-        LeasingApplicationRepository repository,
-        BikePortfolioRepository bikePortfolio
-    ) {
+            TaskInboxPort taskInbox,
+            LeasingApplicationRepository repository,
+            BikePortfolioRepository bikePortfolio) {
         this.taskInbox = taskInbox;
         this.repository = repository;
         this.bikePortfolio = bikePortfolio;
@@ -39,25 +36,22 @@ public class GetPendingClarificationsService implements GetPendingClarifications
         List<TaskInboxPort.OpenClarification> openTasks = taskInbox.findOpenClarifications();
         // Pair each open task with its application; skip tasks whose application vanished (defensive).
         List<Map.Entry<TaskInboxPort.OpenClarification, LeasingApplication>> cases = openTasks.stream()
-            .flatMap(task -> repository.findById(task.applicationId())
-                .map(application -> Map.entry(task, application))
-                .stream())
-            .toList();
+                .flatMap(task -> repository.findById(task.applicationId())
+                        .map(application -> Map.entry(task, application))
+                        .stream())
+                .toList();
         Map<BikeId, String> models = new HashMap<>();
-        for (Bike bike : bikePortfolio.findAllByIds(cases.stream().map(entry -> entry.getValue().bikeId()).toList())) {
+        for (Bike bike : bikePortfolio.findAllByIds(
+                cases.stream().map(c -> c.getValue().bikeId()).toList())) {
             models.put(bike.bikeId(), bike.model());
         }
         return cases.stream()
-            .map(entry -> {
-                TaskInboxPort.OpenClarification task = entry.getKey();
-                LeasingApplication application = entry.getValue();
-                return new PendingClarification(
-                    application.id(),
-                    application.customerName(),
-                    application.bikeId(),
-                    models.get(application.bikeId()),
-                    task.waitingSince());
-            })
-            .toList();
+                .map(c -> new PendingClarification(
+                        c.getValue().id(),
+                        c.getValue().customerName(),
+                        c.getValue().bikeId(),
+                        models.get(c.getValue().bikeId()),
+                        c.getKey().waitingSince()))
+                .toList();
     }
 }

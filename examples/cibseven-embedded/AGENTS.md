@@ -195,11 +195,11 @@ green: that is the user's decision, and Claude Code asks before it edits these f
 - A delegate extends `BaseDelegate` and overrides `executeTask`. It reads the application id from
   the business key (`execution.processBusinessKey`) and every other variable through
   `<Process>ProcessApi.FlowNodes.<Node>.Variables`, never a raw string.
-- A domain exception becomes `BpmnError(Errors.<X>.code, …)` where the model has a boundary event
-  for it (see `OrderBikeDelegate`).
-- A `@Transactional` service behind a delegate that throws the exception the delegate maps declares
-  it in `noRollbackFor` (see `OrderBikeService`). Otherwise the engine's job transaction is marked
-  rollback-only and the error path never runs.
+- An expected outcome is a return value of the use case (a sealed `Response`, see `OrderBikeUseCase`),
+  never an exception. The delegate maps it with an exhaustive `when` / `switch` and turns the one the
+  model catches into `BpmnError(Errors.<X>.code, …)` (see `OrderBikeDelegate`). An exception out of a
+  `@Transactional` service marks the engine's job transaction rollback-only, so the error path would
+  never run.
 - Process variables stay minimal: ids, plus the inputs a gateway or decision reads (the DMN's `age`
   and `monthlyNetIncome`). The engine is not a database.
 

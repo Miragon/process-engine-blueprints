@@ -1,9 +1,9 @@
 package io.miragon.blueprint.application.service
 
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.application.port.outbound.BikeDealerPort
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingStatus
@@ -35,10 +35,10 @@ class OrderBikeServiceTest {
         every { repository.save(any()) } answers { firstArg() }
 
         // when: the bike is ordered
-        val orderId = underTest.orderBike(application.id, application.bikeId)
+        val response = underTest.orderBike(application.id, application.bikeId)
 
         // then: the order id is returned and the application moves to ORDERED
-        assertThat(orderId).isEqualTo(OrderId("ORDER-900"))
+        assertThat(response).isEqualTo(Response.Ordered(OrderId("ORDER-900")))
         verify { bikeDealer.checkAvailability(application.bikeId) }
         verify { bikeDealer.order(application.bikeId, application.id) }
         verify { repository.save(match { it.status == LeasingStatus.ORDERED && it.orderId == OrderId("ORDER-900") }) }
@@ -56,10 +56,10 @@ class OrderBikeServiceTest {
         every { repository.save(any()) } answers { firstArg() }
 
         // when: the process asks for the alternative bike
-        val orderId = underTest.orderBike(application.id, BikeId("BIKE-ALT"))
+        val response = underTest.orderBike(application.id, BikeId("BIKE-ALT"))
 
         // then: the alternative is checked, ordered and stored together with the order
-        assertThat(orderId).isEqualTo(OrderId("ORDER-ALT"))
+        assertThat(response).isEqualTo(Response.Ordered(OrderId("ORDER-ALT")))
         verify { bikeDealer.checkAvailability(BikeId("BIKE-ALT")) }
         verify { bikeDealer.order(BikeId("BIKE-ALT"), application.id) }
         verify(exactly = 1) {
@@ -78,9 +78,7 @@ class OrderBikeServiceTest {
         every { repository.save(any()) } answers { firstArg() }
 
         // when / then: ordering reports the bike as unavailable and places no order
-        assertThatThrownBy { underTest.orderBike(application.id, application.bikeId) }
-            .isInstanceOf(BikeUnavailableException::class.java)
-            .hasMessage("Bike BIKE-OOS is not available at the dealer")
+        assertThat(underTest.orderBike(application.id, application.bikeId)).isEqualTo(Response.Unavailable)
         verify { bikeDealer.checkAvailability(application.bikeId) }
         verify(exactly = 0) { bikeDealer.order(any(), any()) }
         verify(exactly = 0) { repository.save(match { it.orderId != null }) }
@@ -97,9 +95,7 @@ class OrderBikeServiceTest {
         every { repository.save(any()) } answers { firstArg() }
 
         // when / then: the alternative is reported as unavailable, yet the application points at it
-        assertThatThrownBy { underTest.orderBike(application.id, BikeId("BIKE-OOS")) }
-            .isInstanceOf(BikeUnavailableException::class.java)
-            .hasMessage("Bike BIKE-OOS is not available at the dealer")
+        assertThat(underTest.orderBike(application.id, BikeId("BIKE-OOS"))).isEqualTo(Response.Unavailable)
         verify(exactly = 1) { repository.save(match { it.bikeId == BikeId("BIKE-OOS") && it.orderId == null }) }
         verify(exactly = 0) { bikeDealer.order(any(), any()) }
     }
@@ -112,10 +108,10 @@ class OrderBikeServiceTest {
         every { repository.findById(application.id) } returns application
 
         // when: the engine delivers the order job again
-        val orderId = underTest.orderBike(application.id, application.bikeId)
+        val response = underTest.orderBike(application.id, application.bikeId)
 
         // then: the stored order is returned, and neither the dealer nor the repository is called again
-        assertThat(orderId).isEqualTo(OrderId("ORDER-900"))
+        assertThat(response).isEqualTo(Response.Ordered(OrderId("ORDER-900")))
         verify { repository.findById(application.id) }
         confirmVerified(bikeDealer, repository)
     }

@@ -15,13 +15,13 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ContractId
@@ -123,7 +123,7 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
         every { sendContractUseCase.sendContract(any()) } answers
             { firstArg<LeasingApplication>().withContract(ContractId("CONTRACT-1")) }
         every { orderBikeUseCase.orderBike(any()) } answers
-            { firstArg<LeasingApplication>().documentOrder(OrderId("ORDER-1")) }
+            { Response.Ordered(firstArg<LeasingApplication>().documentOrder(OrderId("ORDER-1"))) }
         every { activateLeasingUseCase.activate(any()) } answers { firstArg<LeasingApplication>().activate() }
         every { rejectApplicationUseCase.reject(any()) } answers { firstArg<LeasingApplication>().reject() }
         every { sendCancellationConfirmationUseCase.sendCancellationConfirmation(any()) } answers
@@ -589,7 +589,7 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private fun submitUntilBikeUnavailable(): Pair<ApplicationId, Long> {
-        every { orderBikeUseCase.orderBike(any()) } throws BikeUnavailableException(BikeId("BIKE-TEST"))
+        every { orderBikeUseCase.orderBike(any()) } returns Response.Unavailable
 
         val id = submit(age = 35, income = 3500.0)
         val instanceKey = awaitProcessInstance(id)
@@ -606,7 +606,7 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
     /** The dealer has the alternative in stock, so the re-order after the clarification succeeds. */
     private fun acceptAlternative(id: ApplicationId) {
         every { orderBikeUseCase.orderBike(any()) } answers
-            { firstArg<LeasingApplication>().documentOrder(OrderId("ORDER-2")) }
+            { Response.Ordered(firstArg<LeasingApplication>().documentOrder(OrderId("ORDER-2"))) }
         inTransaction { process.completeAlternativeClarification(id, alternativeFound = true) }
     }
 

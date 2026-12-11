@@ -25,9 +25,9 @@ import org.springframework.test.context.ActiveProfiles
 import java.time.Duration
 
 /**
- * Runs the out-of-stock order with the **real** use cases instead of mocks. The order service throws
- * the `BikeUnavailableException` inside the transaction VanillaBP's workflow task runs in; that must
- * not keep the task from reporting the `bikeUnavailable` BPMN error to the engine, nor from persisting
+ * Runs the out-of-stock order with the **real** use cases instead of mocks. The order service answers
+ * `Unavailable` inside the transaction VanillaBP's workflow task runs in, and the task turns that into
+ * the `bikeUnavailable` BPMN error; that must not keep the task from reporting the error to the engine, nor from persisting
  * the workflow aggregate — otherwise the order task would fail into an incident. Declining the
  * alternative afterwards must cancel the application without cancelling an order that was never
  * placed. [BikeLeasingProcessTest] mocks the use cases and therefore cannot see this.

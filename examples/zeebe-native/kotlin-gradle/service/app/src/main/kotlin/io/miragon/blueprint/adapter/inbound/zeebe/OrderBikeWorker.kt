@@ -9,8 +9,8 @@ import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNod
 import io.miragon.blueprint.adapter.process.Errors
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import mu.KotlinLogging
@@ -42,19 +42,19 @@ class OrderBikeWorker(
 
     @JobWorker(type = ServiceTasks.MIRAVELO_ORDER_BIKE, autoComplete = [false])
     fun handle(client: JobClient, job: ActivatedJob, @Variable applicationId: String, @Variable bikeId: String) {
-        val orderId = try {
+        val response = try {
             useCase.orderBike(ApplicationId.of(applicationId), BikeId(bikeId))
-        } catch (e: BikeUnavailableException) {
-            // Leaving the task through the error boundary event registers no order compensation.
-            report(job) { throwBikeUnavailable(client, job, e) }
-            return
         } catch (e: RuntimeException) {
             // Incident demo: the dealer "outage" throws. Fail the job with one fewer retry and a 10s
             // backoff so the retries count down visibly; at 0 retries Zeebe raises the incident.
             report(job) { fail(client, job, e) }
             return
         }
-        report(job) { complete(client, job, orderId) }
+        when (response) {
+            is Response.Ordered -> report(job) { complete(client, job, response.orderId) }
+            // Leaving the task through the error boundary event registers no order compensation.
+            Response.Unavailable -> report(job) { throwBikeUnavailable(client, job, bikeId) }
+        }
     }
 
     private fun complete(client: JobClient, job: ActivatedJob, orderId: OrderId) {
@@ -64,10 +64,10 @@ class OrderBikeWorker(
             .join()
     }
 
-    private fun throwBikeUnavailable(client: JobClient, job: ActivatedJob, e: BikeUnavailableException) {
+    private fun throwBikeUnavailable(client: JobClient, job: ActivatedJob, bikeId: String) {
         client.newThrowErrorCommand(job)
             .errorCode(Errors.BIKE_UNAVAILABLE.code)
-            .errorMessage(e.message)
+            .errorMessage("Bike $bikeId is not available at the dealer")
             .send()
             .join()
     }

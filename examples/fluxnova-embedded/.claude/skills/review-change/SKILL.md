@@ -45,7 +45,7 @@ and packages instead: a leftover reference is the typical defect.
 | a user task | a domain endpoint that completes it (no form, ADR-0014), a process test for the path it serves |
 | a delegate, listener or process adapter | its unit test, a process test for the path it serves; run skill `review-process` |
 | a whole feature | run skill `review-vertical-slice` |
-| a service throwing what a delegate maps to `BpmnError` | `noRollbackFor` on `@Transactional` |
+| an expected outcome a delegate maps to `BpmnError` | a return value of the use case (a sealed `Response`, see `OrderBikeUseCase`) mapped exhaustively, no exception and no `noRollbackFor` |
 | a user-visible REST flow | the Bruno scenario, and the scenario list in `bruno/README.md` |
 | the incident demo (`bruno/06-incident-demo`) | still produces its incident |
 | an accepted ADR | a reversal is a new ADR that supersedes it; no "Update" sections |

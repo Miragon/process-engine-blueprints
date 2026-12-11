@@ -28,10 +28,10 @@ import org.springframework.test.context.ActiveProfiles;
 
 /**
  * Runs the out-of-stock order with the <strong>real</strong> use cases instead of mocks. The embedded
- * engine and the {@code @Transactional} services share one transaction, so the
- * {@code BikeUnavailableException} must not mark it rollback-only — otherwise the
- * {@code bikeUnavailable} BPMN error could never be committed and the order job would fail into an
- * incident. {@link BikeLeasingProcessTest} mocks the use cases and therefore cannot see this.
+ * engine and the {@code @Transactional} services share one transaction. The order service answers
+ * {@code Unavailable} instead of throwing, so the transaction is not marked rollback-only and the
+ * {@code bikeUnavailable} BPMN error the delegate raises commits together with the bike the service
+ * stored — otherwise the order job would fail into an incident. {@link BikeLeasingProcessTest} mocks the use cases and therefore cannot see this.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -89,7 +89,7 @@ class BikeUnavailableTransactionTest {
     }
 
     @Test
-    void bikeUnavailableTheBikeTheProcessCarriesIsStoredAlthoughTheOrderServiceThrows() {
+    void bikeUnavailableTheBikeTheProcessCarriesIsStoredWhenItIsUnavailable() {
         // given
         // the stored application names another bike than the out-of-stock one the process carries
         LeasingApplication application = LeasingApplication.receive(

@@ -7,8 +7,8 @@ import io.miragon.blueprint.adapter.process.Errors
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import org.springframework.stereotype.Component
 
@@ -32,11 +32,13 @@ class OrderBikeWorker(
 
     @ProcessEngineWorker(topic = ServiceTasks.ORDER_BIKE)
     fun orderBike(@Variable applicationId: String, @Variable bikeId: String): Map<String, Any?> {
-        val orderId = try {
-            useCase.orderBike(ApplicationId.of(applicationId), BikeId(bikeId))
-        } catch (e: BikeUnavailableException) {
-            throw BpmnErrorOccurred(e.message.orEmpty(), Errors.BIKE_UNAVAILABLE.code, emptyMap())
+        return when (val response = useCase.orderBike(ApplicationId.of(applicationId), BikeId(bikeId))) {
+            is Response.Ordered -> mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to response.orderId.value)
+            Response.Unavailable -> throw BpmnErrorOccurred(
+                "Bike $bikeId is not available at the dealer",
+                Errors.BIKE_UNAVAILABLE.code,
+                emptyMap(),
+            )
         }
-        return mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to orderId.value)
     }
 }

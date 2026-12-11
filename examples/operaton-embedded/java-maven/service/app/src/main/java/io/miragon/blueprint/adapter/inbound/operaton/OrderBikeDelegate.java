@@ -3,9 +3,8 @@ package io.miragon.blueprint.adapter.inbound.operaton;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.adapter.process.Errors;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
-import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import org.operaton.bpm.engine.delegate.BpmnError;
 import org.operaton.bpm.engine.delegate.DelegateExecution;
@@ -23,12 +22,11 @@ public class OrderBikeDelegate extends BaseDelegate {
     @Override
     protected void executeTask(DelegateExecution execution) {
         String bikeId = (String) execution.getVariable(FlowNodes.ServiceTaskOrderBike.Variables.BIKE_ID.getValue());
-        OrderId orderId;
-        try {
-            orderId = useCase.orderBike(ApplicationId.of(execution.getProcessBusinessKey()), new BikeId(bikeId));
-        } catch (BikeUnavailableException e) {
-            throw new BpmnError(Errors.BIKE_UNAVAILABLE.getCode(), e.getMessage(), e);
+        switch (useCase.orderBike(ApplicationId.of(execution.getProcessBusinessKey()), new BikeId(bikeId))) {
+            case Response.Ordered ordered -> execution.setVariable(
+                    FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.getValue(), ordered.orderId().value());
+            case Response.Unavailable() -> throw new BpmnError(
+                    Errors.BIKE_UNAVAILABLE.getCode(), "Bike " + bikeId + " is not available at the dealer");
         }
-        execution.setVariable(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.getValue(), orderId.value());
     }
 }

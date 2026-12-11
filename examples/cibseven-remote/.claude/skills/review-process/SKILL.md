@@ -54,8 +54,8 @@ them (`orderId` from `OrderBikeWorker`); the base reports the outcome to the eng
 
 ### 4. Error and escalation coverage
 For each `Outcome.BpmnError(Errors.<X>.code, …)` in a worker, confirm a boundary event with the same
-`errorCode` exists, and vice versa. A `@Transactional` service behind that worker declares the domain
-exception in `noRollbackFor` (see `OrderBikeService`). An unexpected exception becomes
+`errorCode` exists, and vice versa. The worker raises the error from an expected outcome the use case returns (see
+`OrderBikeUseCase.Response`), never from an exception. An unexpected exception becomes
 `handleFailure` in `BaseExternalTaskWorker`; retries are set per worker (`failureRetries`), not in the
 model. A failed `complete` or `handleBpmnError` is only logged, so it spends no retry. For each escalation, confirm the throwing and the catching event use the same code.
 

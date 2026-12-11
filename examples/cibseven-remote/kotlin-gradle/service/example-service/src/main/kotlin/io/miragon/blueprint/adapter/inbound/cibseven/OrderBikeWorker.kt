@@ -1,8 +1,8 @@
 package io.miragon.blueprint.adapter.inbound.cibseven
 
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.adapter.process.Errors
@@ -28,15 +28,14 @@ class OrderBikeWorker(
 
     override fun executeTask(externalTask: ExternalTask): Outcome {
         val bikeId = externalTask.getVariable<String>(FlowNodes.ServiceTaskOrderBike.Variables.BIKE_ID.value)
-        val orderId = try {
-            useCase.orderBike(ApplicationId.of(externalTask.businessKey), BikeId(bikeId))
-        } catch (e: BikeUnavailableException) {
+        return when (val response = useCase.orderBike(ApplicationId.of(externalTask.businessKey), BikeId(bikeId))) {
+            // Output variable the order compensation later reuses.
+            is Response.Ordered -> Outcome.Completed(
+                mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to response.orderId.value),
+            )
             // Leaving the task through the error boundary event registers no order compensation.
-            return Outcome.BpmnError(Errors.BIKE_UNAVAILABLE.code, e.message)
+            Response.Unavailable ->
+                Outcome.BpmnError(Errors.BIKE_UNAVAILABLE.code, "Bike $bikeId is not available at the dealer")
         }
-        // Output variable the order compensation later reuses.
-        return Outcome.Completed(
-            mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to orderId.value),
-        )
     }
 }

@@ -49,8 +49,8 @@ element. A delegate extends `BaseDelegate` and injects exactly one inbound port.
 
 ### 4. Error and escalation coverage
 For each `BpmnError` thrown in a delegate, confirm a boundary event with the same `errorCode` exists,
-and vice versa. A `@Transactional` service behind that delegate declares the domain exception in
-`noRollbackFor` (see `OrderBikeService`). For each escalation, confirm the throwing and the catching
+and vice versa. The delegate raises the error from an expected outcome the use case returns (see `OrderBikeUseCase.Response`), never
+from an exception. For each escalation, confirm the throwing and the catching
 event use the same code.
 
 ### 5. Messages, user tasks and decisions → adapters

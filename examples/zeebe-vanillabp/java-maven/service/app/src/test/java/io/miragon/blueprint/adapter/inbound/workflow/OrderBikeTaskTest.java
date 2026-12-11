@@ -11,8 +11,8 @@ import static org.mockito.Mockito.when;
 import io.miragon.blueprint.adapter.outbound.dealer.BikeDealerAdapter.DealerUnavailableException;
 import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
@@ -29,7 +29,7 @@ class OrderBikeTaskTest {
         // given
         LeasingApplication application = testLeasingApplication().build();
         LeasingApplicationAggregate aggregate = LeasingApplicationAggregate.of(application);
-        when(useCase.orderBike(application)).thenReturn(application.documentOrder(new OrderId("ORDER-1")));
+        when(useCase.orderBike(application)).thenReturn(new Response.Ordered(application.documentOrder(new OrderId("ORDER-1"))));
 
         // when
         task.orderBike(aggregate);
@@ -44,7 +44,7 @@ class OrderBikeTaskTest {
         // given
         LeasingApplication application = testLeasingApplication().bikeId(new BikeId("BIKE-OOS")).build();
         LeasingApplicationAggregate aggregate = LeasingApplicationAggregate.of(application);
-        when(useCase.orderBike(application)).thenThrow(new BikeUnavailableException(new BikeId("BIKE-OOS")));
+        when(useCase.orderBike(application)).thenReturn(new Response.Unavailable());
 
         // when
         TaskException error = catchThrowableOfType(TaskException.class, () -> task.orderBike(aggregate));

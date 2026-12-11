@@ -23,6 +23,7 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase;
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase;
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase;
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase;
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase;
@@ -30,7 +31,6 @@ import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.CustomerName;
@@ -104,7 +104,7 @@ class BikeLeasingProcessTest {
     @BeforeEach
     void setUp() {
         init(processEngine);
-        when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new OrderId("ORDER-1"));
+        when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new Response.Ordered(new OrderId("ORDER-1")));
     }
 
     @Test
@@ -357,8 +357,8 @@ class BikeLeasingProcessTest {
         // given
         // the first order finds the requested bike unavailable, the re-order after the alternative succeeds
         when(orderBikeUseCase.orderBike(any(), any()))
-                .thenThrow(new BikeUnavailableException(new BikeId("BIKE-TEST")))
-                .thenReturn(new OrderId("ORDER-2"));
+                .thenReturn(new Response.Unavailable())
+                .thenReturn(new Response.Ordered(new OrderId("ORDER-2")));
         ApplicationId id = submit(35, 3500.0);
         ProcessInstance instance = findProcessInstance(runtimeService, id);
 
@@ -554,8 +554,8 @@ class BikeLeasingProcessTest {
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private ApplicationId submitUntilBikeUnavailable() {
         when(orderBikeUseCase.orderBike(any(), any()))
-                .thenThrow(new BikeUnavailableException(new BikeId("BIKE-TEST")))
-                .thenReturn(new OrderId("ORDER-2"));
+                .thenReturn(new Response.Unavailable())
+                .thenReturn(new Response.Ordered(new OrderId("ORDER-2")));
 
         ApplicationId id = submit(35, 3500.0);
         ProcessInstance instance = findProcessInstance(runtimeService, id);

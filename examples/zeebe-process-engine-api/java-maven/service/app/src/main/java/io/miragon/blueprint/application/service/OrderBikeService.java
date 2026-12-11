@@ -4,7 +4,6 @@ import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
 import io.miragon.blueprint.application.port.outbound.BikeDealerPort;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
@@ -13,7 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional(noRollbackFor = BikeUnavailableException.class)
+@Transactional
 public class OrderBikeService implements OrderBikeUseCase {
 
     private final LeasingApplicationRepository repository;
@@ -28,22 +27,24 @@ public class OrderBikeService implements OrderBikeUseCase {
      * Orders the bike unless the application already carries an order: the engine delivers a job at
      * least once, so a repeated delivery returns the stored order instead of ordering a second bike. The
      * dealer deduplicates the order call itself, which covers an order whose transaction did not commit.
+     * An out-of-stock bike is an expected answer: the application keeps the bike and the outcome is
+     * {@link Response.Unavailable}, so the transaction commits like any other.
      */
     @Override
-    public OrderId orderBike(ApplicationId id, BikeId bikeId) {
+    public Response orderBike(ApplicationId id, BikeId bikeId) {
         LeasingApplication storedApplication = repository.findById(id)
                 .orElseThrow(() -> new ApplicationNotFoundException(id));
         OrderId existingOrderId = storedApplication.orderId();
         if (existingOrderId != null) {
-            return existingOrderId;
+            return new Response.Ordered(existingOrderId);
         }
         LeasingApplication application = storedApplication.selectAlternative(bikeId);
         if (!bikeDealer.checkAvailability(bikeId)) {
             repository.save(application);
-            throw new BikeUnavailableException(bikeId);
+            return new Response.Unavailable();
         }
         OrderId orderId = bikeDealer.order(bikeId, id);
         repository.save(application.documentOrder(orderId));
-        return orderId;
+        return new Response.Ordered(orderId);
     }
 }

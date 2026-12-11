@@ -45,7 +45,7 @@ and packages instead: a leftover reference is the typical defect.
 | a user task | a domain endpoint that completes it (no form, ADR `docs/adr/*-user-tasks-without-forms.md`), a process test for the path it serves |
 | an external-task worker, a listener in `service/engine-service` or a process adapter | its unit test, a process test for the path it serves; run skill `review-process` |
 | a whole feature | run skill `review-vertical-slice` |
-| a service throwing what a worker maps to a BPMN error (`handleBpmnError`) | `noRollbackFor` on `@Transactional` |
+| an expected outcome a worker maps to a BPMN error (`handleBpmnError`) | a return value of the use case (a sealed `Response`, see `OrderBikeUseCase`) mapped exhaustively, no exception and no `noRollbackFor` |
 | a user-visible REST flow | the Bruno scenario, and the scenario list in `bruno/README.md` |
 | the incident demo (`bruno/06-incident-demo`, the retries in `OrderBikeWorker`) | still produces its incident |
 | an accepted ADR | a reversal is a new ADR that supersedes it; no "Update" sections |

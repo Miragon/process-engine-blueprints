@@ -30,10 +30,9 @@ import org.springframework.test.context.ActiveProfiles;
 
 /**
  * Runs the out-of-stock order with the <strong>real</strong> use cases instead of mocks. The
- * {@code @Transactional} order service throws the {@code BikeUnavailableException} out of its transaction;
- * that must not keep the {@code @ProcessEngineWorker} from reporting the {@code bikeUnavailable} BPMN error
- * to the engine — otherwise the order task would fail into an incident — and it must not undo the bike the
- * service stored before.
+ * {@code @Transactional} order service answers {@code Unavailable} and commits the bike it stored; the
+ * {@code @ProcessEngineWorker} reports that answer as the {@code bikeUnavailable} BPMN error to the engine —
+ * otherwise the order task would fail into an incident.
  * {@link BikeLeasingProcessTest} mocks the use cases and therefore cannot see this.
  */
 @SpringBootTest

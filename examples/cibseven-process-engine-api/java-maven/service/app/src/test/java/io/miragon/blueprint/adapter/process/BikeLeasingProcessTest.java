@@ -26,6 +26,7 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase;
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase;
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase;
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase;
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase;
@@ -34,7 +35,6 @@ import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCas
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ContractId;
@@ -130,7 +130,7 @@ class BikeLeasingProcessTest {
     @BeforeEach
     void setUp() {
         init(processEngine);
-        when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new OrderId("ORDER-1"));
+        when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new Response.Ordered(new OrderId("ORDER-1")));
     }
 
     @Test
@@ -403,7 +403,7 @@ class BikeLeasingProcessTest {
         // given
         ApplicationId id = submitUntilBikeUnavailable();
         ProcessInstance instance = findProcessInstance(runtimeService, id);
-        doReturn(new OrderId("ORDER-2")).when(orderBikeUseCase).orderBike(any(), any()); // the alternative is in stock
+        doReturn(new Response.Ordered(new OrderId("ORDER-2"))).when(orderBikeUseCase).orderBike(any(), any()); // the alternative is in stock
 
         // when
         // the alternative is clarified from the outside — the "external" completion of the user task
@@ -570,7 +570,7 @@ class BikeLeasingProcessTest {
         when(requestOrderCancellationUseCase.requestCancellation(any())).thenReturn(true);
         ApplicationId id = submitUntilBikeUnavailable();
         ProcessInstance instance = findProcessInstance(runtimeService, id);
-        doReturn(new OrderId("ORDER-2")).when(orderBikeUseCase).orderBike(any(), any()); // the alternative is in stock
+        doReturn(new Response.Ordered(new OrderId("ORDER-2"))).when(orderBikeUseCase).orderBike(any(), any()); // the alternative is in stock
 
         // when
         process.completeAlternativeClarification(id, true, new BikeId("BIKE-ALT"));
@@ -668,7 +668,7 @@ class BikeLeasingProcessTest {
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private ApplicationId submitUntilBikeUnavailable() throws InterruptedException {
-        when(orderBikeUseCase.orderBike(any(), any())).thenThrow(new BikeUnavailableException(new BikeId("BIKE-TEST")));
+        when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new Response.Unavailable());
 
         ApplicationId id = submit(35, 3500.0);
         ProcessInstance instance = findProcessInstance(runtimeService, id);

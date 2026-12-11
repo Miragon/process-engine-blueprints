@@ -1,18 +1,17 @@
 package io.miragon.blueprint.application.service
 
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.application.port.outbound.BikeDealerPort
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
-import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-@Transactional(noRollbackFor = [BikeUnavailableException::class])
+@Transactional
 class OrderBikeService(
     private val repository: LeasingApplicationRepository,
     private val bikeDealer: BikeDealerPort,
@@ -22,18 +21,20 @@ class OrderBikeService(
      * Orders the bike unless the application already carries an order: the engine delivers a job at
      * least once, so a repeated delivery returns the stored order instead of ordering a second bike. The
      * dealer deduplicates the order call itself, which covers an order whose transaction did not commit.
+     * An out-of-stock bike is an expected answer: the application keeps the bike and the outcome is
+     * [Response.Unavailable], so the transaction commits like any other.
      */
-    override fun orderBike(id: ApplicationId, bikeId: BikeId): OrderId {
+    override fun orderBike(id: ApplicationId, bikeId: BikeId): Response {
         val storedApplication = repository.findById(id) ?: throw ApplicationNotFoundException(id)
         val existingOrderId = storedApplication.orderId
-        if (existingOrderId != null) return existingOrderId
+        if (existingOrderId != null) return Response.Ordered(existingOrderId)
         val application = storedApplication.selectAlternative(bikeId)
         if (!bikeDealer.checkAvailability(bikeId)) {
             repository.save(application)
-            throw BikeUnavailableException(bikeId)
+            return Response.Unavailable
         }
         val orderId = bikeDealer.order(bikeId, id)
         repository.save(application.documentOrder(orderId))
-        return orderId
+        return Response.Ordered(orderId)
     }
 }

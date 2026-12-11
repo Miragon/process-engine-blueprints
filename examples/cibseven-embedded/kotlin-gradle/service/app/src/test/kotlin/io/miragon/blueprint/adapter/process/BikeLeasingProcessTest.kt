@@ -8,6 +8,7 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase
@@ -16,7 +17,6 @@ import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCas
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.leasing.CustomerName
 import io.miragon.blueprint.domain.leasing.Email
 import io.miragon.blueprint.domain.leasing.LeasingApplication
@@ -100,7 +100,7 @@ class BikeLeasingProcessTest {
     @BeforeEach
     fun setUp() {
         init(processEngine)
-        every { orderBikeUseCase.orderBike(any(), any()) } returns OrderId("ORDER-1")
+        every { orderBikeUseCase.orderBike(any(), any()) } returns Response.Ordered(OrderId("ORDER-1"))
     }
 
     @Test
@@ -351,8 +351,8 @@ class BikeLeasingProcessTest {
     fun `bike unavailable - clarifying an alternative re-orders and leasing becomes active`() {
         // given
         // the first order finds the requested bike unavailable, the re-order after the alternative succeeds
-        every { orderBikeUseCase.orderBike(any(), any()) } throws
-            BikeUnavailableException(BikeId("BIKE-TEST")) andThen OrderId("ORDER-2")
+        every { orderBikeUseCase.orderBike(any(), any()) } returns
+            Response.Unavailable andThen Response.Ordered(OrderId("ORDER-2"))
         val id = submit(age = 35, income = 3500.0)
         val instance = runtimeService.findProcessInstance(id)
 
@@ -547,8 +547,8 @@ class BikeLeasingProcessTest {
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private fun submitUntilBikeUnavailable(): ApplicationId {
-        every { orderBikeUseCase.orderBike(any(), any()) } throws
-            BikeUnavailableException(BikeId("BIKE-TEST")) andThen OrderId("ORDER-2")
+        every { orderBikeUseCase.orderBike(any(), any()) } returns
+            Response.Unavailable andThen Response.Ordered(OrderId("ORDER-2"))
 
         val id = submit(age = 35, income = 3500.0)
         val instance = runtimeService.findProcessInstance(id)

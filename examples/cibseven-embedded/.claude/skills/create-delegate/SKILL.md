@@ -20,7 +20,7 @@ Copy the shape of the existing classes instead of inventing one:
 | Case | Reference |
 |---|---|
 | a delegate that calls a port and nothing else | `SendContractDelegate` |
-| reads a variable, writes one back, maps a domain exception to a `BpmnError` | `OrderBikeDelegate` |
+| reads a variable, writes one back, maps an expected outcome to a `BpmnError` | `OrderBikeDelegate` |
 | a task listener | `ClarifyAlternativeTaskListener` |
 | an execution listener | `BikeOrderAuditListener` |
 
@@ -68,7 +68,7 @@ class OrderBikeDelegateTest {
     fun `orders the bike of the application and keeps the order id`() {
 
         // given: the dealer accepts the order
-        every { useCase.orderBike(applicationId, bikeId) } returns OrderId("ORDER-900")
+        every { useCase.orderBike(applicationId, bikeId) } returns Response.Ordered(OrderId("ORDER-900"))
         every { execution.setVariable(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value, "ORDER-900") } just Runs
 
         // when: the engine executes the delegate
@@ -84,7 +84,7 @@ class OrderBikeDelegateTest {
     fun `turns an unavailable bike into the bikeUnavailable BPMN error`() {
 
         // given: the dealer cannot deliver the bike
-        every { useCase.orderBike(applicationId, bikeId) } throws BikeUnavailableException(bikeId)
+        every { useCase.orderBike(applicationId, bikeId) } returns Response.Unavailable
 
         // when / then: the delegate throws the BPMN error the boundary event catches
         assertThatThrownBy { underTest.execute(execution) }
@@ -122,7 +122,7 @@ class OrderBikeDelegateTest {
     void ordersTheBikeOfTheApplicationAndKeepsTheOrderId() throws Exception {
 
         // given: the dealer accepts the order
-        when(useCase.orderBike(applicationId, bikeId)).thenReturn(new OrderId("ORDER-900"));
+        when(useCase.orderBike(applicationId, bikeId)).thenReturn(new Response.Ordered(new OrderId("ORDER-900")));
 
         // when: the engine executes the delegate
         underTest.execute(execution);
@@ -137,7 +137,7 @@ class OrderBikeDelegateTest {
     void turnsAnUnavailableBikeIntoTheBikeUnavailableBpmnError() {
 
         // given: the dealer cannot deliver the bike
-        when(useCase.orderBike(applicationId, bikeId)).thenThrow(new BikeUnavailableException(bikeId));
+        when(useCase.orderBike(applicationId, bikeId)).thenReturn(new Response.Unavailable());
 
         // when / then: the delegate throws the BPMN error the boundary event catches
         assertThatThrownBy(() -> underTest.execute(execution))

@@ -171,7 +171,6 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/WithdrawApplicationService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/Bike.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/BikeId.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/BikeUnavailableException.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/bike/OrderId.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationId.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.java
@@ -267,7 +266,6 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/WithdrawApplicationService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/Bike.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeId.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeUnavailableException.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/bike/OrderId.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationId.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.kt
@@ -1197,7 +1195,6 @@
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/application/service/WithdrawApplicationService.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/Bike.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/BikeId.java
-    - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/BikeUnavailableException.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/bike/OrderId.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationId.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.java
@@ -1381,7 +1378,6 @@
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/application/service/WithdrawApplicationService.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/Bike.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeId.kt
-    - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/BikeUnavailableException.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/bike/OrderId.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationId.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/domain/leasing/ApplicationNotFoundException.kt

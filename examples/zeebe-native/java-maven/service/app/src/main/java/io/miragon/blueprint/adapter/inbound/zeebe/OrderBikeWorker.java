@@ -9,8 +9,8 @@ import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNod
 import io.miragon.blueprint.adapter.process.Errors;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import java.time.Duration;
@@ -48,20 +48,20 @@ public class OrderBikeWorker {
 
     @JobWorker(type = ServiceTasks.MIRAVELO_ORDER_BIKE, autoComplete = false)
     public void handle(JobClient client, ActivatedJob job, @Variable String applicationId, @Variable String bikeId) {
-        OrderId orderId;
+        Response response;
         try {
-            orderId = useCase.orderBike(ApplicationId.of(applicationId), new BikeId(bikeId));
-        } catch (BikeUnavailableException e) {
-            // Leaving the task through the error boundary event registers no order compensation.
-            report(job, () -> throwBikeUnavailable(client, job, e));
-            return;
+            response = useCase.orderBike(ApplicationId.of(applicationId), new BikeId(bikeId));
         } catch (RuntimeException e) {
             // Incident demo: the dealer "outage" throws. Fail the job with one fewer retry and a 10s
             // backoff so the retries count down visibly; at 0 retries Zeebe raises the incident.
             report(job, () -> fail(client, job, e));
             return;
         }
-        report(job, () -> complete(client, job, orderId));
+        switch (response) {
+            case Response.Ordered ordered -> report(job, () -> complete(client, job, ordered.orderId()));
+            // Leaving the task through the error boundary event registers no order compensation.
+            case Response.Unavailable() -> report(job, () -> throwBikeUnavailable(client, job, bikeId));
+        }
     }
 
     private void complete(JobClient client, ActivatedJob job, OrderId orderId) {
@@ -71,10 +71,10 @@ public class OrderBikeWorker {
             .join();
     }
 
-    private void throwBikeUnavailable(JobClient client, ActivatedJob job, BikeUnavailableException e) {
+    private void throwBikeUnavailable(JobClient client, ActivatedJob job, String bikeId) {
         client.newThrowErrorCommand(job)
             .errorCode(Errors.BIKE_UNAVAILABLE.getCode())
-            .errorMessage(e.getMessage())
+            .errorMessage("Bike " + bikeId + " is not available at the dealer")
             .send()
             .join();
     }

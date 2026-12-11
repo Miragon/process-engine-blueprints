@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -25,13 +26,13 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase;
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase;
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase;
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase;
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase;
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ContractId;
@@ -127,7 +128,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         when(sendContractUseCase.sendContract(any()))
                 .thenAnswer(call -> application(call.getArgument(0)).withContract(new ContractId("CONTRACT-1")));
         when(orderBikeUseCase.orderBike(any()))
-                .thenAnswer(call -> application(call.getArgument(0)).documentOrder(new OrderId("ORDER-1")));
+                .thenAnswer(call -> new Response.Ordered(application(call.getArgument(0)).documentOrder(new OrderId("ORDER-1"))));
         when(activateLeasingUseCase.activate(any()))
                 .thenAnswer(call -> application(call.getArgument(0)).activate());
         when(rejectApplicationUseCase.reject(any()))
@@ -617,7 +618,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private ApplicationId submitUntilBikeUnavailable() {
-        doThrow(new BikeUnavailableException(new BikeId("BIKE-TEST"))).when(orderBikeUseCase).orderBike(any());
+        doReturn(new Response.Unavailable()).when(orderBikeUseCase).orderBike(any());
 
         ApplicationId id = submit(35, 3500.0);
         long instanceKey = awaitProcessInstance(id);
@@ -636,7 +637,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
 
     /** The dealer has the alternative in stock, so the re-order after the clarification succeeds. */
     private void acceptAlternative(ApplicationId id) {
-        doAnswer(call -> application(call.getArgument(0)).documentOrder(new OrderId("ORDER-2")))
+        doAnswer(call -> new Response.Ordered(application(call.getArgument(0)).documentOrder(new OrderId("ORDER-2"))))
                 .when(orderBikeUseCase).orderBike(any());
         inTransaction(() -> process.completeAlternativeClarification(id, true));
     }

@@ -26,9 +26,9 @@ import java.time.LocalDateTime
 
 /**
  * Runs the out-of-stock order with the **real** use cases instead of mocks. The `@Transactional`
- * order service throws the `BikeUnavailableException` out of its transaction; that must not keep the
- * `@ProcessEngineWorker` from reporting the `bikeUnavailable` BPMN error to the engine — otherwise the
- * order task would fail into an incident — and it must not undo the bike the service stored before. [BikeLeasingProcessTest] mocks the use cases
+ * order service answers `Unavailable` and commits the bike it stored; the `@ProcessEngineWorker` reports
+ * that answer as the `bikeUnavailable` BPMN error to the engine — otherwise the order task would fail
+ * into an incident. [BikeLeasingProcessTest] mocks the use cases
  * and therefore cannot see this.
  */
 @SpringBootTest

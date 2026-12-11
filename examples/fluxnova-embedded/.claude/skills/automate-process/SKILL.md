@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 # Skill: automate-process
 
 The model is the business's artifact; this skill changes it technically. The rules it relies on are in
-`AGENTS.md` (Architecture, BPMN Quality Gates, Fluxnova specifics, Agent Tooling); read them first.
+`AGENTS.md`, above all Architecture, BPMN Quality Gates and Agent Tooling; read it first.
 
 Paths are relative to the directory that holds `service/`. Glue code and its tests live in the
 package `io.miragon.blueprint` under `service/app/src/main/` and `service/app/src/test/`.
@@ -32,7 +32,7 @@ to the other, then regenerate, wire and test **both**.
 - **Edit a `.bpmn` only through bpmn-cli** (skill `bpmn-cli:bpmn`), never as XML: `bpmn show` to read,
   one `bpmn apply` batch to change, `bpmn validate` to check (it also runs `.bpmnlintrc`). The DMN is
   edited as a file; the decision id `checkCreditRating` is referenced by the model.
-  Executable attributes stay in the `camunda:` namespace, which Fluxnova 3.0 reads.
+  Executable attributes stay in the `camunda:` namespace, which Fluxnova reads.
 - **Business decisions are questions.** A new gateway condition, deadline, error path or user task
   owner comes from the issue; otherwise ask before editing.
 - **Constants come from the generated API** (`BikeLeasingProcessProcessApi.FlowNodes.<Node>` with
@@ -40,9 +40,9 @@ to the other, then regenerate, wire and test **both**.
   never raw strings. `adapter/process` is generated: never edit it.
 - **Engine limits:** a service task is a delegate by expression (`#{beanName}`, enforced by
   `adapter/process/model/ServiceTaskDelegateExpressionRule`); asynchronous continuations
-  (`asyncAfter` on most tasks, `asyncBefore` on `serviceTask_orderBike`) are where retries and
-  incidents happen; a compensation handler (`isForCompensation`) only runs for an activity that
-  completed.
+  (`asyncBefore` and `asyncAfter` on most service tasks, `asyncBefore` alone on
+  `serviceTask_orderBike`) are where retries and incidents happen; a compensation handler
+  (`isForCompensation`) only runs for an activity that completed.
 
 ## Steps
 

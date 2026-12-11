@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
 # Skill: automate-process
 
 The model is the business's artifact; this skill changes it technically. The rules it relies on are in
-`AGENTS.md` (Ground Rules for Changes, Process Glue, Agent Tooling); read them first.
+`AGENTS.md`, above all Architecture, BPMN Quality Gates and Agent Tooling; read it first.
 
 Paths are relative to the directory that holds `service/`. Glue code and its tests live in the
 package `io.miragon.blueprint` under `service/app/src/main/` and `service/app/src/test/`.
@@ -32,6 +32,7 @@ to the other, then regenerate, wire and test **both**.
 - **Edit a `.bpmn` only through bpmn-cli** (skill `bpmn-cli:bpmn`), never as XML: `bpmn show` to read,
   one `bpmn apply` batch to change, `bpmn validate` to check (it also runs `.bpmnlintrc`). The DMN is
   edited as a file; the decision id `checkCreditRating` is referenced by the model.
+  Executable attributes stay in the `camunda:` namespace, which CIB seven reads.
 - **Business decisions are questions.** A new gateway condition, deadline, error path or user task
   owner comes from the issue; otherwise ask before editing.
 - **Constants come from the generated API** (`BikeLeasingProcessProcessApi.FlowNodes.<Node>` with

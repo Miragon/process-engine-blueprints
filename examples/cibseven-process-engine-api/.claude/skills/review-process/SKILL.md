@@ -23,8 +23,6 @@ Extract per element:
 - **external-task topics** on the service tasks; one topic may serve several tasks
   (`sendCancellationConfirmation`)
 - `asyncBefore`/`asyncAfter`, `isForCompensation`
-- **call activities** with their `camunda:in` mappings: `callActivity_cancelBikeOrder` hands the
-  business key, `orderId`, `bikeId` and `applicationId` to `cancelBikeOrder`
 - **messages, errors, escalations**: `<bpmn:message name>`, `<bpmn:error errorCode>`,
   `<bpmn:escalation escalationCode>` and the events that throw or catch them
 - **user tasks**: id, and no form attribute (`camunda:formRef`, `camunda:formKey`, `camunda:formData`); **business rule tasks**: `decisionRef`, `resultVariable`
@@ -62,7 +60,7 @@ For each message the app correlates and each user task it completes or lists, co
 `adapter/outbound/cibseven/` (`LeasingProcessAdapter`, `TaskInboxAdapter`) uses the typed constant
 and correlates by the application id (business key and correlation key). Every user task is completed
 by the process adapter behind a domain endpoint; a form on a user task is a finding
-([ADR-0014](../../docs/adr/0014-user-tasks-without-forms.md)).
+([ADR-0014](../../../docs/adr/0014-user-tasks-without-forms.md)).
 The variables the DMN reads must be set when the process starts.
 
 Known and intended, not a finding: `serviceTask_orderBike` fails on purpose for the bike id

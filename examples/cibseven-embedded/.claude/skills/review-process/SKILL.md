@@ -58,7 +58,7 @@ For each message the app correlates and each user task it completes or lists, co
 `adapter/outbound/cibseven/` (`LeasingProcessAdapter`, `TaskInboxAdapter` and their helpers) uses the
 typed constant and correlates by business key (the application id). Every user task is completed by
 the process adapter behind a domain endpoint; a form on a user task is a finding
-([ADR-0014](../../docs/adr/0014-user-tasks-without-forms.md)).
+([ADR-0014](../../../docs/adr/0014-user-tasks-without-forms.md)).
 The variables the DMN reads must be set when the process starts.
 
 Known and intended, not a finding: `serviceTask_orderBike` fails on purpose for the bike id

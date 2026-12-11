@@ -17,19 +17,19 @@ gh issue view <n>
 gh issue view <n> --json comments --jq '.comments[].body'
 ```
 
-Collect the acceptance criteria, the elements of the models it touches and linked issues. An open
+Collect the acceptance criteria, the parts of the workflow it touches and linked issues. An open
 issue this one depends on blocks the work: say so and stop.
 
 ## 2. Separate facts from assumptions
 
-List every detail the plan needs. Each one is **derived** (cite the issue, the model or the code) or
+List every detail the plan needs. Each one is **derived** (cite the issue, the workflow or the code) or
 an **assumption**. Business assumptions (deadlines, branch conditions, error paths, who resolves an open
 clarification) become questions, not choices.
 
 ## 3. Plan, then stop
 
-If the issue changes the process, read the workflow in `adapter/process` now; restate the change and
-collect its business questions.
+If the issue changes the process, read the workflow in `adapter/process` now; restate the change in
+business terms (which step, which branch, which outcome) with the business questions.
 
 Write the plan as a checklist along the chain, skipping hops the issue does not touch:
 
@@ -39,8 +39,12 @@ Write the plan as a checklist along the chain, skipping hops the issue does not 
 3. REST and persistence (skills `create-rest-controller`, `create-persistence-adapter`), including the
    re-exported `openapi/openapi.json` and the Flyway migration
 4. A Bruno scenario for every path a client drives over REST
-5. Docs: `bruno/README.md`, an ADR if a decision
-   is taken (skill `create-adr`)
+5. Docs: `bruno/README.md` where the project has one, an ADR if a decision is taken (skill `create-adr`)
+<!-- variant:blueprint -->
+
+Where the project has both `kotlin-gradle/` and `java-maven/`, every behaviour item lands in **both**
+with equivalent tests; migrations and `application.yaml` are copied byte-identically.
+<!-- /variant:blueprint -->
 
 Per item: the files, the test that proves it, the acceptance criterion it serves. Show the plan with
 the open questions and **wait for approval**. Do not write code before it.
@@ -52,12 +56,12 @@ in `AGENTS.md`. When the plan turns out wrong, stop and say what changed instead
 
 ## 5. Verify
 
-Run the checks of "Before opening a PR" in `CONTRIBUTING.md`. A targeted run proves nothing about tests you did not touch.
-If the stack runs, drive the new path with Bruno and diagnose a stuck case in the Temporal UI
-(<http://localhost:8241>): the workflow id is the application id, a pending activity shows its last
-failure. Then let skill `review-vertical-slice` walk
-the feature and run skill `review-change` on the working tree (it covers staged and new files); fix
-what they report.
+Run the checks of "Before opening a PR" in `CONTRIBUTING.md`. A targeted run proves nothing about
+tests you did not touch. If the stack runs, drive the new path with Bruno and diagnose a stuck case in
+the Temporal UI (`AGENTS.md` lists its port): the workflow id is the application id, a pending
+activity shows its last failure.
+Then let skill `review-vertical-slice` walk the feature and run skill `review-change` on the working
+tree (it covers staged and new files); fix what they report.
 
 ## 6. Report
 

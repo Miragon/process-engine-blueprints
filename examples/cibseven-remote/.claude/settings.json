@@ -15,7 +15,7 @@
       "Edit(/**/common-architecture-tests/**)",
       "Edit(/**/ArchitectureTest.*)",
       "Edit(/**/config/detekt/**)",
-      "Edit(/**/config/checkstyle/**)",
+      "Edit(/**/checkstyle.xml)",
       "Edit(/.bpmnlintrc)"
     ],
     "deny": [

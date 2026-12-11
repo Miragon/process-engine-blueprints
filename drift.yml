@@ -762,16 +762,23 @@ differs:
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/TransactionalOutboxTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessOutboxPublisherTest.kt"
     reason: "Both Zeebe examples send their engine commands through a transactional outbox (namastack-outbox, #29): zeebe-native with the CamundaClient and message ids, zeebe-process-engine-api through the process-engine-api; the remote examples send theirs over the engine REST API."
+  - examples: [zeebe-process-engine-api]
+    files:
+      - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/IdempotencyRegistryConfiguration.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/TaskLogEntrySchemaTest.java"
+      - "java-maven/service/app/src/test/resources/process-engine-worker/task-log-entry.postgres.sql"
+      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/IdempotencyRegistryConfiguration.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/TaskLogEntrySchemaTest.kt"
+      - "kotlin-gradle/service/app/src/test/resources/process-engine-worker/task-log-entry.postgres.sql"
+    reason: "Scans the entity and repository of process-engine-worker's JPA idempotency registry and checks its table against a snapshot; only this example's workers use the registry (#29)."
   - examples: [cibseven-process-engine-api, operaton-process-engine-api]
     files:
-      - "docs/adr/0016-workers-run-once-per-task-engine-commands-share-the-transaction.md"
-      - "docs/adr/0017-workers-run-once-per-task-engine-commands-share-the-transaction.md"
-      - "java-maven/service/app/src/main/resources/db/migration/V1__init.sql"
+      - "docs/adr/0016-workers-and-engine-commands-share-the-transaction.md"
+      - "docs/adr/0017-workers-and-engine-commands-share-the-transaction.md"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/EngineTransactionTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/EngineTransactionTest.java"
-      - "kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/EngineTransactionTest.kt"
-    reason: "The process-engine-api examples on an embedded engine keep the idempotency registry of process-engine-worker (task_log_entry_) and check that the engine shares their transaction, so they need no outbox (#29); the test names its engine's packages."
+    reason: "The process-engine-api examples on an embedded engine complete a worker's task in the worker's transaction and check that the engine shares the service's transaction, so they need neither an idempotency registry nor an outbox (#29); the test names its engine's packages."
   - examples: [cibseven-remote, operaton-remote]
     files:
       - "java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/outbound/engine/LeasingProcessOutboxPublisher.java"

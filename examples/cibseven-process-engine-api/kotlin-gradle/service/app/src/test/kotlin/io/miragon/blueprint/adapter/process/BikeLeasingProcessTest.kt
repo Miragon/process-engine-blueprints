@@ -15,10 +15,12 @@ import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUse
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase
+import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.bike.BikeUnavailableException
+import io.miragon.blueprint.domain.leasing.ContractId
 import io.miragon.blueprint.domain.leasing.CustomerName
 import io.miragon.blueprint.domain.leasing.Email
 import io.miragon.blueprint.domain.leasing.LeasingApplication
@@ -38,6 +40,7 @@ import org.assertj.core.api.Assertions
 import org.cibseven.bpm.engine.HistoryService
 import org.cibseven.bpm.engine.ProcessEngine
 import org.cibseven.bpm.engine.RuntimeService
+import org.cibseven.bpm.engine.runtime.ProcessInstance
 import org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.assertThat
 import org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.calledProcessInstance
 import org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.execute
@@ -50,6 +53,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
 import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Drives the deployed model end-to-end. Unlike the classic-delegate blueprint, the service tasks are
@@ -64,6 +68,9 @@ class BikeLeasingProcessTest {
 
     @Autowired
     private lateinit var process: LeasingProcess
+
+    @Autowired
+    private lateinit var repository: LeasingApplicationRepository
 
     @Autowired
     private lateinit var runtimeService: RuntimeService
@@ -554,30 +561,62 @@ class BikeLeasingProcessTest {
         verify(exactly = 0) { bookCancellationCostsUseCase.bookCosts(any()) }
     }
 
-    /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     @Test
-    fun `lost completion - the task comes back and is completed without running the worker again`() {
-        // given: the first completion of a service task does not reach the engine
+    fun `lost completion - the work of the failed attempt is rolled back and committed once on the next delivery`() {
+        // given: the first completion of a service task fails. The mocked use case records the contract on the stored
+        // application, as SendContractService does, so the test sees by state which attempt committed.
         val completionLost = AtomicBoolean(false)
         every { serviceTaskCompletion.completeTask(any()) } answers {
             if (completionLost.compareAndSet(false, true)) throw IllegalStateException("completion lost") else callOriginal()
         }
-        val id = submit(age = 35, income = 3500.0)
-        val instance = runtimeService.findProcessInstance(id)
+        val attempt = AtomicInteger(0)
+        every { sendContractUseCase.sendContract(any()) } answers {
+            val stored = checkNotNull(repository.findById(firstArg()))
+            repository.save(stored.withContract(ContractId("CONTRACT-${attempt.incrementAndGet()}")))
+        }
+        val application = receivedApplication(age = 35, income = 3500.0)
+        repository.save(application)
+        process.submitRequest(application)
+        val instance = runtimeService.findProcessInstance(application.id)
 
-        // when: the send-contract task fails its completion and is delivered again
+        // when: the send-contract task fails its completion
         execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
         execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
+        awaitFailedExternalTask(instance)
+
+        // then: its work was rolled back with the completion
+        Assertions.assertThat(repository.findById(application.id)?.contractId).isNull()
+
+        // when: the task comes back after the retry timeout
         processEngine.awaitWorkers()
         execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
 
-        // then: the task is completed with the stored result, and the contract went out once
+        // then: the second attempt committed its work and completed the task, once
         assertThat(instance).hasPassed(FlowNodes.ServiceTaskSendContract.ELEMENT_ID).isNotEnded
-        verify(exactly = 2) { serviceTaskCompletion.completeTask(any()) }
-        verify(exactly = 1) { sendContractUseCase.sendContract(id) }
+        Assertions.assertThat(repository.findById(application.id)?.contractId).isEqualTo(ContractId("CONTRACT-2"))
+        Assertions.assertThat(
+            historyService.createHistoricActivityInstanceQuery()
+                .processInstanceId(instance.id)
+                .activityId(FlowNodes.ServiceTaskSendContract.ELEMENT_ID)
+                .finished()
+                .count(),
+        ).isOne()
         runtimeService.deleteProcessInstance(instance.id, "leaves no signature deadline to the other tests")
     }
 
+    /** Waits until a worker has reported the failure of the instance's external task to the engine. */
+    private fun awaitFailedExternalTask(instance: ProcessInstance) {
+        val deadline = System.currentTimeMillis() + FAILED_TASK_TIMEOUT_MILLIS
+        while (processEngine.externalTaskService.createExternalTaskQuery()
+                .processInstanceId(instance.id)
+                .singleResult()?.errorMessage == null
+        ) {
+            check(System.currentTimeMillis() < deadline) { "no worker failed the external task within the timeout" }
+            Thread.sleep(100)
+        }
+    }
+
+    /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private fun submitUntilBikeUnavailable(): ApplicationId {
         every { orderBikeUseCase.orderBike(any(), any()) } throws BikeUnavailableException(BikeId("BIKE-TEST"))
 
@@ -599,18 +638,22 @@ class BikeLeasingProcessTest {
 
 
     private fun submit(age: Int, income: Double, bikeId: String = "BIKE-TEST"): ApplicationId {
-        val application =
-            LeasingApplication(
-                id = ApplicationId.new(),
-                customerName = CustomerName("Test Customer"),
-                email = Email("test@example.com"),
-                age = age,
-                monthlyNetIncome = income,
-                bikeId = BikeId(bikeId),
-                status = LeasingStatus.RECEIVED,
-                createdAt = LocalDateTime.now(),
-            )
+        val application = receivedApplication(age, income, bikeId)
         process.submitRequest(application)
         return application.id
     }
+
+    private fun receivedApplication(age: Int, income: Double, bikeId: String = "BIKE-TEST") =
+        LeasingApplication(
+            id = ApplicationId.new(),
+            customerName = CustomerName("Test Customer"),
+            email = Email("test@example.com"),
+            age = age,
+            monthlyNetIncome = income,
+            bikeId = BikeId(bikeId),
+            status = LeasingStatus.RECEIVED,
+            createdAt = LocalDateTime.now(),
+        )
 }
+
+private const val FAILED_TASK_TIMEOUT_MILLIS = 15_000L

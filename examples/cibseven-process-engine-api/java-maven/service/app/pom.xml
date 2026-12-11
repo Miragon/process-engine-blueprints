@@ -90,12 +90,6 @@
             <groupId>dev.bpm-crafters.process-engine-worker</groupId>
             <artifactId>process-engine-worker-spring-boot-starter</artifactId>
         </dependency>
-        <!-- Stores the result of a worker invocation, so a task delivered again after a lost completion skips the
-             worker (task_log_entry_). -->
-        <dependency>
-            <groupId>dev.bpm-crafters.process-engine-worker</groupId>
-            <artifactId>process-engine-worker-spring-boot-idempotency-registry-jpa</artifactId>
-        </dependency>
         <!-- process-engine-worker 0.8 converts variables with a Jackson 2 ObjectMapper bean. CIB seven 2.2 brought
              its auto-configuration along, 3.0 no longer does. Drop this with process-engine-worker 0.9 (Jackson 3). -->
         <dependency>

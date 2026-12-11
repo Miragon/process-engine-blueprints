@@ -19,6 +19,14 @@ import org.springframework.stereotype.Component;
  * {@code orderId}, which the order compensation later reuses. An out-of-stock bike is reported to the
  * engine as the BPMN error {@code bikeUnavailable}, which the order task's boundary event catches —
  * leaving the task this way registers no order compensation.
+ *
+ * <p>Unlike the other workers it is not {@code @Transactional}, so its task is completed after the order service
+ * has committed, not in the same transaction. process-engine-worker runs a transactional worker in a
+ * {@code TransactionTemplate}, which rolls back on every exception, the {@code BpmnErrorOccurred} above included.
+ * That would undo the bike that {@code OrderBikeService} keeps on the application through the
+ * {@code BikeUnavailableException} ({@code noRollbackFor}, {@code BikeUnavailableTransactionTest}). A completion
+ * lost after that commit delivers the task again, and the service returns the stored order instead of ordering a
+ * second bike.
  */
 @Component
 public class OrderBikeWorker {

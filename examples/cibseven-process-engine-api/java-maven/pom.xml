@@ -135,11 +135,6 @@
                 <artifactId>process-engine-worker-spring-boot-starter</artifactId>
                 <version>${process-engine-worker.version}</version>
             </dependency>
-            <dependency>
-                <groupId>dev.bpm-crafters.process-engine-worker</groupId>
-                <artifactId>process-engine-worker-spring-boot-idempotency-registry-jpa</artifactId>
-                <version>${process-engine-worker.version}</version>
-            </dependency>
 
             <!-- OpenAPI — springdoc generates the contract served at /v3/api-docs and the Swagger UI -->
             <dependency>

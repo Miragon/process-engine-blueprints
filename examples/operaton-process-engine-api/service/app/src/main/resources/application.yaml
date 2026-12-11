@@ -34,6 +34,10 @@ dev:
   bpm-crafters:
     process-api:
       worker:
+        # A @Transactional worker completes its task inside its own transaction, before the commit. The embedded
+        # engine shares that transaction, so the work and the completion commit or roll back together, and a
+        # failed completion leaves no committed work behind (ADR-0017).
+        complete-tasks-before-commit: true
         deployment:
           enabled: false
       adapter:

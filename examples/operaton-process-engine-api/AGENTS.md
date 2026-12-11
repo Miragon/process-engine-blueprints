@@ -75,6 +75,11 @@ before writing code. The hard rules:
 - **Service tasks are external topics.** A custom model rule (`ServiceTaskExternalTopicRule`) requires
   every service task to be an external task with a topic — no embedded delegates. The trade-offs
   behind this are written up in [`docs/execution-and-task-listeners.md`](docs/execution-and-task-listeners.md).
+- **Workers complete their task in their own transaction.** Every `@ProcessEngineWorker` is `@Transactional`, and
+  `complete-tasks-before-commit` (`application.yaml`) completes its task before that transaction commits, so the
+  work and the completion commit or roll back together. `OrderBikeWorker` is the one exception, and its doc comment
+  says why. `ArchitectureTest` allows `@Transactional` in `adapter.inbound.operaton` for this reason, see
+  [ADR-0017](docs/adr/0017-workers-and-engine-commands-share-the-transaction.md).
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
   `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration|Publisher`.

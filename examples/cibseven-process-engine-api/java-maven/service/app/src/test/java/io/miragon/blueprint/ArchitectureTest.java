@@ -9,8 +9,9 @@ import org.junit.jupiter.api.Nested;
  * Runs the reusable ArchUnit suite against this service's base package.
  * The rules live in the {@code common-architecture-tests} module.
  *
- * <p>The external-task workers are transactional too: process-engine-worker writes its idempotency registry in the
- * transaction it opens around a worker (ADR-0016).
+ * <p>The external-task workers are transactional too: process-engine-worker opens a transaction around a
+ * {@code @Transactional} worker and completes its task in it, so the work and the completion commit together
+ * (ADR-0016).
  */
 class ArchitectureTest extends ServiceArchitectureTest {
 

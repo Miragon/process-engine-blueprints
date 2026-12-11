@@ -4,6 +4,9 @@ import io.miragon.blueprint.application.port.outbound.LeasingApplicationReposito
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
+import io.miragon.blueprint.domain.leasing.ContractId
+import io.miragon.blueprint.domain.leasing.LeasingStatus
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.Runs
 import io.mockk.confirmVerified
@@ -24,9 +27,9 @@ class SignContractServiceTest {
     @Test
     fun `signContract correlates the contract-signed message`() {
 
-        // given: a known application
+        // given: a known application whose contract was issued
         val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
-        every { repository.findById(id) } returns testLeasingApplication(id = id)
+        every { repository.findById(id) } returns testLeasingApplication(id = id, contractId = ContractId("CONTRACT-1"))
         every { process.correlateContractSigned(id) } just Runs
 
         // when: the contract is signed
@@ -35,6 +38,21 @@ class SignContractServiceTest {
         // then: the contract-signed message is correlated for that application
         verify { repository.findById(id) }
         verify { process.correlateContractSigned(id) }
+        confirmVerified(process, repository)
+    }
+
+    @Test
+    fun `signContract refuses a status without a contract to sign without correlating`() {
+
+        // given: an application whose bike is already ordered
+        val id = ApplicationId(UUID.fromString("123e4567-e89b-12d3-a456-426614174000"))
+        every { repository.findById(id) } returns
+            testLeasingApplication(id = id, status = LeasingStatus.ORDERED, contractId = ContractId("CONTRACT-1"))
+
+        // when / then: signing fails with a TransitionNotAllowedException, which the REST adapter maps to 409
+        assertThatThrownBy { underTest.signContract(id) }
+            .isInstanceOf(TransitionNotAllowedException::class.java)
+        verify { repository.findById(id) }
         confirmVerified(process, repository)
     }
 

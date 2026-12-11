@@ -3,6 +3,7 @@ package io.miragon.blueprint.adapter.inbound.rest
 import com.ninjasquad.springmockk.MockkBean
 import io.miragon.blueprint.application.port.inbound.SignContractUseCase
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.TransitionNotAllowedException
 import io.mockk.Runs
 import io.mockk.confirmVerified
 import io.mockk.every
@@ -39,5 +40,23 @@ class SignContractControllerTest {
         assertThat(response.response.status).isEqualTo(202)
         verify { useCase.signContract(ApplicationId.of(pathVar)) }
         confirmVerified(useCase)
+    }
+
+    @Test
+    fun `a contract that cannot be signed answers 409`() {
+
+        // given: the application has no contract to sign
+        val pathVar = "123e4567-e89b-12d3-a456-426614174000"
+        every { useCase.signContract(any()) } throws
+            TransitionNotAllowedException("Application $pathVar cannot sign the contract in status ORDERED")
+        val operation = post("/api/bike-leasing/{applicationId}/sign-contract", pathVar)
+
+        // when: the request is performed
+        val response = mockMvc.perform(operation).andReturn()
+
+        // then: the response is 409 Conflict with the reason
+        assertThat(response.response.status).isEqualTo(409)
+        assertThat(response.response.contentAsString)
+            .contains("Application $pathVar cannot sign the contract in status ORDERED")
     }
 }

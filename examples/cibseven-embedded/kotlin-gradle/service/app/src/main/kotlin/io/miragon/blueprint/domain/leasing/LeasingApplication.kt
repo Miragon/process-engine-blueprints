@@ -25,6 +25,19 @@ data class LeasingApplication(
     fun withContract(contractId: ContractId): LeasingApplication =
         copy(contractId = contractId)
 
+    /**
+     * Checks that the customer can sign the contract: the process sends it and waits for the signature while
+     * the application is RECEIVED. Signing changes no data of the application.
+     */
+    fun checkContractCanBeSigned() {
+        if (status != LeasingStatus.RECEIVED) {
+            throw TransitionNotAllowedException("Application $id cannot sign the contract in status $status")
+        }
+        if (contractId == null) {
+            throw TransitionNotAllowedException("Application $id cannot sign the contract before it is issued")
+        }
+    }
+
     /** Records the placed order on the application and moves it to ORDERED. */
     fun documentOrder(orderId: OrderId): LeasingApplication =
         copy(orderId = orderId, status = LeasingStatus.ORDERED)

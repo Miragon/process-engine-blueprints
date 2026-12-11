@@ -15,9 +15,13 @@ class SignContractService(
     private val repository: LeasingApplicationRepository,
 ) : SignContractUseCase {
 
-    /** Looks the application up first, so an unknown id fails as such before the engine is asked. */
+    /**
+     * Looks the application up and checks that its contract can be signed first, so an unknown id or a status
+     * without a contract to sign fails before the engine is asked.
+     */
     override fun signContract(id: ApplicationId) {
-        repository.findById(id) ?: throw ApplicationNotFoundException(id)
+        val application = repository.findById(id) ?: throw ApplicationNotFoundException(id)
+        application.checkContractCanBeSigned()
         process.correlateContractSigned(id)
     }
 }

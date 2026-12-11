@@ -2,6 +2,7 @@ package io.miragon.blueprint.domain.leasing;
 
 import static io.miragon.blueprint.domain.leasing.TestObjectBuilder.testLeasingApplication;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.miragon.blueprint.domain.bike.BikeId;
@@ -57,6 +58,39 @@ class LeasingApplicationTest {
         LeasingApplication updated = application.withContract(new ContractId("CONTRACT-1"));
         // then: the contract id is recorded
         assertThat(updated.contractId()).isEqualTo(new ContractId("CONTRACT-1"));
+    }
+
+    @Test
+    @DisplayName("checkContractCanBeSigned accepts an issued contract of a RECEIVED application")
+    void checkContractCanBeSignedAcceptsAnIssuedContractOfAReceivedApplication() {
+        // given: a RECEIVED application whose contract was issued
+        LeasingApplication application = testLeasingApplication().contractId(new ContractId("CONTRACT-1")).build();
+        // when / then: the contract can be signed
+        assertThatCode(application::checkContractCanBeSigned).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("checkContractCanBeSigned refuses a contract that was not issued")
+    void checkContractCanBeSignedRefusesAContractThatWasNotIssued() {
+        // given: a RECEIVED application without a contract
+        LeasingApplication application = testLeasingApplication().build();
+        // when / then: signing fails, as there is nothing to sign yet
+        assertThatThrownBy(application::checkContractCanBeSigned)
+                .isInstanceOf(TransitionNotAllowedException.class)
+                .hasMessage("Application " + application.id() + " cannot sign the contract before it is issued");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = LeasingStatus.class, names = {"RECEIVED"}, mode = EnumSource.Mode.EXCLUDE)
+    @DisplayName("checkContractCanBeSigned refuses every status but RECEIVED")
+    void checkContractCanBeSignedRefusesEveryStatusButReceived(LeasingStatus status) {
+        // given: an application with a contract that has moved past the signature
+        LeasingApplication application =
+                testLeasingApplication().status(status).contractId(new ContractId("CONTRACT-1")).build();
+        // when / then: signing fails with the status that does not allow it
+        assertThatThrownBy(application::checkContractCanBeSigned)
+                .isInstanceOf(TransitionNotAllowedException.class)
+                .hasMessage("Application " + application.id() + " cannot sign the contract in status " + status);
     }
 
     @Test

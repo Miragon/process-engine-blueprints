@@ -2,10 +2,12 @@ package io.miragon.blueprint.application.service
 
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.NotificationPort
+import io.miragon.blueprint.application.port.outbound.ProcessedOperationRepository
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
+import io.miragon.blueprint.domain.operation.OperationId
 import io.mockk.Runs
 import io.mockk.confirmVerified
 import io.mockk.every
@@ -20,7 +22,9 @@ class RejectApplicationServiceTest {
 
     private val repository = mockk<LeasingApplicationRepository>()
     private val notification = mockk<NotificationPort>()
-    private val underTest = RejectApplicationService(repository = repository, notification = notification)
+    private val processedOperations = mockk<ProcessedOperationRepository>(relaxed = true)
+    private val operationId = OperationId("operation-1")
+    private val underTest = RejectApplicationService(repository = repository, notification = notification, processedOperations = processedOperations)
 
     @Test
     fun `reject notifies the customer and persists the rejected status`() {
@@ -32,12 +36,13 @@ class RejectApplicationServiceTest {
         every { repository.save(any()) } answers { firstArg() }
 
         // when: the application is rejected
-        underTest.reject(application.id)
+        underTest.reject(application.id, operationId)
 
         // then: the application is loaded, the customer notified and the application saved as REJECTED
         verify { repository.findById(application.id) }
         verify { notification.send(any(), application) }
         verify { repository.save(match { it.status == LeasingStatus.REJECTED }) }
+        verify { processedOperations.save(operationId) }
         confirmVerified(repository, notification)
     }
 
@@ -49,9 +54,23 @@ class RejectApplicationServiceTest {
         every { repository.findById(id) } returns null
 
         // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy { underTest.reject(id) }
+        assertThatThrownBy { underTest.reject(id, operationId) }
             .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $id")
         verify(exactly = 0) { repository.save(any()) }
+    }
+
+    @Test
+    fun `reject repeats no work for an operation that was carried out before`() {
+
+        // given: an earlier delivery of the job already carried out the operation
+        every { processedOperations.exists(operationId) } returns true
+
+        // when: the job is delivered again
+        underTest.reject(ApplicationId(UUID.randomUUID()), operationId)
+
+        // then: no port is called and the operation is not recorded again
+        verify(exactly = 0) { processedOperations.save(any()) }
+        confirmVerified(repository, notification)
     }
 }

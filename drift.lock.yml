@@ -63,6 +63,7 @@
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/BasicCodingGuidelinesTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/EngineBoundaryArchitectureTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/ServiceArchitectureTest.java
+    - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/TransactionBoundaryArchitectureTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/condition/InterfaceImplementationConditions.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/condition/UseCaseDependencyConditions.java
 - examples:
@@ -83,6 +84,7 @@
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/EngineBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/KotlinSourceGuidelinesTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/ServiceArchitectureTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/TransactionBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/condition/InterfaceImplementationConditions.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/condition/UseCaseDependencyConditions.kt
 - examples:
@@ -149,11 +151,8 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapter.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/Errors.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/Escalations.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/BookCancellationCostsUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/CancelInsurancePolicyUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ClarifyReturnUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/GetPendingClarificationsQuery.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/IssueInsurancePolicyUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ListBikesQuery.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ReportHandoverUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/RequestOrderCancellationUseCase.java
@@ -165,10 +164,7 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/outbound/InsurancePort.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/outbound/NotificationPort.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/outbound/TaskInboxPort.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/BookCancellationCostsService.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/CancelInsurancePolicyService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/ClarifyReturnService.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/IssueInsurancePolicyService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/ReportHandoverService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/RequestOrderCancellationService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SignContractService.java
@@ -242,12 +238,9 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapter.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapter.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapter.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/BookCancellationCostsUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/CancelInsurancePolicyUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ClarifyReturnUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/GetLeasingApplicationQuery.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/GetPendingClarificationsQuery.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/IssueInsurancePolicyUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ListBikesQuery.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ListLeasingApplicationsQuery.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ReportHandoverUseCase.kt
@@ -262,12 +255,9 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingApplicationRepository.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/NotificationPort.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/TaskInboxPort.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/BookCancellationCostsService.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/CancelInsurancePolicyService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/ClarifyReturnService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/GetLeasingApplicationService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/GetPendingClarificationsService.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/IssueInsurancePolicyService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/ListBikesService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/ListLeasingApplicationsService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/ReportHandoverService.kt
@@ -302,12 +292,9 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/dealer/BikeDealerAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapterTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapterTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/BookCancellationCostsServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/CancelInsurancePolicyServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ClarifyReturnServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/GetLeasingApplicationServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/GetPendingClarificationsServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/IssueInsurancePolicyServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ListBikesServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ListLeasingApplicationsServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ReportHandoverServiceTest.kt
@@ -392,24 +379,27 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/ProcessVariables.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/CancelContractUseCase.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/OrderBikeUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/RejectApplicationUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SendCancellationConfirmationUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SendContractUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SendSignatureReminderUseCase.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/ActivateLeasingService.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/CancelContractService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/OrderBikeService.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/RejectApplicationService.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SelectAlternativeService.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SendCancellationConfirmationService.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SendContractService.java
-    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SendSignatureReminderService.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/HexagonalArchitectureTest.java
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - fluxnova-embedded
+    - operaton-embedded
+    - operaton-process-engine-api
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/BookCancellationCostsUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/CancelInsurancePolicyUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/IssueInsurancePolicyUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/BookCancellationCostsService.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/CancelInsurancePolicyService.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/IssueInsurancePolicyService.java
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -423,23 +413,29 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapper.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationJpaRepository.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapter.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/CancelContractUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/OrderBikeUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/RejectApplicationUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SendCancellationConfirmationUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SendContractUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SendSignatureReminderUseCase.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/ActivateLeasingService.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/CancelContractService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/OrderBikeService.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/RejectApplicationService.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SelectAlternativeService.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendContractService.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderService.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationEntityMapperTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/db/LeasingApplicationPersistenceAdapterTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/CancelContractServiceTest.kt
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - fluxnova-embedded
+    - operaton-embedded
+    - temporal-native
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/BookCancellationCostsUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/CancelInsurancePolicyUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/IssueInsurancePolicyUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/BookCancellationCostsService.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/CancelInsurancePolicyService.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/IssueInsurancePolicyService.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/BookCancellationCostsServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/CancelInsurancePolicyServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/IssueInsurancePolicyServiceTest.kt
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -507,11 +503,51 @@
     - cibseven-process-engine-api
     - fluxnova-embedded
     - operaton-embedded
+    - operaton-process-engine-api
+    - zeebe-process-engine-api
+  files:
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/CancelContractUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/RejectApplicationUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SendCancellationConfirmationUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SendContractUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/port/inbound/SendSignatureReminderUseCase.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/ActivateLeasingService.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/CancelContractService.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/RejectApplicationService.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SendCancellationConfirmationService.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SendContractService.java
+    - java-maven/service/app/src/main/java/io/miragon/blueprint/application/service/SendSignatureReminderService.java
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - fluxnova-embedded
+    - operaton-embedded
     - temporal-native
     - zeebe-native
   files:
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.kt
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - fluxnova-embedded
+    - operaton-embedded
+    - temporal-native
+    - zeebe-process-engine-api
+  files:
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/ActivateLeasingUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/CancelContractUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/RejectApplicationUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SendCancellationConfirmationUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SendContractUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SendSignatureReminderUseCase.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/ActivateLeasingService.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/CancelContractService.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/RejectApplicationService.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendContractService.kt
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderService.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/CancelContractServiceTest.kt
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -737,7 +773,6 @@
     - kotlin-gradle/gradle.properties
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/BikeLeasingApplication.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt
-    - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RequestOrderCancellationServiceTest.kt
     - openapi/openapi.json
@@ -885,15 +920,15 @@
     - bruno/08-alternative-declined/04-decline-alternative.bru
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/inbound/SelectAlternativeUseCase.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/port/outbound/LeasingProcess.kt
-    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationService.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfigurationTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/OrderBikeServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RejectApplicationServiceTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SelectAlternativeServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendContractServiceTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.kt
+- examples:
+    - temporal-native
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
 - examples:
     - zeebe-native
     - zeebe-process-engine-api
@@ -924,7 +959,6 @@
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ListLeasingApplicationsController.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.java
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/process/ServiceTasks.java
-    - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfigurationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
@@ -1427,6 +1461,16 @@
   files:
     - docs/adr/0016-complexity-and-size-limits-as-a-regression-guard.md
 - examples:
+    - temporal-native
+    - zeebe-process-engine-api
+  files:
+    - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationService.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/RejectApplicationServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendContractServiceTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.kt
+- examples:
     - zeebe-native
     - zeebe-process-engine-api
   files:
@@ -1455,31 +1499,14 @@
     - java-maven/service/app/src/main/resources/dmn/check-credit-rating.dmn
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/BookCostsWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/CancelContractWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/CancelPolicyWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/IssueInsurancePolicyWorkerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/RequestCancellationWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendCancellationConfirmationWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendContractWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendRejectionWorkerTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/zeebe/SendReminderMailWorkerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/BookCancellationCostsServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/CancelContractServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/CancelInsurancePolicyServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/GetLeasingApplicationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/GetPendingClarificationsServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/IssueInsurancePolicyServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ListBikesServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/ListLeasingApplicationsServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/OrderBikeServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/RejectApplicationServiceTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SelectAlternativeServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendCancellationConfirmationServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendContractServiceTest.java
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/NamingConventionArchitectureTest.java
     - java-maven/service/common-zeebe/src/main/java/io/miragon/common/zeebe/config/ZeebeEnvironmentConfiguration.java
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessProcessApi.kt
@@ -1489,18 +1516,15 @@
     - kotlin-gradle/service/app/src/main/resources/dmn/check-credit-rating.dmn
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/BookCostsWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/CancelContractWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/CancelPolicyWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/IssueInsurancePolicyWorkerTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/RequestCancellationWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendCancellationConfirmationWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendContractWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendRejectionWorkerTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/zeebe/SendReminderMailWorkerTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/NamingConventionArchitectureTest.kt
 - examples:
     - zeebe-native
     - zeebe-vanillabp
   files:
     - docs/adr/0011-build-and-deployment-approach.md
+- examples:
+    - zeebe-process-engine-api
+    - zeebe-vanillabp
+  files:
+    - java-maven/service/app/src/main/resources/db/migration/V1__init.sql

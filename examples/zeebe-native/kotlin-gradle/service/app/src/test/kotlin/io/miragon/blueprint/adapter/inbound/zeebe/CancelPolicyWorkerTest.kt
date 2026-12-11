@@ -1,7 +1,10 @@
 package io.miragon.blueprint.adapter.inbound.zeebe
 
+import io.camunda.client.api.response.ActivatedJob
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase
 import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.operation.OperationId
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Test
@@ -11,16 +14,20 @@ class CancelPolicyWorkerTest {
 
     private val useCase = mockk<CancelInsurancePolicyUseCase>(relaxed = true)
     private val worker = CancelPolicyWorker(useCase)
+    private val job = mockk<ActivatedJob> {
+        every { elementId } returns "serviceTask_cancelPolicy"
+        every { elementInstanceKey } returns 42L
+    }
 
     @Test
-    fun `delegates to the use case for the application`() {
+    fun `delegates to the use case with the operation of the job`() {
         // given
-        val id = UUID.randomUUID()
+        val id = ApplicationId(UUID.randomUUID())
 
         // when
-        worker.handle(id.toString())
+        worker.handle(job, id.value.toString())
 
         // then
-        verify { useCase.cancelPolicy(ApplicationId.of(id.toString())) }
+        verify { useCase.cancelPolicy(id, OperationId.of(id, "serviceTask_cancelPolicy", 42L)) }
     }
 }

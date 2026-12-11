@@ -2,9 +2,11 @@ package io.miragon.blueprint.adapter.inbound.zeebe
 
 import io.camunda.client.annotation.JobWorker
 import io.camunda.client.annotation.Variable
+import io.camunda.client.api.response.ActivatedJob
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase
 import io.miragon.blueprint.domain.bike.OrderId
+import io.miragon.blueprint.domain.operation.OperationId
 import org.springframework.stereotype.Component
 
 @Component
@@ -13,7 +15,8 @@ class BookCostsWorker(
 ) {
 
     @JobWorker(type = ServiceTasks.MIRAVELO_BOOK_COSTS)
-    fun handle(@Variable orderId: String) {
-        useCase.bookCosts(OrderId(orderId))
+    fun handle(job: ActivatedJob, @Variable orderId: String) {
+        val id = OrderId(orderId)
+        useCase.bookCosts(id, OperationId.of(id, job.elementId, job.elementInstanceKey))
     }
 }

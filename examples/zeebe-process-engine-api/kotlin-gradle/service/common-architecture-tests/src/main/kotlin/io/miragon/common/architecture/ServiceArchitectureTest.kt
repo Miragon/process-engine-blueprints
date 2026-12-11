@@ -17,16 +17,21 @@ import org.junit.jupiter.api.Nested
  * - **ArchUnit** reads compiled **bytecode**, so it sees the fully resolved dependency graph. It owns
  *   the *dependency & structure* rules — hexagonal layering, technology-neutrality of domain &
  *   application, port/adapter isolation ([Dependencies]), naming conventions ([Naming]), freedom of
- *   cycles, the no-`println` check and no disabled tests ([CodingGuidelines]).
+ *   cycles, the no-`println` check and no disabled tests ([CodingGuidelines]), and transactions only in the
+ *   application services ([Transactions]).
  * - **Konsist** reads Kotlin **source**, so it sees things the compiler erases. It owns the
  *   *source-structure* rules — one top-level declaration per file (SRP) and no wildcard imports
  *   ([KotlinSource]).
+ *
+ * A service whose integration needs a transaction outside its application services names that package in
+ * [transactionalPackages], next to `..application.service..`.
  *
  * This module is **self-contained**: it carries both the ArchUnit and Konsist dependencies and its
  * own copies of the rules, so it can be dropped into a service as a single test dependency.
  */
 abstract class ServiceArchitectureTest(
     private val rootPackage: String,
+    private val transactionalPackages: List<String> = listOf("..application.service.."),
 ) {
 
     @Nested
@@ -37,6 +42,9 @@ abstract class ServiceArchitectureTest(
 
     @Nested
     inner class CodingGuidelines : BasicCodingGuidelinesTest(rootPackage)
+
+    @Nested
+    inner class Transactions : TransactionBoundaryArchitectureTest(rootPackage, transactionalPackages)
 
     @Nested
     inner class KotlinSource : KotlinSourceGuidelinesTest(rootPackage)

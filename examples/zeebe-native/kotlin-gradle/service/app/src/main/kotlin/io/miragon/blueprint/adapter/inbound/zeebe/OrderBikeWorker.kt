@@ -27,7 +27,9 @@ import java.time.Duration
  * lives in the simulated dealer, which throws. An out-of-stock bike is no failure: it is signalled to
  * the process as the BPMN error `bikeUnavailable`, which the error boundary event on the service task
  * catches. `autoComplete` is off so we own the complete/throw/fail decision explicitly. Only a failure of the use
- * case fails the job: a command that does not reach Zeebe is logged (see [report]).
+ * case fails the job: a command that does not reach Zeebe is logged (see [report]). The worker needs no
+ * operation log: the order id has to reach the process on every delivery, and `OrderBikeService` returns the
+ * stored order when the job is delivered again.
  */
 @Component
 class OrderBikeWorker(

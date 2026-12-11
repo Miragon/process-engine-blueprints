@@ -8,6 +8,10 @@ import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUse
 import io.miragon.blueprint.domain.bike.OrderId
 import org.springframework.stereotype.Component
 
+/**
+ * Asks the dealer whether the order can be cancelled. The worker needs no operation log: the question changes
+ * nothing at the dealer, and its answer has to reach the process on every delivery.
+ */
 @Component
 class RequestCancellationWorker(
     private val useCase: RequestOrderCancellationUseCase,

@@ -3,10 +3,12 @@ package io.miragon.blueprint.application.service
 import io.miragon.blueprint.application.port.outbound.ContractPort
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.NotificationPort
+import io.miragon.blueprint.application.port.outbound.ProcessedOperationRepository
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
 import io.miragon.blueprint.domain.leasing.ContractId
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
+import io.miragon.blueprint.domain.operation.OperationId
 import io.mockk.Runs
 import io.mockk.confirmVerified
 import io.mockk.every
@@ -22,8 +24,10 @@ class SendContractServiceTest {
     private val repository = mockk<LeasingApplicationRepository>()
     private val contract = mockk<ContractPort>()
     private val notification = mockk<NotificationPort>()
+    private val processedOperations = mockk<ProcessedOperationRepository>(relaxed = true)
+    private val operationId = OperationId("operation-1")
     private val underTest =
-        SendContractService(repository = repository, contract = contract, notification = notification)
+        SendContractService(repository = repository, contract = contract, notification = notification, processedOperations = processedOperations)
 
     @Test
     fun `sendContract issues the contract, records its id on the application and notifies the customer`() {
@@ -36,13 +40,14 @@ class SendContractServiceTest {
         every { notification.send(any(), any()) } just Runs
 
         // when: the contract is sent
-        underTest.sendContract(application.id)
+        underTest.sendContract(application.id, operationId)
 
         // then: the contract is issued, its id is stored on the application and the customer is asked to sign
         verify { repository.findById(application.id) }
         verify { contract.issueContract(application.id) }
         verify { repository.save(match { it.contractId == ContractId("CONTRACT-1") }) }
         verify { notification.send(any(), application) }
+        verify { processedOperations.save(operationId) }
         confirmVerified(repository, contract, notification)
     }
 
@@ -54,7 +59,7 @@ class SendContractServiceTest {
         every { repository.findById(application.id) } returns application
 
         // when: the engine delivers the send-contract job again
-        underTest.sendContract(application.id)
+        underTest.sendContract(application.id, operationId)
 
         // then: no second contract is issued, stored or announced
         verify { repository.findById(application.id) }
@@ -69,9 +74,23 @@ class SendContractServiceTest {
         every { repository.findById(id) } returns null
 
         // when / then: the lookup fails with an ApplicationNotFoundException, which the REST adapter maps to 404
-        assertThatThrownBy { underTest.sendContract(id) }
+        assertThatThrownBy { underTest.sendContract(id, operationId) }
             .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $id")
         verify(exactly = 0) { repository.save(any()) }
+    }
+
+    @Test
+    fun `sendContract repeats no work for an operation that was carried out before`() {
+
+        // given: an earlier delivery of the job already carried out the operation
+        every { processedOperations.exists(operationId) } returns true
+
+        // when: the job is delivered again
+        underTest.sendContract(ApplicationId(UUID.randomUUID()), operationId)
+
+        // then: no port is called and the operation is not recorded again
+        verify(exactly = 0) { processedOperations.save(any()) }
+        confirmVerified(repository, contract, notification)
     }
 }

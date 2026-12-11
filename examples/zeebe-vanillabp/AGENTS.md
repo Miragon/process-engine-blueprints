@@ -124,7 +124,7 @@ writing code. The hard rules:
   ([ADR-0015](docs/adr/0015-vanillabp-2-outbox-delivery-record-and-its-tables.md)).
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
-  `adapter.inbound.workflow` `Task|Workflow`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
+  `adapter.inbound.workflow` `Task|Workflow`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration|Publisher`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 
 **Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside

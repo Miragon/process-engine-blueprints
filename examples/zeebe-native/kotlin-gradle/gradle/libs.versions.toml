@@ -16,6 +16,7 @@ kotlin_mockito_version = "6.4.0"
 testcontainers_version = "2.0.5"
 postgres_version = "42.7.15"
 h2_version = "2.5.252"
+namastack_outbox_version = "2.0.0"
 
 [libraries]
 # Application
@@ -37,6 +38,10 @@ springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", vers
 # Observability — actuator probes (health/liveness/readiness, info, metrics) and a Prometheus registry
 actuator = { module = "org.springframework.boot:spring-boot-starter-actuator", version.ref = "spring_version" }
 prometheus = { module = "io.micrometer:micrometer-registry-prometheus" }   # version pinned by the Spring Boot BOM
+
+# Transactional outbox: engine commands are stored with the use case and sent after the commit
+namastackOutbox = { module = "io.namastack:namastack-outbox-starter-jdbc", version.ref = "namastack_outbox_version" }
+namastackOutboxObservability = { module = "io.namastack:namastack-outbox-observability", version.ref = "namastack_outbox_version" }
 
 # Camunda 8 / Zeebe
 zeebeSdk = { module = "io.camunda:camunda-spring-boot-starter", version.ref = "zeebe_version" }
@@ -65,6 +70,7 @@ junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher",
 [bundles]
 defaultService = ["kotlin-reflect", "kotlin_logging", "jackson-kotlin", "jackson3-kotlin", "devtools", "web", "zeebeSdk", "actuator", "prometheus"]
 database = ["jpa", "postgres", "flyway", "flyway-postgres"]
+outbox = ["namastackOutbox", "namastackOutboxObservability"]
 test = ["spring_test", "spring_webTest", "spring_dataJpaTest", "mockito", "mockk", "spring_mockk", "kotlin_mockito", "testcontainers"]
 archunit = ["archunit"]
 konsist = ["konsist"]

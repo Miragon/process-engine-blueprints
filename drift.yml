@@ -751,6 +751,20 @@ differs:
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendContractServiceTest.kt"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/application/service/SendSignatureReminderServiceTest.kt"
     reason: "The use cases a job worker calls without output variables take the job's operation, and their services skip an operation they carried out before (processed_operations, #29); in the examples whose engine shares the service's transaction a repeated delivery cannot happen after a commit."
+  - examples: [zeebe-native]
+    files:
+      - "docs/adr/0017-engine-commands-through-a-transactional-outbox.md"
+      - "java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessOutboxPublisher.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/TransactionalOutboxTest.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessOutboxPublisherTest.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/outbound/zeebe/NamastackOutboxSchemaTest.java"
+      - "java-maven/service/app/src/test/resources/namastack/outbox-tables.postgres.sql"
+      - "kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessOutboxPublisher.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/TransactionalOutboxTest.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/LeasingProcessOutboxPublisherTest.kt"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/NamastackOutboxSchemaTest.kt"
+      - "kotlin-gradle/service/app/src/test/resources/namastack/outbox-tables.postgres.sql"
+    reason: "zeebe-native sends its engine commands through a transactional outbox (namastack-outbox, #29); the other examples do not have one yet."
 languageOnly:
   - examples: [cibseven-embedded, cibseven-process-engine-api, cibseven-remote, fluxnova-embedded, operaton-embedded, operaton-remote, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
     sources: [service/common-architecture-tests/src/main/io/miragon/common/architecture/KotlinSourceGuidelinesTest]

@@ -163,7 +163,7 @@ into the worker (`ArchitectureTest` extends `ServiceArchitectureTest`). See
   suffix is whitelisted in both.
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
-  `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
+  `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration|Publisher`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 - **External-task workers** live under `adapter/inbound/cibseven`, subscribe by topic, and extend
   `BaseExternalTaskWorker`. They are inbound adapters — the same one-use-case rule applies.

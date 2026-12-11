@@ -38,6 +38,9 @@
         <!-- Camunda 8 / Zeebe -->
         <camunda.version>8.10.13</camunda.version>
 
+        <!-- Transactional outbox for the engine commands -->
+        <namastack-outbox.version>2.0.0</namastack-outbox.version>
+
         <!-- BPMN-to-code (typed process API generation, runtime and model validation) -->
         <bpmn-to-code.version>7.3.0</bpmn-to-code.version>
 
@@ -91,6 +94,18 @@
                 <groupId>io.camunda</groupId>
                 <artifactId>camunda-process-test-spring</artifactId>
                 <version>${camunda.version}</version>
+            </dependency>
+
+            <!-- Transactional outbox -->
+            <dependency>
+                <groupId>io.namastack</groupId>
+                <artifactId>namastack-outbox-starter-jdbc</artifactId>
+                <version>${namastack-outbox.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.namastack</groupId>
+                <artifactId>namastack-outbox-observability</artifactId>
+                <version>${namastack-outbox.version}</version>
             </dependency>
 
             <!-- BPMN-to-code -->

@@ -18,11 +18,11 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** A mocked {@link CamundaClient} that answers the user task and variable searches of the Zeebe adapters. */
-class CamundaClientStub {
+public class CamundaClientStub {
 
-    final CamundaClient client = mock(CamundaClient.class);
+    public final CamundaClient client = mock(CamundaClient.class);
 
-    void openTasks(UserTask... tasks) {
+    public void openTasks(UserTask... tasks) {
         UserTaskSearchRequest request = mock(UserTaskSearchRequest.class);
         when(client.newUserTaskSearchRequest()).thenReturn(request);
         when(request.filter(any(Consumer.class))).thenReturn(request);
@@ -31,7 +31,7 @@ class CamundaClientStub {
     }
 
     /** The task's scope carries the application id, JSON-quoted as Zeebe returns it. */
-    void taskVariables(long userTaskKey, String applicationId) {
+    public void taskVariables(long userTaskKey, String applicationId) {
         Variable variable = mock(Variable.class);
         when(variable.getName()).thenReturn("applicationId");
         when(variable.getValue()).thenReturn("\"" + applicationId + "\"");
@@ -43,7 +43,7 @@ class CamundaClientStub {
 
     /** The engine answers the variable search with an HTTP error, a 404 for a task completed meanwhile. */
     @SuppressWarnings("unchecked")
-    void taskVariablesFail(long userTaskKey, int statusCode) {
+    public void taskVariablesFail(long userTaskKey, int statusCode) {
         CamundaFuture<SearchResponse<Variable>> failedFuture = mock(CamundaFuture.class);
         when(failedFuture.join()).thenThrow(new ProblemException(statusCode, "engine error", new ProblemDetail()));
         UserTaskVariableSearchRequest request = mock(UserTaskVariableSearchRequest.class);
@@ -51,11 +51,11 @@ class CamundaClientStub {
         when(request.send()).thenReturn(failedFuture);
     }
 
-    UserTask userTask(long userTaskKey) {
+    public UserTask userTask(long userTaskKey) {
         return userTask(userTaskKey, OffsetDateTime.now());
     }
 
-    UserTask userTask(long userTaskKey, OffsetDateTime createdAt) {
+    public UserTask userTask(long userTaskKey, OffsetDateTime createdAt) {
         UserTask task = mock(UserTask.class);
         when(task.getUserTaskKey()).thenReturn(userTaskKey);
         when(task.getCreationDate()).thenReturn(createdAt);
@@ -63,7 +63,7 @@ class CamundaClientStub {
     }
 
     @SuppressWarnings("unchecked")
-    <T> CamundaFuture<T> completedFuture(T value) {
+    public <T> CamundaFuture<T> completedFuture(T value) {
         CamundaFuture<T> future = mock(CamundaFuture.class);
         when(future.join()).thenReturn(value);
         return future;

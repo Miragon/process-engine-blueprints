@@ -1,51 +1,95 @@
 package io.miragon.blueprint.adapter.outbound.zeebe
 
-import io.camunda.client.api.command.CompleteUserTaskCommandStep1
-import io.camunda.client.api.response.CompleteUserTaskResponse
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessOutboxPublisher.EngineCommand
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
-import io.miragon.common.zeebe.engine.ProcessEngineApi
-import io.mockk.every
+import io.miragon.blueprint.domain.leasing.CustomerName
+import io.miragon.blueprint.domain.leasing.Email
+import io.miragon.blueprint.domain.leasing.LeasingApplication
+import io.miragon.blueprint.domain.leasing.LeasingStatus
+import io.namastack.outbox.Outbox
 import io.mockk.mockk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import java.time.LocalDateTime
 
 class LeasingProcessAdapterTest {
 
     private val engine = CamundaClientStub()
-    private val underTest = LeasingProcessAdapter(mockk<ProcessEngineApi>(), engine.client)
+    private val outbox = mockk<Outbox>(relaxed = true)
+    private val underTest = LeasingProcessAdapter(outbox, engine.client)
 
     private val applicationId = "123e4567-e89b-12d3-a456-426614174000"
 
     @Test
-    fun `completes the clarification of the application and skips a task completed meanwhile`() {
+    fun `schedules the start of the process under the application id`() {
+        // given
+        val application = LeasingApplication(
+            id = ApplicationId.of(applicationId),
+            customerName = CustomerName("Test Customer"),
+            email = Email("test@example.com"),
+            age = 35,
+            monthlyNetIncome = 3500.0,
+            bikeId = BikeId("BIKE-1"),
+            status = LeasingStatus.RECEIVED,
+            createdAt = LocalDateTime.now(),
+        )
+
+        // when
+        underTest.submitRequest(application)
+
+        // then
+        val variables = mapOf<String, Any>(
+            "applicationId" to applicationId,
+            "bikeId" to "BIKE-1",
+            "monthlyNetIncome" to 3500.0,
+            "age" to 35,
+        )
+        verify {
+            outbox.schedule(
+                EngineCommand.StartProcessByMessage(applicationId, "miravelo.leasingRequestReceived", variables),
+                applicationId,
+            )
+        }
+    }
+
+    @Test
+    fun `schedules a message under the application id`() {
+        // when
+        underTest.correlateContractSigned(ApplicationId.of(applicationId))
+
+        // then
+        verify {
+            outbox.schedule(EngineCommand.PublishMessage(applicationId, "miravelo.contractSigned"), applicationId)
+        }
+    }
+
+    @Test
+    fun `schedules the completion of the open clarification and skips a task completed meanwhile`() {
         // given: the search lists a task completed meanwhile and the open task of the application
         engine.openTasks(engine.userTask(1L), engine.userTask(2L))
         engine.taskVariablesFail(1L, statusCode = 404)
         engine.taskVariables(2L, applicationId)
-        val completeCommand = mockk<CompleteUserTaskCommandStep1>()
-        every { engine.client.newCompleteUserTaskCommand(2L) } returns completeCommand
-        every { completeCommand.variables(any<Map<String, Any>>()) } returns completeCommand
-        every { completeCommand.send() } returns engine.completedFuture(mockk<CompleteUserTaskResponse>())
 
         // when: the clarification is completed with an alternative bike
         underTest.completeAlternativeClarification(ApplicationId.of(applicationId), true, BikeId("BIKE-901"))
 
-        // then: the open task of the application is completed with the decision
-        verify { completeCommand.variables(mapOf<String, Any>("alternativeFound" to true, "bikeId" to "BIKE-901")) }
-        verify { completeCommand.send() }
+        // then: the completion of the open task is scheduled with the decision
+        val variables = mapOf<String, Any>("alternativeFound" to true, "bikeId" to "BIKE-901")
+        verify { outbox.schedule(EngineCommand.CompleteUserTask(applicationId, 2L, variables), applicationId) }
     }
 
     @Test
-    fun `fails when no open clarification belongs to the application`() {
+    fun `fails in the request when no open clarification belongs to the application`() {
         // given: the only listed task was completed meanwhile
         engine.openTasks(engine.userTask(1L))
         engine.taskVariablesFail(1L, statusCode = 404)
 
-        // when / then: the action is not available
+        // when / then: the action is not available, and nothing is scheduled
         assertThatThrownBy {
             underTest.completeAlternativeClarification(ApplicationId.of(applicationId), false, null)
         }.isInstanceOf(NoSuchElementException::class.java)
+        verify(exactly = 0) { outbox.schedule(any(), any<String>()) }
     }
 }

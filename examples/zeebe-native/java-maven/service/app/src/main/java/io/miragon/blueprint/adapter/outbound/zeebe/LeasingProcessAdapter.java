@@ -5,6 +5,7 @@ import io.camunda.client.api.command.ClientHttpException;
 import io.camunda.client.api.search.enums.UserTaskState;
 import io.camunda.client.api.search.response.UserTask;
 import io.camunda.client.api.search.response.Variable;
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessOutboxPublisher.EngineCommand;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi;
 import io.miragon.blueprint.adapter.process.Messages;
@@ -12,8 +13,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
-import io.miragon.bpmn.runtime.VariableName;
-import io.miragon.common.zeebe.engine.ProcessEngineApi;
+import io.namastack.outbox.Outbox;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,47 +23,52 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
- * Drives the Camunda 8 / Zeebe engine. Zeebe has no business key, so the application id travels as a
- * process variable and is declared as the message subscription correlation key on every catch event;
- * messages are published with that id as their correlation key, and a user task is looked up by its
- * element id plus the instance's {@code applicationId} variable. The variable and element names come from
- * the typed process APIs generated from {@code bike-leasing.bpmn} and {@code cancel-bike-order.bpmn}.
+ * Drives the Camunda 8 / Zeebe engine through a transactional outbox: every command is stored in the transaction
+ * of the use case and sent by {@link LeasingProcessOutboxPublisher} after the commit. A use case that rolls back tells the
+ * engine nothing, and a job worker never reads data the use case has not committed yet. The application id is the
+ * outbox key, so the commands of one application reach the engine in order.
+ *
+ * <p>Completing a user task needs its key, which only the engine knows: the adapter looks the task up in the
+ * request, so a missing task still answers the caller (→ 409), and stores the key in the command.
  */
 @Component
 public class LeasingProcessAdapter implements LeasingProcess {
 
-    private final ProcessEngineApi engineApi;
+    private final Outbox outbox;
 
     private final CamundaClient camundaClient;
 
-    public LeasingProcessAdapter(ProcessEngineApi engineApi, CamundaClient camundaClient) {
-        this.engineApi = engineApi;
+    public LeasingProcessAdapter(Outbox outbox, CamundaClient camundaClient) {
+        this.outbox = outbox;
         this.camundaClient = camundaClient;
     }
 
     @Override
     public void submitRequest(LeasingApplication application) {
-        Map<VariableName, Object> variables = new LinkedHashMap<>();
-        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID, application.id().value().toString());
-        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.BIKE_ID, application.bikeId().value());
-        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.MONTHLY_NET_INCOME, application.monthlyNetIncome());
-        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE, application.age());
-        engineApi.sendMessage(Messages.MIRAVELO_LEASING_REQUEST_RECEIVED, application.id().value().toString(), variables);
+        String applicationId = application.id().value().toString();
+        Map<String, Object> variables = new LinkedHashMap<>();
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID.getValue(), applicationId);
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.BIKE_ID.getValue(), application.bikeId().value());
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.MONTHLY_NET_INCOME.getValue(),
+                application.monthlyNetIncome());
+        variables.put(FlowNodes.StartEventLeasingRequestReceived.Variables.AGE.getValue(), application.age());
+        schedule(new EngineCommand.StartProcessByMessage(
+                applicationId, Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.getValue(), variables));
     }
 
     @Override
     public void correlateContractSigned(ApplicationId id) {
-        engineApi.sendMessage(Messages.MIRAVELO_CONTRACT_SIGNED, id.value().toString());
+        publish(id, Messages.MIRAVELO_CONTRACT_SIGNED.getValue());
     }
 
     @Override
     public void correlateHandoverReported(ApplicationId id) {
-        engineApi.sendMessage(Messages.MIRAVELO_HANDOVER_REPORTED, id.value().toString());
+        publish(id, Messages.MIRAVELO_HANDOVER_REPORTED.getValue());
     }
 
     @Override
     public void correlateApplicationWithdrawn(ApplicationId id) {
-        engineApi.sendMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id.value().toString());
+        publish(id, Messages.MIRAVELO_APPLICATION_WITHDRAWN.getValue());
     }
 
     @Override
@@ -74,13 +79,21 @@ public class LeasingProcessAdapter implements LeasingProcess {
         if (bikeId != null) {
             variables.put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.getValue(), bikeId.value());
         }
-        camundaClient.newCompleteUserTaskCommand(userTaskKey).variables(variables).send().join();
+        schedule(new EngineCommand.CompleteUserTask(id.value().toString(), userTaskKey, variables));
     }
 
     @Override
     public void completeReturnClarification(ApplicationId id) {
         long userTaskKey = findActiveUserTask(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, id);
-        camundaClient.newCompleteUserTaskCommand(userTaskKey).send().join();
+        schedule(new EngineCommand.CompleteUserTask(id.value().toString(), userTaskKey, Map.of()));
+    }
+
+    private void publish(ApplicationId id, String messageName) {
+        schedule(new EngineCommand.PublishMessage(id.value().toString(), messageName));
+    }
+
+    private void schedule(EngineCommand command) {
+        outbox.schedule(command, command.applicationId());
     }
 
     private long findActiveUserTask(String elementId, ApplicationId id) {

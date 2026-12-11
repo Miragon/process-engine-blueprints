@@ -46,7 +46,7 @@ service/
   app/                         the Camunda 8 bike-leasing service (hexagonal)
     adapter/inbound/rest        domain REST controllers + OpenAPI / CORS / problem-details config
     adapter/inbound/zeebe       @JobWorker handlers for the BPMN service tasks
-    adapter/outbound/zeebe      drives the engine (ProcessEngineApi / CamundaClient) + task inbox
+    adapter/outbound/zeebe      drives the engine through a transactional outbox (CamundaClient) + task inbox
     adapter/outbound/db         JPA persistence (leasing applications + bike portfolio)
     adapter/outbound/…          simulated dealer / contract / insurance / notification adapters
     adapter/process             generated *ProcessApi + shared constants (bpmn-to-code)
@@ -150,7 +150,7 @@ source-level tool for the rules bytecode cannot express) and **fail the build**.
   regenerate. The same holds for `openapi/openapi.json`. `.claude/settings.json` denies these edits.
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;
-  `adapter.inbound.zeebe` `Worker`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration`.
+  `adapter.inbound.zeebe` `Worker`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration|Publisher`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 - **Engine types stay in the engine adapters.** `ArchitectureTest.EngineBoundary` names the engine's
   packages and the adapters allowed to use them. An engine exception the rest of the service must react

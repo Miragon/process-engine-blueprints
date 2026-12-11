@@ -65,6 +65,16 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
+        <!-- Transactional outbox: engine commands are stored with the use case and sent after the commit -->
+        <dependency>
+            <groupId>io.namastack</groupId>
+            <artifactId>namastack-outbox-starter-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.namastack</groupId>
+            <artifactId>namastack-outbox-observability</artifactId>
+        </dependency>
+
         <!-- Camunda 8 / Zeebe -->
         <dependency>
             <groupId>io.camunda</groupId>

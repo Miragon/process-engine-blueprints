@@ -4,6 +4,7 @@ import io.camunda.client.CamundaClient
 import io.camunda.client.api.command.ClientHttpException
 import io.camunda.client.api.search.enums.UserTaskState
 import io.camunda.client.api.search.response.Variable
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessOutboxPublisher.EngineCommand
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi
 import io.miragon.blueprint.adapter.process.Messages
@@ -11,45 +12,49 @@ import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.LeasingApplication
-import io.miragon.common.zeebe.engine.ProcessEngineApi
+import io.namastack.outbox.Outbox
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 
 /**
- * Drives the Camunda 8 / Zeebe engine. Zeebe has no business key, so the application id travels as a
- * process variable and is declared as the message subscription correlation key on every catch event;
- * messages are published with that id as their correlation key, and a user task is looked up by its
- * element id plus the instance's `applicationId` variable. The variable and element names come from
- * the typed process APIs generated from `bike-leasing.bpmn` and `cancel-bike-order.bpmn`.
+ * Drives the Camunda 8 / Zeebe engine through a transactional outbox: every command is stored in the transaction
+ * of the use case and sent by [LeasingProcessOutboxPublisher] after the commit. A use case that rolls back tells the engine
+ * nothing, and a job worker never reads data the use case has not committed yet. The application id is the outbox
+ * key, so the commands of one application reach the engine in order.
+ *
+ * Completing a user task needs its key, which only the engine knows: the adapter looks the task up in the request,
+ * so a missing task still answers the caller (→ 409), and stores the key in the command.
  */
 @Component
 class LeasingProcessAdapter(
-    private val engineApi: ProcessEngineApi,
+    private val outbox: Outbox,
     private val camundaClient: CamundaClient,
 ) : LeasingProcess {
 
     override fun submitRequest(application: LeasingApplication) {
         val start = FlowNodes.StartEventLeasingRequestReceived.Variables
-        engineApi.sendMessage(
-            messageName = Messages.MIRAVELO_LEASING_REQUEST_RECEIVED,
-            correlationId = application.id.value.toString(),
-            variables = mapOf(
-                start.APPLICATION_ID to application.id.value.toString(),
-                start.BIKE_ID to application.bikeId.value,
-                start.MONTHLY_NET_INCOME to application.monthlyNetIncome,
-                start.AGE to application.age,
+        val applicationId = application.id.value.toString()
+        schedule(
+            EngineCommand.StartProcessByMessage(
+                applicationId = applicationId,
+                messageName = Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.value,
+                variables = mapOf(
+                    start.APPLICATION_ID.value to applicationId,
+                    start.BIKE_ID.value to application.bikeId.value,
+                    start.MONTHLY_NET_INCOME.value to application.monthlyNetIncome,
+                    start.AGE.value to application.age,
+                ),
             ),
         )
     }
 
-    override fun correlateContractSigned(id: ApplicationId) =
-        engineApi.sendMessage(Messages.MIRAVELO_CONTRACT_SIGNED, id.value.toString())
+    override fun correlateContractSigned(id: ApplicationId) = publish(id, Messages.MIRAVELO_CONTRACT_SIGNED.value)
 
     override fun correlateHandoverReported(id: ApplicationId) =
-        engineApi.sendMessage(Messages.MIRAVELO_HANDOVER_REPORTED, id.value.toString())
+        publish(id, Messages.MIRAVELO_HANDOVER_REPORTED.value)
 
     override fun correlateApplicationWithdrawn(id: ApplicationId) =
-        engineApi.sendMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id.value.toString())
+        publish(id, Messages.MIRAVELO_APPLICATION_WITHDRAWN.value)
 
     override fun completeAlternativeClarification(
         id: ApplicationId,
@@ -61,13 +66,18 @@ class LeasingProcessAdapter(
             put(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value, alternativeFound)
             bikeId?.let { put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.value, it.value) }
         }
-        camundaClient.newCompleteUserTaskCommand(userTaskKey).variables(variables).send().join()
+        schedule(EngineCommand.CompleteUserTask(id.value.toString(), userTaskKey, variables))
     }
 
     override fun completeReturnClarification(id: ApplicationId) {
         val userTaskKey = findActiveUserTask(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.id.value, id)
-        camundaClient.newCompleteUserTaskCommand(userTaskKey).send().join()
+        schedule(EngineCommand.CompleteUserTask(id.value.toString(), userTaskKey, emptyMap()))
     }
+
+    private fun publish(id: ApplicationId, messageName: String) =
+        schedule(EngineCommand.PublishMessage(id.value.toString(), messageName))
+
+    private fun schedule(command: EngineCommand) = outbox.schedule(command, command.applicationId)
 
     private fun findActiveUserTask(elementId: String, id: ApplicationId): Long {
         // Match by reading each open task's applicationId variable rather than filtering the search by

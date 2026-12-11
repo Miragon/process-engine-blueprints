@@ -83,7 +83,8 @@ public abstract class NamingConventionArchitectureTest {
                 new AllowedSuffix("Mapper", "translates between infrastructure types and domain objects"),
                 new AllowedSuffix("Entity", "JPA entity mapped to a database table"),
                 new AllowedSuffix("Repository", "Spring Data repository backing a persistence adapter"),
-                new AllowedSuffix("Configuration", "Spring configuration of the adapter's technology client")));
+                new AllowedSuffix("Configuration", "Spring configuration of the adapter's technology client"),
+                new AllowedSuffix("Publisher", "sends outbox records once their transaction has committed")));
     }
 
     private void checkNaming(String packageRoot, List<AllowedSuffix> allowedSuffixes) {

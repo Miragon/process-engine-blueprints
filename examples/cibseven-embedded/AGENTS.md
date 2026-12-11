@@ -199,7 +199,7 @@ green: that is the user's decision, and Claude Code asks before it edits these f
   never an exception. The delegate maps it with an exhaustive `when` / `switch` and turns the one the
   model catches into `BpmnError(Errors.<X>.code, …)` (see `OrderBikeDelegate`). An exception out of a
   `@Transactional` service marks the engine's job transaction rollback-only, so the error path would
-  never run.
+  never run; the architecture tests reject `noRollbackFor`.
 - Process variables stay minimal: ids, plus the inputs a gateway or decision reads (the DMN's `age`
   and `monthlyNetIncome`). The engine is not a database.
 

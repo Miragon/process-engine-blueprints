@@ -912,6 +912,8 @@
     - zeebe-process-engine-api
   files:
     - java-maven/service/app/src/main/java/io/miragon/blueprint/IdempotencyRegistryConfiguration.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/TaskLogEntrySchemaTest.java
+    - java-maven/service/app/src/test/resources/process-engine-worker/task-log-entry.postgres.sql
 - examples:
     - operaton-process-engine-api
     - zeebe-native
@@ -1058,7 +1060,6 @@
     - java-maven/service/app/src/main/resources/bpmn/bike-leasing.bpmn
     - java-maven/service/app/src/main/resources/bpmn/cancel-bike-order.bpmn
     - java-maven/service/app/src/main/resources/db/migration/V1__init.sql
-    - java-maven/service/app/src/test/java/io/miragon/blueprint/ArchitectureTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/GetLeasingApplicationControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SelectAlternativeControllerTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/SubmitLeasingRequestControllerTest.java
@@ -1086,6 +1087,8 @@
     - zeebe-process-engine-api
   files:
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/IdempotencyRegistryConfiguration.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/TaskLogEntrySchemaTest.kt
+    - kotlin-gradle/service/app/src/test/resources/process-engine-worker/task-log-entry.postgres.sql
 - examples:
     - cibseven-remote
     - operaton-remote

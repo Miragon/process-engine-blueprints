@@ -45,6 +45,7 @@ timers, messages, escalations, compensation and user tasks along the way. What y
 
 **Embedded** runs the engine inside your service, **remote** in its own engine host or Camunda 8 cluster. The
 name says how the service talks to it. Unsure? [Four questions](docs/choose.md) help.
+How each example keeps the engine and its database consistent is in [docs/consistency.md](docs/consistency.md).
 
 ## Quick start
 

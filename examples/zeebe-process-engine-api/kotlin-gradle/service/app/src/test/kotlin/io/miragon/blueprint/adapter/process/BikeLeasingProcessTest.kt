@@ -1,7 +1,9 @@
 package io.miragon.blueprint.adapter.process
 
 import com.ninjasquad.springmockk.MockkBean
+import dev.bpmcrafters.processengineapi.adapter.c8.springboot.C8AdapterProperties
 import dev.bpmcrafters.processengineapi.adapter.c8.task.delivery.SubscribingServiceTaskDelivery
+import dev.bpmcrafters.processengineapi.impl.task.SubscriptionRepository
 import io.camunda.client.CamundaClient
 import io.camunda.process.test.api.CamundaAssert
 import io.camunda.process.test.api.CamundaProcessTestContext
@@ -47,6 +49,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.context.annotation.Bean
 import org.springframework.test.context.ActiveProfiles
 import java.time.Duration
 import java.time.LocalDateTime
@@ -64,6 +68,30 @@ import java.time.LocalDateTime
 @CamundaSpringProcessTest
 @ActiveProfiles("test")
 class BikeLeasingProcessTest {
+
+    /**
+     * The test profile sets the service-task delivery to `custom`, so the adapter does not open its job workers on
+     * startup, where the test client does not exist yet. This delivery is the adapter's own, opened by every test.
+     */
+    @TestConfiguration
+    class ServiceTaskDeliveryConfiguration {
+
+        @Bean
+        fun serviceTaskDelivery(
+            camundaClient: CamundaClient,
+            subscriptionRepository: SubscriptionRepository,
+            adapterProperties: C8AdapterProperties,
+        ): SubscribingServiceTaskDelivery {
+            val serviceTasks = adapterProperties.serviceTasks
+            return SubscribingServiceTaskDelivery(
+                camundaClient = camundaClient,
+                subscriptionRepository = subscriptionRepository,
+                workerId = serviceTasks.workerId,
+                retryTimeoutInSeconds = serviceTasks.retryTimeoutInSeconds,
+                lockDurationInSeconds = serviceTasks.lockTimeInSeconds,
+            )
+        }
+    }
 
     @Autowired
     private lateinit var camundaClient: CamundaClient
@@ -115,8 +143,7 @@ class BikeLeasingProcessTest {
 
     @BeforeEach
     fun setUp() {
-        // The test client exists only inside a test method, so the adapter's own subscribe on
-        // ApplicationStartedEvent cannot open the job workers here: every test opens them itself.
+        // The test client exists only inside a test method: every test opens the job workers itself.
         serviceTaskDelivery.subscribe()
         every { orderBikeUseCase.orderBike(any(), any()) } returns OrderId("ORDER-1")
     }

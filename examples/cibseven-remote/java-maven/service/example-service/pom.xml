@@ -147,10 +147,12 @@
             <artifactId>cibseven-process-test-coverage-junit5-platform-7</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- runtime, not test: namastack-outbox needs it to find its handlers, and a test scope here would win
+             over the outbox's own runtime dependency -->
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-reflect</artifactId>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.cibseven.bpm</groupId>

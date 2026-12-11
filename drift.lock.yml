@@ -14,7 +14,6 @@
     - zeebe-vanillabp
   files:
     - .claude/skills/create-adr/SKILL.md
-    - .claude/skills/create-rest-controller/SKILL.md
     - .github/workflows/dependabot-automerge.yml
     - .npmrc
     - CLAUDE.md
@@ -57,7 +56,6 @@
     - zeebe-native
     - zeebe-process-engine-api
   files:
-    - .claude/skills/create-persistence-adapter/SKILL.md
     - bruno/07-list-and-inbox/06-resolve-clarification.bru
     - bruno/08-alternative-declined/04-decline-alternative.bru
     - bruno/09-invalid-request/02-accept-alternative-without-bike.bru
@@ -114,6 +112,7 @@
     - zeebe-process-engine-api
     - zeebe-vanillabp
   files:
+    - .claude/skills/create-rest-controller/SKILL.md
     - .gitignore
     - java-maven/.mvn/maven.config
     - java-maven/config/checkstyle/checkstyle.xml
@@ -140,6 +139,17 @@
     - temporal-native
   files:
     - bruno/03-abort/06-complete-clarify-return.bru
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - cibseven-remote
+    - fluxnova-embedded
+    - operaton-embedded
+    - operaton-remote
+    - zeebe-native
+    - zeebe-process-engine-api
+  files:
+    - .claude/skills/create-persistence-adapter/SKILL.md
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -858,9 +868,6 @@
     - cibseven-process-engine-api
     - operaton-process-engine-api
   files:
-    - .claude/skills/implement-issue/SKILL.md
-    - .claude/skills/review-change/SKILL.md
-    - .claude/skills/review-vertical-slice/SKILL.md
     - bruno/collection.bru
     - docs/execution-and-task-listeners.md
     - java-maven/service/app/src/main/java/io/miragon/blueprint/adapter/inbound/{engine}/ActivateLeasingWorker.java
@@ -1263,6 +1270,12 @@
     - operaton-embedded
   files:
     - docs/adr/0010-flyway-for-database-migrations.md
+- examples:
+    - operaton-process-engine-api
+    - temporal-native
+  files:
+    - .claude/skills/create-persistence-adapter/SKILL.md
+    - .claude/skills/create-rest-controller/SKILL.md
 - examples:
     - operaton-remote
     - zeebe-process-engine-api

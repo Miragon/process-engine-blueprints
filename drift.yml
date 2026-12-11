@@ -542,8 +542,8 @@ differs:
       - "docs/adr/0016-complexity-and-size-limits-as-a-regression-guard.md"
       - "docs/adr/0018-complexity-and-size-limits-as-a-regression-guard.md"
   - examples: [temporal-native, operaton-process-engine-api]
-    files: [.gitignore]
-    reason: "Single-variant example at the example root whose starter keeps no variant markers, so its .gitignore lists only the entries of its one build tool."
+    files: [.gitignore, .claude/skills/create-persistence-adapter/SKILL.md, .claude/skills/create-rest-controller/SKILL.md]
+    reason: "Single-variant example whose starter keeps no variant markers, so its .gitignore lists only the entries of its one build tool and its skills leave out the steps for a second variant."
   - examples: [temporal-native]
     files: [bruno/03-abort/05-assert-still-withdrawn.bru, bruno/03-abort/07-assert-cancelled.bru, bruno/03-abort/04-assert-withdrawn.bru]
     reason: "Temporal has no task API to wait for the open return clarification, so the scenario checks that the application stays WITHDRAWN before it confirms the return, and asserts CANCELLED through the domain API where the BPMN examples read the engine history."

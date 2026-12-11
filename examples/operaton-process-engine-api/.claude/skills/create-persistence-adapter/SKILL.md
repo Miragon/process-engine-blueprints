@@ -61,7 +61,3 @@ Postgres, so start it once after a schema change.
 4. **Verify:** the adapter and mapper tests by name, then the architecture tests (`AGENTS.md` →
    Verify After Each Task); with the stack running, start the service once so Hibernate validates the
    schema against the migrated Postgres.
-<!-- variant:blueprint -->
-5. **Both variants,** where the project has `kotlin-gradle/` and `java-maven/`: the same classes and
-   tests in each; the migration is byte-identical in both.
-<!-- /variant:blueprint -->

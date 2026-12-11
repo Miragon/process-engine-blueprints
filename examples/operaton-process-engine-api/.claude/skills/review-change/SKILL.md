@@ -53,13 +53,6 @@ and packages instead: a leftover reference is the typical defect.
 
 A hand-edited generated file is a blocker.
 
-<!-- variant:blueprint -->
-Where the project has both `kotlin-gradle/` and `java-maven/`, a change in behaviour also needs the
-same change with equivalent tests in **both** (models, migrations and `application.yaml`
-byte-identical; skill `review-process` compares the glue), and stack-specific content in a shared
-file needs `variant:` markers on lines of their own, so `scripts/create-starter.sh` can strip it.
-<!-- /variant:blueprint -->
-
 ## 4. Security and robustness
 
 Input reaching the domain unvalidated, problem details leaking internals, secrets or credentials in

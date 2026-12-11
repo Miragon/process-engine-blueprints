@@ -37,12 +37,6 @@ Copy the shape of the existing controllers instead of inventing one:
   waits for the message, or the user task is no longer open). Throw those from the domain, the service
   or the adapter that drives the engine, which translates the engine's own errors; don't catch them in
   the controller.
-<!-- variant:blueprint -->
-- **Both variants export the same `openapi.json`,** where the project has `kotlin-gradle/` and
-  `java-maven/`. Kotlin derives required and nullable from the types; the Java records need `@Schema`
-  annotations for required and nullable components to produce the same spec (see the Java
-  `SelectAlternativeController`).
-<!-- /variant:blueprint -->
 
 ## Test pattern
 
@@ -73,7 +67,3 @@ tests. Given/when/then comments, as in the existing tests.
 5. **Add the request to `bruno/`**: in the scenario folder of the flow, numbered in order, with
    assertions on the status and the body; a new flow gets a new numbered folder, and a row in
    `bruno/README.md` where the project has one.
-<!-- variant:blueprint -->
-6. **Both variants,** where the project has `kotlin-gradle/` and `java-maven/`: the same controller
-   and test in each; both must export a byte-identical `openapi.json`.
-<!-- /variant:blueprint -->

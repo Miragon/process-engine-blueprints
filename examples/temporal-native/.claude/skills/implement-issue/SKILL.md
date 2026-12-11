@@ -40,11 +40,6 @@ Write the plan as a checklist along the chain, skipping hops the issue does not 
    re-exported `openapi/openapi.json` and the Flyway migration
 4. A Bruno scenario for every path a client drives over REST
 5. Docs: `bruno/README.md` where the project has one, an ADR if a decision is taken (skill `create-adr`)
-<!-- variant:blueprint -->
-
-Where the project has both `kotlin-gradle/` and `java-maven/`, every behaviour item lands in **both**
-with equivalent tests; migrations and `application.yaml` are copied byte-identically.
-<!-- /variant:blueprint -->
 
 Per item: the files, the test that proves it, the acceptance criterion it serves. Show the plan with
 the open questions and **wait for approval**. Do not write code before it.

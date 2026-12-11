@@ -38,10 +38,6 @@ package `io.miragon.blueprint` under `service/app/src/main/` and `service/app/sr
    failure.
 8. **Bruno**: a request in a numbered scenario folder of `bruno/`, asserting the status (and the
    body where one is returned); a new flow is listed in `bruno/README.md` where the project has one.
-<!-- variant:blueprint -->
-9. **The other variant**, where the project has `kotlin-gradle/` and `java-maven/`: the same hops in
-   each; a hop present on one side only is a finding (a language idiom is not).
-<!-- /variant:blueprint -->
 
 ## How to work
 

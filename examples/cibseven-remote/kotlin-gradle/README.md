@@ -58,7 +58,8 @@ The resources are kept identical to the other variant's; CI fails when they diff
   on `complete(...)`; `orderBike` raises the `bikeUnavailable` BPMN error when the dealer has no bike.
 - **The worker owns and deploys the model.** `ProcessModelDeploymentAdapter` deploys the `.bpmn` and
   `.dmn` files at start-up (idempotent through duplicate filtering), so the engine stays a generic
-  host.
+  host. With no model to deploy, or an engine still unreachable after a minute of retries, the worker
+  fails to start.
 - **The process is driven over REST.** `RemoteLeasingProcessAdapter` starts the process through its
   message start event, correlates the messages that release the wait states and completes the
   user tasks — all correlated by the `ApplicationId` business key, through the

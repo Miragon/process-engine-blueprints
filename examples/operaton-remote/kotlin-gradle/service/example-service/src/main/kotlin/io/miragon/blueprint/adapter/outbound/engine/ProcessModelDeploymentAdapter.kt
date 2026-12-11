@@ -22,6 +22,11 @@ import org.springframework.web.client.RestClient
  * + `deploy-changed-only`), so restarts and multiple worker instances never create duplicate
  * deployments. It retries briefly so the worker can start alongside a not-yet-ready engine.
  *
+ * Start-up **fails fast**, like the Camunda 8 SDK's `@Deployment` and the embedded engines' auto-deployment: it
+ * throws when there is no model on the classpath or the engine is still unreachable after the last attempt. The
+ * exception leaves `SpringApplication.run` through this [ApplicationReadyEvent] listener, so Spring Boot closes
+ * the context before the service reports itself ready, and the worker never runs without its process.
+ *
  * (For the alternative "the engine owns the model" pattern — a shared process fulfilled by several
  * services — remove this bean and let the engine deploy from its own classpath; see the engine-service
  * README.)
@@ -43,10 +48,7 @@ class ProcessModelDeploymentAdapter(
     @EventListener(ApplicationReadyEvent::class)
     fun deployProcessModel() {
         val resources = MODEL_PATTERNS.flatMap { resolver.getResources(it).asList() }
-        if (resources.isEmpty()) {
-            log.warn { "No process resources found on the classpath — nothing to deploy" }
-            return
-        }
+        check(resources.isNotEmpty()) { "No process models (.bpmn/.dmn) found on the classpath — nothing to deploy" }
         repeat(MAX_ATTEMPTS) { attempt ->
             try {
                 deploy(resources)
@@ -54,8 +56,10 @@ class ProcessModelDeploymentAdapter(
                 return
             } catch (e: Exception) {
                 if (attempt == MAX_ATTEMPTS - 1) {
-                    log.error(e) { "Could not deploy the process model after $MAX_ATTEMPTS attempts — is the engine running?" }
-                    return
+                    throw IllegalStateException(
+                        "Could not deploy the process model after $MAX_ATTEMPTS attempts — is the engine running?",
+                        e,
+                    )
                 }
                 log.warn { "Engine not reachable yet (attempt ${attempt + 1}/$MAX_ATTEMPTS), retrying in ${RETRY_DELAY_MS}ms" }
                 Thread.sleep(RETRY_DELAY_MS)

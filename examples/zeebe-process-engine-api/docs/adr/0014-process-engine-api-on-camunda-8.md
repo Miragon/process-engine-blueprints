@@ -58,8 +58,11 @@ tested without a job client, and the inbox no longer fails on a task whose varia
 - **A start message has no correlation key.** The adapter publishes it with an empty key, so Zeebe's check for
   an active instance with the same key does not apply. The application id still is the key of all later
   messages.
-- **Spring Boot 4 needs `spring-boot-jackson2`.** The worker library requires a Jackson 2 `ObjectMapper`. The
-  embedded examples get the module through their engine starters, here it is declared explicitly.
+- **Jackson 2 stays on the classpath for the adapter.** Since 0.9.0 the worker library converts variables with
+  Spring Boot's Jackson 3 mapper, so `spring-boot-jackson2` is no longer needed. The C8 adapter still builds
+  Kotlin-aware Jackson 2 mappers of its own with `jacksonObjectMapper()` in `EvaluateDecisionApiImpl` and
+  `PullUserTaskDelivery`, so `com.fasterxml.jackson.module:jackson-module-kotlin` stays declared. It goes when
+  the adapter moves to Jackson 3.
 - **Process tests open the job workers themselves.** The adapter subscribes on `ApplicationStartedEvent`, but
   the test client of `@CamundaSpringProcessTest` exists only inside a test method. `BikeLeasingProcessTest`
   calls `SubscribingServiceTaskDelivery.subscribe()` in `@BeforeEach`.

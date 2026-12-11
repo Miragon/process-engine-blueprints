@@ -1,7 +1,6 @@
 package io.miragon.blueprint.adapter.inbound.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 
 import io.camunda.client.CamundaClient;
@@ -40,7 +39,7 @@ class ActuatorEndpointsTest {
 
         @Bean
         CamundaClient camundaClient() {
-            return mock(CamundaClient.class, RETURNS_DEEP_STUBS);
+            return mock(CamundaClient.class);
         }
     }
 

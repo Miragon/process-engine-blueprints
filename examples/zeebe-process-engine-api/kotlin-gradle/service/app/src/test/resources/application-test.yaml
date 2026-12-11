@@ -23,8 +23,6 @@ dev:
       adapter:
         c8:
           service-tasks:
-            # The adapter opens its job workers when the application starts, but the process test's client
-            # exists only inside a test method: BikeLeasingProcessTest opens them itself in every test.
+            # No Spring test runs a process, so none opens job workers. BikeLeasingProcessTest runs without
+            # Spring and opens its own on the runtime of @CamundaProcessTest.
             delivery-strategy: custom
-            # The retry countdown of a failed job would outlast the process test's assertion timeout at its 10s.
-            retry-timeout-in-seconds: 1

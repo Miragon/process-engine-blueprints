@@ -1,8 +1,8 @@
 package io.miragon.blueprint.adapter.inbound.cibseven
 
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.mockk.every
@@ -29,7 +29,7 @@ class OrderBikeWorkerTest {
     fun `completes with the order id as output variable`() {
 
         // given: the bike was available and an order was placed
-        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } returns OrderId("ORDER-1")
+        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } returns Response.Ordered(OrderId("ORDER-1"))
 
         // when: the worker runs
         underTest.execute(task, service)
@@ -43,13 +43,13 @@ class OrderBikeWorkerTest {
     fun `raises the bikeUnavailable BPMN error when the dealer cannot deliver the bike`() {
 
         // given: the dealer has the bike out of stock
-        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } throws BikeUnavailableException(BikeId("BIKE-OOS"))
+        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } returns Response.Unavailable
 
         // when: the worker runs
         underTest.execute(task, service)
 
         // then: the BPMN error is raised and the task is neither completed nor reported as a failure
-        verify { service.handleBpmnError(task, "bikeUnavailable", "Bike BIKE-OOS is not available at the dealer") }
+        verify { service.handleBpmnError(task, "bikeUnavailable", "Bike BIKE-900 is not available at the dealer") }
         verify(exactly = 0) { service.complete(any(), any()) }
         verify(exactly = 0) { service.handleFailure(any<ExternalTask>(), any(), any(), any(), any()) }
     }
@@ -73,7 +73,7 @@ class OrderBikeWorkerTest {
     fun `does not report a failure when the engine does not take the completion`() {
 
         // given: the order was placed, but the completion does not reach the engine
-        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } returns OrderId("ORDER-1")
+        every { useCase.orderBike(applicationId, BikeId("BIKE-900")) } returns Response.Ordered(OrderId("ORDER-1"))
         every { service.complete(task, any()) } throws IllegalStateException("Engine is unreachable")
 
         // when: the worker runs

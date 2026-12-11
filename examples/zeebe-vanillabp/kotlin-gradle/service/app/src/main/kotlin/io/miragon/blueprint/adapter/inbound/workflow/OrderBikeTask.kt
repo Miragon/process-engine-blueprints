@@ -4,7 +4,7 @@ import io.miragon.blueprint.adapter.process.Errors
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.vanillabp.spi.service.TaskException
 import io.vanillabp.spi.service.WorkflowTask
 import org.springframework.stereotype.Component
@@ -16,10 +16,11 @@ class OrderBikeTask(
 
     @WorkflowTask(taskDefinition = ServiceTasks.MIRAVELO_ORDER_BIKE)
     fun orderBike(aggregate: LeasingApplicationAggregate) {
-        try {
-            aggregate.adopt(useCase.orderBike(aggregate.toDomain()))
-        } catch (unavailable: BikeUnavailableException) {
-            throw TaskException(unavailable.message, Errors.BIKE_UNAVAILABLE.code)
+        val application = aggregate.toDomain()
+        when (val response = useCase.orderBike(application)) {
+            is Response.Ordered -> aggregate.adopt(response.application)
+            Response.Unavailable ->
+                throw TaskException("Bike ${application.bikeId.value} is not available at the dealer", Errors.BIKE_UNAVAILABLE.code)
         }
     }
 }

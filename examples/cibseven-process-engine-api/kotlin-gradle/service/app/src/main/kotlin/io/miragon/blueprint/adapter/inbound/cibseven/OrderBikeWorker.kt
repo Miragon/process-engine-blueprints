@@ -1,42 +1,55 @@
 package io.miragon.blueprint.adapter.inbound.cibseven
 
-import dev.bpmcrafters.processengine.worker.BpmnErrorOccurred
 import dev.bpmcrafters.processengine.worker.ProcessEngineWorker
 import dev.bpmcrafters.processengine.worker.Variable
+import dev.bpmcrafters.processengineapi.task.CompleteTaskByErrorCmd
+import dev.bpmcrafters.processengineapi.task.CompleteTaskCmd
+import dev.bpmcrafters.processengineapi.task.ServiceTaskCompletionApi
+import dev.bpmcrafters.processengineapi.task.TaskInformation
 import io.miragon.blueprint.adapter.process.Errors
 import io.miragon.blueprint.adapter.process.ServiceTasks
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 
 /**
- * Consumes the `orderBike` external task and returns the placed order as the process variable
- * `orderId`, which the order compensation later reuses. An out-of-stock bike is reported to the engine
- * as the BPMN error `bikeUnavailable`, which the order task's boundary event catches — leaving the
- * task this way registers no order compensation.
+ * Consumes the `orderBike` external task and completes it with the placed order as the process variable
+ * `orderId`, which the order compensation later reuses. An out-of-stock bike completes the task with the BPMN
+ * error `bikeUnavailable`, which the order task's boundary event catches — leaving the task this way registers no
+ * order compensation.
  *
- * Unlike the other workers it is not `@Transactional`, so its task is completed after the order service has
- * committed, not in the same transaction. process-engine-worker runs a transactional worker in a `TransactionTemplate`,
- * which rolls back on every exception, the `BpmnErrorOccurred` above included. That would undo the bike that
- * `OrderBikeService` keeps on the application through the `BikeUnavailableException` (`noRollbackFor`,
- * `BikeUnavailableTransactionTest`). A completion lost after that commit delivers the task again, and the service
- * returns the stored order instead of ordering a second bike.
+ * It completes its task itself (`autoComplete = false`) inside its transaction, in either outcome, instead of
+ * throwing `BpmnErrorOccurred`: process-engine-worker rolls a transactional worker back on every exception, which
+ * would undo the alternative bike `OrderBikeService` stores on the application. So the stored bike, the order or the
+ * BPMN error, and the completion commit or roll back together.
  */
 @Component
 class OrderBikeWorker(
     private val useCase: OrderBikeUseCase,
+    private val taskCompletion: ServiceTaskCompletionApi,
 ) {
 
-    @ProcessEngineWorker(topic = ServiceTasks.ORDER_BIKE)
-    fun orderBike(@Variable applicationId: String, @Variable bikeId: String): Map<String, Any?> {
-        val orderId = try {
-            useCase.orderBike(ApplicationId.of(applicationId), BikeId(bikeId))
-        } catch (e: BikeUnavailableException) {
-            throw BpmnErrorOccurred(e.message.orEmpty(), Errors.BIKE_UNAVAILABLE.code, emptyMap())
+    @Transactional
+    @ProcessEngineWorker(topic = ServiceTasks.ORDER_BIKE, autoComplete = false)
+    fun orderBike(task: TaskInformation, @Variable applicationId: String, @Variable bikeId: String) {
+        when (val response = useCase.orderBike(ApplicationId.of(applicationId), BikeId(bikeId))) {
+            is Response.Ordered -> taskCompletion.completeTask(
+                CompleteTaskCmd(
+                    task.taskId,
+                    mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to response.orderId.value),
+                ),
+            ).join()
+            Response.Unavailable -> taskCompletion.completeTaskByError(
+                CompleteTaskByErrorCmd(
+                    task.taskId,
+                    Errors.BIKE_UNAVAILABLE.code,
+                    "Bike $bikeId is not available at the dealer",
+                ),
+            ).join()
         }
-        return mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to orderId.value)
     }
 }

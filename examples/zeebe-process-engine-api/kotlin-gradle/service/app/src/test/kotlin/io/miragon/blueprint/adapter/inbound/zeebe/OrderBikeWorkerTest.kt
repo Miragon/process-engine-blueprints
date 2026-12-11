@@ -3,8 +3,8 @@ package io.miragon.blueprint.adapter.inbound.zeebe
 import dev.bpmcrafters.processengine.worker.BpmnErrorOccurred
 import io.miragon.blueprint.adapter.outbound.dealer.BikeDealerAdapter.DealerUnavailableException
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.mockk.every
@@ -23,7 +23,7 @@ class OrderBikeWorkerTest {
     fun `returns the order id as output variable`() {
         // given
         val id = UUID.randomUUID()
-        every { useCase.orderBike(ApplicationId.of(id.toString()), BikeId("BIKE-900")) } returns OrderId("ORDER-1")
+        every { useCase.orderBike(ApplicationId.of(id.toString()), BikeId("BIKE-900")) } returns Response.Ordered(OrderId("ORDER-1"))
 
         // when
         val variables = worker.handle(id.toString(), "BIKE-900")
@@ -36,7 +36,7 @@ class OrderBikeWorkerTest {
     fun `throws the bikeUnavailable BPMN error when the dealer cannot deliver the bike`() {
         // given
         val id = UUID.randomUUID()
-        every { useCase.orderBike(any(), any()) } throws BikeUnavailableException(BikeId("BIKE-OOS"))
+        every { useCase.orderBike(any(), any()) } returns Response.Unavailable
 
         // when / then
         assertThatThrownBy { worker.handle(id.toString(), "BIKE-OOS") }

@@ -25,10 +25,10 @@ import org.springframework.test.context.ActiveProfiles
 import java.time.LocalDateTime
 
 /**
- * Runs the out-of-stock order with the **real** use cases instead of mocks. The `@Transactional`
- * order service throws the `BikeUnavailableException` out of its transaction; that must not keep the
- * `@ProcessEngineWorker` from reporting the `bikeUnavailable` BPMN error to the engine — otherwise the
- * order task would fail into an incident — and it must not undo the bike the service stored before. [BikeLeasingProcessTest] mocks the use cases
+ * Runs the out-of-stock order with the **real** use cases instead of mocks. The order service answers
+ * `Unavailable`, and the `@Transactional` `OrderBikeWorker` completes its task with the `bikeUnavailable`
+ * BPMN error in the same transaction, so the bike the service stored commits with it — a rollback would
+ * lose the bike, and an exception would fail the order task into an incident. [BikeLeasingProcessTest] mocks the use cases
  * and therefore cannot see this.
  */
 @SpringBootTest

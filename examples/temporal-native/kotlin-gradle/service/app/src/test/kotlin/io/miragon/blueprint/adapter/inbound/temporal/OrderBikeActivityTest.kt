@@ -3,8 +3,8 @@ package io.miragon.blueprint.adapter.inbound.temporal
 import io.miragon.blueprint.adapter.outbound.dealer.BikeDealerAdapter.DealerUnavailableException
 import io.miragon.blueprint.adapter.process.BIKE_UNAVAILABLE_FAILURE
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.mockk.every
@@ -24,7 +24,7 @@ class OrderBikeActivityTest {
     @Test
     fun `returns the order id`() {
         // given
-        every { useCase.orderBike(ApplicationId.of(applicationId), BikeId("BIKE-900")) } returns OrderId("ORDER-1")
+        every { useCase.orderBike(ApplicationId.of(applicationId), BikeId("BIKE-900")) } returns Response.Ordered(OrderId("ORDER-1"))
 
         // when
         val orderId = activity.orderBike(applicationId, "BIKE-900")
@@ -36,14 +36,14 @@ class OrderBikeActivityTest {
     @Test
     fun `reports an unavailable bike as a non-retryable business failure`() {
         // given
-        every { useCase.orderBike(any(), any()) } throws BikeUnavailableException(BikeId("BIKE-OOS"))
+        every { useCase.orderBike(any(), any()) } returns Response.Unavailable
 
         // when, then
         assertThatThrownBy { activity.orderBike(applicationId, "BIKE-OOS") }
             .isInstanceOfSatisfying(ApplicationFailure::class.java) { failure ->
                 assertThat(failure.type).isEqualTo(BIKE_UNAVAILABLE_FAILURE)
                 assertThat(failure.isNonRetryable).isTrue()
-                assertThat(failure.cause).isInstanceOf(BikeUnavailableException::class.java)
+                assertThat(failure.originalMessage).isEqualTo("Bike BIKE-OOS is not available at the dealer")
             }
     }
 

@@ -51,8 +51,8 @@ when the worker throws.
 
 ### 4. Error and escalation coverage
 For each BPMN error a worker throws (`BpmnErrorOccurred(…, Errors.<X>.code, …)`), confirm a
-boundary event with the same `errorCode` exists, and vice versa. A `@Transactional` service behind
-that worker declares the domain exception in `noRollbackFor` (see `OrderBikeService`). For each
+boundary event with the same `errorCode` exists, and vice versa. The worker raises the error
+from an expected outcome the use case returns (see `OrderBikeUseCase.Response`), never from an exception. For each
 escalation, confirm the throwing and the catching event use the same code.
 
 ### 5. Starts, messages, user tasks and decisions → adapters

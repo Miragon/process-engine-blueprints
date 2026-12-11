@@ -3,8 +3,8 @@ package io.miragon.blueprint.adapter.inbound.workflow
 import io.miragon.blueprint.adapter.outbound.dealer.BikeDealerAdapter.DealerUnavailableException
 import io.miragon.blueprint.adapter.process.LeasingApplicationAggregate
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
@@ -26,7 +26,7 @@ class OrderBikeTaskTest {
         // given
         val application = testLeasingApplication()
         val aggregate = LeasingApplicationAggregate.of(application)
-        every { useCase.orderBike(application) } returns application.documentOrder(OrderId("ORDER-1"))
+        every { useCase.orderBike(application) } returns Response.Ordered(application.documentOrder(OrderId("ORDER-1")))
 
         // when
         task.orderBike(aggregate)
@@ -41,7 +41,7 @@ class OrderBikeTaskTest {
         // given
         val application = testLeasingApplication(bikeId = BikeId("BIKE-OOS"))
         val aggregate = LeasingApplicationAggregate.of(application)
-        every { useCase.orderBike(application) } throws BikeUnavailableException(BikeId("BIKE-OOS"))
+        every { useCase.orderBike(application) } returns Response.Unavailable
 
         // when
         val error = catchThrowableOfType(TaskException::class.java) { task.orderBike(aggregate) }

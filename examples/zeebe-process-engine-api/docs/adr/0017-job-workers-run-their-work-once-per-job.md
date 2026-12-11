@@ -25,8 +25,8 @@ The service uses the JPA idempotency registry of process-engine-worker 0.9.0
   worker.
 - **Which workers.** Every worker is `@Transactional`, so the registry entry and the work of the use case commit
   together. `OrderBikeWorker` is the exception: the library runs a transactional worker in a `TransactionTemplate`,
-  which rolls back on every exception, and would undo the alternative-bike flag that `OrderBikeService` keeps through
-  the `bikeUnavailable` BPMN error (`noRollbackFor`). Without the annotation the registry still records its result,
+  which rolls back on every exception, and would undo the alternative bike that `OrderBikeService` stores before the
+  worker throws the `bikeUnavailable` BPMN error. Without the annotation the registry still records its result,
   and `OrderBikeService` returns the stored order on a repeat.
 - **Workers are the one transaction outside the services.** Everywhere else the service that implements a use case
   owns the transaction. The registry cannot follow it there: the library opens the transaction around reading the

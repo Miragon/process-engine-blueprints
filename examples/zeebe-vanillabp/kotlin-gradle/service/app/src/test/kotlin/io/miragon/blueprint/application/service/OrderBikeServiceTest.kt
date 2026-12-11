@@ -1,8 +1,8 @@
 package io.miragon.blueprint.application.service
 
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.application.port.outbound.BikeDealerPort
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
@@ -11,7 +11,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
-import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 
 class OrderBikeServiceTest {
@@ -28,11 +27,11 @@ class OrderBikeServiceTest {
         every { bikeDealer.order(application.bikeId, application.id) } returns OrderId("ORDER-900")
 
         // when: the bike is ordered
-        val ordered = underTest.orderBike(application)
+        val response = underTest.orderBike(application)
 
         // then: the order id is recorded and the application moves to ORDERED
-        assertThat(ordered)
-            .isEqualTo(application.copy(orderId = OrderId("ORDER-900"), status = LeasingStatus.ORDERED))
+        assertThat(response)
+            .isEqualTo(Response.Ordered(application.copy(orderId = OrderId("ORDER-900"), status = LeasingStatus.ORDERED)))
         verify { bikeDealer.checkAvailability(application.bikeId) }
         verify { bikeDealer.order(application.bikeId, application.id) }
         confirmVerified(bikeDealer)
@@ -46,9 +45,7 @@ class OrderBikeServiceTest {
         every { bikeDealer.checkAvailability(application.bikeId) } returns false
 
         // when / then: ordering reports the bike as unavailable and places no order
-        assertThatThrownBy { underTest.orderBike(application) }
-            .isInstanceOf(BikeUnavailableException::class.java)
-            .hasMessage("Bike BIKE-OOS is not available at the dealer")
+        assertThat(underTest.orderBike(application)).isEqualTo(Response.Unavailable)
         verify { bikeDealer.checkAvailability(application.bikeId) }
         confirmVerified(bikeDealer)
     }
@@ -60,10 +57,10 @@ class OrderBikeServiceTest {
         val application = testLeasingApplication(orderId = OrderId("ORDER-900"), status = LeasingStatus.ORDERED)
 
         // when: the bike is ordered again
-        val ordered = underTest.orderBike(application)
+        val response = underTest.orderBike(application)
 
         // then: the application is untouched and the dealer is not called
-        assertThat(ordered).isEqualTo(application)
+        assertThat(response).isEqualTo(Response.Ordered(application))
         confirmVerified(bikeDealer)
     }
 }

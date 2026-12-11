@@ -44,7 +44,7 @@ and packages instead: a leftover reference is the typical defect.
 | the credit rule | a row in `CreditRatingTest` |
 | an activity or the process adapter | its unit test, a process test for the path it serves |
 | a whole feature | run skill `review-vertical-slice` |
-| a service throwing what an activity maps to an `ApplicationFailure` | `noRollbackFor` on `@Transactional` |
+| an expected outcome an activity maps to an `ApplicationFailure` | a return value of the use case (a sealed `Response`, see `OrderBikeUseCase`) mapped exhaustively, no exception and no `noRollbackFor` |
 | a user-visible REST flow | the Bruno scenario, and the scenario list in `bruno/README.md` |
 | the order retry | the outage still shows as a pending activity and the application stays withdrawable |
 | an accepted ADR | a reversal is a new ADR that supersedes it; no "Update" sections |

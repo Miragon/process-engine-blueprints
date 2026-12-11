@@ -9,13 +9,13 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.CustomerName
@@ -103,7 +103,7 @@ class BikeLeasingProcessTest {
     @BeforeEach
     fun setUp() {
         env.registerSearchAttribute(CLARIFICATION_WAITING_SINCE.name, IndexedValueType.INDEXED_VALUE_TYPE_DATETIME)
-        every { orderBikeUseCase.orderBike(any(), any()) } returns orderId
+        every { orderBikeUseCase.orderBike(any(), any()) } returns Response.Ordered(orderId)
         every { requestOrderCancellationUseCase.requestCancellation(any()) } returns true
     }
 
@@ -192,8 +192,8 @@ class BikeLeasingProcessTest {
 
     @Test
     fun `alternative accepted - the chosen bike is ordered`() {
-        every { orderBikeUseCase.orderBike(id, BIKE) } throws BikeUnavailableException(BIKE)
-        every { orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE) } returns orderId
+        every { orderBikeUseCase.orderBike(id, BIKE) } returns Response.Unavailable
+        every { orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE) } returns Response.Ordered(orderId)
         submit()
         process.correlateContractSigned(id)
         process.correlateHandoverReported(id)
@@ -208,9 +208,9 @@ class BikeLeasingProcessTest {
     @Test
     fun `alternative unavailable - the customer is asked again`() {
         val secondAlternative = BikeId("BIKE-3")
-        every { orderBikeUseCase.orderBike(id, BIKE) } throws BikeUnavailableException(BIKE)
-        every { orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE) } throws BikeUnavailableException(ALTERNATIVE_BIKE)
-        every { orderBikeUseCase.orderBike(id, secondAlternative) } returns orderId
+        every { orderBikeUseCase.orderBike(id, BIKE) } returns Response.Unavailable
+        every { orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE) } returns Response.Unavailable
+        every { orderBikeUseCase.orderBike(id, secondAlternative) } returns Response.Ordered(orderId)
         submit()
         process.correlateContractSigned(id)
         process.correlateHandoverReported(id)
@@ -224,7 +224,7 @@ class BikeLeasingProcessTest {
 
     @Test
     fun `alternative declined - contract and policy are reversed, no order is cancelled`() {
-        every { orderBikeUseCase.orderBike(id, any()) } throws BikeUnavailableException(BIKE)
+        every { orderBikeUseCase.orderBike(id, any()) } returns Response.Unavailable
         submit()
         process.correlateContractSigned(id)
 
@@ -295,7 +295,7 @@ class BikeLeasingProcessTest {
 
     @Test
     fun `withdrawal while clarifying - the clarification closes, the contract is reversed`() {
-        every { orderBikeUseCase.orderBike(id, any()) } throws BikeUnavailableException(BIKE)
+        every { orderBikeUseCase.orderBike(id, any()) } returns Response.Unavailable
         submit()
         process.correlateContractSigned(id)
         verify(timeout = TIMEOUT_MILLIS) { orderBikeUseCase.orderBike(id, BIKE) }
@@ -311,8 +311,8 @@ class BikeLeasingProcessTest {
 
     @Test
     fun `withdrawal after an accepted alternative - that order is cancelled`() {
-        every { orderBikeUseCase.orderBike(id, BIKE) } throws BikeUnavailableException(BIKE)
-        every { orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE) } returns orderId
+        every { orderBikeUseCase.orderBike(id, BIKE) } returns Response.Unavailable
+        every { orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE) } returns Response.Ordered(orderId)
         submit()
         process.correlateContractSigned(id)
         clarify(alternativeFound = true, ALTERNATIVE_BIKE)
@@ -334,7 +334,7 @@ class BikeLeasingProcessTest {
         every { orderBikeUseCase.orderBike(id, any()) } answers {
             orderRunning.countDown()
             orderMayComplete.await(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
-            orderId
+            Response.Ordered(orderId)
         }
         submit()
         process.correlateContractSigned(id)
@@ -415,7 +415,7 @@ class BikeLeasingProcessTest {
         var attempts = 0
         every { orderBikeUseCase.orderBike(id, any()) } answers {
             if (++attempts < 4) throw DealerUnavailableException(BIKE)
-            orderId
+            Response.Ordered(orderId)
         }
         submit()
         val started = env.currentTimeMillis()

@@ -23,8 +23,8 @@ import io.camunda.client.api.response.ThrowErrorResponse;
 import io.camunda.client.api.worker.JobClient;
 import io.miragon.blueprint.adapter.outbound.dealer.BikeDealerAdapter.DealerUnavailableException;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import java.util.Map;
@@ -82,7 +82,7 @@ class OrderBikeWorkerTest {
     void completesTheJobWithTheOrderIdAsOutputVariable() {
         // given
         UUID id = UUID.randomUUID();
-        when(useCase.orderBike(ApplicationId.of(id.toString()), new BikeId("BIKE-900"))).thenReturn(new OrderId("ORDER-1"));
+        when(useCase.orderBike(ApplicationId.of(id.toString()), new BikeId("BIKE-900"))).thenReturn(new Response.Ordered(new OrderId("ORDER-1")));
 
         // when
         worker.handle(client, job, id.toString(), "BIKE-900");
@@ -101,7 +101,7 @@ class OrderBikeWorkerTest {
     void throwsTheBikeUnavailableBpmnErrorWhenTheDealerCannotDeliverTheBike() {
         // given
         UUID id = UUID.randomUUID();
-        when(useCase.orderBike(any(), any())).thenThrow(new BikeUnavailableException(new BikeId("BIKE-OOS")));
+        when(useCase.orderBike(any(), any())).thenReturn(new Response.Unavailable());
 
         // when
         worker.handle(client, job, id.toString(), "BIKE-OOS");
@@ -137,7 +137,7 @@ class OrderBikeWorkerTest {
     void doesNotFailTheJobWhenZeebeDoesNotTakeTheCompletion() {
         // given: the order was placed, but the completion does not reach Zeebe
         UUID id = UUID.randomUUID();
-        when(useCase.orderBike(any(), any())).thenReturn(new OrderId("ORDER-1"));
+        when(useCase.orderBike(any(), any())).thenReturn(new Response.Ordered(new OrderId("ORDER-1")));
         when(completeResponse.join()).thenThrow(new ClientException("Zeebe is unreachable"));
 
         // when

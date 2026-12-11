@@ -12,10 +12,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.application.port.outbound.BikeDealerPort;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
@@ -42,10 +42,10 @@ class OrderBikeServiceTest {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the bike is ordered
-        OrderId orderId = underTest.orderBike(application.id(), application.bikeId());
+        Response response = underTest.orderBike(application.id(), application.bikeId());
 
         // then: the order id is returned and the application moves to ORDERED
-        assertThat(orderId).isEqualTo(new OrderId("ORDER-900"));
+        assertThat(response).isEqualTo(new Response.Ordered(new OrderId("ORDER-900")));
         verify(bikeDealer).checkAvailability(application.bikeId());
         verify(bikeDealer).order(application.bikeId(), application.id());
         verify(repository).save(argThat(saved ->
@@ -66,10 +66,10 @@ class OrderBikeServiceTest {
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the process asks for the alternative bike
-        OrderId orderId = underTest.orderBike(application.id(), alternative);
+        Response response = underTest.orderBike(application.id(), alternative);
 
         // then: the alternative is checked, ordered and stored together with the order
-        assertThat(orderId).isEqualTo(new OrderId("ORDER-ALT"));
+        assertThat(response).isEqualTo(new Response.Ordered(new OrderId("ORDER-ALT")));
         verify(bikeDealer).checkAvailability(alternative);
         verify(bikeDealer).order(alternative, application.id());
         verify(repository).save(argThat(saved ->
@@ -87,9 +87,7 @@ class OrderBikeServiceTest {
         when(bikeDealer.checkAvailability(application.bikeId())).thenReturn(false);
 
         // when / then: ordering reports the bike as unavailable and places no order
-        assertThatThrownBy(() -> underTest.orderBike(application.id(), application.bikeId()))
-                .isInstanceOf(BikeUnavailableException.class)
-                .hasMessage("Bike BIKE-OOS is not available at the dealer");
+        assertThat(underTest.orderBike(application.id(), application.bikeId())).isEqualTo(new Response.Unavailable());
         verify(bikeDealer).checkAvailability(application.bikeId());
         verify(bikeDealer, never()).order(any(), any());
         verify(repository, never()).save(argThat(saved -> saved.orderId() != null));
@@ -106,9 +104,7 @@ class OrderBikeServiceTest {
         when(bikeDealer.checkAvailability(alternative)).thenReturn(false);
 
         // when / then: the alternative is reported as unavailable, yet the application points at it
-        assertThatThrownBy(() -> underTest.orderBike(application.id(), alternative))
-                .isInstanceOf(BikeUnavailableException.class)
-                .hasMessage("Bike BIKE-OOS is not available at the dealer");
+        assertThat(underTest.orderBike(application.id(), alternative)).isEqualTo(new Response.Unavailable());
         verify(repository).save(argThat(saved -> saved.bikeId().equals(alternative) && saved.orderId() == null));
         verify(bikeDealer, never()).order(any(), any());
     }
@@ -124,10 +120,10 @@ class OrderBikeServiceTest {
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
 
         // when: the engine delivers the order job again
-        OrderId orderId = underTest.orderBike(application.id(), application.bikeId());
+        Response response = underTest.orderBike(application.id(), application.bikeId());
 
         // then: the stored order is returned, and neither the dealer nor the repository is called again
-        assertThat(orderId).isEqualTo(new OrderId("ORDER-900"));
+        assertThat(response).isEqualTo(new Response.Ordered(new OrderId("ORDER-900")));
         verify(repository).findById(application.id());
         verifyNoMoreInteractions(bikeDealer, repository);
     }

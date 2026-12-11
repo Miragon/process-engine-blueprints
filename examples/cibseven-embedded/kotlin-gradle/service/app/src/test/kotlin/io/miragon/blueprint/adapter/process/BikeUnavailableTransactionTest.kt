@@ -25,9 +25,10 @@ import java.time.LocalDateTime
 
 /**
  * Runs the out-of-stock order with the **real** use cases instead of mocks. The embedded engine and
- * the `@Transactional` services share one transaction, so the `BikeUnavailableException` must not
- * mark it rollback-only — otherwise the `bikeUnavailable` BPMN error could never be committed and
- * the order job would fail into an incident. [BikeLeasingProcessTest] mocks the use cases and
+ * the `@Transactional` services share one transaction. The order service answers `Unavailable` instead
+ * of throwing, so the transaction is not marked rollback-only and the `bikeUnavailable` BPMN error the
+ * delegate raises commits together with the bike the service stored — otherwise the order job would
+ * fail into an incident. [BikeLeasingProcessTest] mocks the use cases and
  * therefore cannot see this.
  */
 @SpringBootTest
@@ -88,7 +89,7 @@ class BikeUnavailableTransactionTest {
     }
 
     @Test
-    fun `bike unavailable - the bike the process carries is stored although the order service throws`() {
+    fun `bike unavailable - the bike the process carries is stored when it is unavailable`() {
         // given
         // the stored application names another bike than the out-of-stock one the process carries
         val application =

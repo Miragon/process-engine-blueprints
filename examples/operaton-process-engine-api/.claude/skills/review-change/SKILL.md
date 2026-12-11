@@ -46,7 +46,7 @@ and packages instead: a leftover reference is the typical defect.
 | a worker | a process test for every path it serves (the process tests cover the workers); run skill `review-process` |
 | a process adapter method | its unit test (`LeasingProcessAdapterTest`, `TaskInboxAdapterTest`) and a process test for the path it drives; run skill `review-process` |
 | a whole feature | run skill `review-vertical-slice` |
-| a service throwing what a worker maps to `BpmnErrorOccurred` | `noRollbackFor` on `@Transactional` |
+| an expected outcome a worker maps to a BPMN error (`completeTaskByError`) | a return value of the use case (a sealed `Response`, see `OrderBikeUseCase`) mapped exhaustively, no exception and no `noRollbackFor` |
 | a user-visible REST flow | the Bruno scenario in a numbered folder of `bruno/` |
 | the incident demo (`bruno/06-incident-demo`) | still produces its incident |
 | an accepted ADR | a reversal is a new ADR that supersedes it; no "Update" sections |

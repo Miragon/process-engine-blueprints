@@ -23,7 +23,7 @@ package `io.miragon.blueprint` under `service/app/src/main/` and `service/app/sr
 2. **Outbound port**: `application/port/outbound/`, the `*Process`/`*Repository`/`*Port` the feature
    drives (e.g. `LeasingProcess.correlateContractSigned`). Present? Domain-typed?
 3. **Application service**: `application/service/`, one `*Service` implementing exactly one inbound
-   port and orchestrating the outbound ports; `noRollbackFor` where a worker maps its exception.
+   port and orchestrating the outbound ports; an expected outcome is a return value the worker maps, never an exception.
 4. **Inbound port**: `application/port/inbound/`, the `*UseCase`/`*Query` the service implements.
 5. **Entry point**: a one-endpoint `@RestController` in `adapter/inbound/rest/` injecting that port,
    with `@Operation(operationId = …)` and a `@WebMvcTest`; or, for an engine-driven hop, a

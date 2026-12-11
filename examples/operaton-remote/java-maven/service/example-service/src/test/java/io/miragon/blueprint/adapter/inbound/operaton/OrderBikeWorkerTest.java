@@ -13,8 +13,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import java.util.Map;
@@ -44,7 +44,7 @@ class OrderBikeWorkerTest {
     void completesWithTheOrderIdAsOutputVariable() {
 
         // given: the bike was available and an order was placed
-        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenReturn(new OrderId("ORDER-1"));
+        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenReturn(new Response.Ordered(new OrderId("ORDER-1")));
 
         // when: the worker runs
         underTest.execute(task, service);
@@ -58,13 +58,13 @@ class OrderBikeWorkerTest {
     void raisesTheBikeUnavailableBpmnErrorWhenTheDealerCannotDeliverTheBike() {
 
         // given: the dealer has the bike out of stock
-        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenThrow(new BikeUnavailableException(new BikeId("BIKE-OOS")));
+        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenReturn(new Response.Unavailable());
 
         // when: the worker runs
         underTest.execute(task, service);
 
         // then: the BPMN error is raised and the task is neither completed nor reported as a failure
-        verify(service).handleBpmnError(task, "bikeUnavailable", "Bike BIKE-OOS is not available at the dealer");
+        verify(service).handleBpmnError(task, "bikeUnavailable", "Bike BIKE-900 is not available at the dealer");
         verify(service, never()).complete(any(ExternalTask.class), anyMap());
         verify(service, never()).handleFailure(any(ExternalTask.class), anyString(), anyString(), anyInt(), anyLong());
     }
@@ -88,7 +88,7 @@ class OrderBikeWorkerTest {
     void doesNotReportAFailureWhenTheEngineDoesNotTakeTheCompletion() {
 
         // given: the order was placed, but the completion does not reach the engine
-        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenReturn(new OrderId("ORDER-1"));
+        when(useCase.orderBike(applicationId, new BikeId("BIKE-900"))).thenReturn(new Response.Ordered(new OrderId("ORDER-1")));
         doThrow(new IllegalStateException("Engine is unreachable")).when(service).complete(eq(task), anyMap());
 
         // when: the worker runs

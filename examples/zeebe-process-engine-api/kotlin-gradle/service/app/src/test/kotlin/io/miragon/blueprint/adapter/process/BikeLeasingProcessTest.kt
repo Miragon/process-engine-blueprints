@@ -19,6 +19,7 @@ import io.miragon.blueprint.application.port.inbound.CancelContractUseCase
 import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase
@@ -26,7 +27,6 @@ import io.miragon.blueprint.application.port.inbound.SendContractUseCase
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.bike.BikeId
-import io.miragon.blueprint.domain.bike.BikeUnavailableException
 import io.miragon.blueprint.domain.bike.OrderId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.CustomerName
@@ -156,7 +156,7 @@ class BikeLeasingProcessTest {
     fun setUp() {
         // The test client exists only inside a test method: every test opens the job workers itself.
         serviceTaskDelivery.subscribe()
-        every { orderBikeUseCase.orderBike(any(), any()) } returns OrderId("ORDER-1")
+        every { orderBikeUseCase.orderBike(any(), any()) } returns Response.Ordered(OrderId("ORDER-1"))
     }
 
     @Test
@@ -581,8 +581,8 @@ class BikeLeasingProcessTest {
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private fun submitUntilBikeUnavailable(): Pair<ApplicationId, Long> {
-        every { orderBikeUseCase.orderBike(any(), any()) } throws
-            BikeUnavailableException(BikeId("BIKE-TEST")) andThen OrderId("ORDER-2")
+        every { orderBikeUseCase.orderBike(any(), any()) } returns
+            Response.Unavailable andThen Response.Ordered(OrderId("ORDER-2"))
 
         val id = submit(age = 35, income = 3500.0)
         val instanceKey = awaitProcessInstance()

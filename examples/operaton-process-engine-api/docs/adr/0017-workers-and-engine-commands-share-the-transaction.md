@@ -26,13 +26,12 @@ and with its transaction manager, which raises the question whether it needs eit
   process to its next wait state commit or roll back together. A completion that fails rolls the work back, the
   library reports the failure to the engine, and the task comes back with nothing of the first attempt committed.
   Without `@Transactional` the setting has no effect.
-- Every worker is `@Transactional` except `OrderBikeWorker`. The library runs a transactional worker in a
-  `TransactionTemplate`, which rolls back on every exception, the `BpmnErrorOccurred` that reports the
-  `bikeUnavailable` error included. That would undo the alternative bike that `OrderBikeService` keeps on the
-  application through the `BikeUnavailableException` (`noRollbackFor`); `BikeUnavailableTransactionTest` fails with
-  it. So its task is completed after the order service has committed, and a completion lost after that commit
-  delivers the task again: `OrderBikeService` then returns the order stored on the application instead of ordering a
-  second bike.
+- Every worker is `@Transactional`. The library runs a transactional worker in a `TransactionTemplate`, which rolls
+  back on every exception, a `BpmnErrorOccurred` included. A worker whose task can end in a BPMN error therefore
+  completes the task itself instead of throwing: `OrderBikeWorker` (`autoComplete = false`) reports `Ordered` with
+  `completeTask` and `Unavailable` with `completeTaskByError` inside its transaction, so the alternative bike that
+  `OrderBikeService` stores on the application, the BPMN error and the completion commit together
+  (`BikeUnavailableTransactionTest`).
 - The workers are the one transaction outside the services. Everywhere else the service that implements a use case
   owns the transaction. The completion cannot join it there: the library sends the completion after the worker has
   returned, when a transaction of the service alone has already committed. `ArchitectureTest` names
@@ -55,7 +54,7 @@ start rolled back with its transaction leaves no process instance.
 - **Negative / trade-offs:** the engine's row locks (the external task, the execution) are held until the worker's
   transaction commits, and a slow worker holds them longer; that is fine at this load. Calls to other systems do not
   roll back: a delivery after a rollback sends the mail or calls the insurer again, as a `JavaDelegate` does in the
-  embedded examples. `OrderBikeWorker` keeps the completion after the commit. Moving the engine out of the service (a
+  embedded examples. Moving the engine out of the service (a
   remote engine) would need an outbox for the engine commands, as in the remote examples, and a guard against
   repeated work, such as the registry of zeebe-process-engine-api.
 - **Neutral:** zeebe-process-engine-api keeps the library's default, the completion after the commit, and its

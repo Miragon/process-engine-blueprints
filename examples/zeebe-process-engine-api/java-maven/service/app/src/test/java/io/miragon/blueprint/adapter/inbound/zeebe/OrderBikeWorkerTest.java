@@ -9,8 +9,8 @@ import static org.mockito.Mockito.when;
 import dev.bpmcrafters.processengine.worker.BpmnErrorOccurred;
 import io.miragon.blueprint.adapter.outbound.dealer.BikeDealerAdapter.DealerUnavailableException;
 import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase;
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase.Response;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import java.util.Map;
@@ -29,7 +29,7 @@ class OrderBikeWorkerTest {
     void returnsTheOrderIdAsOutputVariable() throws BpmnErrorOccurred {
         // given
         UUID id = UUID.randomUUID();
-        when(useCase.orderBike(ApplicationId.of(id.toString()), new BikeId("BIKE-900"))).thenReturn(new OrderId("ORDER-1"));
+        when(useCase.orderBike(ApplicationId.of(id.toString()), new BikeId("BIKE-900"))).thenReturn(new Response.Ordered(new OrderId("ORDER-1")));
 
         // when
         Map<String, Object> variables = worker.handle(id.toString(), "BIKE-900");
@@ -43,7 +43,7 @@ class OrderBikeWorkerTest {
     void throwsTheBikeUnavailableBpmnErrorWhenTheDealerCannotDeliverTheBike() {
         // given
         UUID id = UUID.randomUUID();
-        when(useCase.orderBike(any(), any())).thenThrow(new BikeUnavailableException(new BikeId("BIKE-OOS")));
+        when(useCase.orderBike(any(), any())).thenReturn(new Response.Unavailable());
 
         // when / then
         assertThatThrownBy(() -> worker.handle(id.toString(), "BIKE-OOS"))

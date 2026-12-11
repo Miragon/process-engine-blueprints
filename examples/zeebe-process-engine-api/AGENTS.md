@@ -202,7 +202,7 @@ TDD. Match the test style to the layer:
 | application service | unit tests with mocked ports |
 | `adapter.inbound.rest` | `@WebMvcTest` with the use case mocked |
 | `adapter.outbound.db` | Spring Data JPA slice tests |
-| process end-to-end | Camunda 8 process tests (`@CamundaSpringProcessTest`, in-container Zeebe), paths asserted against the generated API. The test client exists only inside a test method, so a process test opens the job workers itself with `SubscribingServiceTaskDelivery.subscribe()` in `@BeforeEach` |
+| process end-to-end | JGiven scenarios on process-engine-api-testing without Spring, on the in-container engine of `@CamundaProcessTest` (`CamundaProcessTestInitializer`): the test registers the real `@ProcessEngineWorker` beans on mocked use cases and opens their job workers, sends business events and lets time pass; paths asserted against the generated API |
 
 The process tests also write a **process test coverage** report, with Camunda Process Test, which has it built in: one HTML page for the test run that draws the paths the tests took on the model and gives the share of flow nodes and sequence flows they reached. No minimum is enforced.
 

@@ -151,6 +151,12 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Process test: process-engine-api-testing scenarios on the Camunda Process Test runtime -->
+        <dependency>
+            <groupId>dev.bpm-crafters.process-engine-api-testing</groupId>
+            <artifactId>process-engine-api-testing-jgiven</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

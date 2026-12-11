@@ -70,13 +70,14 @@ The dealer refuses on purpose to cancel an order of the bike id `BIKE-CUSTOM`, s
 the clarify-return branch of `bruno/03-abort`.
 
 ### 6. Tests
-The process tests sit in the test tree under `adapter/process/` and run on an in-container engine
-(`@CamundaSpringProcessTest`). Confirm they assert each walked path as a typed path from the
-generated API (`ProcessPath` in Kotlin, `PathWalk` in Java), not hand-written element-id lists, and
-that every gateway outcome, boundary event (error, escalation, timer, compensation) and event
-subprocess has a path, in `bikeLeasingProcess` **and** in the called `cancelBikeOrder`. Timers are
-advanced with `CamundaProcessTestContext.increaseTime`, user tasks completed through the test
-context. Confirm each worker has a unit test in the test tree's `adapter/inbound/zeebe/`. Report a
+The process tests sit in the test tree under `adapter/process/`: JGiven scenarios on
+process-engine-api-testing without Spring, on the in-container engine of `@CamundaProcessTest`
+(`CamundaProcessTestInitializer`). Confirm they assert each walked path as a typed path from the
+generated API (`ProcessPath` in Kotlin, `PathWalk` in Java, handed to `LeasingAssertions`), not
+hand-written element-id lists, and that every gateway outcome, boundary event (error, escalation,
+timer, compensation) and event subprocess has a path, in `bikeLeasingProcess` **and** in the called
+`cancelBikeOrder`. The scenarios only send business events through `LeasingActions`, let time pass
+and wait; the real workers, registered by the test on mocked use cases, take the jobs. Confirm each worker has a unit test in the test tree's `adapter/inbound/zeebe/`. Report a
 missing path or test per element.
 
 <!-- variant:blueprint -->

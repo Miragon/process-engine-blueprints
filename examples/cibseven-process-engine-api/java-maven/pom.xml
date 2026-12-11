@@ -45,7 +45,7 @@
              (start/correlate/complete via APIs, and @ProcessEngineWorker beans for the service tasks) -->
         <process-engine-api.version>1.8</process-engine-api.version>
         <process-engine-worker.version>0.9.0</process-engine-worker.version>
-        <process-engine-adapter-cib7.version>2026.11.2</process-engine-adapter-cib7.version>
+        <process-engine-adapter-cib7.version>2026.12.2</process-engine-adapter-cib7.version>
 
         <!-- OpenAPI — 3.x = the Spring Boot 4 line; 3.1.0 is built against SB 4.1.0 -->
         <springdoc.version>3.2.1</springdoc.version>
@@ -65,8 +65,8 @@
              manages this version or newer. H2 is left to Spring Boot. -->
         <postgresql.version>42.7.15</postgresql.version>
 
-        <!-- JGiven — CIB seven -->
-        <cib7-jgiven.version>2.2.0</cib7-jgiven.version>
+        <!-- Process test — process-engine-api-testing: engine-agnostic JGiven scenarios, run on the app's engine -->
+        <process-engine-api-testing.version>2026.11.1</process-engine-api-testing.version>
         <jgiven.version>3.0.0</jgiven.version>
 
         <!-- Highest-version pins for transitive dependencies (see <dependencyManagement>) -->
@@ -178,12 +178,23 @@
                 <artifactId>cibseven-process-test-coverage-spring-test-platform-7</artifactId>
                 <version>${cib7-process-test-coverage.version}</version>
             </dependency>
-
-            <!-- JGiven — CIB seven -->
+            <!-- The JUnit 5 helper of the extension: the process tests run on engines of their own, outside Spring -->
             <dependency>
-                <groupId>org.cibseven.community</groupId>
-                <artifactId>cibseven-bpm-jgiven</artifactId>
-                <version>${cib7-jgiven.version}</version>
+                <groupId>org.cibseven.community.process_test_coverage</groupId>
+                <artifactId>cibseven-process-test-coverage-junit5-platform-7</artifactId>
+                <version>${cib7-process-test-coverage.version}</version>
+            </dependency>
+
+            <!-- Process test — process-engine-api-testing -->
+            <dependency>
+                <groupId>dev.bpm-crafters.process-engine-api-testing</groupId>
+                <artifactId>process-engine-api-testing-jgiven</artifactId>
+                <version>${process-engine-api-testing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.bpm-crafters.process-engine-adapters</groupId>
+                <artifactId>process-engine-adapter-cib-seven-embedded-testing</artifactId>
+                <version>${process-engine-adapter-cib7.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.tngtech.jgiven</groupId>

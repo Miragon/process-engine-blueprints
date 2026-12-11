@@ -34,6 +34,8 @@
         <process-engine-api.version>1.8</process-engine-api.version>
         <process-engine-worker.version>0.9.0</process-engine-worker.version>
         <process-engine-adapter-operaton.version>2026.11.1</process-engine-adapter-operaton.version>
+        <!-- Process test: process-engine-api-testing, engine-agnostic JGiven scenarios -->
+        <process-engine-api-testing.version>2026.11.1</process-engine-api-testing.version>
         <!-- 3.x is the Spring Boot 4 line; 3.1.0 is built against Spring Boot 4.1.0. -->
         <springdoc.version>3.2.1</springdoc.version>
         <!-- Maven plugin, runtime and testing library deliberately aligned on one release. -->
@@ -95,6 +97,17 @@
                 <groupId>org.operaton.bpm</groupId>
                 <artifactId>operaton-bpm-junit5</artifactId>
                 <version>${operaton.version}</version>
+            </dependency>
+            <!-- Process test — process-engine-api-testing -->
+            <dependency>
+                <groupId>dev.bpm-crafters.process-engine-api-testing</groupId>
+                <artifactId>process-engine-api-testing-jgiven</artifactId>
+                <version>${process-engine-api-testing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.bpm-crafters.process-engine-adapters</groupId>
+                <artifactId>process-engine-adapter-operaton-embedded-testing</artifactId>
+                <version>${process-engine-adapter-operaton.version}</version>
             </dependency>
             <dependency>
                 <groupId>dev.bpm-crafters.process-engine-api</groupId>

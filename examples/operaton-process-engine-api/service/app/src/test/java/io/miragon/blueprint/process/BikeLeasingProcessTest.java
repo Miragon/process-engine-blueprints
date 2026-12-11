@@ -1,24 +1,39 @@
 package io.miragon.blueprint.process;
 
-import static io.miragon.blueprint.process.util.ProcessInstanceUtils.findProcessInstance;
-import static io.miragon.blueprint.process.util.TimerUtils.fireTimer;
-import static io.miragon.blueprint.process.util.WorkerUtils.awaitWorkers;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.assertThat;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.calledProcessInstance;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.execute;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init;
-import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.job;
+import static io.miragon.blueprint.process.LeasingActions.REQUESTED_BIKE;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
+import dev.bpmcrafters.processengine.worker.ProcessEngineWorker;
+import dev.bpmcrafters.processengine.worker.registrar.Jackson3VariableConverter;
+import dev.bpmcrafters.processengine.worker.registrar.ProcessEngineWorkerRegistrar;
+import dev.bpmcrafters.processengineapi.deploy.DeployBundleCommand;
+import dev.bpmcrafters.processengineapi.deploy.NamedResource;
+import dev.bpmcrafters.processengineapi.testing.config.UseProcessTestInitializer;
+import dev.bpmcrafters.processengineapi.testing.jgiven.ProcessScenarioTest;
+import io.miragon.blueprint.adapter.inbound.operaton.ActivateLeasingWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.BookCostsWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.CancelContractWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.CancelPolicyWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.IssueInsurancePolicyWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.OrderBikeWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.RequestCancellationWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.SendCancellationConfirmationWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.SendContractWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.SendRejectionWorker;
+import io.miragon.blueprint.adapter.inbound.operaton.SendReminderMailWorker;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
-import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi;
+import io.miragon.blueprint.adapter.process.Messages;
+import io.miragon.blueprint.adapter.process.ServiceTasks;
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase;
 import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase;
 import io.miragon.blueprint.application.port.inbound.CancelContractUseCase;
@@ -30,121 +45,106 @@ import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUse
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase;
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
-import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
-import io.miragon.blueprint.domain.leasing.CustomerName;
-import io.miragon.blueprint.domain.leasing.Email;
-import io.miragon.blueprint.domain.leasing.LeasingApplication;
-import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import io.miragon.bpmn.runtime.path.PathWalk;
-import java.time.LocalDateTime;
-import org.assertj.core.api.Assertions;
-import org.operaton.bpm.engine.HistoryService;
-import org.operaton.bpm.engine.ProcessEngine;
-import org.operaton.bpm.engine.RuntimeService;
-import org.operaton.bpm.engine.runtime.ProcessInstance;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Drives the deployed model end-to-end. Unlike the classic-delegate blueprint, the service tasks are
- * external tasks completed by the real, asynchronously polling {@code @ProcessEngineWorker} beans (which
- * call the mocked use cases). The test therefore waits for the workers with
- * {@link io.miragon.blueprint.process.util.WorkerUtils#awaitWorkers(ProcessEngine)} and runs each async
- * continuation with its own {@code execute(job(...))}, one job per call, and correlates messages / fires
- * timers / completes the user task through the {@link LeasingProcess} port.
+ * Drives the deployed models end-to-end with process-engine-api-testing, without a Spring context. Each scenario
+ * gets an engine of its own from {@link StandaloneEngineProcessTestInitializer}, with the job executor running the
+ * asynchronous continuations and due timers; the test deploys the models and registers the application's real
+ * {@code @ProcessEngineWorker} beans on mocked use cases. A scenario only sends business events, lets time pass and
+ * waits.
  */
-@SpringBootTest
-@ActiveProfiles("test")
-class BikeLeasingProcessTest {
+@UseProcessTestInitializer(qualifier = StandaloneEngineProcessTestInitializer.QUALIFIER)
+class BikeLeasingProcessTest extends ProcessScenarioTest<LeasingActions, LeasingAssertions> {
 
-    @Autowired
-    private LeasingProcess process;
+    private static final BikeId ALTERNATIVE_BIKE = new BikeId("BIKE-ALT");
 
-    @Autowired
-    private RuntimeService runtimeService;
+    private static final List<String> MODELS =
+        List.of("bpmn/bike-leasing.bpmn", "bpmn/cancel-bike-order.bpmn", "dmn/check-credit-rating.dmn");
 
-    @Autowired
-    private HistoryService historyService;
+    private final RejectApplicationUseCase rejectApplicationUseCase = mock(RejectApplicationUseCase.class);
+    private final SendContractUseCase sendContractUseCase = mock(SendContractUseCase.class);
+    private final CancelContractUseCase cancelContractUseCase = mock(CancelContractUseCase.class);
+    private final IssueInsurancePolicyUseCase issueInsurancePolicyUseCase = mock(IssueInsurancePolicyUseCase.class);
+    private final CancelInsurancePolicyUseCase cancelInsurancePolicyUseCase = mock(CancelInsurancePolicyUseCase.class);
+    private final SendSignatureReminderUseCase sendSignatureReminderUseCase = mock(SendSignatureReminderUseCase.class);
+    private final SendCancellationConfirmationUseCase sendCancellationConfirmationUseCase = mock(SendCancellationConfirmationUseCase.class);
+    private final RequestOrderCancellationUseCase requestOrderCancellationUseCase = mock(RequestOrderCancellationUseCase.class);
+    private final BookCancellationCostsUseCase bookCancellationCostsUseCase = mock(BookCancellationCostsUseCase.class);
+    private final OrderBikeUseCase orderBikeUseCase = mock(OrderBikeUseCase.class);
+    private final ActivateLeasingUseCase activateLeasingUseCase = mock(ActivateLeasingUseCase.class);
 
-    @Autowired
-    private ProcessEngine processEngine;
-
-    @MockitoBean
-    private RejectApplicationUseCase rejectApplicationUseCase;
-
-    @MockitoBean
-    private SendContractUseCase sendContractUseCase;
-
-    @MockitoBean
-    private CancelContractUseCase cancelContractUseCase;
-
-    @MockitoBean
-    private IssueInsurancePolicyUseCase issueInsurancePolicyUseCase;
-
-    @MockitoBean
-    private CancelInsurancePolicyUseCase cancelInsurancePolicyUseCase;
-
-    @MockitoBean
-    private SendSignatureReminderUseCase sendSignatureReminderUseCase;
-
-    @MockitoBean
-    private SendCancellationConfirmationUseCase sendCancellationConfirmationUseCase;
-
-    @MockitoBean
-    private RequestOrderCancellationUseCase requestOrderCancellationUseCase;
-
-    @MockitoBean
-    private BookCancellationCostsUseCase bookCancellationCostsUseCase;
-
-    @MockitoBean
-    private OrderBikeUseCase orderBikeUseCase;
-
-    @MockitoBean
-    private ActivateLeasingUseCase activateLeasingUseCase;
+    private final ApplicationId id = ApplicationId.newId();
 
     @BeforeEach
-    void setUp() {
-        init(processEngine);
-        when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new OrderId("ORDER-1"));
+    void setUp() throws Exception {
+        doReturn(new OrderId("ORDER-1")).when(orderBikeUseCase).orderBike(any(), any());
+        deployModels();
+        registerWorkers();
+    }
+
+    private void deployModels() throws Exception {
+        List<NamedResource> resources = MODELS.stream().map(NamedResource.Companion::fromClasspath).toList();
+        processTestContext.runtime().deploymentApi().deploy(new DeployBundleCommand(resources, null)).get();
+    }
+
+    /** The application's workers, wired by hand as Spring would; fails at once when a service task has none. */
+    private void registerWorkers() {
+        ProcessEngineWorkerRegistrar registrar =
+            new ProcessEngineWorkerRegistrar(
+                processTestContext.runtime().taskSubscriptionApi(),
+                processTestContext.runtime().serviceTaskCompletionApi(),
+                new Jackson3VariableConverter(JsonMapper.builder().build()));
+        List<Object> workers = List.of(
+            new ActivateLeasingWorker(activateLeasingUseCase),
+            new BookCostsWorker(bookCancellationCostsUseCase),
+            new CancelContractWorker(cancelContractUseCase),
+            new CancelPolicyWorker(cancelInsurancePolicyUseCase),
+            new IssueInsurancePolicyWorker(issueInsurancePolicyUseCase),
+            new OrderBikeWorker(orderBikeUseCase),
+            new RequestCancellationWorker(requestOrderCancellationUseCase),
+            new SendCancellationConfirmationWorker(sendCancellationConfirmationUseCase),
+            new SendContractWorker(sendContractUseCase),
+            new SendRejectionWorker(rejectApplicationUseCase),
+            new SendReminderMailWorker(sendSignatureReminderUseCase));
+        List<String> topics = workers.stream()
+            .flatMap(worker -> Arrays.stream(worker.getClass().getMethods()))
+            .map(method -> method.getAnnotation(ProcessEngineWorker.class))
+            .filter(Objects::nonNull)
+            .map(ProcessEngineWorker::topic)
+            .toList();
+        assertThat(topics).as("one worker per service task").containsExactlyInAnyOrderElementsOf(ServiceTasks.all());
+        workers.forEach(registrar::register);
     }
 
     @Test
-    void happy_path_contract_signed_bike_available_leasing_becomes_active() throws InterruptedException {
-        // given
-        ApplicationId id = submit(35, 3500.0);
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-
-        // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateHandoverReported(id);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
-        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance));
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassedInOrder(
+    @DisplayName("happy path - contract signed, bike available, leasing becomes active")
+    void happyPathContractSignedBikeAvailableLeasingBecomesActive() {
+        given()
+            .applicationIsReceived(id, 35, 3500.0);
+        when()
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_HANDOVER_REPORTED, id)
+            .processWaitsAt(FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE)
+            .timePasses(Duration.ofDays(14));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
@@ -161,29 +161,17 @@ class BikeLeasingProcessTest {
                     .then(next -> next.eventHandoverReported())
                     .then(next -> next.eventWithdrawalPeriodElapsed())
                     .then(next -> next.serviceTaskActivateLeasing())
-                    .end(next -> next.endEventLeasingActive())
-                    .getIds())
-            .hasPassedInOrder(
-                PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
-                    .then(next -> next.businessRuleTaskCheckCreditRating())
-                    .then(next -> next.gatewayIsSolvent())
-                    .onto(next -> next.subProcessConcludeContract())
-                    .inside(FlowNodes.SubProcessConcludeContract.INSTANCE, start ->
-                        PathWalk.from(start.startEventCustomerEligible())
-                            .then(next -> next.serviceTaskSendContract())
-                            .then(next -> next.gatewayAwaitSignature())
-                            .then(next -> next.eventContractSigned())
-                            .end(next -> next.endEventContractValid()))
-                    .then(next -> next.gatewayFork())
+                    .end(next -> next.endEventLeasingActive()))
+            .processHasPassedInOrder(
+                PathWalk.from(FlowNodes.GatewayFork.INSTANCE)
                     .then(next -> next.gatewayBikeSourceJoin())
                     .then(next -> next.serviceTaskOrderBike())
-                    .then(next -> next.gatewayJoin())
-                    .getIds())
-            .hasNotPassed(
-                FlowNodes.EventBikeUnavailable.ELEMENT_ID,
-                FlowNodes.EndEventApplicationRejected.ELEMENT_ID,
-                FlowNodes.EndEventApplicationCancelled.ELEMENT_ID,
-                FlowNodes.EndEventContractCancelled.ELEMENT_ID);
+                    .then(next -> next.gatewayJoin()))
+            .processHasNotPassed(
+                FlowNodes.EventBikeUnavailable.INSTANCE,
+                FlowNodes.EndEventApplicationRejected.INSTANCE,
+                FlowNodes.EndEventApplicationCancelled.INSTANCE,
+                FlowNodes.EndEventContractCancelled.INSTANCE);
 
         verify(sendContractUseCase, times(1)).sendContract(id);
         verify(issueInsurancePolicyUseCase, times(1)).issuePolicy(id);
@@ -191,24 +179,16 @@ class BikeLeasingProcessTest {
     }
 
     @Test
-    void escalation_contract_not_signed_in_time_is_escalated_and_rejected() throws InterruptedException {
-        // given
-        ApplicationId id = submit(35, 3500.0);
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-
-        // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        fireTimer(processEngine, FlowNodes.EventSignatureDeadline.INSTANCE); // deadline -> escalation -> rejection
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendRejection.ELEMENT_ID, instance));
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassedInOrder(
+    @DisplayName("escalation - contract not signed in time is escalated and rejected")
+    void escalationContractNotSignedInTimeIsEscalatedAndRejected() {
+        given()
+            .applicationIsReceived(id, 35, 3500.0);
+        when()
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .timePasses(Duration.ofDays(14));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
@@ -224,65 +204,46 @@ class BikeLeasingProcessTest {
                         next -> next.eventContractNotSigned())
                     .then(next -> next.gatewayRejectionJoin())
                     .then(next -> next.serviceTaskSendRejection())
-                    .end(next -> next.endEventApplicationRejected())
-                    .getIds())
-            .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID);
+                    .end(next -> next.endEventApplicationRejected()))
+            .processHasNotPassed(FlowNodes.EndEventLeasingActive.INSTANCE);
 
         verify(rejectApplicationUseCase, times(1)).reject(id);
     }
 
     @Test
-    void not_solvent_the_DMN_routes_the_application_straight_to_rejection() throws InterruptedException {
-        // given
+    @DisplayName("not solvent - the DMN routes the application straight to rejection")
+    void notSolventTheDmnRoutesTheApplicationStraightToRejection() {
         // age below 18 cannot sign a leasing contract, so the DMN returns solvent = false
-        ApplicationId id = submit(15, 3500.0);
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-
-        // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance)); // DMN -> not solvent -> rejection
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendRejection.ELEMENT_ID, instance)); // -> end
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassedInOrder(
+        given()
+            .applicationIsReceived(id, 15, 3500.0);
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
                     .then(next -> next.gatewayRejectionJoin())
                     .then(next -> next.serviceTaskSendRejection())
-                    .end(next -> next.endEventApplicationRejected())
-                    .getIds())
-            .hasNotPassed(FlowNodes.SubProcessConcludeContract.ELEMENT_ID);
+                    .end(next -> next.endEventApplicationRejected()))
+            .processHasNotPassed(FlowNodes.SubProcessConcludeContract.INSTANCE);
 
         verify(rejectApplicationUseCase, times(1)).reject(id);
         verify(sendContractUseCase, never()).sendContract(any());
     }
 
     @Test
-    void reminder_an_unsigned_contract_gets_one_reminder_before_the_deadline_rejects_it() throws InterruptedException {
-        // given
-        ApplicationId id = submit(35, 3500.0);
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-
-        // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        fireTimer(processEngine, FlowNodes.EventSignatureReminder.INSTANCE); // non-interrupting -> reminder mail
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendReminderMail.ELEMENT_ID, instance));
-        fireTimer(processEngine, FlowNodes.EventSignatureDeadline.INSTANCE); // deadline -> escalation -> rejection
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendRejection.ELEMENT_ID, instance));
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassedInOrder(
+    @DisplayName("reminder - an unsigned contract gets one reminder before the deadline rejects it")
+    void reminderAnUnsignedContractGetsOneReminderBeforeTheDeadlineRejectsIt() {
+        given()
+            .applicationIsReceived(id, 35, 3500.0);
+        when()
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .timePasses(Duration.ofDays(7))
+            .processPasses(FlowNodes.EndEventProspectReminded.INSTANCE)
+            .timePasses(Duration.ofDays(7));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
@@ -291,50 +252,29 @@ class BikeLeasingProcessTest {
                         FlowNodes.SubProcessConcludeContract.INSTANCE,
                         next -> next.eventSignatureReminder())
                     .then(next -> next.serviceTaskSendReminderMail())
-                    .end(next -> next.endEventProspectReminded())
-                    .getIds())
-            .hasPassed(FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
+                    .end(next -> next.endEventProspectReminded()))
+            .processHasPassed(FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
 
         verify(sendSignatureReminderUseCase, times(1)).sendSignatureReminder(id);
         verify(rejectApplicationUseCase, times(1)).reject(id);
     }
 
     @Test
-    void abort_withdrawing_the_application_compensates_the_completed_steps() throws InterruptedException {
-        // given
-        when(requestOrderCancellationUseCase.requestCancellation(any())).thenReturn(false);
-        ApplicationId id = submit(35, 3500.0);
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
+    @DisplayName("abort - withdrawing the application compensates the completed steps")
+    void abortWithdrawingTheApplicationCompensatesTheCompletedSteps() {
+        doReturn(false).when(requestOrderCancellationUseCase).requestCancellation(any());
 
-        // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateApplicationWithdrawn(id);
-        execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)); // -> compensation
-        awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)));
-        awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)));
-        process.completeReturnClarification(id);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)));
-        awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance));
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassed(
+        given()
+            .applicationIsReceived(id, 35, 3500.0)
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE);
+        when()
+            .messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id)
+            .returnIsClarified();
+        then()
+            .processIsFinished()
+            .processHasPassed(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
@@ -361,14 +301,12 @@ class BikeLeasingProcessTest {
                         FlowNodes.EventCompensateOrder.INSTANCE,
                         next -> next.callActivityCancelBikeOrder())
                     .then(next -> next.serviceTaskSendCancellationConfirmation())
-                    .end(next -> next.endEventApplicationCancelled())
-                    .getDistinctIds())
-            .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID);
+                    .end(next -> next.endEventApplicationCancelled()))
+            .processHasNotPassed(FlowNodes.EndEventLeasingActive.INSTANCE);
 
-        // External-task delivery is at-least-once: while compensation runs several handlers in
-        // parallel, an async continuation firing on the test thread can force an optimistic-locking
-        // retry of a handler that already ran, so a worker's use case may be invoked more than once
-        // (workers are expected to be idempotent). The process still ends correctly, as asserted above.
+        // External-task delivery is at-least-once: while compensation runs several handlers in parallel, an
+        // optimistic-locking retry can run a handler that already ran once more, so a worker's use case may be
+        // invoked more than once (workers are expected to be idempotent). The process still ends correctly.
         verify(cancelContractUseCase, atLeastOnce()).cancelContract(id);
         verify(cancelInsurancePolicyUseCase, atLeastOnce()).cancelPolicy(id);
         verify(sendCancellationConfirmationUseCase, atLeastOnce()).sendCancellationConfirmation(id);
@@ -376,30 +314,19 @@ class BikeLeasingProcessTest {
     }
 
     @Test
-    void bike_unavailable_clarifying_an_alternative_re_orders_and_leasing_becomes_active()
-        throws InterruptedException {
-        // given
-        ApplicationId id = submitUntilBikeUnavailable();
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-        doReturn(new OrderId("ORDER-2")).when(orderBikeUseCase).orderBike(any(), any()); // the alternative is in stock
-
-        // when
-        // the alternative is clarified from the outside — the "external" completion of the user task
-        process.completeAlternativeClarification(id, true, new BikeId("BIKE-ALT"));
-        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)); // re-order succeeds
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateHandoverReported(id);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
-        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance));
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassedInOrder(
+    @DisplayName("bike unavailable - clarifying an alternative re-orders and leasing becomes active")
+    void bikeUnavailableClarifyingAnAlternativeReOrdersAndLeasingBecomesActive() {
+        bikeIsUnavailable();
+        when()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE)
+            .alternativeIsAccepted(ALTERNATIVE_BIKE)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_HANDOVER_REPORTED, id)
+            .processWaitsAt(FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE)
+            .timePasses(Duration.ofDays(14));
+        then()
+            .processIsFinished()
+            .processHasPassedInOrder(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
@@ -424,34 +351,26 @@ class BikeLeasingProcessTest {
                     .then(next -> next.eventHandoverReported())
                     .then(next -> next.eventWithdrawalPeriodElapsed())
                     .then(next -> next.serviceTaskActivateLeasing())
-                    .end(next -> next.endEventLeasingActive())
-                    .getIds())
-            .hasNotPassed(
-                FlowNodes.EndEventContractCancelled.ELEMENT_ID,
-                FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
+                    .end(next -> next.endEventLeasingActive()))
+            .processHasNotPassed(
+                FlowNodes.EndEventContractCancelled.INSTANCE,
+                FlowNodes.EndEventApplicationRejected.INSTANCE);
 
         InOrder orders = inOrder(orderBikeUseCase);
-        orders.verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
-        orders.verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-ALT"));
+        orders.verify(orderBikeUseCase).orderBike(id, REQUESTED_BIKE);
+        orders.verify(orderBikeUseCase).orderBike(id, ALTERNATIVE_BIKE);
     }
 
     @Test
-    void bike_unavailable_declining_the_alternative_reverses_contract_and_policy_without_cancelling_an_order()
-        throws InterruptedException {
-        // given
-        ApplicationId id = submitUntilBikeUnavailable();
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-
-        // when
-        process.completeAlternativeClarification(id, false, null);
-        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance)); // -> compensation
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskConfirmContractCancellation.ELEMENT_ID, instance)); // -> end cancelled
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassed(
+    @DisplayName("bike unavailable - declining the alternative reverses contract and policy without cancelling an order")
+    void bikeUnavailableDecliningTheAlternativeReversesContractAndPolicyWithoutCancellingAnOrder() {
+        bikeIsUnavailable();
+        when()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE)
+            .alternativeIsDeclined();
+        then()
+            .processIsFinished()
+            .processHasPassed(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
@@ -478,33 +397,25 @@ class BikeLeasingProcessTest {
                         FlowNodes.EventCompensateInsurance.INSTANCE,
                         next -> next.serviceTaskCancelPolicy())
                     .then(next -> next.serviceTaskConfirmContractCancellation())
-                    .end(next -> next.endEventContractCancelled())
-                    .getDistinctIds())
-            .hasNotPassed(
-                FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
-                FlowNodes.EndEventLeasingActive.ELEMENT_ID);
+                    .end(next -> next.endEventContractCancelled()))
+            .processHasNotPassed(
+                FlowNodes.CallActivityCancelBikeOrder.INSTANCE,
+                FlowNodes.EndEventLeasingActive.INSTANCE);
 
         verify(sendCancellationConfirmationUseCase, atLeastOnce()).sendCancellationConfirmation(id);
         verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
     }
 
     @Test
-    void abort_while_clarifying_an_alternative_compensates_contract_and_policy_without_cancelling_an_order()
-        throws InterruptedException {
-        // given
-        ApplicationId id = submitUntilBikeUnavailable();
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-
-        // when
-        process.correlateApplicationWithdrawn(id);
-        execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)); // -> compensation
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance)); // -> end cancelled
-
-        // then
-        assertThat(instance)
-            .isEnded()
-            .hasPassed(
+    @DisplayName("abort while clarifying an alternative - compensates contract and policy without cancelling an order")
+    void abortWhileClarifyingAnAlternativeCompensatesContractAndPolicyWithoutCancellingAnOrder() {
+        bikeIsUnavailable()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE);
+        when()
+            .messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id);
+        then()
+            .processIsFinished()
+            .processHasPassed(
                 PathWalk.from(FlowNodes.StartEventLeasingRequestReceived.INSTANCE)
                     .then(next -> next.businessRuleTaskCheckCreditRating())
                     .then(next -> next.gatewayIsSolvent())
@@ -531,82 +442,42 @@ class BikeLeasingProcessTest {
                         FlowNodes.EventCompensateInsurance.INSTANCE,
                         next -> next.serviceTaskCancelPolicy())
                     .then(next -> next.serviceTaskSendCancellationConfirmation())
-                    .end(next -> next.endEventApplicationCancelled())
-                    .getDistinctIds())
-            .hasNotPassed(FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID);
+                    .end(next -> next.endEventApplicationCancelled()))
+            .processHasNotPassed(FlowNodes.CallActivityCancelBikeOrder.INSTANCE);
 
         verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
     }
 
     @Test
-    void abort_after_an_accepted_alternative_cancels_the_one_placed_order_exactly_once()
-        throws InterruptedException {
-        // given
-        when(requestOrderCancellationUseCase.requestCancellation(any())).thenReturn(true);
-        ApplicationId id = submitUntilBikeUnavailable();
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-        doReturn(new OrderId("ORDER-2")).when(orderBikeUseCase).orderBike(any(), any()); // the alternative is in stock
+    @DisplayName("abort after an accepted alternative - cancels the one placed order exactly once")
+    void abortAfterAnAcceptedAlternativeCancelsTheOnePlacedOrderExactlyOnce() {
+        doReturn(true).when(requestOrderCancellationUseCase).requestCancellation(any());
 
-        // when
-        process.completeAlternativeClarification(id, true, new BikeId("BIKE-ALT"));
-        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)); // re-order succeeds
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateApplicationWithdrawn(id);
-        execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)); // -> compensation
-        awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)));
-        awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance))); // the dealer cancels the order -> order reversed without a return to clarify
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance));
+        bikeIsUnavailable()
+            .processWaitsAt(FlowNodes.UserTaskClarifyAlternative.INSTANCE)
+            .alternativeIsAccepted(ALTERNATIVE_BIKE)
+            .processWaitsAt(FlowNodes.EventHandoverReported.INSTANCE);
+        when()
+            // the dealer cancels the order, so there is no return to clarify
+            .messageArrives(Messages.MIRAVELO_APPLICATION_WITHDRAWN, id);
+        then()
+            .processIsFinished()
+            .processHasPassed(
+                FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
+                FlowNodes.EndEventApplicationCancelled.ELEMENT_ID);
 
-        // then
-        assertThat(instance).isEnded().hasPassed(FlowNodes.EndEventApplicationCancelled.ELEMENT_ID);
-        long orderCancellations =
-            historyService
-                .createHistoricProcessInstanceQuery()
-                .processDefinitionKey(CancelBikeOrderProcessApi.PROCESS_ID.getValue())
-                .superProcessInstanceId(instance.getId())
-                .count();
-        Assertions.assertThat(orderCancellations).isEqualTo(1);
+        verify(requestOrderCancellationUseCase, times(1)).requestCancellation(any());
+        verify(requestOrderCancellationUseCase, times(1)).requestCancellation(new OrderId("ORDER-2"));
         verify(bookCancellationCostsUseCase, never()).bookCosts(any());
     }
 
-    /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
-    private ApplicationId submitUntilBikeUnavailable() throws InterruptedException {
-        when(orderBikeUseCase.orderBike(any(), any())).thenThrow(new BikeUnavailableException(new BikeId("BIKE-TEST")));
-
-        ApplicationId id = submit(35, 3500.0);
-        ProcessInstance instance = findProcessInstance(runtimeService, id);
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // fork -> order raises bikeUnavailable -> parks on clarify-alternative
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
-        return id;
-    }
-
-
-    private ApplicationId submit(int age, double income) {
-        LeasingApplication application =
-            new LeasingApplication(
-                ApplicationId.newId(),
-                new CustomerName("Test Customer"),
-                new Email("test@example.com"),
-                age,
-                income,
-                new BikeId("BIKE-TEST"),
-                LeasingStatus.RECEIVED,
-                LocalDateTime.now(),
-                null,
-                null);
-        process.submitRequest(application);
-        return application.id();
+    /** A signed, insured application whose bike the dealer cannot deliver; the alternative is in stock. */
+    private LeasingActions bikeIsUnavailable() {
+        doThrow(new BikeUnavailableException(REQUESTED_BIKE)).when(orderBikeUseCase).orderBike(any(), eq(REQUESTED_BIKE));
+        doReturn(new OrderId("ORDER-2")).when(orderBikeUseCase).orderBike(any(), eq(ALTERNATIVE_BIKE));
+        return given()
+            .applicationIsReceived(id, 35, 3500.0)
+            .processWaitsAt(FlowNodes.GatewayAwaitSignature.INSTANCE)
+            .messageArrives(Messages.MIRAVELO_CONTRACT_SIGNED, id);
     }
 }

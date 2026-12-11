@@ -54,7 +54,7 @@ dependencies {
     implementation(libs.bpmn.to.code.runtime)
     testImplementation(libs.bundles.test)
     testImplementation(libs.bundles.cib7ProcessTest)
-    testImplementation(libs.bundles.cib7JGiven)
+    testImplementation(libs.bundles.processEngineApiTesting)
     testImplementation(libs.bpmn.to.code.testing)
     testImplementation(project(":service:common-architecture-tests"))
 }

@@ -126,6 +126,17 @@
             <artifactId>operaton-bpm-junit5</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Process test: process-engine-api-testing scenarios, each on an engine of its own -->
+        <dependency>
+            <groupId>dev.bpm-crafters.process-engine-api-testing</groupId>
+            <artifactId>process-engine-api-testing-jgiven</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.bpm-crafters.process-engine-adapters</groupId>
+            <artifactId>process-engine-adapter-operaton-embedded-testing</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

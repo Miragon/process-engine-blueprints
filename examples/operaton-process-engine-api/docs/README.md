@@ -33,6 +33,7 @@ copied from [`adr/0000-adr-template.md`](adr/0000-adr-template.md).
 | [0014](adr/0014-architecture-tests-after-the-java-port.md) | Architecture tests after the Java port: ArchUnit + Checkstyle (supersedes 0007). |
 | [0015](adr/0015-user-tasks-without-forms.md) | User tasks without forms, completed through domain endpoints; other form types in process-engine-recipes. |
 | [0016](adr/0016-complexity-and-size-limits-as-a-regression-guard.md) | Complexity and size limits (Checkstyle) fail the build: a regression guard, changed only on purpose. |
+| [0017](adr/0017-workers-and-engine-commands-share-the-transaction.md) | A worker completes its task in its own transaction, before the commit, so a lost completion leaves no work committed; engine commands join the transaction of their use case, so no outbox and no idempotency registry. |
 
 ## Notes
 

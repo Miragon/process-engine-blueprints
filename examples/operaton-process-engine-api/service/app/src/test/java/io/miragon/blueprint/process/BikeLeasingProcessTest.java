@@ -10,6 +10,7 @@ import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init;
 import static org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.job;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -17,6 +18,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.bpmcrafters.processengineapi.task.ServiceTaskCompletionApi;
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
 import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi;
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase;
@@ -30,21 +32,26 @@ import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUse
 import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase;
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
+import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
+import io.miragon.blueprint.domain.leasing.ContractId;
 import io.miragon.blueprint.domain.leasing.CustomerName;
 import io.miragon.blueprint.domain.leasing.Email;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import io.miragon.bpmn.runtime.path.PathWalk;
 import java.time.LocalDateTime;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.assertj.core.api.Assertions;
 import org.operaton.bpm.engine.HistoryService;
 import org.operaton.bpm.engine.ProcessEngine;
 import org.operaton.bpm.engine.RuntimeService;
+import org.operaton.bpm.engine.externaltask.ExternalTask;
 import org.operaton.bpm.engine.runtime.ProcessInstance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +60,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /**
  * Drives the deployed model end-to-end. Unlike the classic-delegate blueprint, the service tasks are
@@ -66,8 +74,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @ActiveProfiles("test")
 class BikeLeasingProcessTest {
 
+    private static final long FAILED_TASK_TIMEOUT_MILLIS = 15_000;
+
     @Autowired
     private LeasingProcess process;
+
+    @Autowired
+    private LeasingApplicationRepository repository;
 
     @Autowired
     private RuntimeService runtimeService;
@@ -110,6 +123,9 @@ class BikeLeasingProcessTest {
 
     @MockitoBean
     private ActivateLeasingUseCase activateLeasingUseCase;
+
+    @MockitoSpyBean
+    private ServiceTaskCompletionApi serviceTaskCompletion;
 
     @BeforeEach
     void setUp() {
@@ -574,6 +590,73 @@ class BikeLeasingProcessTest {
         verify(bookCancellationCostsUseCase, never()).bookCosts(any());
     }
 
+    @Test
+    void lost_completion_the_work_of_the_failed_attempt_is_rolled_back_and_committed_once_on_the_next_delivery()
+            throws InterruptedException {
+        // given: the first completion of a service task fails. The mocked use case records the contract on the stored
+        // application, as SendContractService does, so the test sees by state which attempt committed.
+        AtomicBoolean completionLost = new AtomicBoolean(false);
+        doAnswer(invocation -> {
+            if (completionLost.compareAndSet(false, true)) {
+                throw new IllegalStateException("completion lost");
+            }
+            return invocation.callRealMethod();
+        }).when(serviceTaskCompletion).completeTask(any());
+        AtomicInteger attempt = new AtomicInteger(0);
+        doAnswer(invocation -> {
+            LeasingApplication stored = repository.findById(invocation.getArgument(0)).orElseThrow();
+            repository.save(stored.withContract(new ContractId("CONTRACT-" + attempt.incrementAndGet())));
+            return null;
+        }).when(sendContractUseCase).sendContract(any());
+        LeasingApplication application = receivedApplication(35, 3500.0);
+        repository.save(application);
+        process.submitRequest(application);
+        ProcessInstance instance = findProcessInstance(runtimeService, application.id());
+
+        // when: the send-contract task fails its completion
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        awaitFailedExternalTask(instance);
+
+        // then: its work was rolled back with the completion
+        Assertions.assertThat(repository.findById(application.id()).orElseThrow().contractId()).isNull();
+
+        // when: the task comes back after the retry timeout
+        awaitWorkers(processEngine);
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
+
+        // then: the second attempt committed its work and completed the task, once
+        assertThat(instance).hasPassed(FlowNodes.ServiceTaskSendContract.ELEMENT_ID).isNotEnded();
+        Assertions.assertThat(repository.findById(application.id()).orElseThrow().contractId())
+            .isEqualTo(new ContractId("CONTRACT-2"));
+        Assertions.assertThat(
+                historyService.createHistoricActivityInstanceQuery()
+                    .processInstanceId(instance.getId())
+                    .activityId(FlowNodes.ServiceTaskSendContract.ELEMENT_ID)
+                    .finished()
+                    .count())
+            .isOne();
+        runtimeService.deleteProcessInstance(instance.getId(), "leaves no signature deadline to the other tests");
+    }
+
+    /** Waits until a worker has reported the failure of the instance's external task to the engine. */
+    private void awaitFailedExternalTask(ProcessInstance instance) throws InterruptedException {
+        long deadline = System.currentTimeMillis() + FAILED_TASK_TIMEOUT_MILLIS;
+        while (externalTaskErrorMessageOf(instance) == null) {
+            if (System.currentTimeMillis() >= deadline) {
+                throw new IllegalStateException("no worker failed the external task within the timeout");
+            }
+            Thread.sleep(100);
+        }
+    }
+
+    private String externalTaskErrorMessageOf(ProcessInstance instance) {
+        ExternalTask task = processEngine.getExternalTaskService().createExternalTaskQuery()
+            .processInstanceId(instance.getId())
+            .singleResult();
+        return task == null ? null : task.getErrorMessage();
+    }
+
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private ApplicationId submitUntilBikeUnavailable() throws InterruptedException {
         when(orderBikeUseCase.orderBike(any(), any())).thenThrow(new BikeUnavailableException(new BikeId("BIKE-TEST")));
@@ -594,19 +677,22 @@ class BikeLeasingProcessTest {
 
 
     private ApplicationId submit(int age, double income) {
-        LeasingApplication application =
-            new LeasingApplication(
-                ApplicationId.newId(),
-                new CustomerName("Test Customer"),
-                new Email("test@example.com"),
-                age,
-                income,
-                new BikeId("BIKE-TEST"),
-                LeasingStatus.RECEIVED,
-                LocalDateTime.now(),
-                null,
-                null);
+        LeasingApplication application = receivedApplication(age, income);
         process.submitRequest(application);
         return application.id();
+    }
+
+    private static LeasingApplication receivedApplication(int age, double income) {
+        return new LeasingApplication(
+            ApplicationId.newId(),
+            new CustomerName("Test Customer"),
+            new Email("test@example.com"),
+            age,
+            income,
+            new BikeId("BIKE-TEST"),
+            LeasingStatus.RECEIVED,
+            LocalDateTime.now(),
+            null,
+            null);
     }
 }

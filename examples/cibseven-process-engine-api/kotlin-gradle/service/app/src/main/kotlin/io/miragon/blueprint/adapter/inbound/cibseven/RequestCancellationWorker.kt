@@ -7,6 +7,7 @@ import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi.FlowNodes
 import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase
 import io.miragon.blueprint.domain.bike.OrderId
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 
 /**
  * Consumes the `requestCancellation` external task of the `cancelBikeOrder` sub-process. `orderId`
@@ -17,6 +18,7 @@ class RequestCancellationWorker(
     private val useCase: RequestOrderCancellationUseCase,
 ) {
 
+    @Transactional
     @ProcessEngineWorker(topic = ServiceTasks.REQUEST_CANCELLATION)
     fun requestCancellation(@Variable orderId: String): Map<String, Any?> {
         val cancellationPossible = useCase.requestCancellation(OrderId(orderId))

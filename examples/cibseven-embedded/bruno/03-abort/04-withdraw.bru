@@ -11,9 +11,11 @@ post {
 }
 
 script:pre-request {
-  await pollApp("/api/bike-leasing/" + bru.getVar("applicationId"),
-    (b, s) => s === 200 && b && b.status === "ORDERED" && b.orderId != null);
-  await pollMessageSubscription(bru.getVar("applicationId"), "miravelo.handoverReported");
+  const id = bru.getVar("applicationId");
+  await pollApp(`/api/bike-leasing/${id}`, (b, s) => s === 200 && b && b.status === "ORDERED" && b.orderId != null);
+  // Parked at the handover wait state = the order step has completed in the engine, so the
+  // withdrawal's compensation covers it.
+  await pollMessageSubscription(id, "miravelo.handoverReported");
 }
 
 assert {

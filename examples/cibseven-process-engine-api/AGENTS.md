@@ -158,8 +158,9 @@ rules:
   behind this are written up in [`docs/execution-and-task-listeners.md`](docs/execution-and-task-listeners.md).
 - **Workers complete their task in their own transaction.** Every `@ProcessEngineWorker` is `@Transactional`, and
   `complete-tasks-before-commit` (`application.yaml`) completes its task before that transaction commits, so the
-  work and the completion commit or roll back together. `OrderBikeWorker` is the one exception, and its doc comment
-  says why. `ArchitectureTest` allows `@Transactional` in `adapter.inbound.cibseven` for this reason, see
+  work and the completion commit or roll back together. A worker whose task can end in a BPMN error completes the
+  task itself (`autoComplete = false`, `ServiceTaskCompletionApi`) instead of throwing, see `OrderBikeWorker`.
+  `ArchitectureTest` allows `@Transactional` in `adapter.inbound.cibseven` for this reason, see
   [ADR-0016](docs/adr/0016-workers-and-engine-commands-share-the-transaction.md).
 - **Suffixes:** inbound port `UseCase|Query`; outbound `Port|Repository|Process`; service
   `Service|Configuration`; `adapter.inbound.rest` `Controller|Dto|Input|Mapper|Configuration`;

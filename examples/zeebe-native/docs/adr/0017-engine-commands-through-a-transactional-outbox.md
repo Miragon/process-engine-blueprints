@@ -20,14 +20,15 @@ transaction. Before this decision `LeasingProcessAdapter` called Zeebe inside th
 The engine commands go through a transactional outbox, with
 [namastack-outbox](https://github.com/namastack/namastack-outbox) (JDBC starter 2.0.0) rather than a relay of our own.
 
-- **Transaction boundary.** `LeasingProcessOutboxAdapter` implements `LeasingProcess` and stores every command in
-  the transaction of the use case (`Outbox.schedule`). A rollback leaves no command; a commit leaves exactly one.
-  `LeasingProcessAdapter` sends the stored commands after the commit, from namastack's `@OutboxHandler`.
+- **Transaction boundary.** `LeasingProcessAdapter` still implements `LeasingProcess`, but now stores every command
+  in the transaction of the use case (`Outbox.schedule`) instead of calling Zeebe. A rollback leaves no command; a
+  commit leaves exactly one. `LeasingProcessOutboxPublisher` sends the stored commands after the commit, from
+  namastack's `@OutboxHandler`.
 - **Order.** The outbox key is the application id, so the commands of one application reach Zeebe in the order the
   use cases ran. A command that keeps failing holds back the later commands of its application.
-- **Payload.** `LeasingProcessAdapter.EngineCommand` is a sealed type: start the process through its message start
-  event, publish a message, complete a user task by its key. namastack stores the class name in `record_type`, so a
-  rename or move strands the records still waiting: drain the outbox first.
+- **Payload.** `LeasingProcessOutboxPublisher.EngineCommand` is a sealed type: start the process through its message
+  start event, publish a message, complete a user task by its key. namastack stores the class name in `record_type`,
+  so a rename or move strands the records still waiting: drain the outbox first.
 - **Repeated sending.** namastack delivers at least once. A message carries the id `<applicationId>-<messageName>`;
   Zeebe answers a second message with that id ALREADY_EXISTS while the first is buffered, which counts as delivered.
   A user task that is gone (NOT_FOUND) counts as completed.

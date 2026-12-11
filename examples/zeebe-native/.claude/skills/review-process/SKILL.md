@@ -57,7 +57,7 @@ escalation, confirm the throwing and the catching event use the same code.
 
 ### 5. Starts, messages, user tasks and decisions → adapters
 For each message the app publishes and each user task it completes or lists, confirm
-`adapter/outbound/zeebe/` (`LeasingProcessOutboxAdapter`, `TaskInboxAdapter`) uses the typed constant.
+`adapter/outbound/zeebe/` (`LeasingProcessAdapter`, `TaskInboxAdapter`) uses the typed constant.
 Zeebe has no business key: the process starts through the message start event, and every catch
 event correlates on `=applicationId`, so each published message carries the application id as its
 correlation key. Every user task is completed by the process adapter behind a domain endpoint; a form

@@ -1,120 +1,119 @@
 package io.miragon.blueprint.adapter.outbound.zeebe
 
 import io.camunda.client.CamundaClient
-import io.camunda.client.api.command.ClientException
 import io.camunda.client.api.command.ClientHttpException
-import io.camunda.client.api.command.ClientStatusException
-import io.grpc.Status
-import io.namastack.outbox.annotation.OutboxFallbackHandler
-import io.namastack.outbox.annotation.OutboxHandler
-import io.namastack.outbox.handler.OutboxFailureContext
-import io.namastack.outbox.handler.OutboxFallbackDisposition
-import mu.KotlinLogging
+import io.camunda.client.api.search.enums.UserTaskState
+import io.camunda.client.api.search.response.Variable
+import io.miragon.blueprint.adapter.outbound.zeebe.LeasingProcessOutboxPublisher.EngineCommand
+import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
+import io.miragon.blueprint.adapter.process.CancelBikeOrderProcessApi
+import io.miragon.blueprint.adapter.process.Messages
+import io.miragon.blueprint.application.port.outbound.LeasingProcess
+import io.miragon.blueprint.domain.bike.BikeId
+import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.miragon.blueprint.domain.leasing.LeasingApplication
+import io.namastack.outbox.Outbox
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
-import java.time.Duration
 
 /**
- * Sends the engine commands that [LeasingProcessOutboxAdapter] scheduled, once their transaction has committed.
- * namastack-outbox calls [send] for every record, in the order of their application, and repeats a command that
- * fails until its retries are spent.
+ * Drives the Camunda 8 / Zeebe engine through a transactional outbox: every command is stored in the transaction
+ * of the use case and sent by [LeasingProcessOutboxPublisher] after the commit. A use case that rolls back tells the engine
+ * nothing, and a job worker never reads data the use case has not committed yet. The application id is the outbox
+ * key, so the commands of one application reach the engine in order.
  *
- * A repeated command must not act twice. A message carries the id `<applicationId>-<messageName>`, and Zeebe
- * refuses a second message with that id while the first one is buffered: ALREADY_EXISTS means it was delivered.
- * A user task that is gone (NOT_FOUND) was completed by an earlier attempt. Every other error is thrown, so the
- * outbox tries again.
- *
- * Zeebe has no business key: the application id is the correlation key of every message.
+ * Completing a user task needs its key, which only the engine knows: the adapter looks the task up in the request,
+ * so a missing task still answers the caller (→ 409), and stores the key in the command.
  */
 @Component
 class LeasingProcessAdapter(
+    private val outbox: Outbox,
     private val camundaClient: CamundaClient,
-) {
+) : LeasingProcess {
 
-    private val log = KotlinLogging.logger {}
-
-    /**
-     * A command for the engine, stored as JSON in the outbox. namastack keeps the class name in `record_type` to
-     * read the record back, so renaming or moving these classes strands the records still waiting: let the outbox
-     * drain before such a change.
-     */
-    sealed interface EngineCommand {
-        val applicationId: String
-
-        data class StartProcessByMessage(
-            override val applicationId: String,
-            val messageName: String,
-            val variables: Map<String, Any>,
-        ) : EngineCommand
-
-        data class PublishMessage(
-            override val applicationId: String,
-            val messageName: String,
-        ) : EngineCommand
-
-        data class CompleteUserTask(
-            override val applicationId: String,
-            val userTaskKey: Long,
-            val variables: Map<String, Any>,
-        ) : EngineCommand
+    override fun submitRequest(application: LeasingApplication) {
+        val start = FlowNodes.StartEventLeasingRequestReceived.Variables
+        val applicationId = application.id.value.toString()
+        schedule(
+            EngineCommand.StartProcessByMessage(
+                applicationId = applicationId,
+                messageName = Messages.MIRAVELO_LEASING_REQUEST_RECEIVED.value,
+                variables = mapOf(
+                    start.APPLICATION_ID.value to applicationId,
+                    start.BIKE_ID.value to application.bikeId.value,
+                    start.MONTHLY_NET_INCOME.value to application.monthlyNetIncome,
+                    start.AGE.value to application.age,
+                ),
+            ),
+        )
     }
 
-    @OutboxHandler(id = "zeebe-engine-command")
-    fun send(command: EngineCommand) {
-        when (command) {
-            is EngineCommand.StartProcessByMessage ->
-                publish(command.applicationId, command.messageName, command.variables)
-            is EngineCommand.PublishMessage -> publish(command.applicationId, command.messageName, emptyMap())
-            is EngineCommand.CompleteUserTask -> complete(command)
+    override fun correlateContractSigned(id: ApplicationId) = publish(id, Messages.MIRAVELO_CONTRACT_SIGNED.value)
+
+    override fun correlateHandoverReported(id: ApplicationId) =
+        publish(id, Messages.MIRAVELO_HANDOVER_REPORTED.value)
+
+    override fun correlateApplicationWithdrawn(id: ApplicationId) =
+        publish(id, Messages.MIRAVELO_APPLICATION_WITHDRAWN.value)
+
+    override fun completeAlternativeClarification(
+        id: ApplicationId,
+        alternativeFound: Boolean,
+        bikeId: BikeId?,
+    ) {
+        val userTaskKey = findActiveUserTask(FlowNodes.UserTaskClarifyAlternative.id.value, id)
+        val variables = buildMap<String, Any> {
+            put(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value, alternativeFound)
+            bikeId?.let { put(FlowNodes.UserTaskClarifyAlternative.Variables.BIKE_ID.value, it.value) }
         }
+        schedule(EngineCommand.CompleteUserTask(id.value.toString(), userTaskKey, variables))
     }
 
-    /** Leaves the record FAILED, so the later commands of the application wait until an operator steps in. */
-    @OutboxFallbackHandler(disposition = OutboxFallbackDisposition.FAIL)
-    fun giveUp(command: EngineCommand, failure: OutboxFailureContext) {
-        log.error(failure.lastFailure) {
-            "Gave up sending $command after ${failure.failureCount} attempts; " +
-                "the later commands of application ${command.applicationId} wait for it"
-        }
+    override fun completeReturnClarification(id: ApplicationId) {
+        val userTaskKey = findActiveUserTask(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.id.value, id)
+        schedule(EngineCommand.CompleteUserTask(id.value.toString(), userTaskKey, emptyMap()))
     }
 
-    private fun publish(applicationId: String, messageName: String, variables: Map<String, Any>) {
+    private fun publish(id: ApplicationId, messageName: String) =
+        schedule(EngineCommand.PublishMessage(id.value.toString(), messageName))
+
+    private fun schedule(command: EngineCommand) = outbox.schedule(command, command.applicationId)
+
+    private fun findActiveUserTask(elementId: String, id: ApplicationId): Long {
+        // Match by reading each open task's applicationId variable rather than filtering the search by
+        // process-instance variables: on an Elasticsearch-backed cluster that variable filter is not
+        // reliably in sync with the task index (the task is searchable before the filter matches), so
+        // it would spuriously find nothing. The per-task variable read is the same path the task inbox
+        // uses and stays consistent with the task's own visibility.
+        val openTasks = camundaClient.newUserTaskSearchRequest()
+            .filter { filter ->
+                filter.state(UserTaskState.CREATED)
+                filter.elementId(elementId)
+            }
+            .send()
+            .join()
+            .items()
+        return openTasks
+            .firstOrNull { readApplicationId(it.userTaskKey) == id.value.toString() }
+            ?.userTaskKey
+            ?: throw NoSuchElementException(
+                "No active '$elementId' task for application ${id.value}",
+            )
+    }
+
+    /** Zeebe returns variable values as JSON, so a string comes back quoted — strip the quotes. */
+    private fun readApplicationId(userTaskKey: Long): String? =
+        searchVariablesOfOpenTask(userTaskKey)
+            .firstOrNull { it.name == FlowNodes.StartEventLeasingRequestReceived.Variables.APPLICATION_ID.value }
+            ?.value
+            ?.removeSurrounding("\"")
+
+    /** A task completed after the search has no variables any more: the engine answers 404, read as none. */
+    private fun searchVariablesOfOpenTask(userTaskKey: Long): List<Variable> =
         try {
-            camundaClient.newPublishMessageCommand()
-                .messageName(messageName)
-                .correlationKey(applicationId)
-                .messageId("$applicationId-$messageName")
-                .variables(variables)
-                .timeToLive(MESSAGE_TIME_TO_LIVE)
-                .send()
-                .join()
-        } catch (exception: ClientException) {
-            if (!exception.isRejectedAs(Status.Code.ALREADY_EXISTS, HttpStatus.CONFLICT)) throw exception
-            log.info { "Message $messageName of application $applicationId was published before" }
+            camundaClient.newUserTaskVariableSearchRequest(userTaskKey).send().join().items()
+        } catch (exception: ClientHttpException) {
+            if (exception.code() != HttpStatus.NOT_FOUND.value()) throw exception
+            emptyList()
         }
-    }
-
-    private fun complete(command: EngineCommand.CompleteUserTask) {
-        try {
-            camundaClient.newCompleteUserTaskCommand(command.userTaskKey).variables(command.variables).send().join()
-        } catch (exception: ClientException) {
-            if (!exception.isRejectedAs(Status.Code.NOT_FOUND, HttpStatus.NOT_FOUND)) throw exception
-            log.info { "User task ${command.userTaskKey} of application ${command.applicationId} was completed before" }
-        }
-    }
-
-    private fun ClientException.isRejectedAs(grpcCode: Status.Code, httpStatus: HttpStatus): Boolean =
-        when (this) {
-            is ClientStatusException -> statusCode == grpcCode
-            is ClientHttpException -> code() == httpStatus.value()
-            else -> false
-        }
-
-    private companion object {
-        /**
-         * How long Zeebe buffers a message no subscription is waiting for yet. It counts from the publication, so
-         * the outbox sending later does not shorten it; it is also how long Zeebe recognises a repeated message id.
-         */
-        val MESSAGE_TIME_TO_LIVE: Duration = Duration.ofSeconds(10)
-    }
 }

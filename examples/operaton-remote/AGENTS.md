@@ -191,8 +191,8 @@ green: that is the user's decision, and Claude Code asks before it edits these f
 ## BPMN Quality Gates
 
 - The worker **owns** the `.bpmn`/`.dmn` models under
-  `service/example-service/src/main/resources` and deploys them into the remote engine at start-up. With
-  no model to deploy, or an engine still unreachable after its retries, the worker fails to start.
+  `service/example-service/src/main/resources` and deploys them into the remote engine at start-up. If
+  the engine is still unreachable after its retries, the worker fails to start.
 - The engine host deploys **no** model: no `.bpmn`/`.dmn` in its resources and an empty
   `operaton.bpm.deployment-resource-pattern`. `EngineServiceDeploysNoModelsTest` in `service/engine-service`
   guards both; when it fails, move the model to the worker instead of loosening the test.

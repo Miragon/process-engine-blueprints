@@ -59,8 +59,8 @@ The resources are kept identical to the other variant's; CI fails when they diff
   `bikeUnavailable` **BPMN error** via `handleBpmnError` when the dealer has no bike.
 - **The worker owns and deploys the model.** `ProcessModelDeploymentAdapter` deploys the BPMN and DMN
   into the engine at start-up (idempotent via duplicate filtering), so the engine stays a
-  generic host. This is the right default when a single service owns the process. With no model to
-  deploy, or an engine still unreachable after a minute of retries, the worker fails to start.
+  generic host. This is the right default when a single service owns the process. If the engine is
+  still unreachable after a minute of retries, the worker fails to start.
 - **Driving the process goes through a generated client.** `RemoteLeasingProcessAdapter` starts the
   process by message, correlates the messages that release the wait states and completes the
   user tasks — all against `/engine-rest`, all correlated by the `ApplicationId`

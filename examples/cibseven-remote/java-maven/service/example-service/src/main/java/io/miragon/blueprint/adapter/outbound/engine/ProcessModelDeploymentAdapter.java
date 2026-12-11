@@ -30,8 +30,8 @@ import java.util.Objects;
  * deployments. It retries briefly so the worker can start alongside a not-yet-ready engine.
  *
  * <p>Start-up <b>fails fast</b>, like the Camunda 8 SDK's {@code @Deployment} and the embedded engines'
- * auto-deployment: it throws when there is no model on the classpath or the engine is still unreachable after the
- * last attempt. The exception leaves {@code SpringApplication.run} through this {@link ApplicationReadyEvent}
+ * auto-deployment: it throws when the engine is still unreachable after the last attempt. A service without models
+ * deploys nothing. The exception leaves {@code SpringApplication.run} through this {@link ApplicationReadyEvent}
  * listener, so Spring Boot closes the context before the service reports itself ready, and the worker never runs
  * without its process.
  *
@@ -70,8 +70,8 @@ public class ProcessModelDeploymentAdapter {
             resources.addAll(Arrays.asList(resolver.getResources(pattern)));
         }
         if (resources.isEmpty()) {
-            throw new IllegalStateException(
-                    "No process models (.bpmn/.dmn) found on the classpath — nothing to deploy");
+            log.info("No process models (.bpmn/.dmn) on the classpath, nothing to deploy");
+            return;
         }
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             try {

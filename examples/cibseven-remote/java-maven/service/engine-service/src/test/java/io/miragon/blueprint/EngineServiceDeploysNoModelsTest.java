@@ -18,7 +18,7 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
 
 /**
- * Guards that this engine host stays model-agnostic: the example-service owns the BPMN/DMN models and deploys
+ * Guards that this engine host stays model-agnostic: the service that owns a process owns its BPMN/DMN models and deploys
  * them over REST at start-up ({@code ProcessModelDeploymentAdapter}). A model shipped here, or the engine's
  * classpath auto-deployment switched back on, would deploy a model past its owner. Plain JUnit, no engine started.
  */
@@ -28,7 +28,7 @@ class EngineServiceDeploysNoModelsTest {
     private static final List<String> MODEL_EXTENSIONS = List.of(".bpmn", ".dmn");
 
     @Test
-    @DisplayName("ships no bpmn or dmn models because the example-service owns and deploys them")
+    @DisplayName("ships no bpmn or dmn models because the services that own the processes deploy them")
     void shipsNoBpmnOrDmnModelsBecauseTheExampleServiceOwnsAndDeploysThem() throws IOException {
         List<String> models;
         try (Stream<Path> paths = Files.walk(MAIN_RESOURCES)) {
@@ -40,14 +40,14 @@ class EngineServiceDeploysNoModelsTest {
 
         assertThat(models)
                 .withFailMessage(
-                        "The engine-service ships the models %s. Move them to example-service/src/main/resources: "
-                                + "the example-service owns the models and deploys them at start-up.",
+                        "The engine ships the process models %s. Move each one to the service that owns its process: "
+                                + "that service deploys its models at start-up.",
                         models)
                 .isEmpty();
     }
 
     @Test
-    @DisplayName("keeps the classpath auto-deployment off because the example-service deploys the models")
+    @DisplayName("keeps the classpath auto-deployment off because the services that own the processes deploy them")
     void keepsTheClasspathAutoDeploymentOffBecauseTheExampleServiceDeploysTheModels() throws IOException {
         List<PropertySource<?>> applicationYaml =
                 new YamlPropertySourceLoader().load("application.yaml", new ClassPathResource("application.yaml"));
@@ -57,7 +57,7 @@ class EngineServiceDeploysNoModelsTest {
         assertThat(engineProperties.getDeploymentResourcePattern())
                 .withFailMessage(
                         "%s.deployment-resource-pattern is %s, so the engine deploys models from its own classpath. "
-                                + "Set it to []: the example-service owns the models and deploys them at start-up.",
+                                + "Set it to []: each service deploys the models of the processes it owns at start-up.",
                         CamundaBpmProperties.PREFIX,
                         Arrays.toString(engineProperties.getDeploymentResourcePattern()))
                 .isEmpty();

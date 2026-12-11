@@ -23,7 +23,7 @@ import org.springframework.web.client.RestClient
  * deployments. It retries briefly so the worker can start alongside a not-yet-ready engine.
  *
  * Start-up **fails fast**, like the Camunda 8 SDK's `@Deployment` and the embedded engines' auto-deployment: it
- * throws when there is no model on the classpath or the engine is still unreachable after the last attempt. The
+ * throws when the engine is still unreachable after the last attempt. A service without models deploys nothing. The
  * exception leaves `SpringApplication.run` through this [ApplicationReadyEvent] listener, so Spring Boot closes
  * the context before the service reports itself ready, and the worker never runs without its process.
  *
@@ -48,7 +48,10 @@ class ProcessModelDeploymentAdapter(
     @EventListener(ApplicationReadyEvent::class)
     fun deployProcessModel() {
         val resources = MODEL_PATTERNS.flatMap { resolver.getResources(it).asList() }
-        check(resources.isNotEmpty()) { "No process models (.bpmn/.dmn) found on the classpath — nothing to deploy" }
+        if (resources.isEmpty()) {
+            log.info { "No process models (.bpmn/.dmn) on the classpath, nothing to deploy" }
+            return
+        }
         repeat(MAX_ATTEMPTS) { attempt ->
             try {
                 deploy(resources)

@@ -3,7 +3,6 @@ package io.miragon.blueprint.adapter.inbound.zeebe;
 import io.camunda.client.annotation.JobWorker;
 import io.camunda.client.annotation.Variable;
 import io.camunda.client.api.response.ActivatedJob;
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
@@ -22,16 +21,13 @@ public class ActivateLeasingWorker {
 
     private final ActivateLeasingUseCase useCase;
 
-    private final IdempotentOperationExecutor operations;
-
-    public ActivateLeasingWorker(ActivateLeasingUseCase useCase, IdempotentOperationExecutor operations) {
+    public ActivateLeasingWorker(ActivateLeasingUseCase useCase) {
         this.useCase = useCase;
-        this.operations = operations;
     }
 
     @JobWorker(type = ServiceTasks.MIRAVELO_ACTIVATE_LEASING)
     public void handle(ActivatedJob job, @Variable String applicationId) {
         ApplicationId id = ApplicationId.of(applicationId);
-        operations.runOnce(OperationId.of(id, job.getElementId(), job.getElementInstanceKey()), () -> useCase.activate(id));
+        useCase.activate(id, OperationId.of(id, job.getElementId(), job.getElementInstanceKey()));
     }
 }

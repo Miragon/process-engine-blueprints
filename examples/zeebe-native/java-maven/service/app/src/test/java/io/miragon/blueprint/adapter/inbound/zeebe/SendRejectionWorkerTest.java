@@ -1,14 +1,10 @@
 package io.miragon.blueprint.adapter.inbound.zeebe;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.camunda.client.api.response.ActivatedJob;
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.operation.OperationId;
@@ -21,25 +17,19 @@ class SendRejectionWorkerTest {
 
     private final RejectApplicationUseCase useCase = mock(RejectApplicationUseCase.class);
 
-    private final IdempotentOperationExecutor operations = mock(IdempotentOperationExecutor.class);
-
-    private final SendRejectionWorker worker = new SendRejectionWorker(useCase, operations);
+    private final SendRejectionWorker worker = new SendRejectionWorker(useCase);
 
     private final ActivatedJob job = mock(ActivatedJob.class);
 
     @BeforeEach
-    void runTheWorkOfEveryOperation() {
-        doAnswer(invocation -> {
-            invocation.<Runnable>getArgument(1).run();
-            return null;
-        }).when(operations).runOnce(any(), any());
+    void describeTheJob() {
         when(job.getElementId()).thenReturn("serviceTask_sendRejection");
         when(job.getElementInstanceKey()).thenReturn(42L);
     }
 
     @Test
-    @DisplayName("delegates to the use case once per operation of the job")
-    void delegatesToTheUseCaseOncePerOperationOfTheJob() {
+    @DisplayName("delegates to the use case with the operation of the job")
+    void delegatesToTheUseCaseWithTheOperationOfTheJob() {
         // given
         ApplicationId id = new ApplicationId(UUID.randomUUID());
 
@@ -47,7 +37,6 @@ class SendRejectionWorkerTest {
         worker.handle(job, id.value().toString());
 
         // then
-        verify(operations).runOnce(eq(OperationId.of(id, "serviceTask_sendRejection", 42L)), any());
-        verify(useCase).reject(id);
+        verify(useCase).reject(id, OperationId.of(id, "serviceTask_sendRejection", 42L));
     }
 }

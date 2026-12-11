@@ -1,14 +1,10 @@
 package io.miragon.blueprint.adapter.inbound.zeebe;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.camunda.client.api.response.ActivatedJob;
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.operation.OperationId;
@@ -21,25 +17,19 @@ class SendContractWorkerTest {
 
     private final SendContractUseCase useCase = mock(SendContractUseCase.class);
 
-    private final IdempotentOperationExecutor operations = mock(IdempotentOperationExecutor.class);
-
-    private final SendContractWorker worker = new SendContractWorker(useCase, operations);
+    private final SendContractWorker worker = new SendContractWorker(useCase);
 
     private final ActivatedJob job = mock(ActivatedJob.class);
 
     @BeforeEach
-    void runTheWorkOfEveryOperation() {
-        doAnswer(invocation -> {
-            invocation.<Runnable>getArgument(1).run();
-            return null;
-        }).when(operations).runOnce(any(), any());
+    void describeTheJob() {
         when(job.getElementId()).thenReturn("serviceTask_sendContract");
         when(job.getElementInstanceKey()).thenReturn(42L);
     }
 
     @Test
-    @DisplayName("delegates to the use case once per operation of the job")
-    void delegatesToTheUseCaseOncePerOperationOfTheJob() {
+    @DisplayName("delegates to the use case with the operation of the job")
+    void delegatesToTheUseCaseWithTheOperationOfTheJob() {
         // given
         ApplicationId id = new ApplicationId(UUID.randomUUID());
 
@@ -47,7 +37,6 @@ class SendContractWorkerTest {
         worker.handle(job, id.value().toString());
 
         // then
-        verify(operations).runOnce(eq(OperationId.of(id, "serviceTask_sendContract", 42L)), any());
-        verify(useCase).sendContract(id);
+        verify(useCase).sendContract(id, OperationId.of(id, "serviceTask_sendContract", 42L));
     }
 }

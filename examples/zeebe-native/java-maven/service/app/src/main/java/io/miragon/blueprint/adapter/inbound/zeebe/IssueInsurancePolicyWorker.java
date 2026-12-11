@@ -3,7 +3,6 @@ package io.miragon.blueprint.adapter.inbound.zeebe;
 import io.camunda.client.annotation.JobWorker;
 import io.camunda.client.annotation.Variable;
 import io.camunda.client.api.response.ActivatedJob;
-import io.miragon.blueprint.IdempotentOperationExecutor;
 import io.miragon.blueprint.adapter.process.ServiceTasks;
 import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
@@ -15,16 +14,13 @@ public class IssueInsurancePolicyWorker {
 
     private final IssueInsurancePolicyUseCase useCase;
 
-    private final IdempotentOperationExecutor operations;
-
-    public IssueInsurancePolicyWorker(IssueInsurancePolicyUseCase useCase, IdempotentOperationExecutor operations) {
+    public IssueInsurancePolicyWorker(IssueInsurancePolicyUseCase useCase) {
         this.useCase = useCase;
-        this.operations = operations;
     }
 
     @JobWorker(type = ServiceTasks.MIRAVELO_ISSUE_INSURANCE_POLICY)
     public void handle(ActivatedJob job, @Variable String applicationId) {
         ApplicationId id = ApplicationId.of(applicationId);
-        operations.runOnce(OperationId.of(id, job.getElementId(), job.getElementInstanceKey()), () -> useCase.issuePolicy(id));
+        useCase.issuePolicy(id, OperationId.of(id, job.getElementId(), job.getElementInstanceKey()));
     }
 }

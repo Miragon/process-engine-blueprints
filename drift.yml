@@ -651,6 +651,11 @@ differs:
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/ProcessTestCoverageContextCustomizerFactory.java"
       - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessTestCoverageContextCustomizerFactory.kt"
     reason: "Builds the coverage properties of its engine's Process Test Coverage extension, which CIB seven and Fluxnova ship in different packages."
+  - examples: [cibseven-remote, operaton-remote]
+    files:
+      - "java-maven/service/engine-service/src/test/java/io/miragon/blueprint/EngineServiceDeploysNoModelsTest.java"
+      - "kotlin-gradle/service/engine-service/src/test/kotlin/io/miragon/blueprint/EngineServiceDeploysNoModelsTest.kt"
+    reason: "Binds its engine's starter properties, which CIB seven calls CamundaBpmProperties (camunda.bpm) and Operaton OperatonBpmProperties (operaton.bpm)."
 languageOnly:
   - examples: [cibseven-embedded, cibseven-process-engine-api, cibseven-remote, fluxnova-embedded, operaton-embedded, operaton-remote, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
     sources: [service/common-architecture-tests/src/main/io/miragon/common/architecture/KotlinSourceGuidelinesTest]

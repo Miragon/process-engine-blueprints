@@ -50,3 +50,7 @@ into the worker to keep a single-owner setup simple.)
 Because this module is nearly model-agnostic, it holds **no** process-specific tests. The process-model
 behaviour test and the structural model-validation test both live with the process owner, in
 `example-service`.
+
+One test guards that it stays that way: `EngineServiceDeploysNoModelsTest` fails when a `.bpmn` or `.dmn`
+lands in `src/main/resources` or when `operaton.bpm.deployment-resource-pattern` is no longer empty. It is a plain
+JUnit test that reads the resources and binds `application.yaml`; it starts no engine.

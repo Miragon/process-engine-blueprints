@@ -185,7 +185,11 @@ green: that is the user's decision, and Claude Code asks before it edits these f
 ## BPMN Quality Gates
 
 - The worker **owns** the `.bpmn`/`.dmn` models under
-  `service/example-service/src/main/resources` and deploys them into the remote engine at start-up.
+  `service/example-service/src/main/resources` and deploys them into the remote engine at start-up. If
+  the engine is not reachable, the worker fails to start.
+- The engine host deploys **no** model: no `.bpmn`/`.dmn` in its resources and an empty
+  `camunda.bpm.deployment-resource-pattern`. `EngineServiceDeploysNoModelsTest` in `service/engine-service`
+  guards both; when it fails, move the model to the worker instead of loosening the test.
 - `bpmn-to-code` generates the typed process API into the worker's `adapter/process` package — never
   hand-edit `*ProcessApi` or the shared `ServiceTasks`/`Messages`/`Signals`/`ProcessVariables`/
   `Errors`/`Escalations` files; edit the `.bpmn` and regenerate (`.claude/settings.json` denies these edits,

@@ -3,6 +3,7 @@ package io.miragon.blueprint.adapter.outbound.engine;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 /**
  * Deploys the process model (owned and carried by this service, from its own {@code src/main/resources})
@@ -25,8 +27,13 @@ import org.springframework.web.client.RestClient;
  * stays model-agnostic and this outbound adapter pushes its BPMN/DMN to
  * {@code POST /engine-rest/deployment/create}. The deployment is <strong>idempotent</strong>
  * ({@code enable-duplicate-filtering} + {@code deploy-changed-only}), so restarts and multiple worker
- * instances never create duplicate deployments. It retries briefly so the worker can start alongside a
- * not-yet-ready engine.
+ * instances never create duplicate deployments.
+ *
+ * <p>Start-up <strong>fails fast</strong>, like the Camunda 8 SDK's {@code @Deployment} and the embedded engines'
+ * auto-deployment: it deploys once and throws when that fails, e.g. because the engine is not running, so start
+ * the engine first. A service without models deploys nothing. The exception leaves {@code SpringApplication.run}
+ * through this {@link ApplicationReadyEvent} listener, so Spring Boot closes the context before the service
+ * reports itself ready, and the worker never runs without its process.
  *
  * <p>(For the alternative "the engine owns the model" pattern — a shared process fulfilled by several
  * services — remove this bean and let the engine deploy from its own classpath; see the engine-service
@@ -45,8 +52,6 @@ public class ProcessModelDeploymentAdapter {
     private static final String DEPLOYMENT_NAME = "bike-leasing";
     private static final List<String> MODEL_PATTERNS =
             List.of("classpath*:**/*.bpmn", "classpath*:**/*.dmn");
-    private static final int MAX_ATTEMPTS = 20;
-    private static final long RETRY_DELAY_MS = 3_000L;
 
     private static final Logger log = LoggerFactory.getLogger(ProcessModelDeploymentAdapter.class);
 
@@ -66,31 +71,19 @@ public class ProcessModelDeploymentAdapter {
             }
         }
         if (resources.isEmpty()) {
-            log.warn("No process resources found on the classpath — nothing to deploy");
+            log.info("No process models (.bpmn/.dmn) on the classpath, nothing to deploy");
             return;
         }
-        for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-            try {
-                deploy(resources);
-                log.info("Deployed {} process resources to the remote engine: {}",
-                        resources.size(), resources.stream().map(Resource::getFilename).filter(f -> f != null).toList());
-                return;
-            } catch (Exception e) {
-                if (attempt == MAX_ATTEMPTS - 1) {
-                    log.error("Could not deploy the process model after {} attempts — is the engine running?",
-                            MAX_ATTEMPTS, e);
-                    return;
-                }
-                log.warn("Engine not reachable yet (attempt {}/{}), retrying in {}ms",
-                        attempt + 1, MAX_ATTEMPTS, RETRY_DELAY_MS);
-                try {
-                    Thread.sleep(RETRY_DELAY_MS);
-                } catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
+        try {
+            deploy(resources);
+        } catch (RestClientException e) {
+            throw new IllegalStateException(
+                    "Could not deploy the process models to the engine — is the engine running?", e);
         }
+        log.info(
+                "Deployed {} process resources to the remote engine: {}",
+                resources.size(),
+                resources.stream().map(Resource::getFilename).filter(Objects::nonNull).toList());
     }
 
     private void deploy(List<Resource> resources) {

@@ -24,7 +24,8 @@ CREATE TABLE leasing_application (
 
 -- The idempotency registry of process-engine-worker (JpaIdempotencyRegistry, entity TaskLogEntry): the result of a
 -- worker invocation, kept until its job is completed, so a job delivered again after a lost completion is completed
--- with the stored result instead of running the worker a second time.
+-- with the stored result instead of running the worker a second time. The library ships no SQL: TaskLogEntrySchemaTest
+-- fails when its entity no longer matches this table.
 CREATE TABLE task_log_entry_ (
     task_id_             VARCHAR(100)                NOT NULL,
     process_instance_id_ VARCHAR(100)                NOT NULL,

@@ -91,9 +91,10 @@ before writing code. The hard rules:
 
 **Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside
 tests, limits on nesting and at most 7 parameters. They live in `checkstyle.xml` at the repository root
-(Checkstyle). When one fires, split the method. Never raise a limit, suppress a finding or weaken a rule to
-get the build green: that is the user's decision, and Claude Code asks before it edits these files or the
-architecture tests (see [ADR-0016](docs/adr/0016-complexity-and-size-limits-as-a-regression-guard.md)).
+(Checkstyle) and `config/pmd/pmd.xml` (PMD, cognitive complexity). When one fires, split the method. Never raise
+a limit, suppress a finding or weaken a rule to get the build green: that is the user's decision, and Claude Code
+asks before it edits these files or the architecture tests (see
+[ADR-0016](docs/adr/0016-complexity-and-size-limits-as-a-regression-guard.md)).
 
 ## BPMN Quality Gates
 

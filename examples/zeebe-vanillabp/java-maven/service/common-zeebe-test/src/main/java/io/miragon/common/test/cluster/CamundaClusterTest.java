@@ -88,6 +88,11 @@ public abstract class CamundaClusterTest {
      */
     @AfterEach
     void leaveTheClusterReadyForTheNextTest() throws InterruptedException {
+        cancelTheInstancesWhichStillRun();
+        stepTheClockUntilThePartitionsAreHealthy();
+    }
+
+    private void cancelTheInstancesWhichStillRun() {
         for (ProcessInstance instance : clusterClient.newProcessInstanceSearchRequest()
                 .filter(filter -> filter.state(ProcessInstanceState.ACTIVE))
                 .send()
@@ -103,6 +108,9 @@ public abstract class CamundaClusterTest {
                 // it ended between the search and the command
             }
         }
+    }
+
+    private void stepTheClockUntilThePartitionsAreHealthy() throws InterruptedException {
         for (int round = 1; !partitionsAreHealthy(); round++) {
             if (round > MAX_ROUNDS) {
                 throw new IllegalStateException("The partitions of the Camunda cluster stay unhealthy");

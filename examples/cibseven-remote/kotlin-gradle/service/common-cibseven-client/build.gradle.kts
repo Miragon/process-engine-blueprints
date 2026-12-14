@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.openapiGenerator)
@@ -65,4 +67,10 @@ tasks.named("compileKotlin") { dependsOn("openApiGenerate") }
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
+}
+
+// Every source here is generated: its warnings (calls of deprecated Spring and Jackson API) come from the generator,
+// not from code of ours, so they do not fail this module.
+tasks.withType<KotlinCompile>().configureEach {
+    compilerOptions.allWarningsAsErrors.set(false)
 }

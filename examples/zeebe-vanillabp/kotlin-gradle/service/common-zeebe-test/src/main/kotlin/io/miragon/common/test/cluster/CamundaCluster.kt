@@ -5,6 +5,8 @@ import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
 import java.io.IOException
 import java.io.UncheckedIOException
+import java.net.HttpURLConnection.HTTP_MULT_CHOICE
+import java.net.HttpURLConnection.HTTP_OK
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -31,6 +33,11 @@ object CamundaCluster {
     /** The database the cluster keeps its secondary storage in, so that the adapter can search it. */
     private const val SECONDARY_STORAGE = "jdbc:h2:mem:camunda;DB_CLOSE_DELAY=-1;MODE=PostgreSQL"
 
+    private const val REST_PORT = 8080
+    private const val GRPC_PORT = 26500
+    private const val MONITORING_PORT = 9600
+    private val STARTUP_TIMEOUT: Duration = Duration.ofMinutes(5)
+
     private var container: GenericContainer<*>? = null
 
     /** Starts the cluster if this JVM has not done so yet, and returns the running container. */
@@ -39,7 +46,7 @@ object CamundaCluster {
         container?.let { return it }
         val cluster =
             Cluster()
-                .withExposedPorts(8080, 26500, 9600)
+                .withExposedPorts(REST_PORT, GRPC_PORT, MONITORING_PORT)
                 // the settings Camunda Process Test gives the container it starts itself: REST without
                 // authentication or authorizations, an in-memory secondary storage the adapter's searches can read,
                 // exported at once
@@ -57,9 +64,9 @@ object CamundaCluster {
                 .waitingFor(
                     Wait
                         .forHttp("/actuator/health/status")
-                        .forPort(9600)
-                        .forStatusCode(200)
-                        .withStartupTimeout(Duration.ofMinutes(5)),
+                        .forPort(MONITORING_PORT)
+                        .forStatusCode(HTTP_OK)
+                        .withStartupTimeout(STARTUP_TIMEOUT),
                 )
         cluster.start()
         container = cluster
@@ -67,13 +74,13 @@ object CamundaCluster {
     }
 
     /** Where the REST API answers, e.g. `http://localhost:32770`. */
-    fun restAddress(): String = address(8080)
+    fun restAddress(): String = address(REST_PORT)
 
     /** Where the gRPC gateway answers. */
-    fun grpcAddress(): String = address(26500)
+    fun grpcAddress(): String = address(GRPC_PORT)
 
     /** Where the management API answers; Camunda Process Test uses it to move the clock. */
-    fun monitoringAddress(): String = address(9600)
+    fun monitoringAddress(): String = address(MONITORING_PORT)
 
     /**
      * Moves the clock of the cluster forward (what `processTestContext.increaseTime` does). The clock is never reset:
@@ -88,7 +95,7 @@ object CamundaCluster {
                 .build()
         try {
             val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
-            check(response.statusCode() / 100 == 2) {
+            check(response.statusCode() in HTTP_OK until HTTP_MULT_CHOICE) {
                 "The cluster did not move its clock: ${response.statusCode()} ${response.body()}"
             }
         } catch (e: IOException) {

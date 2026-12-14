@@ -101,23 +101,11 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findInstance(engine, businessKey);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_SEND_CONTRACT);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // -> signature wait state
-        correlateMessage(engine, Messages.MIRAVELO_CONTRACT_SIGNED, businessKey);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(businessKey, instance);
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ORDER_BIKE, orderPlaced);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        correlateMessage(engine, Messages.MIRAVELO_HANDOVER_REPORTED, businessKey);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
-        fireTimer(engine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING);
-        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance)); // -> end
+        reportHandoverAndActivate(businessKey, instance);
 
         // then
         assertThat(instance)
@@ -273,15 +261,7 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findInstance(engine, businessKey);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_SEND_CONTRACT);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // -> signature wait state
-        correlateMessage(engine, Messages.MIRAVELO_CONTRACT_SIGNED, businessKey);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(businessKey, instance);
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ORDER_BIKE, orderPlaced);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
@@ -290,17 +270,7 @@ class BikeLeasingProcessTest {
         execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)));
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_CANCEL_POLICY);
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT);
-        // the dealer refuses to cancel the order
-        completeExternalTask(
-                engine,
-                ServiceTasks.BIKE_LEASING_REQUEST_CANCELLATION,
-                Map.of(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.Variables.CANCELLATION_POSSIBLE.getValue(), false));
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance))); // -> parks on the clarify-return task
-        completeUserTask(engine, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)));
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_BOOK_COSTS);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance)));
+        returnBikeAndBookCosts(instance);
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION);
         execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance)); // -> end cancelled
 
@@ -349,26 +319,14 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findInstance(engine, businessKey);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_SEND_CONTRACT);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // -> signature wait state
-        correlateMessage(engine, Messages.MIRAVELO_CONTRACT_SIGNED, businessKey);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(businessKey, instance);
         raiseBpmnErrorOnExternalTask(engine, ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE); // -> parks on the clarify-alternative task
         acceptAlternative();
         execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance));
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ORDER_BIKE, orderPlaced); // the re-order succeeds
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        correlateMessage(engine, Messages.MIRAVELO_HANDOVER_REPORTED, businessKey);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
-        fireTimer(engine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING);
-        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance)); // -> end
+        reportHandoverAndActivate(businessKey, instance);
 
         // then
         assertThat(instance)
@@ -409,15 +367,7 @@ class BikeLeasingProcessTest {
         // given: the order of the bike is waiting for a worker
         String businessKey = submit(35, 3500.0);
         ProcessInstance instance = findInstance(engine, businessKey);
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_SEND_CONTRACT);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        correlateMessage(engine, Messages.MIRAVELO_CONTRACT_SIGNED, businessKey);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance));
-        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(businessKey, instance);
 
         // when: a worker locks the order and its lock expires, then the order fails and is re-ordered
         ExternalTask delivered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
@@ -575,10 +525,8 @@ class BikeLeasingProcessTest {
         Assertions.assertThat(cancellationCostBookings(instance)).isZero();
     }
 
-    /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
-    private String submitUntilBikeUnavailable() {
-        String businessKey = submit(35, 3500.0);
-        ProcessInstance instance = findInstance(engine, businessKey);
+    /** Drives a submitted application through the signed contract and the issued insurance policy. */
+    private void signContractAndIssuePolicy(String businessKey, ProcessInstance instance) {
         execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
         execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_SEND_CONTRACT);
@@ -588,6 +536,37 @@ class BikeLeasingProcessTest {
         completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
         execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+    }
+
+    /** Drives an ordered bike from its handover through the withdrawal period: the leasing becomes active. */
+    private void reportHandoverAndActivate(String businessKey, ProcessInstance instance) {
+        correlateMessage(engine, Messages.MIRAVELO_HANDOVER_REPORTED, businessKey);
+        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
+        fireTimer(engine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
+        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING);
+        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance)); // -> end
+    }
+
+    /** Drives the order cancellation the dealer refuses: the customer returns the bike and the costs are booked. */
+    private void returnBikeAndBookCosts(ProcessInstance instance) {
+        // the dealer refuses to cancel the order
+        completeExternalTask(
+                engine,
+                ServiceTasks.BIKE_LEASING_REQUEST_CANCELLATION,
+                Map.of(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.Variables.CANCELLATION_POSSIBLE.getValue(), false));
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance))); // -> parks on the clarify-return task
+        completeUserTask(engine, CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)));
+        completeExternalTask(engine, ServiceTasks.BIKE_LEASING_BOOK_COSTS);
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance)));
+    }
+
+    /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
+    private String submitUntilBikeUnavailable() {
+        String businessKey = submit(35, 3500.0);
+        ProcessInstance instance = findInstance(engine, businessKey);
+        signContractAndIssuePolicy(businessKey, instance);
         raiseBpmnErrorOnExternalTask(engine, ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE); // -> parks on the clarify-alternative task
         return businessKey;
     }

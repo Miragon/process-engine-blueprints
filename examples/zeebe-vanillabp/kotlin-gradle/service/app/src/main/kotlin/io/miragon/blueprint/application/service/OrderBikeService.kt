@@ -13,6 +13,10 @@ class OrderBikeService(
 
     override fun orderBike(application: LeasingApplication): Response {
         if (application.orderId != null) return Response.Ordered(application)
+        return orderIfAvailable(application)
+    }
+
+    private fun orderIfAvailable(application: LeasingApplication): Response {
         if (!bikeDealer.checkAvailability(application.bikeId)) return Response.Unavailable
         return Response.Ordered(application.documentOrder(bikeDealer.order(application.bikeId, application.id)))
     }

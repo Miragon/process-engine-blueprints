@@ -52,7 +52,7 @@ class GetLeasingApplicationControllerTest {
             "RECEIVED",
             "ORDER-42",
             "CONTRACT-7",
-            "\"createdAt\":\"2024-01-15T10:30:00\"",
+            """"createdAt":"2024-01-15T10:30:00"""",
         )
         verify { query.byId(application.id) }
         confirmVerified(query)

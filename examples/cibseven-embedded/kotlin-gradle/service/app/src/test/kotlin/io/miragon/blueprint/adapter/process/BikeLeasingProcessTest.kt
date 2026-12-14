@@ -36,6 +36,7 @@ import org.assertj.core.api.Assertions
 import org.cibseven.bpm.engine.HistoryService
 import org.cibseven.bpm.engine.ProcessEngine
 import org.cibseven.bpm.engine.RuntimeService
+import org.cibseven.bpm.engine.runtime.ProcessInstance
 import org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.assertThat
 import org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.calledProcessInstance
 import org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.execute
@@ -110,21 +111,10 @@ class BikeLeasingProcessTest {
         val instance = runtimeService.findProcessInstance(id)
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        process.correlateContractSigned(id)
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)) // forks into insurance + bike order
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
+        signContractAndIssuePolicy(id, instance)
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance))
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)) // -> handover wait state
-        process.correlateHandoverReported(id)
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)) // -> withdrawal-period timer
-        processEngine.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed)
-        execute(job(FlowNodes.EndEventLeasingActive.ELEMENT_ID, instance))
+        reportHandoverAndActivate(id, instance)
 
         // then
         assertThat(instance)
@@ -289,27 +279,12 @@ class BikeLeasingProcessTest {
         val instance = runtimeService.findProcessInstance(id)
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        process.correlateContractSigned(id)
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
+        signContractAndIssuePolicy(id, instance)
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance))
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)) // -> handover wait state
         process.correlateApplicationWithdrawn(id)
         execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)) // -> compensation
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)))
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)))
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)))
-        process.completeReturnClarification(id)
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)))
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)))
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)))
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance)))
+        returnBikeAndBookCosts(id, instance)
         execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance))
         execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance))
 
@@ -357,25 +332,14 @@ class BikeLeasingProcessTest {
         val instance = runtimeService.findProcessInstance(id)
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        process.correlateContractSigned(id)
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)) // forks into insurance + bike order
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
+        signContractAndIssuePolicy(id, instance)
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)) // unavailable -> parks on the clarify-alternative user task
         // the alternative is clarified from the outside — the "external" completion of the user task
         process.completeAlternativeClarification(id, alternativeFound = true, bikeId = BikeId("BIKE-ALT"))
         execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance))
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)) // re-order succeeds
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)) // -> handover wait state
-        process.correlateHandoverReported(id)
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance))
-        processEngine.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed)
-        execute(job(FlowNodes.EndEventLeasingActive.ELEMENT_ID, instance))
+        reportHandoverAndActivate(id, instance)
 
         // then
         assertThat(instance)
@@ -545,6 +509,39 @@ class BikeLeasingProcessTest {
         verify(exactly = 0) { bookCancellationCostsUseCase.bookCosts(any()) }
     }
 
+    /** Drives a submitted application through the signed contract and the issued insurance policy. */
+    private fun signContractAndIssuePolicy(id: ApplicationId, instance: ProcessInstance) {
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
+        process.correlateContractSigned(id)
+        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)) // forks into insurance + bike order
+        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
+        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
+        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
+    }
+
+    /** Drives an ordered bike from its handover through the withdrawal period: the leasing becomes active. */
+    private fun reportHandoverAndActivate(id: ApplicationId, instance: ProcessInstance) {
+        process.correlateHandoverReported(id)
+        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)) // -> withdrawal-period timer
+        processEngine.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed)
+        execute(job(FlowNodes.EndEventLeasingActive.ELEMENT_ID, instance))
+    }
+
+    /** Drives the order cancellation the dealer refuses: the customer returns the bike and the costs are booked. */
+    private fun returnBikeAndBookCosts(id: ApplicationId, instance: ProcessInstance) {
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)))
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)))
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)))
+        process.completeReturnClarification(id)
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)))
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)))
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)))
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance)))
+    }
+
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private fun submitUntilBikeUnavailable(): ApplicationId {
         every { orderBikeUseCase.orderBike(any(), any()) } returns
@@ -552,15 +549,7 @@ class BikeLeasingProcessTest {
 
         val id = submit(age = 35, income = 3500.0)
         val instance = runtimeService.findProcessInstance(id)
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance))
-        process.correlateContractSigned(id)
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
+        signContractAndIssuePolicy(id, instance)
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)) // unavailable -> parks on the clarify-alternative user task
         return id
     }

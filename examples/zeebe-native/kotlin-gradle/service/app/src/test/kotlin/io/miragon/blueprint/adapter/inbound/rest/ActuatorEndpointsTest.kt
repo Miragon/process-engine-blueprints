@@ -46,21 +46,21 @@ class ActuatorEndpointsTest {
     fun `health endpoint reports UP`() {
         val response = get("/actuator/health")
         assertThat(response.statusCode()).isEqualTo(200)
-        assertThat(response.body()).contains("\"status\":\"UP\"")
+        assertThat(response.body()).contains(""""status":"UP"""")
     }
 
     @Test
     fun `liveness probe responds`() {
         val response = get("/actuator/health/liveness")
         assertThat(response.statusCode()).isEqualTo(200)
-        assertThat(response.body()).contains("\"status\":\"UP\"")
+        assertThat(response.body()).contains(""""status":"UP"""")
     }
 
     @Test
     fun `readiness probe responds`() {
         val response = get("/actuator/health/readiness")
         assertThat(response.statusCode()).isEqualTo(200)
-        assertThat(response.body()).contains("\"status\":\"UP\"")
+        assertThat(response.body()).contains(""""status":"UP"""")
     }
 
     @Test

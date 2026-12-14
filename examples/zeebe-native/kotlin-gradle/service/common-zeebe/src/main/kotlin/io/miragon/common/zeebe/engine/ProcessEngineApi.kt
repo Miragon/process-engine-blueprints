@@ -8,7 +8,6 @@ import io.miragon.common.zeebe.context.StronglyConsistent
 import io.camunda.client.CamundaClient
 import io.camunda.client.api.search.response.ProcessInstance
 import java.time.Duration
-import java.time.temporal.ChronoUnit
 
 open class ProcessEngineApi(
     private val camundaClient: CamundaClient,
@@ -50,7 +49,7 @@ open class ProcessEngineApi(
             .messageName(messageName.value)
             .correlationKey(correlationId)
             .variables(variables.mapKeys { it.key.value })
-            .timeToLive(Duration.of(10, ChronoUnit.SECONDS))
+            .timeToLive(MESSAGE_TIME_TO_LIVE)
             .send()
             .join()
     }
@@ -66,4 +65,7 @@ open class ProcessEngineApi(
         return instances.items()
     }
 
+    private companion object {
+        val MESSAGE_TIME_TO_LIVE: Duration = Duration.ofSeconds(10)
+    }
 }

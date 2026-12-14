@@ -37,27 +37,19 @@ class SubmitLeasingRequestServiceTest {
         )
 
     @Test
-    fun `submit registers the bike, persists a received application and starts the process`() {
+    fun `submit persists a received application for a catalogue bike and starts the process`() {
 
-        // given: a leasing-request command and stubbed out-ports
-        val command =
-            SubmitLeasingRequestUseCase.Command(
-                customerName = CustomerName("John Doe"),
-                email = Email("john.doe@test.com"),
-                age = 35,
-                monthlyNetIncome = 3500.0,
-                bikeId = BikeId("BIKE-900"),
-                bikeModel = "Gravel Explorer 900",
-            )
-        every { bikePortfolio.save(any()) } answers { firstArg() }
+        // given: a leasing-request command for a bike of the catalogue and stubbed out-ports
+        val command = commandFor(BikeId("BIKE-900"), monthlyNetIncome = 3500.0)
+        every { bikePortfolio.findByBikeId(BikeId("BIKE-900")) } returns Bike(BikeId("BIKE-900"), "Gravel Explorer 900")
         every { repository.save(any()) } answers { firstArg() }
         every { process.submitRequest(any()) } just Runs
 
         // when: the use case is invoked
         val id = underTest.submit(command)
 
-        // then: the bike is stored in the portfolio, a RECEIVED application referencing it is saved, and the process starts
-        verify { bikePortfolio.save(Bike(BikeId("BIKE-900"), "Gravel Explorer 900")) }
+        // then: the bike is looked up, not written; a RECEIVED application referencing it is saved, and the process starts
+        verify { bikePortfolio.findByBikeId(BikeId("BIKE-900")) }
         verify {
             repository.save(
                 match {
@@ -73,23 +65,39 @@ class SubmitLeasingRequestServiceTest {
     }
 
     @Test
+    fun `submit refuses an unknown bike before anything is persisted or started`() {
+
+        // given: a leasing-request command for a bike the catalogue does not know
+        val command = commandFor(BikeId("BIKE-UNKNOWN"), monthlyNetIncome = 3500.0)
+        every { bikePortfolio.findByBikeId(BikeId("BIKE-UNKNOWN")) } returns null
+
+        // when / then: the request is refused, and neither the application nor the process is touched
+        assertThatThrownBy { underTest.submit(command) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessage("Unknown bike BIKE-UNKNOWN")
+        verify { bikePortfolio.findByBikeId(BikeId("BIKE-UNKNOWN")) }
+        confirmVerified(repository, bikePortfolio, process)
+    }
+
+    @Test
     fun `submit rejects a request without income and starts no process`() {
 
         // given: a leasing-request command without any income
-        val command =
-            SubmitLeasingRequestUseCase.Command(
-                customerName = CustomerName("John Doe"),
-                email = Email("john.doe@test.com"),
-                age = 35,
-                monthlyNetIncome = 0.0,
-                bikeId = BikeId("BIKE-900"),
-                bikeModel = "Gravel Explorer 900",
-            )
-        every { bikePortfolio.save(any()) } answers { firstArg() }
+        val command = commandFor(BikeId("BIKE-900"), monthlyNetIncome = 0.0)
+        every { bikePortfolio.findByBikeId(BikeId("BIKE-900")) } returns Bike(BikeId("BIKE-900"), "Gravel Explorer 900")
 
         // when / then: the request is refused before anything is persisted or started
         assertThatThrownBy { underTest.submit(command) }.isInstanceOf(IllegalArgumentException::class.java)
         verify(exactly = 0) { repository.save(any()) }
         verify(exactly = 0) { process.submitRequest(any()) }
     }
+
+    private fun commandFor(bikeId: BikeId, monthlyNetIncome: Double) =
+        SubmitLeasingRequestUseCase.Command(
+            customerName = CustomerName("John Doe"),
+            email = Email("john.doe@test.com"),
+            age = 35,
+            monthlyNetIncome = monthlyNetIncome,
+            bikeId = bikeId,
+        )
 }

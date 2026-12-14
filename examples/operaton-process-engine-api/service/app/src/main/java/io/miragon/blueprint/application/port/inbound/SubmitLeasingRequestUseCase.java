@@ -14,7 +14,6 @@ public interface SubmitLeasingRequestUseCase {
             Email email,
             int age,
             double monthlyNetIncome,
-            BikeId bikeId,
-            String bikeModel) {
+            BikeId bikeId) {
     }
 }

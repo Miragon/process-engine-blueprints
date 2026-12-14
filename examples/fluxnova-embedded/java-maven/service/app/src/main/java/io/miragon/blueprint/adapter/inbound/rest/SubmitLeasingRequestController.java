@@ -44,8 +44,7 @@ public class SubmitLeasingRequestController {
                 new Email(input.email()),
                 input.age(),
                 input.monthlyNetIncome(),
-                new BikeId(input.bikeId()),
-                input.bikeModel());
+                new BikeId(input.bikeId()));
     }
 
     public record LeasingRequestInput(
@@ -53,14 +52,12 @@ public class SubmitLeasingRequestController {
             @Schema(requiredMode = REQUIRED) String email,
             @Schema(requiredMode = REQUIRED) int age,
             @Schema(requiredMode = REQUIRED) double monthlyNetIncome,
-            @Schema(requiredMode = REQUIRED) String bikeId,
-            @Schema(requiredMode = REQUIRED) String bikeModel) {
+            @Schema(requiredMode = REQUIRED) String bikeId) {
 
         public LeasingRequestInput {
             Objects.requireNonNull(customerName, "customerName");
             Objects.requireNonNull(email, "email");
             Objects.requireNonNull(bikeId, "bikeId");
-            Objects.requireNonNull(bikeModel, "bikeModel");
         }
     }
 

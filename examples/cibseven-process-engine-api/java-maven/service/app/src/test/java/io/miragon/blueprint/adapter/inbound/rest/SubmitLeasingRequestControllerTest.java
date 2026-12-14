@@ -49,8 +49,7 @@ class SubmitLeasingRequestControllerTest {
                 new Email("john.doe@test.com"),
                 35,
                 3500.0,
-                new BikeId("BIKE-900"),
-                "Gravel Explorer 900");
+                new BikeId("BIKE-900"));
         when(useCase.submit(any())).thenReturn(applicationId);
 
         // when: the request is performed
@@ -68,7 +67,7 @@ class SubmitLeasingRequestControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"customerName", "email", "age", "monthlyNetIncome", "bikeId", "bikeModel"})
+    @ValueSource(strings = {"customerName", "email", "age", "monthlyNetIncome", "bikeId"})
     void aRequestWithoutARequiredFieldIsRejected(String missingField) throws Exception {
 
         // given: an otherwise valid request that lacks one required field
@@ -90,7 +89,7 @@ class SubmitLeasingRequestControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"customerName", "email", "bikeId", "bikeModel"})
+    @ValueSource(strings = {"customerName", "email", "bikeId"})
     void aRequestWithARequiredTextFieldSetToNullIsRejectedAsUnreadable(String nullField) throws Exception {
 
         // given: an otherwise valid request that carries null for one required field
@@ -118,7 +117,6 @@ class SubmitLeasingRequestControllerTest {
         input.put("age", 35);
         input.put("monthlyNetIncome", 3500.0);
         input.put("bikeId", "BIKE-900");
-        input.put("bikeModel", "Gravel Explorer 900");
         return input;
     }
 

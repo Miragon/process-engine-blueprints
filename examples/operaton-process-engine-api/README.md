@@ -141,11 +141,12 @@ Prefer containers? `./mvnw -DskipTests install && ./mvnw -pl service/app spring-
 against the Postgres dev stack. See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 
 Start a case with `POST http://localhost:8106/api/bike-leasing`
-(`{ "customerName": …, "email": …, "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }`).
+(`{ "customerName": …, "email": …, "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900" }`).
 
-The `age` and `monthlyNetIncome` feed the `checkCreditRating` DMN; the `bikeId` identifies the bike and
-is the *only* bike attribute the engine ever carries. The descriptive `bikeModel` lives in a separate
-**bike portfolio** aggregate (its own `bike_portfolio` table, keyed by `bikeId`) — never as a process
+The `age` and `monthlyNetIncome` feed the `checkCreditRating` DMN; the `bikeId` must name a bike of the
+catalogue (`GET /api/bikes`), an unknown id is refused with 400, and it is the *only* bike attribute the
+engine ever carries. The descriptive `bikeModel` lives in a separate **bike portfolio** aggregate (its own
+`bike_portfolio` table, keyed by `bikeId` and seeded on start-up) — never as a process
 variable — and `GET /api/bike-leasing/{id}` resolves it back from there. Alongside it a small set of
 read endpoints round out the API: `GET /api/bike-leasing` lists applications (paged), `GET /api/bikes`
 returns the bike portfolio, and `GET /api/tasks/clarify-alternative` lists the open clarification
@@ -154,8 +155,8 @@ tasks. Every endpoint is described by the committed, drift-gated `openapi/openap
 Both user tasks are completed through a domain endpoint, never through `/engine-rest`:
 
 - `Clarify alternative with customer`: `POST …/api/bike-leasing/{id}/clarify-alternative` hands the
-  chosen `bikeId` to the process, and the re-order reads it and persists it on the application. The call
-  also registers the bike's model in the portfolio.
+  chosen `bikeId`, a bike of the catalogue, to the process, and the re-order reads it and persists it on
+  the application.
 - `Clarify return with supplier`: `POST …/api/bike-leasing/{id}/clarify-return` confirms that the return
   is arranged with the supplier; the process then books the costs.
 

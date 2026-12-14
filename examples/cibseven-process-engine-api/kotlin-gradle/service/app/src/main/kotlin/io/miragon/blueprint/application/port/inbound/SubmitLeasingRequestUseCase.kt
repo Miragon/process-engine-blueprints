@@ -14,6 +14,5 @@ interface SubmitLeasingRequestUseCase {
         val age: Int,
         val monthlyNetIncome: Double,
         val bikeId: BikeId,
-        val bikeModel: String,
     )
 }

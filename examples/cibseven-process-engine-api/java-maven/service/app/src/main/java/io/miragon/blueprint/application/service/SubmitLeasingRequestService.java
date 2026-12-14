@@ -4,7 +4,6 @@ import io.miragon.blueprint.application.port.inbound.SubmitLeasingRequestUseCase
 import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
-import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
 import java.time.Clock;
@@ -34,7 +33,9 @@ public class SubmitLeasingRequestService implements SubmitLeasingRequestUseCase 
 
     @Override
     public ApplicationId submit(Command command) {
-        bikePortfolio.save(new Bike(command.bikeId(), command.bikeModel()));
+        if (bikePortfolio.findByBikeId(command.bikeId()).isEmpty()) {
+            throw new IllegalArgumentException("Unknown bike " + command.bikeId().value());
+        }
         LeasingApplication application = LeasingApplication.receive(
                 ApplicationId.newId(),
                 command.customerName(),

@@ -13,8 +13,7 @@ post {
 body:json {
   {
     "alternativeFound": true,
-    "bikeId": "BIKE-901",
-    "bikeModel": "Gravel Explorer 901"
+    "bikeId": "BIKE-900"
   }
 }
 
@@ -29,7 +28,7 @@ assert {
 }
 
 docs {
-  The domain-routed completion path: this endpoint registers the chosen bike's model in
-  the portfolio and sends the workflow an update with the bikeId. The re-order persists
-  it on the aggregate.
+  The domain-routed completion path: the chosen bike must be one of the catalogue
+  (`GET /api/bikes`). This endpoint sends the workflow an update with the bikeId. The
+  re-order persists it on the aggregate.
 }

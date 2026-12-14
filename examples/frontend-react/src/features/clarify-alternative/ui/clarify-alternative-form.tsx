@@ -35,7 +35,7 @@ export function ClarifyAlternativeForm({
     if (!bike) return;
     mutation.mutate({
       applicationId,
-      data: { alternativeFound: true, bikeId: bike.bikeId, bikeModel: bike.model },
+      data: { alternativeFound: true, bikeId: bike.bikeId },
     });
   };
 

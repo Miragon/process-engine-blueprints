@@ -8,7 +8,6 @@ const request = {
   age: 35,
   monthlyNetIncome: 3500,
   bikeId: "BIKE-900",
-  bikeModel: "Gravel Explorer 900",
 };
 
 describe("submit form schema", () => {

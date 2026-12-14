@@ -43,7 +43,6 @@ describe("SubmitApplicationPage", () => {
       age: 35,
       monthlyNetIncome: 3500,
       bikeId: "BIKE-900",
-      bikeModel: "Gravel Explorer 900",
     });
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith("new-id"));
   });

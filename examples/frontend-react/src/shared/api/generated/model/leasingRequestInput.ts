@@ -9,7 +9,6 @@
 export interface LeasingRequestInput {
   age: number;
   bikeId: string;
-  bikeModel: string;
   customerName: string;
   email: string;
   monthlyNetIncome: number;

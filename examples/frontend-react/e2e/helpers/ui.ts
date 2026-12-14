@@ -44,7 +44,6 @@ export async function submitCustomBuildThroughApi(
       age: input.age,
       monthlyNetIncome: input.income,
       bikeId: "BIKE-CUSTOM",
-      bikeModel: "Custom Build",
     },
   });
   expect(response.ok()).toBeTruthy();

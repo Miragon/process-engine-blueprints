@@ -260,9 +260,6 @@
           },
           "bikeId" : {
             "type" : [ "string", "null" ]
-          },
-          "bikeModel" : {
-            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "alternativeFound" ]
@@ -405,12 +402,9 @@
           },
           "bikeId" : {
             "type" : "string"
-          },
-          "bikeModel" : {
-            "type" : "string"
           }
         },
-        "required" : [ "age", "bikeId", "bikeModel", "customerName", "email", "monthlyNetIncome" ]
+        "required" : [ "age", "bikeId", "customerName", "email", "monthlyNetIncome" ]
       },
       "PendingClarificationDto" : {
         "type" : "object",

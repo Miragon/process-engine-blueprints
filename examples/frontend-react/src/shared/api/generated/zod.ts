@@ -22,7 +22,6 @@ export const ListLeasingApplicationsResponse = zod.unknown()
 export const SubmitLeasingRequestBody = zod.object({
   "age": zod.int(),
   "bikeId": zod.string(),
-  "bikeModel": zod.string(),
   "customerName": zod.string(),
   "email": zod.string(),
   "monthlyNetIncome": zod.number()
@@ -44,8 +43,7 @@ export const SelectAlternativeParams = zod.object({
 
 export const SelectAlternativeBody = zod.object({
   "alternativeFound": zod.boolean(),
-  "bikeId": zod.string().nullish(),
-  "bikeModel": zod.string().nullish()
+  "bikeId": zod.string().nullish()
 })
 
 export const SelectAlternativeResponse = zod.unknown()

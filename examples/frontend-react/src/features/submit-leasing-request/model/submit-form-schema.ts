@@ -25,7 +25,6 @@ export function makeSubmitFormSchema(copy: Copy) {
       .number({ message: copy.submit.validationIncome })
       .positive(copy.submit.validationIncomePositive),
     bikeId: z.string().min(1, copy.submit.validationBike),
-    bikeModel: z.string().min(1, copy.submit.validationBike),
   });
 }
 

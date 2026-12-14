@@ -5,7 +5,6 @@ import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
 import io.miragon.blueprint.domain.leasing.ApplicationId
-import io.miragon.blueprint.domain.bike.Bike
 import io.miragon.blueprint.domain.leasing.LeasingApplication
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -22,7 +21,7 @@ class SubmitLeasingRequestService(
 ) : SubmitLeasingRequestUseCase {
 
     override fun submit(command: SubmitLeasingRequestUseCase.Command): ApplicationId {
-        bikePortfolio.save(Bike(command.bikeId, command.bikeModel))
+        require(bikePortfolio.findByBikeId(command.bikeId) != null) { "Unknown bike ${command.bikeId.value}" }
         val application =
             LeasingApplication.receive(
                 id = ApplicationId.new(),

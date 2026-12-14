@@ -71,8 +71,7 @@ class OutboxResilienceTest extends CamundaClusterTest {
                         new Email("test@example.com"),
                         35,
                         3500.0,
-                        new BikeId("BIKE-TEST"),
-                        "Test Bike 100"));
+                        new BikeId("BIKE-900")));
 
         // then: the application is stored, and its start waits in the outbox
         assertThat(aggregates.findById(id.value().toString())).isPresent();

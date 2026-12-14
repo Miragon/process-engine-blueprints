@@ -68,8 +68,7 @@ class OutboxResilienceTest : CamundaClusterTest() {
                     email = Email("test@example.com"),
                     age = 35,
                     monthlyNetIncome = 3500.0,
-                    bikeId = BikeId("BIKE-TEST"),
-                    bikeModel = "Test Bike 100",
+                    bikeId = BikeId("BIKE-900"),
                 ),
             )
 

@@ -10,6 +10,4 @@ export interface AlternativeDecisionInput {
   alternativeFound: boolean;
   /** @nullable */
   bikeId?: string | null;
-  /** @nullable */
-  bikeModel?: string | null;
 }

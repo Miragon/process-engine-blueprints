@@ -41,6 +41,7 @@
     - bruno/07-list-and-inbox/07-inbox-empty.bru
     - bruno/08-alternative-declined/01-submit.bru
     - bruno/09-invalid-request/01-submit-without-income.bru
+    - bruno/09-invalid-request/03-submit-unknown-bike.bru
     - bruno/11-abort-order-cancelled/01-submit.bru
     - docs/adr/0000-adr-template.md
     - docs/adr/0001-record-architecture-decisions.md

@@ -45,7 +45,6 @@ class SubmitLeasingRequestControllerTest {
                 age = 35,
                 monthlyNetIncome = 3500.0,
                 bikeId = BikeId("BIKE-900"),
-                bikeModel = "Gravel Explorer 900",
             )
         every { useCase.submit(any()) } returns applicationId
         val operation =
@@ -64,7 +63,7 @@ class SubmitLeasingRequestControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["customerName", "email", "age", "monthlyNetIncome", "bikeId", "bikeModel"])
+    @ValueSource(strings = ["customerName", "email", "age", "monthlyNetIncome", "bikeId"])
     fun `a request without a required field is rejected`(missingField: String) {
 
         // given: an otherwise valid request that lacks one required field
@@ -85,7 +84,7 @@ class SubmitLeasingRequestControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["customerName", "email", "bikeId", "bikeModel"])
+    @ValueSource(strings = ["customerName", "email", "bikeId"])
     fun `a request with a required text field set to null is rejected as unreadable`(nullField: String) {
 
         // given: an otherwise valid request that carries null for one required field
@@ -112,7 +111,6 @@ class SubmitLeasingRequestControllerTest {
             "age" to 35,
             "monthlyNetIncome" to 3500.0,
             "bikeId" to "BIKE-900",
-            "bikeModel" to "Gravel Explorer 900",
         )
 
     @Test

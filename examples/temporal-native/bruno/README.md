@@ -17,7 +17,7 @@ npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data
 | `05-bike-unavailable` | the bike is out of stock and the customer picks an alternative |
 | `07-list-and-inbox` | the list and task-inbox endpoints |
 | `08-alternative-declined` | the bike is out of stock and no alternative is found |
-| `09-invalid-request` | invalid input is refused with a 400: a request without income, an accepted alternative without a bike |
+| `09-invalid-request` | invalid input is refused with a 400: a request without income, an accepted alternative without a bike, a bike the catalogue does not know |
 | `11-abort-order-cancelled` | the customer withdraws after signing; the dealer cancels the order, so no return has to be clarified and the case ends `CANCELLED` |
 
 Fill an empty stack with demo cases:
@@ -39,13 +39,14 @@ costs; it cancels every other order right away (`11-abort-order-cancelled`).
 `POST http://localhost:8108/api/bike-leasing`
 
 ```json
-{ "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }
+{ "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900" }
 ```
 
-`age` and `monthlyNetIncome` feed the credit rule. `bikeId` is the *only* bike attribute the
-engine ever carries: the descriptive `bikeModel` lives in a separate **bike portfolio** aggregate (its
-own `bike_portfolio` table) — never in a workflow payload — and `GET /api/bike-leasing/{id}` resolves it
-back from there.
+`age` and `monthlyNetIncome` feed the credit rule. `bikeId` must name a bike of the catalogue
+(`GET /api/bikes`); an unknown id is refused with 400. It is the *only* bike attribute the engine ever
+carries: the descriptive `bikeModel` lives in a separate **bike portfolio** aggregate (its own
+`bike_portfolio` table, seeded on start-up) — never in a workflow payload — and
+`GET /api/bike-leasing/{id}` resolves it back from there.
 
 The API also exposes a few read models: `GET /api/bikes` (the seeded catalogue with live dealer
 availability), `GET /api/bike-leasing?status=&page=&size=` (the paged application list) and

@@ -34,7 +34,7 @@ class SelectAlternativeControllerTest {
         // given: a decision body and the application-id path variable
         String pathVar = "123e4567-e89b-12d3-a456-426614174000";
         String body = """
-                {"alternativeFound":true,"bikeId":"BIKE-ALT","bikeModel":"Aero Road 700"}""";
+                {"alternativeFound":true,"bikeId":"BIKE-ALT"}""";
 
         // when: the request is performed
         MvcResult response = mockMvc.perform(
@@ -47,7 +47,7 @@ class SelectAlternativeControllerTest {
         assertThat(response.getResponse().getStatus()).isEqualTo(202);
         verify(useCase).selectAlternative(
                 new SelectAlternativeUseCase.Command(
-                        ApplicationId.of(pathVar), true, new BikeId("BIKE-ALT"), "Aero Road 700"));
+                        ApplicationId.of(pathVar), true, new BikeId("BIKE-ALT")));
         verifyNoMoreInteractions(useCase);
     }
 
@@ -70,7 +70,7 @@ class SelectAlternativeControllerTest {
         // then: the use case is invoked with a command carrying no alternative bike and the response is 202
         assertThat(response.getResponse().getStatus()).isEqualTo(202);
         verify(useCase).selectAlternative(
-                new SelectAlternativeUseCase.Command(ApplicationId.of(pathVar), false, null, null));
+                new SelectAlternativeUseCase.Command(ApplicationId.of(pathVar), false, null));
         verifyNoMoreInteractions(useCase);
     }
 
@@ -104,7 +104,7 @@ class SelectAlternativeControllerTest {
         // given: a decision body that names a bike but not whether an alternative was found
         String pathVar = "123e4567-e89b-12d3-a456-426614174000";
         String body = """
-                {"bikeId":"BIKE-ALT","bikeModel":"Aero Road 700"}""";
+                {"bikeId":"BIKE-ALT"}""";
 
         // when: the request is performed
         MvcResult response = mockMvc.perform(
@@ -125,7 +125,7 @@ class SelectAlternativeControllerTest {
 
         // given: a decision whose alternative-found flag is the number 1
         String pathVar = "123e4567-e89b-12d3-a456-426614174000";
-        String body = "{\"alternativeFound\": 1, \"bikeId\": \"BIKE-ALT\", \"bikeModel\": \"Aero Road 700\"}";
+        String body = "{\"alternativeFound\": 1, \"bikeId\": \"BIKE-ALT\"}";
         var operation = post("/api/bike-leasing/{applicationId}/clarify-alternative", pathVar)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);

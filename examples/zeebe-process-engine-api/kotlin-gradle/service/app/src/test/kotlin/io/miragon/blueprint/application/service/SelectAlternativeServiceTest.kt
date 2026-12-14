@@ -28,23 +28,42 @@ class SelectAlternativeServiceTest {
         SelectAlternativeService(repository = repository, bikePortfolio = bikePortfolio, process = process)
 
     @Test
-    fun `an accepted alternative registers the new bike and hands it to the process`() {
+    fun `an accepted alternative from the catalogue is handed to the process`() {
 
-        // given: an application whose requested bike was unavailable
+        // given: an application whose requested bike was unavailable, and an alternative of the catalogue
         val application = testLeasingApplication()
         every { repository.findById(application.id) } returns application
-        every { bikePortfolio.save(any()) } answers { firstArg() }
+        every { bikePortfolio.findByBikeId(BikeId("BIKE-800")) } returns Bike(BikeId("BIKE-800"), "Carbon Road 800")
         every { process.completeAlternativeClarification(any(), any(), any()) } just Runs
 
-        // when: an alternative bike is selected
+        // when: the alternative bike is selected
         underTest.selectAlternative(
-            SelectAlternativeUseCase.Command(application.id, alternativeFound = true, bikeId = BikeId("BIKE-ALT"), bikeModel = "Aero Road 700"),
+            SelectAlternativeUseCase.Command(application.id, alternativeFound = true, bikeId = BikeId("BIKE-800")),
         )
 
-        // then: the alternative is registered in the portfolio and the task is completed with it; the order step stores it
+        // then: the alternative is looked up, not written, and the task is completed with it; the order step stores it
         verify { repository.findById(application.id) }
-        verify { bikePortfolio.save(Bike(BikeId("BIKE-ALT"), "Aero Road 700")) }
-        verify { process.completeAlternativeClarification(application.id, true, BikeId("BIKE-ALT")) }
+        verify { bikePortfolio.findByBikeId(BikeId("BIKE-800")) }
+        verify { process.completeAlternativeClarification(application.id, true, BikeId("BIKE-800")) }
+        confirmVerified(repository, bikePortfolio, process)
+    }
+
+    @Test
+    fun `an accepted alternative that is not in the catalogue is refused without completing the task`() {
+
+        // given: an application whose requested bike was unavailable, and a bike the catalogue does not know
+        val application = testLeasingApplication()
+        every { repository.findById(application.id) } returns application
+        every { bikePortfolio.findByBikeId(BikeId("BIKE-UNKNOWN")) } returns null
+
+        // when / then: the decision is refused, and the task stays open
+        val command =
+            SelectAlternativeUseCase.Command(application.id, alternativeFound = true, bikeId = BikeId("BIKE-UNKNOWN"))
+        assertThatThrownBy { underTest.selectAlternative(command) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessage("Unknown bike BIKE-UNKNOWN")
+        verify { repository.findById(application.id) }
+        verify { bikePortfolio.findByBikeId(BikeId("BIKE-UNKNOWN")) }
         confirmVerified(repository, bikePortfolio, process)
     }
 
@@ -73,8 +92,7 @@ class SelectAlternativeServiceTest {
         every { repository.findById(unknownId) } returns null
 
         // when / then: the lookup fails before the portfolio, the application or the task is touched
-        val command =
-            SelectAlternativeUseCase.Command(unknownId, alternativeFound = true, bikeId = BikeId("BIKE-ALT"), bikeModel = "Aero Road 700")
+        val command = SelectAlternativeUseCase.Command(unknownId, alternativeFound = true, bikeId = BikeId("BIKE-800"))
         assertThatThrownBy { underTest.selectAlternative(command) }
             .isInstanceOf(ApplicationNotFoundException::class.java)
             .hasMessage("Unknown application $unknownId")

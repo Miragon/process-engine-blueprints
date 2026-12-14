@@ -17,10 +17,8 @@ import dev.bpmcrafters.processengineapi.task.UserTaskCompletionApi;
 import dev.bpmcrafters.processengineapi.task.support.UserTaskSupport;
 import io.camunda.client.CamundaClient;
 import io.miragon.blueprint.application.port.inbound.SelectAlternativeUseCase;
-import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
-import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.CustomerName;
@@ -31,7 +29,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
@@ -89,9 +86,6 @@ class TransactionalOutboxTest {
     private LeasingApplicationRepository applications;
 
     @Autowired
-    private BikePortfolioRepository bikes;
-
-    @Autowired
     private PlatformTransactionManager transactionManager;
 
     @Autowired
@@ -130,25 +124,24 @@ class TransactionalOutboxTest {
     }
 
     @Test
-    void theEngineMovesOnOnlyAfterTheAlternativeBikeIsCommitted() {
+    void theEngineHearsOfTheChosenBikeOnlyAfterTheDecisionIsCommitted() {
         // given: an application whose clarification is open
         applications.save(application());
         when(userTaskSupport.getAllTasks())
                 .thenReturn(List.of(new TaskInformation("task-7", Map.of("activityId", "userTask_clarifyAlternative"))));
         when(userTaskSupport.getPayload("task-7")).thenReturn(Map.of("applicationId", id.value().toString()));
-        AtomicReference<Optional<Bike>> bikeSeenByEngine = new AtomicReference<>(Optional.empty());
+        AtomicReference<List<String>> decisionSeenByEngine = new AtomicReference<>(List.of());
         when(userTaskCompletionApi.completeTask(any())).thenAnswer(invocation -> {
-            bikeSeenByEngine.set(readCommitted(() -> bikes.findByBikeId(new BikeId("BIKE-ALT-1"))));
+            decisionSeenByEngine.set(readCommitted(() -> payloadsOf(id)));
             return CompletableFuture.completedFuture(Empty.INSTANCE);
         });
 
-        // when: the clerk picks a new alternative bike
-        selectAlternative.selectAlternative(
-                new SelectAlternativeUseCase.Command(id, true, new BikeId("BIKE-ALT-1"), "City Cruiser"));
+        // when: the clerk picks an alternative bike of the catalogue
+        selectAlternative.selectAlternative(new SelectAlternativeUseCase.Command(id, true, new BikeId("BIKE-800")));
 
-        // then: a worker the completion wakes up finds the bike
+        // then: when the engine is called, the decision naming the bike is already committed
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                assertThat(bikeSeenByEngine.get()).contains(new Bike(new BikeId("BIKE-ALT-1"), "City Cruiser")));
+                assertThat(decisionSeenByEngine.get()).anyMatch(payload -> payload.contains("BIKE-800")));
     }
 
     private void inTransaction(Consumer<TransactionStatus> work) {
@@ -159,6 +152,11 @@ class TransactionalOutboxTest {
         TransactionTemplate template = new TransactionTemplate(transactionManager);
         template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         return template.execute(status -> read.get());
+    }
+
+    private List<String> payloadsOf(ApplicationId id) {
+        return jdbc.queryForList(
+                "SELECT payload FROM outbox_record WHERE record_key = ?", String.class, id.value().toString());
     }
 
     private Integer recordsOf(ApplicationId id) {

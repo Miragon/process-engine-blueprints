@@ -23,6 +23,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class SubmitLeasingRequestServiceTest {
@@ -35,24 +36,19 @@ class SubmitLeasingRequestServiceTest {
             new SubmitLeasingRequestService(repository, bikePortfolio, process, clock);
 
     @Test
-    void submitRegistersTheBikePersistsAReceivedApplicationAndStartsTheProcess() {
+    void submitPersistsAReceivedApplicationForACatalogueBikeAndStartsTheProcess() {
 
-        // given: a leasing-request command and stubbed out-ports
-        SubmitLeasingRequestUseCase.Command command = new SubmitLeasingRequestUseCase.Command(
-                new CustomerName("John Doe"),
-                new Email("john.doe@test.com"),
-                35,
-                3500.0,
-                new BikeId("BIKE-900"),
-                "Gravel Explorer 900");
-        when(bikePortfolio.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        // given: a leasing-request command for a bike of the catalogue and stubbed out-ports
+        SubmitLeasingRequestUseCase.Command command = commandFor(new BikeId("BIKE-900"), 3500.0);
+        when(bikePortfolio.findByBikeId(new BikeId("BIKE-900")))
+                .thenReturn(Optional.of(new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900")));
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         // when: the use case is invoked
         ApplicationId id = underTest.submit(command);
 
-        // then: the bike is stored, a RECEIVED application referencing it is saved, and the process starts
-        verify(bikePortfolio).save(new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900"));
+        // then: the bike is looked up, not written; a RECEIVED application referencing it is saved, and the process starts
+        verify(bikePortfolio).findByBikeId(new BikeId("BIKE-900"));
         verify(repository).save(argThat(application ->
                 application.id().equals(id)
                         && application.status() == LeasingStatus.RECEIVED
@@ -63,21 +59,40 @@ class SubmitLeasingRequestServiceTest {
     }
 
     @Test
+    void submitRefusesAnUnknownBikeBeforeAnythingIsPersistedOrStarted() {
+
+        // given: a leasing-request command for a bike the catalogue does not know
+        SubmitLeasingRequestUseCase.Command command = commandFor(new BikeId("BIKE-UNKNOWN"), 3500.0);
+        when(bikePortfolio.findByBikeId(new BikeId("BIKE-UNKNOWN"))).thenReturn(Optional.empty());
+
+        // when / then: the request is refused, and neither the application nor the process is touched
+        assertThatThrownBy(() -> underTest.submit(command))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Unknown bike BIKE-UNKNOWN");
+        verify(bikePortfolio).findByBikeId(new BikeId("BIKE-UNKNOWN"));
+        verifyNoMoreInteractions(repository, bikePortfolio, process);
+    }
+
+    @Test
     void submitRejectsARequestWithoutIncomeAndStartsNoProcess() {
 
         // given: a leasing-request command without any income
-        SubmitLeasingRequestUseCase.Command command = new SubmitLeasingRequestUseCase.Command(
-                new CustomerName("John Doe"),
-                new Email("john.doe@test.com"),
-                35,
-                0.0,
-                new BikeId("BIKE-900"),
-                "Gravel Explorer 900");
-        when(bikePortfolio.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        SubmitLeasingRequestUseCase.Command command = commandFor(new BikeId("BIKE-900"), 0.0);
+        when(bikePortfolio.findByBikeId(new BikeId("BIKE-900")))
+                .thenReturn(Optional.of(new Bike(new BikeId("BIKE-900"), "Gravel Explorer 900")));
 
         // when / then: the request is refused before anything is persisted or started
         assertThatThrownBy(() -> underTest.submit(command)).isInstanceOf(IllegalArgumentException.class);
         verify(repository, never()).save(any());
         verify(process, never()).submitRequest(any());
+    }
+
+    private static SubmitLeasingRequestUseCase.Command commandFor(BikeId bikeId, double monthlyNetIncome) {
+        return new SubmitLeasingRequestUseCase.Command(
+                new CustomerName("John Doe"),
+                new Email("john.doe@test.com"),
+                35,
+                monthlyNetIncome,
+                bikeId);
     }
 }

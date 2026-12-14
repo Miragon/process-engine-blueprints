@@ -2,6 +2,7 @@ package io.miragon.blueprint;
 
 import static io.miragon.blueprint.domain.leasing.TestObjectBuilder.testLeasingApplication;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -11,20 +12,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.application.port.inbound.SelectAlternativeUseCase;
-import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
-import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.blueprint.domain.leasing.LeasingStatus;
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 import org.operaton.rest.client.api.MessageApi;
 import org.operaton.rest.client.api.ProcessInstanceApi;
 import org.operaton.rest.client.api.TaskApi;
@@ -37,7 +33,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -67,9 +62,6 @@ class TransactionalOutboxTest {
 
     @Autowired
     private LeasingApplicationRepository applications;
-
-    @Autowired
-    private BikePortfolioRepository bikes;
 
     @Autowired
     private PlatformTransactionManager transactionManager;
@@ -109,35 +101,27 @@ class TransactionalOutboxTest {
     }
 
     @Test
-    @DisplayName("the engine moves on only after the alternative bike is committed")
-    void theEngineMovesOnOnlyAfterTheAlternativeBikeIsCommitted() {
+    @DisplayName("an unknown alternative bike sends nothing to the engine")
+    void anUnknownAlternativeBikeSendsNothingToTheEngine() {
         // given: an application whose clarification is open
         applications.save(testLeasingApplication().id(id).status(LeasingStatus.ORDERED).build());
         when(taskApi.queryTasks(any(), any(), any()))
                 .thenReturn(List.of(new TaskWithAttachmentAndCommentDto().id("task-7")));
-        AtomicReference<Optional<Bike>> bikeSeenByEngine = new AtomicReference<>(Optional.empty());
-        when(taskApi.completeWithHttpInfo(eq("task-7"), any())).thenAnswer(invocation -> {
-            bikeSeenByEngine.set(readCommitted(() -> bikes.findByBikeId(new BikeId("BIKE-ALT-1"))));
-            return null;
-        });
 
-        // when: the clerk picks a new alternative bike
-        selectAlternative.selectAlternative(
-                new SelectAlternativeUseCase.Command(id, true, new BikeId("BIKE-ALT-1"), "City Cruiser"));
+        // when: the clerk picks a bike the catalogue does not know
+        assertThatThrownBy(() -> selectAlternative.selectAlternative(
+                new SelectAlternativeUseCase.Command(id, true, new BikeId("BIKE-UNKNOWN"))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Unknown bike BIKE-UNKNOWN");
 
-        // then: a worker the completion wakes up finds the bike
-        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                assertThat(bikeSeenByEngine.get()).contains(new Bike(new BikeId("BIKE-ALT-1"), "City Cruiser")));
+        // then: no record is left, and the task stays open
+        assertThat(recordsOf(id)).isZero();
+        await().during(Duration.ofSeconds(1)).atMost(Duration.ofSeconds(2)).untilAsserted(() ->
+                verify(taskApi, never()).completeWithHttpInfo(eq("task-7"), any()));
     }
 
     private void inTransaction(Consumer<TransactionStatus> work) {
         new TransactionTemplate(transactionManager).executeWithoutResult(work);
-    }
-
-    private <T> T readCommitted(Supplier<T> read) {
-        TransactionTemplate template = new TransactionTemplate(transactionManager);
-        template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        return template.execute(status -> read.get());
     }
 
     private Integer recordsOf(ApplicationId id) {

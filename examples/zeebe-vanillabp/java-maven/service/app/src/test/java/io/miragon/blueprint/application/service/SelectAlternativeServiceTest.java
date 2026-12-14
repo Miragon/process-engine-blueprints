@@ -30,23 +30,41 @@ class SelectAlternativeServiceTest {
             new SelectAlternativeService(repository, bikePortfolio, process);
 
     @Test
-    void anAcceptedAlternativeRegistersTheNewBikePointsTheApplicationAtItAndCompletesTheTask() {
+    void anAcceptedAlternativeFromTheCataloguePointsTheApplicationAtItAndCompletesTheTask() {
 
-        // given: an application whose requested bike was unavailable
+        // given: an application whose requested bike was unavailable, and an alternative of the catalogue
         LeasingApplication application = testLeasingApplication().build();
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
-        when(bikePortfolio.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bikePortfolio.findByBikeId(new BikeId("BIKE-800")))
+                .thenReturn(Optional.of(new Bike(new BikeId("BIKE-800"), "Carbon Road 800")));
         when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        // when: an alternative bike is selected
-        underTest.selectAlternative(
-                new SelectAlternativeUseCase.Command(application.id(), true, new BikeId("BIKE-ALT"), "Aero Road 700"));
+        // when: the alternative bike is selected
+        underTest.selectAlternative(new SelectAlternativeUseCase.Command(application.id(), true, new BikeId("BIKE-800")));
 
-        // then: the alternative is registered in the portfolio, the application points at it and the task is completed
+        // then: the alternative is looked up, not written; the application points at it and the task is completed
         verify(repository).findById(application.id());
-        verify(bikePortfolio).save(new Bike(new BikeId("BIKE-ALT"), "Aero Road 700"));
-        verify(repository).save(argThat(saved -> saved.bikeId().equals(new BikeId("BIKE-ALT"))));
+        verify(bikePortfolio).findByBikeId(new BikeId("BIKE-800"));
+        verify(repository).save(argThat(saved -> saved.bikeId().equals(new BikeId("BIKE-800"))));
         verify(process).completeAlternativeClarification(application.id(), true);
+        verifyNoMoreInteractions(repository, bikePortfolio, process);
+    }
+
+    @Test
+    void anAcceptedAlternativeThatIsNotInTheCatalogueIsRefusedWithoutCompletingTheTask() {
+
+        // given: an application whose requested bike was unavailable, and a bike the catalogue does not know
+        LeasingApplication application = testLeasingApplication().build();
+        when(repository.findById(application.id())).thenReturn(Optional.of(application));
+        when(bikePortfolio.findByBikeId(new BikeId("BIKE-UNKNOWN"))).thenReturn(Optional.empty());
+
+        // when / then: the decision is refused; the application is not changed and the task stays open
+        assertThatThrownBy(() -> underTest.selectAlternative(
+                new SelectAlternativeUseCase.Command(application.id(), true, new BikeId("BIKE-UNKNOWN"))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Unknown bike BIKE-UNKNOWN");
+        verify(repository).findById(application.id());
+        verify(bikePortfolio).findByBikeId(new BikeId("BIKE-UNKNOWN"));
         verifyNoMoreInteractions(repository, bikePortfolio, process);
     }
 
@@ -58,7 +76,7 @@ class SelectAlternativeServiceTest {
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
 
         // when: no alternative is found
-        underTest.selectAlternative(new SelectAlternativeUseCase.Command(application.id(), false, null, null));
+        underTest.selectAlternative(new SelectAlternativeUseCase.Command(application.id(), false, null));
 
         // then: neither the portfolio nor the application is touched, and the task is completed as declined
         verify(repository).findById(application.id());
@@ -73,7 +91,7 @@ class SelectAlternativeServiceTest {
         ApplicationId id = ApplicationId.of("123e4567-e89b-12d3-a456-426614174000");
         when(repository.findById(id)).thenReturn(Optional.empty());
         SelectAlternativeUseCase.Command command =
-                new SelectAlternativeUseCase.Command(id, true, new BikeId("BIKE-ALT"), "Aero Road 700");
+                new SelectAlternativeUseCase.Command(id, true, new BikeId("BIKE-800"));
 
         // when / then: the selection is refused and the message names the application
         assertThatThrownBy(() -> underTest.selectAlternative(command))

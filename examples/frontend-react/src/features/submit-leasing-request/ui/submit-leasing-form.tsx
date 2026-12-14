@@ -19,11 +19,10 @@ export function SubmitLeasingForm({ onCreated }: { onCreated: (applicationId: st
     register,
     handleSubmit,
     control,
-    setValue,
     formState: { errors },
   } = useForm<SubmitFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { customerName: "", email: "", bikeId: "", bikeModel: "" },
+    defaultValues: { customerName: "", email: "", bikeId: "" },
   });
 
   const submit = useSubmitLeasingRequestAction(onCreated);
@@ -59,12 +58,7 @@ export function SubmitLeasingForm({ onCreated }: { onCreated: (applicationId: st
         </Field>
       </div>
 
-      <BikeSelectField
-        control={control}
-        bikes={bikeList}
-        error={errors.bikeId?.message}
-        onBikeChosen={(bike) => setValue("bikeModel", bike?.model ?? "", { shouldValidate: true })}
-      />
+      <BikeSelectField control={control} bikes={bikeList} error={errors.bikeId?.message} />
 
       <div>
         <Button type="submit" disabled={submit.isPending}>

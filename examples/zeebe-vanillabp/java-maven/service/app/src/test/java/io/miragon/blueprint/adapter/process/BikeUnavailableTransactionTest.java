@@ -79,7 +79,7 @@ class BikeUnavailableTransactionTest extends CamundaClusterTest {
         assertThat(parked.getOrderId()).isNull();
 
         // declining the alternative reverses the application without an order to cancel
-        selectAlternativeUseCase.selectAlternative(new SelectAlternativeUseCase.Command(id, false, null, null));
+        selectAlternativeUseCase.selectAlternative(new SelectAlternativeUseCase.Command(id, false, null));
 
         CamundaAssert.assertThatProcessInstance(instance).isCompleted();
         CamundaAssert.assertThatProcessInstance(instance)
@@ -99,8 +99,7 @@ class BikeUnavailableTransactionTest extends CamundaClusterTest {
                         new Email("test@example.com"),
                         35,
                         3500.0,
-                        new BikeId("BIKE-OOS"),
-                        "Out Of Stock 100"));
+                        new BikeId("BIKE-OOS")));
     }
 
     private LeasingApplicationAggregate aggregateOf(ApplicationId id) {

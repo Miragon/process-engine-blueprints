@@ -34,22 +34,41 @@ class SelectAlternativeServiceTest {
         new SelectAlternativeService(repository, bikePortfolio, process);
 
     @Test
-    @DisplayName("an accepted alternative registers the new bike and hands it to the process")
-    void anAcceptedAlternativeRegistersTheNewBikeAndHandsItToTheProcess() {
+    @DisplayName("an accepted alternative from the catalogue is handed to the process")
+    void anAcceptedAlternativeFromTheCatalogueIsHandedToTheProcess() {
 
-        // given: an application whose requested bike was unavailable
+        // given: an application whose requested bike was unavailable, and an alternative of the catalogue
         LeasingApplication application = testLeasingApplication().build();
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
-        when(bikePortfolio.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(bikePortfolio.findByBikeId(new BikeId("BIKE-800")))
+            .thenReturn(Optional.of(new Bike(new BikeId("BIKE-800"), "Carbon Road 800")));
 
-        // when: an alternative bike is selected
-        underTest.selectAlternative(
-            new SelectAlternativeUseCase.Command(application.id(), true, new BikeId("BIKE-ALT"), "Aero Road 700"));
+        // when: the alternative bike is selected
+        underTest.selectAlternative(new SelectAlternativeUseCase.Command(application.id(), true, new BikeId("BIKE-800")));
 
-        // then: the alternative is registered in the portfolio and the task is completed with it; the order step stores it
+        // then: the alternative is looked up, not written, and the task is completed with it; the order step stores it
         verify(repository).findById(application.id());
-        verify(bikePortfolio).save(new Bike(new BikeId("BIKE-ALT"), "Aero Road 700"));
-        verify(process).completeAlternativeClarification(application.id(), true, new BikeId("BIKE-ALT"));
+        verify(bikePortfolio).findByBikeId(new BikeId("BIKE-800"));
+        verify(process).completeAlternativeClarification(application.id(), true, new BikeId("BIKE-800"));
+        verifyNoMoreInteractions(repository, bikePortfolio, process);
+    }
+
+    @Test
+    @DisplayName("an accepted alternative that is not in the catalogue is refused without completing the task")
+    void anAcceptedAlternativeThatIsNotInTheCatalogueIsRefusedWithoutCompletingTheTask() {
+
+        // given: an application whose requested bike was unavailable, and a bike the catalogue does not know
+        LeasingApplication application = testLeasingApplication().build();
+        when(repository.findById(application.id())).thenReturn(Optional.of(application));
+        when(bikePortfolio.findByBikeId(new BikeId("BIKE-UNKNOWN"))).thenReturn(Optional.empty());
+
+        // when / then: the decision is refused, and the task stays open
+        assertThatThrownBy(() -> underTest.selectAlternative(
+                new SelectAlternativeUseCase.Command(application.id(), true, new BikeId("BIKE-UNKNOWN"))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Unknown bike BIKE-UNKNOWN");
+        verify(repository).findById(application.id());
+        verify(bikePortfolio).findByBikeId(new BikeId("BIKE-UNKNOWN"));
         verifyNoMoreInteractions(repository, bikePortfolio, process);
     }
 
@@ -62,7 +81,7 @@ class SelectAlternativeServiceTest {
         when(repository.findById(application.id())).thenReturn(Optional.of(application));
 
         // when: no alternative is found
-        underTest.selectAlternative(new SelectAlternativeUseCase.Command(application.id(), false, null, null));
+        underTest.selectAlternative(new SelectAlternativeUseCase.Command(application.id(), false, null));
 
         // then: neither the portfolio nor the application is touched, and the task is completed as declined
         verify(repository).findById(application.id());
@@ -80,7 +99,7 @@ class SelectAlternativeServiceTest {
 
         // when / then: the lookup fails before the portfolio, the application or the task is touched
         assertThatThrownBy(() -> underTest.selectAlternative(
-                new SelectAlternativeUseCase.Command(unknownId, true, new BikeId("BIKE-ALT"), "Aero Road 700")))
+                new SelectAlternativeUseCase.Command(unknownId, true, new BikeId("BIKE-800"))))
                 .isInstanceOf(ApplicationNotFoundException.class)
                 .hasMessage("Unknown application " + unknownId);
 

@@ -13,8 +13,7 @@ post {
 body:json {
   {
     "alternativeFound": true,
-    "bikeId": "BIKE-901",
-    "bikeModel": "Gravel Explorer 901"
+    "bikeId": "BIKE-900"
   }
 }
 
@@ -29,7 +28,7 @@ assert {
 }
 
 docs {
-  This endpoint registers the chosen bike's model in the portfolio and completes the
+  The chosen bike must be one of the catalogue (`GET /api/bikes`). This endpoint completes the
   user task with the bikeId. The re-order reads that variable and persists it on the
   aggregate.
 }

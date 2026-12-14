@@ -19,7 +19,7 @@ npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data
 | `06-incident-demo` | a failing job runs out of retries and raises an incident |
 | `07-list-and-inbox` | the list and task-inbox endpoints |
 | `08-alternative-declined` | the bike is out of stock and no alternative is found; contract and policy are compensated, no order is cancelled |
-| `09-invalid-request` | invalid input is refused with a 400: a request without income, an accepted alternative without a bike |
+| `09-invalid-request` | invalid input is refused with a 400: a request without income, an accepted alternative without a bike, a bike the catalogue does not know |
 | `11-abort-order-cancelled` | the customer withdraws after signing; the dealer cancels the order, so no return has to be clarified |
 
 Fill an empty stack with demo cases:
@@ -37,13 +37,14 @@ tests, not by this collection.
 `POST http://localhost:8110/api/bike-leasing`
 
 ```json
-{ "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }
+{ "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900" }
 ```
 
-`age` and `monthlyNetIncome` feed the `checkCreditRating` DMN. `bikeId` is the *only* bike attribute the
-engine ever carries: the descriptive `bikeModel` lives in a separate **bike portfolio** aggregate (its
-own `bike_portfolio` table) — never as a process variable — and `GET /api/bike-leasing/{id}` resolves it
-back from there.
+`age` and `monthlyNetIncome` feed the `checkCreditRating` DMN. `bikeId` must name a bike of the catalogue
+(`GET /api/bikes`); an unknown id is refused with 400. It is the *only* bike attribute the engine ever
+carries: the descriptive `bikeModel` lives in a separate **bike portfolio** aggregate (its own
+`bike_portfolio` table, seeded on start-up) — never as a process variable — and
+`GET /api/bike-leasing/{id}` resolves it back from there.
 
 The API also exposes a few read models: `GET /api/bikes` (the seeded catalogue with live dealer
 availability), `GET /api/bike-leasing?status=&page=&size=` (the paged application list) and
@@ -56,9 +57,8 @@ alternative-clarification task, never exposing a raw task id). The full contract
 Both user tasks have no form and are completed through a domain endpoint only:
 
 - **Clarify alternative with customer:** if the requested bike is out of stock (`bikeId: "BIKE-OOS"`),
-  `POST /api/bike-leasing/{id}/clarify-alternative` hands the chosen `bikeId` to the process; the re-order
-  reads it and persists it on the application, and the endpoint registers the bike's model in the
-  portfolio.
+  `POST /api/bike-leasing/{id}/clarify-alternative` hands the chosen `bikeId`, a bike of the catalogue, to
+  the process; the re-order reads it and persists it on the application.
 - **Clarify return with supplier:** `POST /api/bike-leasing/{id}/clarify-return` confirms the return, and
   the process books the costs.
 - **Which withdrawal clarifies a return:** the simulated dealer refuses to cancel the order of the custom

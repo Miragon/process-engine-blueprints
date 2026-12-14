@@ -13,8 +13,7 @@ post {
 body:json {
   {
     "alternativeFound": true,
-    "bikeId": "BIKE-901",
-    "bikeModel": "Gravel Explorer 901"
+    "bikeId": "BIKE-900"
   }
 }
 
@@ -33,8 +32,9 @@ assert {
 }
 
 docs {
-  This endpoint persists the chosen alternative on the aggregate before completing the
-  user task, so the captured data reaches the domain model.
+  The chosen bike must be one of the catalogue (`GET /api/bikes`). This endpoint persists the
+  chosen alternative on the aggregate before completing the user task, so the captured data
+  reaches the domain model.
 
   The inbox lists the case as soon as VanillaBP has reported the user task to the
   workflow aggregate. VanillaBP only completes a task Camunda's search already knows,

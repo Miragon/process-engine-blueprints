@@ -69,7 +69,7 @@ service running:
 
 ```bash
 docker compose -f stack/docker-compose.yml pause orchestration      # the cluster stops answering
-curl -s localhost:8111/api/bike-leasing -H 'Content-Type: application/json' -d '{"customerName":"Alice Rider","email":"alice@example.com","age":35,"monthlyNetIncome":3500.0,"bikeId":"BIKE-900","bikeModel":"Gravel Explorer 900"}'
+curl -s localhost:8111/api/bike-leasing -H 'Content-Type: application/json' -d '{"customerName":"Alice Rider","email":"alice@example.com","age":35,"monthlyNetIncome":3500.0,"bikeId":"BIKE-900"}'
                                         # 200 and an applicationId: the application is stored
 docker compose -f stack/docker-compose.yml exec postgres psql -U admin bikeleasing -c "select status, attempts from vanillabp_phase_two_outbox where status <> 'DONE'"
                                         # the start of its process waits in the outbox

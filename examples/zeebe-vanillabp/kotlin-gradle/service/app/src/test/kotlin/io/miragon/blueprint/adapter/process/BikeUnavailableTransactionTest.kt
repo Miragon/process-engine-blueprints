@@ -93,7 +93,6 @@ class BikeUnavailableTransactionTest : CamundaClusterTest() {
                 age = 35,
                 monthlyNetIncome = 3500.0,
                 bikeId = BikeId("BIKE-OOS"),
-                bikeModel = "Out Of Stock 100",
             ),
         )
 

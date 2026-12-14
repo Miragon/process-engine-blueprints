@@ -1,0 +1,31 @@
+meta {
+  name: Submit a request for a bike the catalogue does not know
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/bike-leasing
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "customerName": "Uma Unknown",
+    "email": "uma@example.com",
+    "age": 35,
+    "monthlyNetIncome": 3500,
+    "bikeId": "BIKE-UNKNOWN"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.title: eq Invalid request
+  res.body.detail: eq Unknown bike BIKE-UNKNOWN
+}
+
+docs {
+  A request only references a bike of the catalogue (`GET /api/bikes`); it never adds one.
+}

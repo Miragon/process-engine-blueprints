@@ -4,7 +4,6 @@ import io.miragon.blueprint.application.port.inbound.SelectAlternativeUseCase;
 import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository;
 import io.miragon.blueprint.application.port.outbound.LeasingProcess;
-import io.miragon.blueprint.domain.bike.Bike;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException;
 import io.miragon.blueprint.domain.leasing.LeasingApplication;
@@ -34,8 +33,8 @@ public class SelectAlternativeService implements SelectAlternativeUseCase {
                 .orElseThrow(() -> new ApplicationNotFoundException(command.applicationId()));
         BikeId alternativeBike = command.bikeId();
         if (command.alternativeFound() && alternativeBike != null) {
-            if (command.bikeModel() != null) {
-                bikePortfolio.save(new Bike(alternativeBike, command.bikeModel()));
+            if (bikePortfolio.findByBikeId(alternativeBike).isEmpty()) {
+                throw new IllegalArgumentException("Unknown bike " + alternativeBike.value());
             }
             repository.save(application.selectAlternative(alternativeBike));
         }

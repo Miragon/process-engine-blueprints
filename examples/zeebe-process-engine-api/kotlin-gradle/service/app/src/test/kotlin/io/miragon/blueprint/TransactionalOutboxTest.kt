@@ -8,10 +8,8 @@ import dev.bpmcrafters.processengineapi.task.UserTaskCompletionApi
 import dev.bpmcrafters.processengineapi.task.support.UserTaskSupport
 import io.camunda.client.CamundaClient
 import io.miragon.blueprint.application.port.inbound.SelectAlternativeUseCase
-import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
-import io.miragon.blueprint.domain.bike.Bike
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.CustomerName
@@ -76,9 +74,6 @@ class TransactionalOutboxTest {
     private lateinit var applications: LeasingApplicationRepository
 
     @Autowired
-    private lateinit var bikes: BikePortfolioRepository
-
-    @Autowired
     private lateinit var transactionManager: PlatformTransactionManager
 
     @Autowired
@@ -117,26 +112,26 @@ class TransactionalOutboxTest {
     }
 
     @Test
-    fun `the engine moves on only after the alternative bike is committed`() {
+    fun `the engine hears of the chosen bike only after the decision is committed`() {
         // given: an application whose clarification is open
         applications.save(application())
         every { userTaskSupport.getAllTasks() } returns
             listOf(TaskInformation("task-7", mapOf("activityId" to "userTask_clarifyAlternative")))
         every { userTaskSupport.getPayload("task-7") } returns mapOf("applicationId" to id.value.toString())
-        val bikeSeenByEngine = AtomicReference<Bike?>()
+        val decisionSeenByEngine = AtomicReference<List<String>?>()
         every { userTaskCompletionApi.completeTask(any()) } answers {
-            bikeSeenByEngine.set(readCommitted { bikes.findByBikeId(BikeId("BIKE-ALT-1")) })
+            decisionSeenByEngine.set(readCommitted { payloadsOf(id) })
             CompletableFuture.completedFuture(Empty)
         }
 
-        // when: the clerk picks a new alternative bike
+        // when: the clerk picks an alternative bike of the catalogue
         selectAlternative.selectAlternative(
-            SelectAlternativeUseCase.Command(id, alternativeFound = true, BikeId("BIKE-ALT-1"), "City Cruiser"),
+            SelectAlternativeUseCase.Command(id, alternativeFound = true, BikeId("BIKE-800")),
         )
 
-        // then: a worker the completion wakes up finds the bike
+        // then: when the engine is called, the decision naming the bike is already committed
         await().atMost(Duration.ofSeconds(10)).untilAsserted {
-            assertThat(bikeSeenByEngine.get()).isEqualTo(Bike(BikeId("BIKE-ALT-1"), "City Cruiser"))
+            assertThat(decisionSeenByEngine.get()).anyMatch { it.contains("BIKE-800") }
         }
     }
 
@@ -147,6 +142,11 @@ class TransactionalOutboxTest {
         TransactionTemplate(transactionManager)
             .apply { propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW }
             .execute { read() }
+
+    private fun payloadsOf(id: ApplicationId): List<String> =
+        jdbc
+            .queryForList("SELECT payload FROM outbox_record WHERE record_key = ?", String::class.java, id.value.toString())
+            .filterNotNull()
 
     private fun recordsOf(id: ApplicationId): Int? =
         jdbc.queryForObject("SELECT COUNT(*) FROM outbox_record WHERE record_key = ?", Int::class.java, id.value.toString())

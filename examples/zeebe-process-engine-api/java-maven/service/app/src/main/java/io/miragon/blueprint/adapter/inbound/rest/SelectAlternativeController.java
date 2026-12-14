@@ -33,14 +33,12 @@ public class SelectAlternativeController {
                 new SelectAlternativeUseCase.Command(
                         ApplicationId.of(applicationId),
                         input.alternativeFound(),
-                        input.bikeId() != null ? new BikeId(input.bikeId()) : null,
-                        input.bikeModel()));
+                        input.bikeId() != null ? new BikeId(input.bikeId()) : null));
         return ResponseEntity.accepted().build();
     }
 
     public record AlternativeDecisionInput(
             @Schema(requiredMode = REQUIRED) boolean alternativeFound,
-            @Schema(nullable = true) String bikeId,
-            @Schema(nullable = true) String bikeModel) {
+            @Schema(nullable = true) String bikeId) {
     }
 }

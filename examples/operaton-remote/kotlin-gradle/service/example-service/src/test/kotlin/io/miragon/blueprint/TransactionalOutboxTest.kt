@@ -2,37 +2,31 @@ package io.miragon.blueprint
 
 import com.ninjasquad.springmockk.MockkBean
 import io.miragon.blueprint.application.port.inbound.SelectAlternativeUseCase
-import io.miragon.blueprint.application.port.outbound.BikePortfolioRepository
 import io.miragon.blueprint.application.port.outbound.LeasingApplicationRepository
 import io.miragon.blueprint.application.port.outbound.LeasingProcess
-import io.miragon.blueprint.domain.bike.Bike
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.LeasingStatus
 import io.miragon.blueprint.domain.leasing.testLeasingApplication
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.awaitility.Awaitility.await
 import org.operaton.rest.client.api.MessageApi
 import org.operaton.rest.client.api.ProcessInstanceApi
 import org.operaton.rest.client.api.TaskApi
 import org.operaton.rest.client.model.TaskWithAttachmentAndCommentDto
-import org.operaton.rest.client.model.VariableValueDto
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.http.ResponseEntity
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.PlatformTransactionManager
-import org.springframework.transaction.TransactionDefinition
 import org.springframework.transaction.TransactionStatus
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Duration
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The outbox end to end on H2, with a mocked engine client: what a use case tells the engine leaves its transaction
@@ -60,9 +54,6 @@ class TransactionalOutboxTest {
 
     @Autowired
     private lateinit var applications: LeasingApplicationRepository
-
-    @Autowired
-    private lateinit var bikes: BikePortfolioRepository
 
     @Autowired
     private lateinit var transactionManager: PlatformTransactionManager
@@ -100,36 +91,28 @@ class TransactionalOutboxTest {
     }
 
     @Test
-    fun `the engine moves on only after the alternative bike is committed`() {
+    fun `an unknown alternative bike sends nothing to the engine`() {
         // given: an application whose clarification is open
         applications.save(testLeasingApplication(id = id, status = LeasingStatus.ORDERED))
         every {
             taskApi.getTasks(processInstanceBusinessKey = id.value.toString(), taskDefinitionKey = any())
         } returns listOf(TaskWithAttachmentAndCommentDto(id = "task-7"))
-        val bikeSeenByEngine = AtomicReference<Bike?>()
-        every { taskApi.completeWithHttpInfo("task-7", any()) } answers {
-            bikeSeenByEngine.set(readCommitted { bikes.findByBikeId(BikeId("BIKE-ALT-1")) })
-            mockk<ResponseEntity<Map<String, VariableValueDto>>>(relaxed = true)
-        }
 
-        // when: the clerk picks a new alternative bike
-        selectAlternative.selectAlternative(
-            SelectAlternativeUseCase.Command(id, alternativeFound = true, BikeId("BIKE-ALT-1"), "City Cruiser"),
-        )
+        // when: the clerk picks a bike the catalogue does not know
+        val command = SelectAlternativeUseCase.Command(id, alternativeFound = true, BikeId("BIKE-UNKNOWN"))
+        assertThatThrownBy { selectAlternative.selectAlternative(command) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessage("Unknown bike BIKE-UNKNOWN")
 
-        // then: a worker the completion wakes up finds the bike
-        await().atMost(Duration.ofSeconds(10)).untilAsserted {
-            assertThat(bikeSeenByEngine.get()).isEqualTo(Bike(BikeId("BIKE-ALT-1"), "City Cruiser"))
+        // then: no record is left, and the task stays open
+        assertThat(recordsOf(id)).isZero()
+        await().during(Duration.ofSeconds(1)).atMost(Duration.ofSeconds(2)).untilAsserted {
+            verify(exactly = 0) { taskApi.completeWithHttpInfo("task-7", any()) }
         }
     }
 
     private fun inTransaction(work: (TransactionStatus) -> Unit) =
         TransactionTemplate(transactionManager).executeWithoutResult(work)
-
-    private fun <T> readCommitted(read: () -> T): T? =
-        TransactionTemplate(transactionManager)
-            .apply { propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW }
-            .execute { read() }
 
     private fun recordsOf(id: ApplicationId): Int? =
         jdbc.queryForObject("SELECT COUNT(*) FROM outbox_record WHERE record_key = ?", Int::class.java, id.value.toString())

@@ -59,7 +59,7 @@ Start a case against the worker:
 ```bash
 curl -X POST http://localhost:8103/api/bike-leasing \
   -H 'Content-Type: application/json' \
-  -d '{ "customerName": "Ada", "email": "ada@example.com", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }'
+  -d '{ "customerName": "Ada", "email": "ada@example.com", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900" }'
 ```
 
 Watch the external-task workers auto-complete `sendContract`, `orderBike`, … in the

@@ -21,7 +21,7 @@ npx --yes @usebruno/cli@4.0.0 run . --env local -r --exclude-tags=demo-data
 | `06-incident-demo` | a failing external task runs out of retries and raises an incident |
 | `07-list-and-inbox` | the list and task-inbox endpoints |
 | `08-alternative-declined` | the bike is out of stock and no alternative is found; contract and policy are compensated, no order is cancelled |
-| `09-invalid-request` | invalid input is refused with a 400: a request without income, an accepted alternative without a bike |
+| `09-invalid-request` | invalid input is refused with a 400: a request without income, an accepted alternative without a bike, a bike the catalogue does not know |
 | `11-abort-order-cancelled` | the customer withdraws after signing; the dealer cancels the order, so no return has to be clarified |
 
 Fill an empty stack with demo cases:
@@ -41,12 +41,13 @@ majors.
 `POST http://localhost:8103/api/bike-leasing`
 
 ```json
-{ "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900", "bikeModel": "Gravel Explorer 900" }
+{ "customerName": "…", "email": "…", "age": 35, "monthlyNetIncome": 3500, "bikeId": "BIKE-900" }
 ```
 
-`age` and `monthlyNetIncome` feed the `checkCreditRating` DMN, which the engine evaluates. `bikeId` is
-the *only* bike attribute the engine ever carries: the descriptive `bikeModel` lives in a separate
-**bike portfolio** aggregate in the worker's own database — never as a process variable — and
+`age` and `monthlyNetIncome` feed the `checkCreditRating` DMN, which the engine evaluates. `bikeId` must
+name a bike of the catalogue (`GET /api/bikes`); an unknown id is refused with 400. It is the *only* bike
+attribute the engine ever carries: the descriptive `bikeModel` lives in a separate **bike portfolio**
+aggregate in the worker's own database, seeded on start-up — never as a process variable — and
 `GET /api/bike-leasing/{id}` resolves it back from there. Availability is decided by the
 `BikeDealerPort` outbound adapter, whose small out-of-stock deny-list drives the branch.
 
@@ -64,8 +65,8 @@ Neither user task has a form; both are completed through the worker's domain end
 ([ADR-0014](../docs/adr/0014-user-tasks-without-forms.md)):
 
 - **Clarify alternative with customer:** `POST /api/bike-leasing/{id}/clarify-alternative` hands the
-  chosen `bikeId` to the process, and the re-order reads it and persists it on the application. The call
-  also registers the bike's model in the portfolio.
+  chosen `bikeId`, a bike of the catalogue, to the process, and the re-order reads it and persists it on
+  the application.
 - **Clarify return with supplier:** `POST /api/bike-leasing/{id}/clarify-return` confirms that the return
   is arranged with the supplier; the process then books the costs.
 - **Which withdrawal clarifies a return:** the simulated dealer refuses to cancel the order of the custom

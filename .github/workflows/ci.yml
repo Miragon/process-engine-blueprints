@@ -100,6 +100,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: cibseven-embedded
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   cibseven-process-engine-api--pre-merge-java-maven:
     name: cibseven-process-engine-api · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -117,6 +119,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: cibseven-process-engine-api
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   cibseven-remote--pre-merge-java-maven:
     name: cibseven-remote · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -134,6 +138,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: cibseven-remote
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   fluxnova-embedded--pre-merge-java-maven:
     name: fluxnova-embedded · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -151,6 +157,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: fluxnova-embedded
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   frontend-react--pre-merge:
     name: frontend-react · Pre-Merge Checks
     needs: changes
@@ -173,6 +181,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: operaton-embedded
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   operaton-process-engine-api--pre-merge:
     name: operaton-process-engine-api · Pre-Merge Checks
     needs: changes
@@ -185,6 +195,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: operaton-process-engine-api
+      variants: '["java-maven"]'
+      frontend: true
   operaton-remote--pre-merge-java-maven:
     name: operaton-remote · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -202,6 +214,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: operaton-remote
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   temporal-native--pre-merge-kotlin-gradle:
     name: temporal-native · Pre-Merge Checks · Kotlin/Gradle
     needs: changes
@@ -214,6 +228,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: temporal-native
+      variants: '["kotlin-gradle"]'
+      frontend: true
   zeebe-native--pre-merge-java-maven:
     name: zeebe-native · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -231,6 +247,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: zeebe-native
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   zeebe-process-engine-api--pre-merge-java-maven:
     name: zeebe-process-engine-api · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -248,6 +266,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: zeebe-process-engine-api
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   zeebe-vanillabp--pre-merge-java-maven:
     name: zeebe-vanillabp · Pre-Merge Checks · Java/Maven
     needs: changes
@@ -265,6 +285,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: zeebe-vanillabp
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   ci-gate:
     name: CI gate
     if: always()

@@ -54,6 +54,10 @@ squashed or signed.
   run's summary: the failed jobs with a link to their log, then one row per example and one column per kind of check.
   Gradle writes its own job summary only for a failed build, so the report is not buried. Nightly failures only reach
   GitHub's default notifications.
+- Gradle cache: `setup-gradle` keys its cache by job id, which is the same in every example, so the generator gives
+  each example its own. The starter build (`starter-<example>`) and the mutation tests (`pit-<example>`) save one;
+  Bruno only reads the starter's, which it needs from an earlier nightly. Together they stay under GitHub's 10 GB,
+  an entry per job would not.
 
 ## REST contract
 

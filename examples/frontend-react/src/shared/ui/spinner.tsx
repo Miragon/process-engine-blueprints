@@ -1,5 +1,6 @@
 import { LoaderCircle } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
+import { useCopy } from "@/shared/i18n";
 
 /**
  * Small spinner. Prefer <Skeleton /> for page/content loading — this is meant
@@ -8,13 +9,14 @@ import { cn } from "@/shared/lib/cn";
  */
 export function Spinner({
   className,
-  label = "Lädt",
+  label,
   ...props
 }: React.SVGProps<SVGSVGElement> & { label?: string }) {
+  const copy = useCopy();
   return (
     <LoaderCircle
       role="status"
-      aria-label={label}
+      aria-label={label ?? copy.common.loading}
       strokeWidth={1.75}
       className={cn("size-4 animate-spin text-current", className)}
       {...props}

@@ -24,6 +24,7 @@ export const de = {
     back: "zurück",
     loading: "wird geladen",
     save: "speichern",
+    close: "schließen",
   },
   status: {
     RECEIVED: "eingegangen",

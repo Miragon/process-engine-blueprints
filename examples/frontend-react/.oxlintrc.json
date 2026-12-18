@@ -43,6 +43,22 @@
     "react/no-danger": "error",
     "react/jsx-no-script-url": "error",
     "react/no-multi-comp": "error",
+    // Copy lives in shared/i18n: no plain text as JSX children or in the attributes people read. Allowed: the required
+    // marker, the separator and an empty alt, which marks an image as decorative.
+    "react/jsx-no-literals": [
+      "error",
+      {
+        "allowedStrings": ["*", "·", ""],
+        "restrictedAttributes": [
+          "aria-label",
+          "aria-description",
+          "alt",
+          "label",
+          "placeholder",
+          "title"
+        ]
+      }
+    ],
     // Not in jsx-a11y's recommended set: role="status" on an icon and role="group" on a toggle are valid ARIA.
     "jsx-a11y/prefer-tag-over-role": "off",
 
@@ -55,7 +71,8 @@
     {
       "files": ["**/*.test.{ts,tsx}", "e2e/**/*.ts"],
       "rules": {
-        "max-lines-per-function": "off"
+        "max-lines-per-function": "off",
+        "react/jsx-no-literals": "off"
       }
     },
     {

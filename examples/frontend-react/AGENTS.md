@@ -47,6 +47,8 @@ Besides the import rules it checks:
   or function.
 - **React:** the rules of hooks, effect dependencies, the React Compiler checks (`set-state-in-effect`,
   `static-components`), the `jsx-a11y` rules, no `dangerouslySetInnerHTML` and no `javascript:` URLs.
+- **No hard-coded copy** (`react/jsx-no-literals`): no plain text as JSX children or in `aria-label`, `alt`,
+  `label`, `placeholder` or `title`; it comes from `useCopy()`. A string wrapped as `{"…"}` slips through, so don't.
 - **One component per file** (`react/no-multi-comp`), named after it: `OffRampStep` lives in `off-ramp-step.tsx`.
   A helper component gets its own file next to the component that uses it. Exceptions: the compound primitives in
   `shared/ui` (`Card`, `CardHeader`, …) and the route files in `app/routes`.
@@ -85,7 +87,7 @@ one `h1`, `CardTitle` and `EmptyState` are `h2`.
   invalidation prefix (unit-tested).
 - **Forms** are react-hook-form + `zodResolver(SubmitLeasingRequestBody)` reusing the generated
   schema. The submit form must **not** validate `age>=18` or `income>=1500` — those are DMN decisions.
-- **Copy** lives in the frozen `shared/i18n/de.ts`; components never hard-code German. The tone is a
+- **Copy** lives in the frozen `shared/i18n/de.ts`; components never hard-code German (checked by Oxlint, see above). The tone is a
   fitness function (`de.tone.test.ts`): lowercase starts, no "Sie", proper umlauts, no em-dashes.
 - **No auth.** The two seams for a fork that adds it: `app/providers` (route guards) and
   `shared/api/http-client.ts` (header injection).

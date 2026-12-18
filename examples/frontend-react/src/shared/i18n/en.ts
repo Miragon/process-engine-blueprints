@@ -22,6 +22,7 @@ export const en: Copy = {
     back: "back",
     loading: "loading",
     save: "save",
+    close: "close",
   },
   status: {
     RECEIVED: "received",

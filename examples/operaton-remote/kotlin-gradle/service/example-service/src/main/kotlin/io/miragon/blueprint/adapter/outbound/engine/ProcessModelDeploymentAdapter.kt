@@ -1,9 +1,8 @@
 package io.miragon.blueprint.adapter.outbound.engine
 
 import mu.KotlinLogging
-import org.springframework.boot.context.event.ApplicationReadyEvent
+import org.springframework.beans.factory.SmartInitializingSingleton
 import org.springframework.context.annotation.Profile
-import org.springframework.context.event.EventListener
 import org.springframework.core.io.Resource
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver
 import org.springframework.http.MediaType
@@ -25,9 +24,10 @@ import org.springframework.web.client.RestClientException
  *
  * Start-up **fails fast**, like the Camunda 8 SDK's `@Deployment` and the embedded engines' auto-deployment: it
  * deploys once and throws when that fails, e.g. because the engine is not running, so start the engine first. A
- * service without models deploys nothing. The exception leaves `SpringApplication.run` through this
- * [ApplicationReadyEvent] listener, so Spring Boot closes the context before the service reports itself ready, and
- * the worker never runs without its process.
+ * service without models deploys nothing. It deploys in [afterSingletonsInstantiated]: after every bean
+ * exists, before the context starts the web server and opens the external-task subscriptions, so neither a request nor
+ * a worker reaches the engine before the model does. The exception fails the context refresh, so the service never
+ * runs without its process.
  *
  * (For the alternative "the engine owns the model" pattern — a shared process fulfilled by several
  * services — remove this bean and let the engine deploy from its own classpath; see the engine-service
@@ -42,13 +42,12 @@ import org.springframework.web.client.RestClientException
 @Profile("!test")
 class ProcessModelDeploymentAdapter(
     private val engineRestClient: RestClient,
-) {
+) : SmartInitializingSingleton {
 
     private val log = KotlinLogging.logger {}
     private val resolver = PathMatchingResourcePatternResolver()
 
-    @EventListener(ApplicationReadyEvent::class)
-    fun deployProcessModel() {
+    override fun afterSingletonsInstantiated() {
         val resources = MODEL_PATTERNS.flatMap { resolver.getResources(it).asList() }
         if (resources.isEmpty()) {
             log.info { "No process models (.bpmn/.dmn) on the classpath, nothing to deploy" }

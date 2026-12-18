@@ -48,8 +48,11 @@ export function reusableWorkflow(example, workflow) {
   const workingDirectory = doc.getIn(['defaults', 'run', 'working-directory']) ?? '.';
   doc.setIn(['defaults', 'run', 'working-directory'], prefixed(exampleRoot, workingDirectory));
   moveAfter(doc, 'defaults', 'on');
-  for (const job of doc.get('jobs').items.map((pair) => pair.value)) {
+  for (const { key, value: job } of doc.get('jobs').items) {
     relocateJob(example, exampleRoot, job);
+    if (!isFrontend(example)) {
+      keyGradleCachePerExample(example, workflow.kind === 'called' ? key.value : null, job);
+    }
   }
   return doc;
 }
@@ -100,6 +103,18 @@ function summarizeOnlyFailedGradleBuilds(step) {
   }
   if (!step.get('with').has('add-job-summary')) {
     step.get('with').set('add-job-summary', 'on-failure');
+  }
+}
+
+// setup-gradle keys its cache by job id, which every example shares: one example would save the cache for all of them.
+// A called workflow (PIT) keeps a cache of its own; every other job only reads the cache of the example's starter
+// build (`starter` in _blueprint.yml), which holds its dependencies, so the cache fits into GitHub's 10 GB.
+function keyGradleCachePerExample(example, ownCacheJobId, job) {
+  for (const step of (job.get('steps')?.items ?? []).filter((step) => step.get('uses')?.startsWith(`${setupGradle}@`))) {
+    step.setIn(['env', 'GRADLE_BUILD_ACTION_CACHE_KEY_JOB'], `${ownCacheJobId ?? 'starter'}-${example.name}`);
+    if (!ownCacheJobId) {
+      step.get('with').set('cache-read-only', true);
+    }
   }
 }
 

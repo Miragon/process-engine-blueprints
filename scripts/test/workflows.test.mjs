@@ -122,6 +122,23 @@ test('generates a locally called workflow with its own inputs and never calls it
   assert.deepEqual(Object.keys(nightlyWorkflow([example]).jobs), ['changes', 'demo-embedded--nightly-java-maven', 'demo-embedded--blueprint', 'report']);
 });
 
+test('gives the mutation tests a Gradle cache per example and lets the other jobs read the starter build cache', () => {
+  const setupGradle = '      - uses: gradle/actions/setup-gradle@abc # v6\n';
+  const gradleMutation = calledMutation.replace('    steps:\n', `    steps:\n${setupGradle}`);
+  const callingMutation = `${nightlyCallingMutation.replaceAll('java-maven', 'kotlin-gradle')}  bruno:\n    steps:\n${setupGradle}`;
+  const example = exampleWith('nightly-kotlin-gradle.yml', callingMutation);
+  writeFileSync(join(example.dir, '.github/workflows', 'mutation-kotlin-gradle.yml'), gradleMutation);
+  const [nightly, mutation] = exampleWorkflows(example).map((workflow) => parse(renderWorkflow('# generated', reusableWorkflow(example, workflow))));
+  const [bruno] = nightly.jobs.bruno.steps;
+  const [pit, pitest] = mutation.jobs.pit.steps;
+
+  assert.deepEqual(bruno.env, { GRADLE_BUILD_ACTION_CACHE_KEY_JOB: 'starter-demo-embedded' });
+  assert.equal(bruno.with['cache-read-only'], true);
+  assert.deepEqual(pit.env, { GRADLE_BUILD_ACTION_CACHE_KEY_JOB: 'pit-demo-embedded' });
+  assert.equal(pit.with['cache-read-only'], undefined);
+  assert.equal(pitest.env, undefined);
+});
+
 test('leaves the backend job of a pre-merge workflow to the starter build', () => {
   const example = exampleWith('pre-merge-java-maven.yml', source);
   const [workflow] = exampleWorkflows(example);
@@ -191,7 +208,7 @@ jobs:
   const example = exampleWith('nightly-kotlin-gradle.yml', gradleSteps);
   const [workflow] = exampleWorkflows(example);
   const steps = parse(renderWorkflow('# generated', reusableWorkflow(example, workflow))).jobs.bruno.steps;
-  assert.deepEqual(steps.map((step) => step.with), [{ 'add-job-summary': 'on-failure' }, { 'add-job-summary': 'always' }]);
+  assert.deepEqual(steps.map((step) => step.with['add-job-summary']), ['on-failure', 'always']);
 });
 
 test('the nightly selection keeps checking every example on a change to shared tooling', () => {

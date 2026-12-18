@@ -16,7 +16,15 @@ describe("availableActions", () => {
     expect(availableActions("CANCELLED")).toEqual([]);
   });
 
+  it("still offers withdraw once handed over", () => {
+    expect(availableActions("HANDED_OVER")).toEqual(["withdraw"]);
+  });
+
   it("offers nothing while a withdrawal is being processed", () => {
     expect(availableActions("WITHDRAWN")).toEqual([]);
+  });
+
+  it("offers nothing for a status it does not know", () => {
+    expect(availableActions("ARCHIVED")).toEqual([]);
   });
 });

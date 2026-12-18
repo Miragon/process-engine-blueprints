@@ -27,6 +27,11 @@ describe("leasing status model", () => {
     }
   });
 
+  it("shows an unknown status as it is, in the neutral tone", () => {
+    expect(statusLabel("ARCHIVED", de)).toBe("ARCHIVED");
+    expect(statusTone("ARCHIVED")).toBe("neutral");
+  });
+
   it("maps active to success and rejected to danger", () => {
     expect(statusTone("ACTIVE")).toBe("success");
     expect(statusTone("REJECTED")).toBe("danger");

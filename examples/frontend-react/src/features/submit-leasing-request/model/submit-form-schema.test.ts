@@ -22,6 +22,15 @@ describe("submit form schema", () => {
     ]);
   });
 
+  it("asks for the age and the income when they are not numbers", () => {
+    const result = schema.safeParse({ ...request, age: Number.NaN, monthlyNetIncome: Number.NaN });
+
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      de.submit.validationAge,
+      de.submit.validationIncome,
+    ]);
+  });
+
   it("accepts an income the credit-rating decision would reject", () => {
     expect(schema.safeParse({ ...request, monthlyNetIncome: 1 }).success).toBe(true);
   });

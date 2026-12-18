@@ -7,3 +7,7 @@ coverage
 .vite
 test-results
 playwright-report
+
+# StrykerJS (npm run test:mutation)
+.stryker-tmp
+reports

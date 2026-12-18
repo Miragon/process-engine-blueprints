@@ -38,7 +38,7 @@ Enforcement (all in `npm run verify`, blocking in CI):
   `no-processes`, `forbidden-imports`, `public-api`, `no-public-api-sidestep`, `no-segmentless-slices`,
   `inconsistent-naming`, `segments-by-purpose` all ON. Three rules are off _with written reasons_
   (`insignificant-slice`, `repetitive-naming`, `shared-lib-grouping`).
-- **eslint** for general lint, **knip** for dead code, **tsc** for types.
+- **oxlint** for general lint, **knip** for dead code, **tsc** for types.
 
 The [`create-feature-slice`](../../.claude/skills/create-feature-slice/SKILL.md) skill scaffolds slices
 that already honour layering, the public `index.ts`, the generated-import restriction, and the

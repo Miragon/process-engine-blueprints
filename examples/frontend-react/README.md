@@ -49,7 +49,7 @@ The detail page re-reads every two seconds while the case is not in a final stat
 
 ## More
 
-[AGENTS.md](AGENTS.md) for the architecture and the rules, [docs/adr](docs/adr) for why it is shaped this way.
+[AGENTS.md](AGENTS.md) for the architecture and the rules, [docs/adr](docs/adr) for why it is shaped this way, [docs/guardrails-assessment.md](docs/guardrails-assessment.md) for how its checks were chosen.
 
 ## License
 

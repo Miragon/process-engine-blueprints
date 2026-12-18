@@ -16,9 +16,9 @@ Switching the engine is changing these two values: nothing else in the app knows
 
 ## Stack
 
-React 19 · TanStack Router (file routes) + Query · Tailwind v4 (`@theme`, CSS-first) · radix-ui +
-cva shadcn-style primitives · react-hook-form + zod · orval-generated client · vitest + MSW ·
-Playwright. npm only, every version pinned exact (`.npmrc` `save-exact=true`), Node ≥22.12.
+React 19 · TypeScript 7 · TanStack Router (file routes) + Query · Tailwind v4 (`@theme`, CSS-first) ·
+radix-ui + cva shadcn-style primitives · react-hook-form + zod · orval-generated client · vitest + MSW ·
+Playwright · Oxlint. npm only, every version pinned exact (`.npmrc` `save-exact=true`), Node ≥22.12.
 
 ## Feature-Sliced Design — enforced
 
@@ -33,20 +33,28 @@ config`.
 - **Only `entities/*/api` and `features/*/api` may import `@/shared/api/generated`.** Everything else
   goes through a slice's public API.
 
-Enforced by: `steiger` (`npm run lint:fsd`, `--fail-on-warnings`), ESLint `no-restricted-imports`
+Enforced by: `steiger` (`npm run lint:fsd`, `--fail-on-warnings`), Oxlint `no-restricted-imports`
 (processes ban, generated-client restriction, no deep cross-slice), and `knip` (`npm run
 lint:deadcode`). Disabled steiger rules are documented with reasons in `steiger.config.ts`.
 
-ESLint also limits complexity (10), nesting depth (3), parameters (3) and lines per function (100, tests exempt).
-When a limit fires, split the component or function. Never raise a limit, add `eslint-disable` or weaken a rule to
-get green: that is the user's decision, and Claude Code asks before it edits `eslint.config.js`,
-`steiger.config.ts` or `knip.json` (see [ADR-0004](docs/adr/0004-complexity-limits-as-a-regression-guard.md)).
+## Lint rules
 
-No lint rule checks it, but it holds too: **one component per file**, named after it (`OffRampStep` lives in
-`off-ramp-step.tsx`). A helper component gets its own file next to the component that uses it; two slices that
-need the same one share it through `shared/ui`. Two exceptions: the compound primitives in `shared/ui` (`Card`,
-`CardHeader`, …), whose parts only make sense as a set, and a route file in `app/routes`, which exports only
-`Route` and keeps its slots (`component`, `notFoundComponent`) next to it.
+Oxlint (`npm run lint`, `.oxlintrc.json`) is the only linter ([ADR-0005](docs/adr/0005-oxlint-as-the-only-linter.md)).
+Besides the import rules it checks:
+
+- **Size:** complexity (10), nesting depth (3), parameters (3), lines per function (60, tests exempt)
+  ([ADR-0004](docs/adr/0004-complexity-limits-as-a-regression-guard.md)). When a limit fires, split the component
+  or function.
+- **React:** the rules of hooks, effect dependencies, the React Compiler checks (`set-state-in-effect`,
+  `static-components`), the `jsx-a11y` rules, no `dangerouslySetInnerHTML` and no `javascript:` URLs.
+- **One component per file** (`react/no-multi-comp`), named after it: `OffRampStep` lives in `off-ramp-step.tsx`.
+  A helper component gets its own file next to the component that uses it. Exceptions: the compound primitives in
+  `shared/ui` (`Card`, `CardHeader`, …) and the route files in `app/routes`.
+
+Never raise a limit, add a disable comment or `@ts-expect-error`, or weaken a rule to get green: a vitest guard
+fails on any disable comment, Oxlint bans the TypeScript directives, and an exception belongs in `.oxlintrc.json`.
+Changing that is the user's decision: Claude Code asks before it edits `.oxlintrc.json`, `steiger.config.ts`,
+`knip.json`, `tsconfig.json` or `package.json`.
 
 ## The generated client
 

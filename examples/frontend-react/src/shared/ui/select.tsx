@@ -3,7 +3,33 @@ import { Select as RadixSelect } from "radix-ui";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/shared/lib/cn";
 
-export const Select = RadixSelect.Root;
+/** The attributes a `Field` wires onto its control. */
+interface SelectFieldAttributes {
+  id?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
+}
+
+const SelectFieldContext = React.createContext<SelectFieldAttributes>({});
+
+/**
+ * Radix's root renders no element, so the attributes a `Field` gives its control are handed on to the trigger:
+ * the label then names the trigger and the error describes it.
+ */
+export function Select({
+  id,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
+  ...props
+}: React.ComponentProps<typeof RadixSelect.Root> & SelectFieldAttributes) {
+  return (
+    <SelectFieldContext.Provider
+      value={{ id, "aria-invalid": ariaInvalid, "aria-describedby": ariaDescribedBy }}
+    >
+      <RadixSelect.Root {...props} />
+    </SelectFieldContext.Provider>
+  );
+}
 export const SelectGroup = RadixSelect.Group;
 export const SelectValue = RadixSelect.Value;
 
@@ -12,6 +38,7 @@ export const SelectTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof RadixSelect.Trigger>
 >(({ className, children, ...props }, ref) => (
   <RadixSelect.Trigger
+    {...React.useContext(SelectFieldContext)}
     ref={ref}
     className={cn(
       "flex h-10 w-full items-center justify-between rounded-md border border-schwarz/15 bg-weiss px-3 py-2 text-body text-schwarz shadow-sm transition-colors duration-[var(--duration-fast)] ease-standard",

@@ -31,7 +31,9 @@ export function TaskInboxList({ items }: { items: PendingClarificationDto[] }) {
             <TH>{copy.inbox.columnCustomer}</TH>
             <TH>{copy.inbox.columnRequestedBike}</TH>
             <TH>{copy.inbox.columnWaitingSince}</TH>
-            <TH aria-label={copy.inbox.resolve} />
+            <TH>
+              <span className="sr-only">{copy.inbox.resolve}</span>
+            </TH>
           </TR>
         </THead>
         <TBody>

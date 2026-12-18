@@ -22,7 +22,7 @@ export function BikeSelectField({
       render={({ field }) => (
         <Field label={copy.submit.bike} required error={error}>
           <Select value={field.value || undefined} onValueChange={field.onChange}>
-            <SelectTrigger aria-invalid={error ? true : undefined}>
+            <SelectTrigger>
               <SelectValue placeholder={copy.submit.bikePlaceholder} />
             </SelectTrigger>
             <SelectContent>

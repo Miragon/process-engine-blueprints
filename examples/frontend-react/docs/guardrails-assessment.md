@@ -1,6 +1,6 @@
 # Guardrails for agent-written code: assessment
 
-- **Status:** Accepted; decisions 1 to 5, 8, 10 and 11 are implemented
+- **Status:** Accepted; decisions 1 to 6, 8, 10 and 11 are implemented
 - **Date:** 2026-12-18
 - **Issue:** #213
 
@@ -115,7 +115,7 @@ Each one refers to this issue. Cleanup and rule may share a pull request when th
 1. Done: Oxlint replaces ESLint with the React, a11y and suppression rules and the 60-line limit, after the two
    headings were fixed (decisions 1 to 5, 10). TypeScript moved from 6 to 7 in the same change: `tsc`, knip and steiger each still report a planted mistake, and `api:check` and the Vite build pass unchanged.
 2. Done: the 4 axe findings fixed, then `app/accessibility.test.tsx` (decision 11). It also runs axe's best-practice rules, because heading order and empty table headers are not WCAG-tagged in axe. The `Select` finding was a real bug: `Field` wired its label and error onto Radix's root, which renders no element.
-3. Fix the 5 index accesses in `e2e/`, then `noUncheckedIndexedAccess` (decision 6).
+3. Done: the 5 index accesses in `e2e/` now check the value before using it, then `noUncheckedIndexedAccess` (decision 6).
 4. Tests for the surviving mutants, then Stryker in `nightly.yml` (decision 12).
 5. Claude Code hooks (decision 9).
 

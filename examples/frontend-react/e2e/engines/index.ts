@@ -5,10 +5,11 @@ import { zeebe } from "./zeebe";
 const FAMILIES: Record<string, Engine> = { "engine-rest": engineRest, zeebe };
 const family = process.env.ENGINE_FAMILY ?? "engine-rest";
 
-if (!(family in FAMILIES)) {
+const selected = FAMILIES[family];
+if (!selected) {
   throw new Error(
     `ENGINE_FAMILY must be one of ${Object.keys(FAMILIES).join(", ")}, not "${family}"`,
   );
 }
 
-export const engine: Engine = FAMILIES[family];
+export const engine: Engine = selected;

@@ -11,9 +11,9 @@ async function processInstanceId(
     `${ENGINE_REST}/process-instance?businessKey=${applicationId}`,
   );
   expect(response.ok()).toBeTruthy();
-  const instances = (await response.json()) as Array<{ id: string }>;
-  expect(instances.length, `no running instance for ${applicationId}`).toBeGreaterThan(0);
-  return instances[0].id;
+  const [instance] = (await response.json()) as Array<{ id: string }>;
+  if (!instance) throw new Error(`no running instance for ${applicationId}`);
+  return instance.id;
 }
 
 export const engineRest: Engine = {
@@ -23,9 +23,9 @@ export const engineRest: Engine = {
       const jobs = await request.get(
         `${ENGINE_REST}/job?processInstanceId=${instanceId}&activityId=${activityId}&timers=true`,
       );
-      const list = (await jobs.json()) as Array<{ id: string }>;
-      expect(list.length, `timer ${activityId} not yet waiting`).toBeGreaterThan(0);
-      const executed = await request.post(`${ENGINE_REST}/job/${list[0].id}/execute`);
+      const [timer] = (await jobs.json()) as Array<{ id: string }>;
+      if (!timer) throw new Error(`timer ${activityId} not yet waiting`);
+      const executed = await request.post(`${ENGINE_REST}/job/${timer.id}/execute`);
       expect(executed.status()).toBe(204);
     }).toPass({ timeout: 15_000 });
   },

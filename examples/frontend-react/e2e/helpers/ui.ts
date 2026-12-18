@@ -27,9 +27,9 @@ export async function submitApplication(page: Page, input: ApplicationInput): Pr
   await page.getByRole("button", { name: /antrag absenden/i }).click();
 
   await page.waitForURL(/\/antraege\/[0-9a-f-]{36}$/i, { timeout: 15_000 });
-  const match = page.url().match(/\/antraege\/([0-9a-f-]{36})/i);
-  expect(match, "expected to land on the detail page").not.toBeNull();
-  return match![1];
+  const applicationId = page.url().match(/\/antraege\/([0-9a-f-]{36})/i)?.[1];
+  if (!applicationId) throw new Error("expected to land on the detail page");
+  return applicationId;
 }
 
 export async function submitCustomBuildThroughApi(

@@ -58,8 +58,9 @@ async function processInstanceKey(
       processDefinitionId: PROCESS_DEFINITION_ID,
       variables: applicationVariable(applicationId),
     });
-    expect(instances.length, `no instance for ${applicationId}`).toBeGreaterThan(0);
-    key = instances[0].processInstanceKey;
+    const [instance] = instances;
+    if (!instance) throw new Error(`no instance for ${applicationId}`);
+    key = instance.processInstanceKey;
   }).toPass({ timeout: 15_000 });
   return key;
 }

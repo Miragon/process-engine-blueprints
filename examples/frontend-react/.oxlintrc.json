@@ -1,0 +1,112 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "react", "jsx-a11y"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "coverage",
+    "src/app/route-tree.gen.ts",
+    "src/shared/api/generated/**"
+  ],
+  "rules": {
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-redeclare": "error",
+    "no-regex-spaces": "error",
+    "no-unexpected-multiline": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "preserve-caught-error": "error",
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": true }],
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/set-state-in-effect": "error",
+    "react/static-components": "error",
+    "react/no-danger": "error",
+    "react/jsx-no-script-url": "error",
+    "react/no-multi-comp": "error",
+    // Not in jsx-a11y's recommended set: role="status" on an icon and role="group" on a toggle are valid ARIA.
+    "jsx-a11y/prefer-tag-over-role": "off",
+
+    "complexity": ["error", 10],
+    "max-depth": ["error", 3],
+    "max-params": ["error", 3],
+    "max-lines-per-function": ["error", { "max": 60, "skipBlankLines": true, "skipComments": true }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.{ts,tsx}", "e2e/**/*.ts"],
+      "rules": {
+        "max-lines-per-function": "off"
+      }
+    },
+    {
+      "files": ["src/shared/ui/**", "src/app/routes/**"],
+      "rules": {
+        "react/no-multi-comp": "off"
+      }
+    },
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/processes", "**/processes/**", "@/processes", "@/processes/**"],
+                "message": "the FSD `processes` layer is banned: in this codebase 'process' means the BPMN model. use widgets/leasing-progress."
+              },
+              {
+                "group": ["@/entities/*/**", "@/features/*/**", "@/widgets/*/**", "@/pages/*/**"],
+                "message": "import slices through their public index.ts, not a deep path."
+              },
+              {
+                "group": ["@/shared/api/generated", "@/shared/api/generated/**"],
+                "message": "only entities/*/api and features/*/api may touch the generated client; expose reads/writes through a slice's public API."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/entities/**", "src/features/**", "src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/processes", "**/processes/**", "@/processes", "@/processes/**"],
+                "message": "the FSD `processes` layer is banned: in this codebase 'process' means the BPMN model. use widgets/leasing-progress."
+              },
+              {
+                "group": ["@/entities/*/**", "@/features/*/**", "@/widgets/*/**", "@/pages/*/**"],
+                "message": "import slices through their public index.ts, not a deep path."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

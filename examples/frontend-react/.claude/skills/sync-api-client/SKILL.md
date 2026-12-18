@@ -51,5 +51,5 @@ npm run typecheck
 
 ```bash
 npm run api:check   # regenerates and fails on a diff
-npm run verify      # format, eslint, steiger, knip, tsc, vitest
+npm run verify      # format, oxlint, steiger, knip, tsc, vitest
 ```

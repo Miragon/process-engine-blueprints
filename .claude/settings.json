@@ -18,9 +18,11 @@
       "Edit(/examples/**/config/checkstyle/**)",
       "Edit(/examples/operaton-process-engine-api/checkstyle.xml)",
       "Edit(/examples/**/.bpmnlintrc)",
-      "Edit(/examples/frontend-react/eslint.config.js)",
+      "Edit(/examples/frontend-react/.oxlintrc.json)",
       "Edit(/examples/frontend-react/steiger.config.ts)",
-      "Edit(/examples/frontend-react/knip.json)"
+      "Edit(/examples/frontend-react/knip.json)",
+      "Edit(/examples/frontend-react/tsconfig.json)",
+      "Edit(/examples/frontend-react/package.json)"
     ],
     "deny": [
       "Edit(/.github/workflows/ci.yml)",

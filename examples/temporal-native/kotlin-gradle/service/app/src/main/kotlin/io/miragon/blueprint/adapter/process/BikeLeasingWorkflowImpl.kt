@@ -115,11 +115,13 @@ class BikeLeasingWorkflowImpl : BikeLeasingWorkflow {
             sendRejection.sendRejection(applicationId)
             return true
         }
-        if (!orderBikeAndIssuePolicy(request)) return false
-        Workflow.await { handoverReported }
-        Workflow.sleep(WITHDRAWAL_PERIOD)
-        activateLeasing.activateLeasing(applicationId)
-        return true
+        val bikeOrdered = orderBikeAndIssuePolicy(request)
+        if (bikeOrdered) {
+            Workflow.await { handoverReported }
+            Workflow.sleep(WITHDRAWAL_PERIOD)
+            activateLeasing.activateLeasing(applicationId)
+        }
+        return bikeOrdered
     }
 
     private fun concludeContract(applicationId: String): Boolean {

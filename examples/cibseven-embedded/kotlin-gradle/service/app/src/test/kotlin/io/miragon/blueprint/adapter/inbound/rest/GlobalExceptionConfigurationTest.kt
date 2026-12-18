@@ -60,9 +60,9 @@ class GlobalExceptionConfigurationTest {
         assertThat(response.response.contentType).contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
         assertThat(response.response.contentAsString)
             .contains(
-                "\"type\":\"https://miravelo.example/problems/409\"",
-                "\"title\":\"Action not available in the current state\"",
-                "\"detail\":\"Application $pathVar cannot move from RECEIVED to HANDED_OVER\"",
+                """"type":"https://miravelo.example/problems/409"""",
+                """"title":"Action not available in the current state"""",
+                """"detail":"Application $pathVar cannot move from RECEIVED to HANDED_OVER"""",
             )
     }
 
@@ -84,9 +84,9 @@ class GlobalExceptionConfigurationTest {
         assertThat(response.response.contentType).contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
         assertThat(response.response.contentAsString)
             .contains(
-                "\"type\":\"https://miravelo.example/problems/404\"",
-                "\"title\":\"Resource not found\"",
-                "\"detail\":\"Unknown application $pathVar\"",
+                """"type":"https://miravelo.example/problems/404"""",
+                """"title":"Resource not found"""",
+                """"detail":"Unknown application $pathVar"""",
             )
     }
 
@@ -106,8 +106,8 @@ class GlobalExceptionConfigurationTest {
         assertThat(response.response.contentType).contains(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
         assertThat(response.response.contentAsString)
             .contains(
-                "\"type\":\"https://miravelo.example/problems/400\"",
-                "\"title\":\"Invalid request\"",
+                """"type":"https://miravelo.example/problems/400"""",
+                """"title":"Invalid request"""",
             )
         verify(exactly = 0) { useCase.reportHandover(any()) }
     }

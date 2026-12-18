@@ -15,9 +15,15 @@ complexity:
     allowedComplexity: 10
   CyclomaticComplexMethod:
     allowedComplexity: 10
+  # 40 lines outside tests. A test (arrange, act, assert) may take detekt's default of 60, enforced by a second
+  # instance of the rule that sees only the tests.
   LongMethod:
     allowedLines: 40
     excludes: ['**/test/**']
+  LongMethod/tests:
+    active: true
+    allowedLines: 60
+    includes: ['**/test/**']
   NestedBlockDepth:
     allowedDepth: 3
   LongParameterList:
@@ -37,6 +43,7 @@ exceptions:
   TooGenericExceptionCaught:
     active: false
 
-# Off for now. Turning it back on, closer to detekt's defaults, is the next step.
+# detekt's defaults, line length aside: a follow-up pull request sets it to 120, for Kotlin and Java alike.
 style:
-  active: false
+  MaxLineLength:
+    active: false

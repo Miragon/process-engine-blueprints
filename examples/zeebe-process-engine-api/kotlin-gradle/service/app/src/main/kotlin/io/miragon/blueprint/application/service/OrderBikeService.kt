@@ -7,6 +7,7 @@ import io.miragon.blueprint.application.port.outbound.LeasingApplicationReposito
 import io.miragon.blueprint.domain.bike.BikeId
 import io.miragon.blueprint.domain.leasing.ApplicationId
 import io.miragon.blueprint.domain.leasing.ApplicationNotFoundException
+import io.miragon.blueprint.domain.leasing.LeasingApplication
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -28,12 +29,15 @@ class OrderBikeService(
         val storedApplication = repository.findById(id) ?: throw ApplicationNotFoundException(id)
         val existingOrderId = storedApplication.orderId
         if (existingOrderId != null) return Response.Ordered(existingOrderId)
-        val application = storedApplication.selectAlternative(bikeId)
-        if (!bikeDealer.checkAvailability(bikeId)) {
+        return orderIfAvailable(storedApplication.selectAlternative(bikeId))
+    }
+
+    private fun orderIfAvailable(application: LeasingApplication): Response {
+        if (!bikeDealer.checkAvailability(application.bikeId)) {
             repository.save(application)
             return Response.Unavailable
         }
-        val orderId = bikeDealer.order(bikeId, id)
+        val orderId = bikeDealer.order(application.bikeId, application.id)
         repository.save(application.documentOrder(orderId))
         return Response.Ordered(orderId)
     }

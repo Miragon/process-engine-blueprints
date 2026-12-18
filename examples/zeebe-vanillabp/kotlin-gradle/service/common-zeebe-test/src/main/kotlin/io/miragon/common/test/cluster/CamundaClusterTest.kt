@@ -76,8 +76,7 @@ abstract class CamundaClusterTest {
             check(round <= MAX_ROUNDS) { "The partitions of the Camunda cluster stay unhealthy" }
             repeat(CLOCK_STEPS) {
                 CamundaCluster.increaseClock(CLOCK_STEP)
-                // the tick which the step made due runs
-                Thread.sleep(200)
+                Thread.sleep(TICK_TIME)
             }
             partitionsAreHealthyWithin(Duration.ofSeconds(2))
             round++
@@ -89,8 +88,8 @@ abstract class CamundaClusterTest {
             // the evaluation which the last step made due runs within moments, and the topology follows it
             Awaitility
                 .await("the partitions of the cluster are healthy")
-                .pollDelay(Duration.ofMillis(300))
-                .pollInterval(Duration.ofMillis(250))
+                .pollDelay(HEALTH_POLL_DELAY)
+                .pollInterval(HEALTH_POLL_INTERVAL)
                 .atMost(timeout)
                 .until { partitionsAreHealthy() }
             true
@@ -117,6 +116,12 @@ abstract class CamundaClusterTest {
 
         /** How often the clock is stepped past the evaluation, in case the first time the broker was not ready to see it. */
         private const val MAX_ROUNDS = 3
+
+        /** How long the tick which a step made due takes to run. */
+        private val TICK_TIME: Duration = Duration.ofMillis(200)
+
+        private val HEALTH_POLL_DELAY: Duration = Duration.ofMillis(300)
+        private val HEALTH_POLL_INTERVAL: Duration = Duration.ofMillis(250)
 
         // A name no subclass is likely to repeat: Spring calls every such method of the class hierarchy, and a method of the
         // same name in a subclass would hide this one, so the application would start against no cluster at all.

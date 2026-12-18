@@ -114,21 +114,10 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findProcessInstance(runtimeService, id);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(id, instance);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateHandoverReported(id);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
-        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        execute(job(FlowNodes.EndEventLeasingActive.ELEMENT_ID, instance));
+        reportHandoverAndActivate(id, instance);
 
         // then
         assertThat(instance)
@@ -290,27 +279,12 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findProcessInstance(runtimeService, id);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(id, instance);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
         process.correlateApplicationWithdrawn(id);
         execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)); // -> compensation
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)));
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)));
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)));
-        process.completeReturnClarification(id);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)));
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance)));
+        returnBikeAndBookCosts(id, instance);
         execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance));
         execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance));
 
@@ -363,25 +337,14 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findProcessInstance(runtimeService, id);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(id, instance);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)); // unavailable -> parks on clarify-alternative
         // the alternative is clarified from the outside — the "external" completion of the user task
         process.completeAlternativeClarification(id, true, new BikeId("BIKE-ALT"));
         execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance));
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)); // re-order succeeds
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateHandoverReported(id);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance));
-        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        execute(job(FlowNodes.EndEventLeasingActive.ELEMENT_ID, instance));
+        reportHandoverAndActivate(id, instance);
 
         // then
         assertThat(instance)
@@ -551,6 +514,39 @@ class BikeLeasingProcessTest {
         verify(bookCancellationCostsUseCase, never()).bookCosts(any());
     }
 
+    /** Drives a submitted application through the signed contract and the issued insurance policy. */
+    private void signContractAndIssuePolicy(ApplicationId id, ProcessInstance instance) {
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
+        process.correlateContractSigned(id);
+        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
+        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
+        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
+        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+    }
+
+    /** Drives an ordered bike from its handover through the withdrawal period: the leasing becomes active. */
+    private void reportHandoverAndActivate(ApplicationId id, ProcessInstance instance) {
+        process.correlateHandoverReported(id);
+        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
+        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
+        execute(job(FlowNodes.EndEventLeasingActive.ELEMENT_ID, instance));
+    }
+
+    /** Drives the order cancellation the dealer refuses: the customer returns the bike and the costs are booked. */
+    private void returnBikeAndBookCosts(ApplicationId id, ProcessInstance instance) {
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)));
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)));
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)));
+        process.completeReturnClarification(id);
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)));
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance)));
+    }
+
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private ApplicationId submitUntilBikeUnavailable() {
         when(orderBikeUseCase.orderBike(any(), any()))
@@ -559,15 +555,7 @@ class BikeLeasingProcessTest {
 
         ApplicationId id = submit(35, 3500.0);
         ProcessInstance instance = findProcessInstance(runtimeService, id);
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance));
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(id, instance);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)); // unavailable -> parks on clarify-alternative
         return id;
     }

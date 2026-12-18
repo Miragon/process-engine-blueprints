@@ -170,8 +170,8 @@ rules:
   packages and the adapters allowed to use them. An engine exception the rest of the service must react
   to is translated in the adapter, for example into `NoSuchElementException` (→ 409).
 
-**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside
-tests, limits on nesting and at most 7 parameters. They live in
+**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method (60 in a
+test), limits on nesting and at most 7 parameters. They live in
 
 <!-- variant:kotlin-gradle -->
 - `kotlin-gradle/config/detekt/detekt.yml` (detekt, every Kotlin module)

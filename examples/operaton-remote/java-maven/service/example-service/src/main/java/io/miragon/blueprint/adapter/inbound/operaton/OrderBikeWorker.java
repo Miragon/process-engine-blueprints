@@ -16,26 +16,29 @@ import org.springframework.stereotype.Component;
 @ExternalTaskSubscription(topicName = ServiceTasks.BIKE_LEASING_ORDER_BIKE)
 public class OrderBikeWorker extends BaseExternalTaskWorker {
 
-    private final OrderBikeUseCase useCase;
-
-    public OrderBikeWorker(OrderBikeUseCase useCase) {
-        this.useCase = useCase;
-    }
-
     // Incident demo: the order task is its own external task (its own unit of work), so a dealer
     // "outage" for BIKE-FAIL fails this task specifically. Retry it 3 times, 10s apart, so the
     // countdown is visible in the Operaton Cockpit before an incident is raised on serviceTask_orderBike
     // (~30s) — the remote counterpart to a delegate's `failedJobRetryTimeCycle` R3/PT10S. This is the
     // only worker that retries; every other task keeps the base "fail fast, raise the incident" default.
     // Reproduce it with the 06-incident-demo Bruno collection.
+    private static final int FAILURE_RETRIES = 3;
+    private static final long FAILURE_RETRY_TIMEOUT_MS = 10_000L;
+
+    private final OrderBikeUseCase useCase;
+
+    public OrderBikeWorker(OrderBikeUseCase useCase) {
+        this.useCase = useCase;
+    }
+
     @Override
     protected int failureRetries() {
-        return 3;
+        return FAILURE_RETRIES;
     }
 
     @Override
     protected long failureRetryTimeoutMs() {
-        return 10_000L;
+        return FAILURE_RETRY_TIMEOUT_MS;
     }
 
     @Override

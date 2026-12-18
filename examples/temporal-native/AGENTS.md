@@ -129,8 +129,8 @@ source-level tool for the rules bytecode cannot express) and **fail the build**.
   packages and the adapters allowed to use them. An engine exception the rest of the service must react
   to is translated in the adapter, for example into `NoSuchElementException` (→ 409).
 
-**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside
-tests, limits on nesting and at most 7 parameters. They live in `kotlin-gradle/config/detekt/detekt.yml`
+**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method (60 in a
+test), limits on nesting and at most 7 parameters. They live in `kotlin-gradle/config/detekt/detekt.yml`
 (detekt, every Kotlin module). When one fires, split the method. Never raise a limit, suppress a finding or
 weaken a rule to get the build green: that is the user's decision, and Claude Code asks before it edits these
 files or the architecture tests (see

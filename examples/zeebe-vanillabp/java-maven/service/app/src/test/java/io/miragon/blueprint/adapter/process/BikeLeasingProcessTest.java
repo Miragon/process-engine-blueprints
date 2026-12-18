@@ -150,16 +150,8 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         inTransaction(() -> process.correlateContractSigned(id));
 
         // the fork runs insurance + bike order, then joins and parks on the handover message
-        CamundaAssert.assertThatProcessInstance(instance)
-                .hasCompletedElements(
-                        FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID,
-                        FlowNodes.ServiceTaskOrderBike.ELEMENT_ID);
-        inTransaction(() -> process.correlateHandoverReported(id));
-
-        // the 14-day withdrawal period elapses
-        CamundaAssert.assertThatProcessInstance(instance)
-                .hasCompletedElements(FlowNodes.EventHandoverReported.ELEMENT_ID);
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1));
+        awaitPolicyIssuedAndBikeOrdered(instance);
+        reportHandoverAndLetWithdrawalPeriodElapse(id, instance);
 
         CamundaAssert.assertThatProcessInstance(instance).isCompleted();
         CamundaAssert.assertThatProcessInstance(instance)
@@ -221,10 +213,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         CamundaAssert.assertThatProcessInstance(instance)
                 .hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
         inTransaction(() -> process.correlateContractSigned(id));
-        CamundaAssert.assertThatProcessInstance(instance)
-                .hasCompletedElements(
-                        FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID,
-                        FlowNodes.ServiceTaskOrderBike.ELEMENT_ID);
+        awaitPolicyIssuedAndBikeOrdered(instance);
 
         // the id, the four values @SyncWithBPMS names on the aggregate, and what the DMN added: no name, e-mail, bike,
         // order, contract or status
@@ -340,10 +329,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         CamundaAssert.assertThatProcessInstance(instance)
                 .hasCompletedElements(FlowNodes.ServiceTaskSendContract.ELEMENT_ID);
         inTransaction(() -> process.correlateContractSigned(id));
-        CamundaAssert.assertThatProcessInstance(instance)
-                .hasCompletedElements(
-                        FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID,
-                        FlowNodes.ServiceTaskOrderBike.ELEMENT_ID);
+        awaitPolicyIssuedAndBikeOrdered(instance);
 
         // withdraw -> compensation. The cancelBikeOrder call activity runs in its own (child)
         // process instance and parks on its clarify-return task.
@@ -411,10 +397,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         // re-order succeeds -> join -> handover -> withdrawal period
         CamundaAssert.assertThatProcessInstance(instance)
                 .hasCompletedElements(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID);
-        inTransaction(() -> process.correlateHandoverReported(id));
-        CamundaAssert.assertThatProcessInstance(instance)
-                .hasCompletedElements(FlowNodes.EventHandoverReported.ELEMENT_ID);
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1));
+        reportHandoverAndLetWithdrawalPeriodElapse(id, instance);
 
         // the first order is left through the error boundary event, so it is terminated, not completed
         CamundaAssert.assertThatProcessInstance(instance).isCompleted();
@@ -614,6 +597,22 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         verify(orderBikeUseCase, times(3)).orderBike(argThat(application -> application.id().equals(id)));
         CamundaAssert.assertThatProcessInstance(instance).isActive();
         assertThat(aggregateOf(id).getOrderId()).isNull();
+    }
+
+    /** Waits until the fork has issued the policy and ordered the bike: the process parks on the handover message. */
+    private void awaitPolicyIssuedAndBikeOrdered(ProcessInstanceSelector instance) {
+        CamundaAssert.assertThatProcessInstance(instance)
+                .hasCompletedElements(
+                        FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID,
+                        FlowNodes.ServiceTaskOrderBike.ELEMENT_ID);
+    }
+
+    /** Reports the handover and lets the 14-day withdrawal period elapse: the leasing becomes active. */
+    private void reportHandoverAndLetWithdrawalPeriodElapse(ApplicationId id, ProcessInstanceSelector instance) {
+        inTransaction(() -> process.correlateHandoverReported(id));
+        CamundaAssert.assertThatProcessInstance(instance)
+                .hasCompletedElements(FlowNodes.EventHandoverReported.ELEMENT_ID);
+        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1));
     }
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */

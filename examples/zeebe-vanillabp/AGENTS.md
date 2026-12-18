@@ -127,8 +127,8 @@ writing code. The hard rules:
   `adapter.inbound.workflow` `Task|Workflow`; `adapter.outbound` `PersistenceAdapter|Adapter|Mapper|Entity|Repository|Configuration|Publisher`.
 - **Spring Data types stop at the adapter.** Ports own their own `Filter`/`Page`/`Criteria` types.
 
-**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside
-tests, limits on nesting and at most 7 parameters. They live in
+**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method (60 in a
+test), limits on nesting and at most 7 parameters. They live in
 
 <!-- variant:kotlin-gradle -->
 - `kotlin-gradle/config/detekt/detekt.yml` (detekt, every Kotlin module)

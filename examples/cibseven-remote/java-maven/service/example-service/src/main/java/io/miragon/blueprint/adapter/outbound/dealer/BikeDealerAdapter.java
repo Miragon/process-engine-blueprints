@@ -4,7 +4,6 @@ import io.miragon.blueprint.application.port.outbound.BikeDealerPort;
 import io.miragon.blueprint.domain.bike.BikeId;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
-import java.io.Serial;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.UUID;
@@ -83,9 +82,6 @@ public class BikeDealerAdapter implements BikeDealerPort {
      * the demo logic without needing an outbound-adapter naming suffix.
      */
     public static class DealerUnavailableException extends RuntimeException {
-
-        @Serial
-        private static final long serialVersionUID = 1L;
 
         public DealerUnavailableException(BikeId bikeId) {
             super("Bike dealer API unavailable for " + bikeId.value() + " (simulated demo outage)");

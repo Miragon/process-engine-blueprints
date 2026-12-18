@@ -22,7 +22,6 @@ subprojects {
     tasks.withType<KotlinCompile> {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
-            // Every compiler warning fails the build, in main and test sources alike.
             allWarningsAsErrors.set(true)
         }
     }

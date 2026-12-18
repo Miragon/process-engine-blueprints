@@ -141,22 +141,10 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findProcessInstance(runtimeService, id);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(id, instance);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateHandoverReported(id);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
-        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance));
+        reportHandoverAndActivate(id, instance);
 
         // then
         assertThat(instance)
@@ -328,27 +316,13 @@ class BikeLeasingProcessTest {
         ProcessInstance instance = findProcessInstance(runtimeService, id);
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(id, instance);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance));
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
         process.correlateApplicationWithdrawn(id);
         execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)); // -> compensation
         awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)));
-        awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)));
-        process.completeReturnClarification(id);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)));
-        awaitWorkers(processEngine);
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
+        returnBikeAndBookCosts(id, instance);
         awaitWorkers(processEngine);
         execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance));
 
@@ -412,11 +386,7 @@ class BikeLeasingProcessTest {
         awaitWorkers(processEngine);
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)); // re-order succeeds
         execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)); // -> handover wait state
-        process.correlateHandoverReported(id);
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
-        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance));
+        reportHandoverAndActivate(id, instance);
 
         // then
         assertThat(instance)
@@ -666,21 +636,46 @@ class BikeLeasingProcessTest {
         return task == null ? null : task.getErrorMessage();
     }
 
+    /** Drives a submitted application through the signed contract and the issued insurance policy. */
+    private void signContractAndIssuePolicy(ApplicationId id, ProcessInstance instance) throws InterruptedException {
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
+        awaitWorkers(processEngine);
+        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
+        process.correlateContractSigned(id);
+        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // forks into insurance + bike order
+        awaitWorkers(processEngine);
+        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
+        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+    }
+
+    /** Drives an ordered bike from its handover through the withdrawal period: the leasing becomes active. */
+    private void reportHandoverAndActivate(ApplicationId id, ProcessInstance instance) throws InterruptedException {
+        process.correlateHandoverReported(id);
+        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)); // -> withdrawal-period timer
+        fireTimer(processEngine, FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
+        awaitWorkers(processEngine);
+        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance));
+    }
+
+    /** Drives the order cancellation the dealer refuses: the customer returns the bike and the costs are booked. */
+    private void returnBikeAndBookCosts(ApplicationId id, ProcessInstance instance) throws InterruptedException {
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)));
+        awaitWorkers(processEngine);
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)));
+        process.completeReturnClarification(id);
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)));
+        awaitWorkers(processEngine);
+        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)));
+    }
+
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private ApplicationId submitUntilBikeUnavailable() throws InterruptedException {
         when(orderBikeUseCase.orderBike(any(), any())).thenReturn(new Response.Unavailable());
 
         ApplicationId id = submit(35, 3500.0);
         ProcessInstance instance = findProcessInstance(runtimeService, id);
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance));
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)); // parks on the signature wait state
-        process.correlateContractSigned(id);
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)); // fork -> order raises bikeUnavailable -> parks on clarify-alternative
-        awaitWorkers(processEngine);
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance));
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance));
+        signContractAndIssuePolicy(id, instance); // the order raises bikeUnavailable and parks on clarify-alternative
         return id;
     }
 

@@ -47,10 +47,17 @@ squashed or signed.
 - `Dependency review` fails a pull request that adds a dependency with a known vulnerability (runtime scope, any
   severity). It sees what GitHub's dependency graph sees: `pom.xml`, `package-lock.json` and the Actions in
   workflows, not Gradle builds.
-- `_blueprint.yml` per selected example: every starter exported to a folder outside the checkout, linted, built and compared with the committed OpenAPI contract and process API.
+- `_blueprint.yml` per selected example: every starter exported to a folder outside the checkout, linted, built and compared with the committed OpenAPI contract and process API. The starter with the frontend is checked once per example, not per variant. The variants and whether an example has a frontend come from `blueprint.yaml` through `npm run generate`.
 - Nightly: the nightly checks (mutation testing of the domain, Bruno, e2e of the frontend against one example per engine family) and
   `_blueprint.yml` of the examples changed in the last 25 hours, every example if a change outside `examples/`
-  landed; on Sundays and on demand all of them. Nightly failures only reach GitHub's default notifications.
+  landed; on Sundays and on demand all of them. Its last job, `Nightly report` (`scripts/nightly-report.mjs`), writes the
+  run's summary: the failed jobs with a link to their log, then one row per example and one column per kind of check.
+  Gradle writes its own job summary only for a failed build, so the report is not buried. Nightly failures only reach
+  GitHub's default notifications.
+- Gradle cache: `setup-gradle` keys its cache by job id, which is the same in every example, so the generator gives
+  each example its own. The starter build (`starter-<example>`) and the mutation tests (`pit-<example>`) save one;
+  Bruno only reads the starter's, which it needs from an earlier nightly. Together they stay under GitHub's 10 GB,
+  an entry per job would not.
 
 ## REST contract
 

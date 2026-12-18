@@ -53,6 +53,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: cibseven-embedded
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   cibseven-process-engine-api--nightly-java-maven:
     name: cibseven-process-engine-api · Nightly Checks · Java/Maven
     needs: changes
@@ -70,6 +72,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: cibseven-process-engine-api
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   cibseven-remote--nightly-java-maven:
     name: cibseven-remote · Nightly Checks · Java/Maven
     needs: changes
@@ -87,6 +91,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: cibseven-remote
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   fluxnova-embedded--nightly-java-maven:
     name: fluxnova-embedded · Nightly Checks · Java/Maven
     needs: changes
@@ -104,6 +110,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: fluxnova-embedded
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   frontend-react--nightly:
     name: frontend-react · Nightly Checks
     needs: changes
@@ -126,6 +134,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: operaton-embedded
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   operaton-process-engine-api--nightly:
     name: operaton-process-engine-api · Nightly Checks
     needs: changes
@@ -138,6 +148,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: operaton-process-engine-api
+      variants: '["java-maven"]'
+      frontend: true
   operaton-remote--nightly-java-maven:
     name: operaton-remote · Nightly Checks · Java/Maven
     needs: changes
@@ -155,6 +167,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: operaton-remote
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   temporal-native--nightly-kotlin-gradle:
     name: temporal-native · Nightly Checks · Kotlin/Gradle
     needs: changes
@@ -167,6 +181,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: temporal-native
+      variants: '["kotlin-gradle"]'
+      frontend: true
   zeebe-native--nightly-java-maven:
     name: zeebe-native · Nightly Checks · Java/Maven
     needs: changes
@@ -184,6 +200,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: zeebe-native
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   zeebe-process-engine-api--nightly-java-maven:
     name: zeebe-process-engine-api · Nightly Checks · Java/Maven
     needs: changes
@@ -201,6 +219,8 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: zeebe-process-engine-api
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
   zeebe-vanillabp--nightly-java-maven:
     name: zeebe-vanillabp · Nightly Checks · Java/Maven
     needs: changes
@@ -218,3 +238,57 @@ jobs:
     uses: ./.github/workflows/_blueprint.yml
     with:
       example: zeebe-vanillabp
+      variants: '["kotlin-gradle","java-maven"]'
+      frontend: true
+  report:
+    name: Nightly report
+    if: always()
+    needs:
+      - changes
+      - cibseven-embedded--nightly-java-maven
+      - cibseven-embedded--nightly-kotlin-gradle
+      - cibseven-embedded--blueprint
+      - cibseven-process-engine-api--nightly-java-maven
+      - cibseven-process-engine-api--nightly-kotlin-gradle
+      - cibseven-process-engine-api--blueprint
+      - cibseven-remote--nightly-java-maven
+      - cibseven-remote--nightly-kotlin-gradle
+      - cibseven-remote--blueprint
+      - fluxnova-embedded--nightly-java-maven
+      - fluxnova-embedded--nightly-kotlin-gradle
+      - fluxnova-embedded--blueprint
+      - frontend-react--nightly
+      - operaton-embedded--nightly-java-maven
+      - operaton-embedded--nightly-kotlin-gradle
+      - operaton-embedded--blueprint
+      - operaton-process-engine-api--nightly
+      - operaton-process-engine-api--blueprint
+      - operaton-remote--nightly-java-maven
+      - operaton-remote--nightly-kotlin-gradle
+      - operaton-remote--blueprint
+      - temporal-native--nightly-kotlin-gradle
+      - temporal-native--blueprint
+      - zeebe-native--nightly-java-maven
+      - zeebe-native--nightly-kotlin-gradle
+      - zeebe-native--blueprint
+      - zeebe-process-engine-api--nightly-java-maven
+      - zeebe-process-engine-api--nightly-kotlin-gradle
+      - zeebe-process-engine-api--blueprint
+      - zeebe-vanillabp--nightly-java-maven
+      - zeebe-vanillabp--nightly-kotlin-gradle
+      - zeebe-vanillabp--blueprint
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+      - name: Summarize the results of every job, failures first
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |-
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=50" --jq '.jobs[]' \
+            | node scripts/nightly-report.mjs >> "$GITHUB_STEP_SUMMARY"

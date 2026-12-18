@@ -6,6 +6,7 @@ import io.camunda.client.api.search.enums.UserTaskState
 import io.camunda.process.test.api.CamundaAssert
 import io.camunda.process.test.api.CamundaProcessTestContext
 import io.camunda.process.test.api.CamundaSpringProcessTest
+import io.camunda.process.test.api.assertions.ProcessInstanceSelector
 import io.camunda.process.test.api.assertions.ProcessInstanceSelectors
 import io.miragon.blueprint.adapter.outbound.workflow.LeasingProcessAdapter
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
@@ -142,13 +143,8 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
         inTransaction { process.correlateContractSigned(id) }
 
         // the fork runs insurance + bike order, then joins and parks on the handover message
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
-        inTransaction { process.correlateHandoverReported(id) }
-
-        // the 14-day withdrawal period elapses
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.EventHandoverReported)
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1))
+        awaitPolicyIssuedAndBikeOrdered(instance)
+        reportHandoverAndLetWithdrawalPeriodElapse(id, instance)
 
         CamundaAssert.assertThatProcessInstance(instance).isCompleted()
         CamundaAssert.assertThatProcessInstance(instance)
@@ -209,8 +205,7 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
 
         CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
         inTransaction { process.correlateContractSigned(id) }
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
+        awaitPolicyIssuedAndBikeOrdered(instance)
 
         // the id, the four values @SyncWithBPMS names on the aggregate, and what the DMN added: no name, e-mail, bike,
         // order, contract or status
@@ -319,8 +314,7 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
         // drive to the handover wait state (contract signed, bike ordered, insured)
         CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.ServiceTaskSendContract)
         inTransaction { process.correlateContractSigned(id) }
-        CamundaAssert.assertThatProcessInstance(instance)
-            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
+        awaitPolicyIssuedAndBikeOrdered(instance)
 
         // withdraw -> compensation. The cancelBikeOrder call activity runs in its own (child)
         // process instance and parks on its clarify-return task.
@@ -387,9 +381,7 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
         // re-order succeeds -> join -> handover -> withdrawal period
         CamundaAssert.assertThatProcessInstance(instance)
             .hasCompletedElements(FlowNodes.UserTaskClarifyAlternative)
-        inTransaction { process.correlateHandoverReported(id) }
-        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.EventHandoverReported)
-        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1))
+        reportHandoverAndLetWithdrawalPeriodElapse(id, instance)
 
         // the first order is left through the error boundary event, so it is terminated, not completed
         CamundaAssert.assertThatProcessInstance(instance).isCompleted()
@@ -585,6 +577,19 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
         verify(exactly = 3) { orderBikeUseCase.orderBike(match { it.id == id }) }
         CamundaAssert.assertThatProcessInstance(instance).isActive()
         assertThat(aggregateOf(id).orderId).isNull()
+    }
+
+    /** Waits until the fork has issued the policy and ordered the bike: the process parks on the handover message. */
+    private fun awaitPolicyIssuedAndBikeOrdered(instance: ProcessInstanceSelector) {
+        CamundaAssert.assertThatProcessInstance(instance)
+            .hasCompletedElements(FlowNodes.ServiceTaskIssueInsurancePolicy, FlowNodes.ServiceTaskOrderBike)
+    }
+
+    /** Reports the handover and lets the 14-day withdrawal period elapse: the leasing becomes active. */
+    private fun reportHandoverAndLetWithdrawalPeriodElapse(id: ApplicationId, instance: ProcessInstanceSelector) {
+        inTransaction { process.correlateHandoverReported(id) }
+        CamundaAssert.assertThatProcessInstance(instance).hasCompletedElements(FlowNodes.EventHandoverReported)
+        processTestContext.increaseTime(Duration.ofDays(14).plusHours(1))
     }
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */

@@ -119,7 +119,24 @@ test('generates a locally called workflow with its own inputs and never calls it
   assert.equal(called.generatedFile, 'demo-embedded.mutation-java-maven.yml');
   assert.deepEqual(generated.on.workflow_call.inputs['target-classes'], { type: 'string', default: '' });
   assert.equal(generated.jobs.pit.steps[0]['working-directory'], 'examples/demo-embedded/java-maven');
-  assert.deepEqual(Object.keys(nightlyWorkflow([example]).jobs), ['changes', 'demo-embedded--nightly-java-maven', 'demo-embedded--blueprint']);
+  assert.deepEqual(Object.keys(nightlyWorkflow([example]).jobs), ['changes', 'demo-embedded--nightly-java-maven', 'demo-embedded--blueprint', 'report']);
+});
+
+test('gives the mutation tests a Gradle cache per example and lets the other jobs read the starter build cache', () => {
+  const setupGradle = '      - uses: gradle/actions/setup-gradle@abc # v6\n';
+  const gradleMutation = calledMutation.replace('    steps:\n', `    steps:\n${setupGradle}`);
+  const callingMutation = `${nightlyCallingMutation.replaceAll('java-maven', 'kotlin-gradle')}  bruno:\n    steps:\n${setupGradle}`;
+  const example = exampleWith('nightly-kotlin-gradle.yml', callingMutation);
+  writeFileSync(join(example.dir, '.github/workflows', 'mutation-kotlin-gradle.yml'), gradleMutation);
+  const [nightly, mutation] = exampleWorkflows(example).map((workflow) => parse(renderWorkflow('# generated', reusableWorkflow(example, workflow))));
+  const [bruno] = nightly.jobs.bruno.steps;
+  const [pit, pitest] = mutation.jobs.pit.steps;
+
+  assert.deepEqual(bruno.env, { GRADLE_BUILD_ACTION_CACHE_KEY_JOB: 'starter-demo-embedded' });
+  assert.equal(bruno.with['cache-read-only'], true);
+  assert.deepEqual(pit.env, { GRADLE_BUILD_ACTION_CACHE_KEY_JOB: 'pit-demo-embedded' });
+  assert.equal(pit.with['cache-read-only'], undefined);
+  assert.equal(pitest.env, undefined);
 });
 
 test('leaves the backend job of a pre-merge workflow to the starter build', () => {
@@ -155,6 +172,43 @@ test('the nightly run builds the starters of the selected examples', () => {
   const { jobs } = nightlyWorkflow([exampleWith('nightly-java-maven.yml', source)]);
   assert.equal(jobs['demo-embedded--blueprint'].uses, './.github/workflows/_blueprint.yml');
   assert.equal(jobs['demo-embedded--blueprint'].if, "contains(fromJSON(needs.changes.outputs.examples), 'demo-embedded')");
+});
+
+test('hands the variants and the frontend flag of blueprint.yaml to the blueprint checks', () => {
+  const example = { ...exampleWith('nightly-java-maven.yml', source), appPort: 8101 };
+  assert.deepEqual(nightlyWorkflow([example]).jobs['demo-embedded--blueprint'].with, {
+    example: 'demo-embedded',
+    variants: '["kotlin-gradle","java-maven"]',
+    frontend: true,
+  });
+  assert.equal(ciWorkflow([exampleWith('pre-merge-java-maven.yml', source)]).jobs['demo-embedded--blueprint'].with.frontend, false);
+});
+
+test('the nightly report runs after every job, also when one failed', () => {
+  const { jobs } = nightlyWorkflow([exampleWith('nightly-java-maven.yml', source)]);
+  assert.equal(jobs.report.if, 'always()');
+  assert.deepEqual(jobs.report.needs, ['changes', 'demo-embedded--nightly-java-maven', 'demo-embedded--blueprint']);
+  assert.match(jobs.report.steps.at(-1).run, /node scripts\/nightly-report\.mjs >> "\$GITHUB_STEP_SUMMARY"/);
+});
+
+test('writes a Gradle summary only for a failed build, unless the example says otherwise', () => {
+  const gradleSteps = `name: Nightly Checks · Kotlin/Gradle
+on:
+  schedule:
+    - cron: '0 3 * * *'
+jobs:
+  bruno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: gradle/actions/setup-gradle@abc # v6
+      - uses: gradle/actions/setup-gradle@abc # v6
+        with:
+          add-job-summary: always
+`;
+  const example = exampleWith('nightly-kotlin-gradle.yml', gradleSteps);
+  const [workflow] = exampleWorkflows(example);
+  const steps = parse(renderWorkflow('# generated', reusableWorkflow(example, workflow))).jobs.bruno.steps;
+  assert.deepEqual(steps.map((step) => step.with['add-job-summary']), ['on-failure', 'always']);
 });
 
 test('the nightly selection keeps checking every example on a change to shared tooling', () => {

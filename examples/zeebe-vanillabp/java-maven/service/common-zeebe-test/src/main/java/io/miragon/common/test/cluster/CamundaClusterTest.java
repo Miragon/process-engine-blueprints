@@ -51,6 +51,12 @@ public abstract class CamundaClusterTest {
     /** How often the clock is stepped past the evaluation, in case the first time the broker was not ready to see it. */
     private static final int MAX_ROUNDS = 3;
 
+    /** How long the tick which a step made due takes to run. */
+    private static final Duration TICK_TIME = Duration.ofMillis(200);
+
+    private static final Duration HEALTH_POLL_DELAY = Duration.ofMillis(300);
+    private static final Duration HEALTH_POLL_INTERVAL = Duration.ofMillis(250);
+
     @Autowired
     private CamundaClient clusterClient;
 
@@ -117,8 +123,7 @@ public abstract class CamundaClusterTest {
             }
             for (int step = 0; step < CLOCK_STEPS; step++) {
                 CamundaCluster.increaseClock(CLOCK_STEP);
-                // the tick which the step made due runs
-                Thread.sleep(200);
+                Thread.sleep(TICK_TIME);
             }
             partitionsAreHealthyWithin(Duration.ofSeconds(2));
         }
@@ -128,8 +133,8 @@ public abstract class CamundaClusterTest {
         try {
             // the evaluation which the last step made due runs within moments, and the topology follows it
             Awaitility.await("the partitions of the cluster are healthy")
-                    .pollDelay(Duration.ofMillis(300))
-                    .pollInterval(Duration.ofMillis(250))
+                    .pollDelay(HEALTH_POLL_DELAY)
+                    .pollInterval(HEALTH_POLL_INTERVAL)
                     .atMost(timeout)
                     .until(this::partitionsAreHealthy);
             return true;

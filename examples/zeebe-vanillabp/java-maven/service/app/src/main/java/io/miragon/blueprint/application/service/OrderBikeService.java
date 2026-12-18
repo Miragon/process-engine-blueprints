@@ -19,6 +19,10 @@ public class OrderBikeService implements OrderBikeUseCase {
         if (application.orderId() != null) {
             return new Response.Ordered(application);
         }
+        return orderIfAvailable(application);
+    }
+
+    private Response orderIfAvailable(LeasingApplication application) {
         if (!bikeDealer.checkAvailability(application.bikeId())) {
             return new Response.Unavailable();
         }

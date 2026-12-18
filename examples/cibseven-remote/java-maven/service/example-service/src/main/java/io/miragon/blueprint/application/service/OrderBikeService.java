@@ -38,12 +38,15 @@ public class OrderBikeService implements OrderBikeUseCase {
         if (existingOrderId != null) {
             return new Response.Ordered(existingOrderId);
         }
-        LeasingApplication application = storedApplication.selectAlternative(bikeId);
-        if (!bikeDealer.checkAvailability(bikeId)) {
+        return orderIfAvailable(storedApplication.selectAlternative(bikeId));
+    }
+
+    private Response orderIfAvailable(LeasingApplication application) {
+        if (!bikeDealer.checkAvailability(application.bikeId())) {
             repository.save(application);
             return new Response.Unavailable();
         }
-        OrderId orderId = bikeDealer.order(bikeId, id);
+        OrderId orderId = bikeDealer.order(application.bikeId(), application.id());
         repository.save(application.documentOrder(orderId));
         return new Response.Ordered(orderId);
     }

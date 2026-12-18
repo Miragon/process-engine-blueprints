@@ -31,6 +31,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          add-job-summary: on-failure
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: pit-cibseven-remote
 
       - name: Run PIT on the domain, or on the given classes
         working-directory: examples/cibseven-remote/kotlin-gradle

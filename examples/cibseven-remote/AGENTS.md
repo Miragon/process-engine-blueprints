@@ -168,8 +168,8 @@ into the worker (`ArchitectureTest` extends `ServiceArchitectureTest`). See
 - **External-task workers** live under `adapter/inbound/cibseven`, subscribe by topic, and extend
   `BaseExternalTaskWorker`. They are inbound adapters — the same one-use-case rule applies.
 
-**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method outside
-tests, limits on nesting and at most 7 parameters. They live in
+**Complexity and size limits** fail the build too: cyclomatic complexity 10, 40 lines per method (60 in a
+test), limits on nesting and at most 7 parameters. They live in
 
 <!-- variant:kotlin-gradle -->
 - `kotlin-gradle/config/detekt/detekt.yml` (detekt, every Kotlin module)

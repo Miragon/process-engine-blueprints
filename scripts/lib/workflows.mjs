@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { isDocument, parse, parseDocument, stringify } from 'yaml';
+import { isDocument, parse, parseDocument, stringify, YAMLMap } from 'yaml';
 import { isFrontend } from './examples.mjs';
 
 const exampleWorkflowPattern = /^(pre-merge|nightly)(-[a-z-]+)?\.yml$/;
@@ -8,6 +8,7 @@ const localWorkflowCall = /^\.\/\.github\/workflows\/([^/]+\.ya?ml)$/;
 const workspacePathInputs = ['cache-dependency-path', 'node-version-file', 'java-version-file', 'build-root-directory'];
 const actionsWithWorkspacePath = ['actions/upload-artifact', 'actions/download-artifact', 'actions/cache'];
 const callerWorkflows = { 'pre-merge': 'ci', nightly: 'nightly' };
+const setupGradle = 'gradle/actions/setup-gradle';
 
 export function exampleWorkflows(example) {
   const workflowsDir = join(example.dir, '.github', 'workflows');
@@ -47,8 +48,11 @@ export function reusableWorkflow(example, workflow) {
   const workingDirectory = doc.getIn(['defaults', 'run', 'working-directory']) ?? '.';
   doc.setIn(['defaults', 'run', 'working-directory'], prefixed(exampleRoot, workingDirectory));
   moveAfter(doc, 'defaults', 'on');
-  for (const job of doc.get('jobs').items.map((pair) => pair.value)) {
+  for (const { key, value: job } of doc.get('jobs').items) {
     relocateJob(example, exampleRoot, job);
+    if (!isFrontend(example)) {
+      keyGradleCachePerExample(example, workflow.kind === 'called' ? key.value : null, job);
+    }
   }
   return doc;
 }
@@ -82,9 +86,35 @@ function relocateStep(example, exampleRoot, step) {
   if (run) {
     run.value = run.value.replaceAll('git diff --name-only', 'git diff --relative --name-only').replaceAll('$GITHUB_WORKSPACE/', `$GITHUB_WORKSPACE/${exampleRoot}/`);
   }
+  const action = step.get('uses')?.split('@')[0];
   const inputs = step.get('with');
   if (inputs) {
-    relocateInputs(example, exampleRoot, step.get('uses')?.split('@')[0], inputs);
+    relocateInputs(example, exampleRoot, action, inputs);
+  }
+  if (action === setupGradle) {
+    summarizeOnlyFailedGradleBuilds(step);
+  }
+}
+
+// One Gradle summary per job would bury the nightly report among dozens of them; a starter on its own keeps them.
+function summarizeOnlyFailedGradleBuilds(step) {
+  if (!step.get('with')) {
+    step.set('with', new YAMLMap());
+  }
+  if (!step.get('with').has('add-job-summary')) {
+    step.get('with').set('add-job-summary', 'on-failure');
+  }
+}
+
+// setup-gradle keys its cache by job id, which every example shares: one example would save the cache for all of them.
+// A called workflow (PIT) keeps a cache of its own; every other job only reads the cache of the example's starter
+// build (`starter` in _blueprint.yml), which holds its dependencies, so the cache fits into GitHub's 10 GB.
+function keyGradleCachePerExample(example, ownCacheJobId, job) {
+  for (const step of (job.get('steps')?.items ?? []).filter((step) => step.get('uses')?.startsWith(`${setupGradle}@`))) {
+    step.setIn(['env', 'GRADLE_BUILD_ACTION_CACHE_KEY_JOB'], `${ownCacheJobId ?? 'starter'}-${example.name}`);
+    if (!ownCacheJobId) {
+      step.get('with').set('cache-read-only', true);
+    }
   }
 }
 
@@ -152,6 +182,16 @@ const setupNode = {
   with: { 'node-version': '22', cache: 'npm', 'cache-dependency-path': 'package-lock.json' },
 };
 
+function blueprintChecks(example) {
+  return {
+    name: `${example.name} · Blueprint checks`,
+    needs: 'changes',
+    if: `contains(fromJSON(needs.changes.outputs.examples), '${example.name}')`,
+    uses: './.github/workflows/_blueprint.yml',
+    with: { example: example.name, variants: JSON.stringify(Object.keys(example.variants)), frontend: example.appPort != null },
+  };
+}
+
 export function ciWorkflow(examples) {
   const exampleJobs = {};
   for (const example of examples) {
@@ -164,13 +204,7 @@ export function ciWorkflow(examples) {
       };
     }
     if (isFrontend(example)) continue;
-    exampleJobs[`${example.name}--blueprint`] = {
-      name: `${example.name} · Blueprint checks`,
-      needs: 'changes',
-      if: `contains(fromJSON(needs.changes.outputs.examples), '${example.name}')`,
-      uses: './.github/workflows/_blueprint.yml',
-      with: { example: example.name },
-    };
+    exampleJobs[`${example.name}--blueprint`] = blueprintChecks(example);
   }
   const gatedJobs = ['changes', 'generated', 'tooling', 'dependency-review', ...Object.keys(exampleJobs)];
   return {
@@ -248,13 +282,7 @@ export function nightlyWorkflow(examples) {
       };
     }
     if (isFrontend(example)) continue;
-    exampleJobs[`${example.name}--blueprint`] = {
-      name: `${example.name} · Blueprint checks`,
-      needs: 'changes',
-      if: `contains(fromJSON(needs.changes.outputs.examples), '${example.name}')`,
-      uses: './.github/workflows/_blueprint.yml',
-      with: { example: example.name },
-    };
+    exampleJobs[`${example.name}--blueprint`] = blueprintChecks(example);
   }
   return {
     name: 'Nightly',
@@ -286,6 +314,24 @@ export function nightlyWorkflow(examples) {
         ],
       },
       ...exampleJobs,
+      report: {
+        name: 'Nightly report',
+        if: 'always()',
+        needs: ['changes', ...Object.keys(exampleJobs)],
+        'runs-on': 'ubuntu-latest',
+        permissions: { actions: 'read', contents: 'read' },
+        steps: [
+          { ...checkout, with: { 'sparse-checkout': 'scripts' } },
+          {
+            name: 'Summarize the results of every job, failures first',
+            env: { GH_TOKEN: '${{ github.token }}' },
+            run: [
+              'gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=50" --jq \'.jobs[]\' \\',
+              '  | node scripts/nightly-report.mjs >> "$GITHUB_STEP_SUMMARY"',
+            ].join('\n'),
+          },
+        ],
+      },
     },
   };
 }

@@ -1,5 +1,8 @@
 package io.miragon.common.test.cluster;
 
+import static java.net.HttpURLConnection.HTTP_MULT_CHOICE;
+import static java.net.HttpURLConnection.HTTP_OK;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -31,6 +34,11 @@ public final class CamundaCluster {
     /** The database the cluster keeps its secondary storage in, so that the adapter can search it. */
     private static final String SECONDARY_STORAGE = "jdbc:h2:mem:camunda;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
 
+    private static final int REST_PORT = 8080;
+    private static final int GRPC_PORT = 26500;
+    private static final int MONITORING_PORT = 9600;
+    private static final Duration STARTUP_TIMEOUT = Duration.ofMinutes(5);
+
     private static GenericContainer<?> container;
 
     private CamundaCluster() {
@@ -44,7 +52,7 @@ public final class CamundaCluster {
     public static synchronized GenericContainer<?> start() {
         if (container == null) {
             GenericContainer<?> cluster = new GenericContainer<>(DockerImageName.parse(IMAGE))
-                    .withExposedPorts(8080, 26500, 9600)
+                    .withExposedPorts(REST_PORT, GRPC_PORT, MONITORING_PORT)
                     // the settings Camunda Process Test gives the container it starts itself: REST without
                     // authentication or authorizations, an in-memory secondary storage the adapter's searches can read,
                     // exported at once
@@ -60,9 +68,9 @@ public final class CamundaCluster {
                     .withEnv("ZEEBE_CLOCK_CONTROLLED", "true")
                     // the probe stack/docker-compose.yml uses as well
                     .waitingFor(Wait.forHttp("/actuator/health/status")
-                            .forPort(9600)
-                            .forStatusCode(200)
-                            .withStartupTimeout(Duration.ofMinutes(5)));
+                            .forPort(MONITORING_PORT)
+                            .forStatusCode(HTTP_OK)
+                            .withStartupTimeout(STARTUP_TIMEOUT));
             cluster.start();
             container = cluster;
         }
@@ -71,17 +79,17 @@ public final class CamundaCluster {
 
     /** Where the REST API answers, e.g. {@code http://localhost:32770}. */
     public static String restAddress() {
-        return address(8080);
+        return address(REST_PORT);
     }
 
     /** Where the gRPC gateway answers. */
     public static String grpcAddress() {
-        return address(26500);
+        return address(GRPC_PORT);
     }
 
     /** Where the management API answers; Camunda Process Test uses it to move the clock. */
     public static String monitoringAddress() {
-        return address(9600);
+        return address(MONITORING_PORT);
     }
 
     /**
@@ -95,7 +103,7 @@ public final class CamundaCluster {
                 .build();
         try {
             HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() / 100 != 2) {
+            if (response.statusCode() < HTTP_OK || response.statusCode() >= HTTP_MULT_CHOICE) {
                 throw new IllegalStateException(
                         "The cluster did not move its clock: %d %s".formatted(response.statusCode(), response.body()));
             }

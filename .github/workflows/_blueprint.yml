@@ -8,37 +8,26 @@ on:
       example:
         type: string
         required: true
+      variants:
+        description: 'JSON array of the variants in blueprint.yaml, written by npm run generate.'
+        type: string
+        required: true
+      frontend:
+        description: 'Whether the example can be exported with the frontend (appPort in blueprint.yaml).'
+        type: boolean
+        required: true
 
 permissions:
   contents: read
 
 jobs:
-  describe:
-    name: Read blueprint.yaml
-    runs-on: ubuntu-latest
-    outputs:
-      variants: ${{ steps.read.outputs.variants }}
-      frontend: ${{ steps.read.outputs.frontend }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Read the variants
-        id: read
-        env:
-          BLUEPRINT: examples/${{ inputs.example }}/blueprint.yaml
-        run: |
-          echo "variants=$(yq -o=json -I=0 '.variants | keys' "$BLUEPRINT")" >> "$GITHUB_OUTPUT"
-          echo "frontend=$(yq '.appPort != null' "$BLUEPRINT")" >> "$GITHUB_OUTPUT"
-
   starter:
     name: Starter builds on its own (${{ matrix.variant }})
-    needs: describe
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        variant: ${{ fromJSON(needs.describe.outputs.variants) }}
+        variant: ${{ fromJSON(inputs.variants) }}
     defaults:
       run:
         working-directory: ${{ github.workspace }}/../starter
@@ -63,6 +52,10 @@ jobs:
       - name: Set up Gradle
         if: matrix.variant == 'kotlin-gradle'
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          add-job-summary: on-failure
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: starter-${{ inputs.example }}
 
       - name: Export the starter next to the checkout, outside the monorepo
         working-directory: ${{ github.workspace }}
@@ -97,15 +90,12 @@ jobs:
         run: |
           ! git grep -n -E '(#|<!--) /?variant:|${{ matrix.variant }}/' -- ':!docs/adr' ':!package-lock.json'
 
+  # Once per example, not per variant: these steps check the frontend and the container stack, which do not depend
+  # on the backend variant (it only changes the image build command written into the starter's docs).
   starter-with-frontend:
-    name: Starter with the frontend builds on its own (${{ matrix.variant }})
-    needs: describe
-    if: needs.describe.outputs.frontend == 'true'
+    name: Starter with the frontend builds on its own (${{ fromJSON(inputs.variants)[0] }})
+    if: inputs.frontend
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: ${{ fromJSON(needs.describe.outputs.variants) }}
     defaults:
       run:
         working-directory: ${{ github.workspace }}/../starter/frontend
@@ -120,7 +110,7 @@ jobs:
 
       - name: Export the starter with the frontend next to the checkout, outside the monorepo
         working-directory: ${{ github.workspace }}
-        run: tooling/starter/export.sh "${{ inputs.example }}" "${{ matrix.variant }}" ../starter --with-frontend
+        run: tooling/starter/export.sh "${{ inputs.example }}" "${{ fromJSON(inputs.variants)[0] }}" ../starter --with-frontend
 
       - name: Check the container stack is valid and the frontend image builds
         working-directory: ${{ github.workspace }}/../starter

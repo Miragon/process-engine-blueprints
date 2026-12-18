@@ -8,12 +8,13 @@ import io.miragon.bpmn.runtime.VariableName;
 import io.miragon.common.zeebe.context.EventualConsistent;
 import io.miragon.common.zeebe.context.StronglyConsistent;
 import java.time.Duration;
-import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class ProcessEngineApi {
+
+    private static final Duration MESSAGE_TIME_TO_LIVE = Duration.ofSeconds(10);
 
     private final CamundaClient camundaClient;
 
@@ -70,7 +71,7 @@ public class ProcessEngineApi {
             .messageName(messageName.getValue())
             .correlationKey(correlationId)
             .variables(byName(variables))
-            .timeToLive(Duration.of(10, ChronoUnit.SECONDS))
+            .timeToLive(MESSAGE_TIME_TO_LIVE)
             .send()
             .join();
     }

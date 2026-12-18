@@ -15,7 +15,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center gap-3 py-16 text-center">
       {icon ? <div className="text-schwarz/30">{icon}</div> : null}
-      <h3 className="text-h3 text-schwarz">{title}</h3>
+      <h2 className="text-h3 text-schwarz">{title}</h2>
       <p className="text-lead text-schwarz/60">{description}</p>
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

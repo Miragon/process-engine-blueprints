@@ -71,6 +71,11 @@ type utilities (`text-h1`…`text-klein`) and the palette (`blau`, `gruen`, sema
 vitest guard (`shared/ui/ci-guard.test.ts`) fails the build if `text-gruen` appears in a `.tsx`.
 Icons: Lucide, `strokeWidth={1.75}`.
 
+**Accessibility is checked.** `app/accessibility.test.tsx` renders every page with data and runs axe-core (WCAG 2.1
+A/AA and axe's best practices); a new page gets a case there. A form control goes into a `Field`, which names it and
+links its error: `Select` hands those attributes on to its trigger. Headings go down one level at a time: a page has
+one `h1`, `CardTitle` and `EmptyState` are `h2`.
+
 ## State, forms, copy
 
 - **Eventual consistency is the point.** Actions return 202 and the engine advances asynchronously,

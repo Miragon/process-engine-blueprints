@@ -117,6 +117,7 @@
     - .gitignore
     - java-maven/.mvn/maven.config
     - java-maven/config/checkstyle/checkstyle.xml
+    - java-maven/config/pmd/pmd.xml
 - examples:
     - cibseven-embedded
     - cibseven-remote

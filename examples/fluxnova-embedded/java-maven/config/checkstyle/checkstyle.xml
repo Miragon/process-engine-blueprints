@@ -4,11 +4,13 @@
         "https://checkstyle.org/dtds/configuration_1_3.dtd">
 
 <!--
-  Three kinds of source rules ArchUnit cannot see, because it reads bytecode:
+  Four kinds of source rules ArchUnit cannot see, because it reads bytecode:
   - the two source-structure guidelines Konsist enforces in the Kotlin build (see docs/adr/0007);
+  - coding checks at their Checkstyle defaults (imports, blocks, modifiers, boolean expressions);
   - complexity and size limits, a regression guard rather than a cleanup: the code sits far below them. Where the
     example has a Kotlin variant, detekt enforces the same limits (kotlin-gradle/config/detekt/detekt.yml): to
-    change a limit on purpose, change it in both files in the same pull request;
+    change a limit on purpose, change it in both files in the same pull request. Cognitive complexity, which
+    Checkstyle has no check for, is PMD's (config/pmd/pmd.xml);
   - the counterparts of detekt's style rules: magic numbers, return count, a newline at the end of the file.
   The generated process API is excluded by the header bpmn-to-code writes into every file it generates.
 -->
@@ -58,6 +60,29 @@
             <property name="excludes" value="java.util"/>
         </module>
 
+        <!-- Coding checks, at their defaults -->
+        <module name="RedundantImport"/>
+        <module name="UnusedImports"/>
+        <module name="EmptyBlock"/>
+        <module name="EmptyCatchBlock"/>
+        <module name="EmptyStatement"/>
+        <module name="NeedBraces"/>
+        <module name="EqualsHashCode"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="SimplifyBooleanExpression"/>
+        <module name="SimplifyBooleanReturn"/>
+        <module name="FinalClass"/>
+        <!-- Spring instantiates an application or configuration class, and a static-only one needs no private
+             constructor for that. -->
+        <module name="HideUtilityClassConstructor">
+            <property name="ignoreAnnotatedBy" value="SpringBootApplication, Configuration"/>
+        </module>
+        <module name="ModifierOrder"/>
+        <module name="RedundantModifier"/>
+        <module name="UnnecessaryParentheses"/>
+        <module name="MultipleVariableDeclarations"/>
+        <module name="OneStatementPerLine"/>
+
         <!-- Complexity and size limits -->
         <module name="CyclomaticComplexity">
             <property name="max" value="10"/>
@@ -75,12 +100,8 @@
             <property name="max" value="60"/>
             <property name="countEmpty" value="false"/>
         </module>
-        <module name="NestedIfDepth">
-            <property name="max" value="2"/>
-        </module>
-        <module name="NestedForDepth">
-            <property name="max" value="2"/>
-        </module>
+        <module name="NestedIfDepth"/>
+        <module name="NestedForDepth"/>
         <module name="NestedTryDepth">
             <property name="max" value="1"/>
         </module>

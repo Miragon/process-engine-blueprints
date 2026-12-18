@@ -41,6 +41,7 @@
         <!-- Build plugins -->
         <checkstyle.version>14.5.0</checkstyle.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+        <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <pitest-maven.version>1.30.2</pitest-maven.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
     </properties>
@@ -180,6 +181,50 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-Xlint:all,-serial</arg>
+                        <arg>-Werror</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <!-- Cognitive complexity (config/pmd/pmd.xml), the one limit Checkstyle has no check for, on every module
+                 like Checkstyle. It runs in `verify`, after the compilation whose classes PMD resolves types from. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>${maven-pmd-plugin.version}</version>
+                <configuration>
+                    <rulesets>
+                        <ruleset>${maven.multiModuleProjectDirectory}/config/pmd/pmd.xml</ruleset>
+                    </rulesets>
+                    <targetJdk>${java.version}</targetJdk>
+                    <includeTests>true</includeTests>
+                    <printFailingErrors>true</printFailingErrors>
+                    <linkXRef>false</linkXRef>
+                    <!-- The generated process API is fixed in the generator, not by hand. -->
+                    <excludes>
+                        <exclude>**/adapter/process/*ProcessApi.java</exclude>
+                        <exclude>**/adapter/process/ServiceTasks.java</exclude>
+                        <exclude>**/adapter/process/Messages.java</exclude>
+                        <exclude>**/adapter/process/Signals.java</exclude>
+                        <exclude>**/adapter/process/ProcessVariables.java</exclude>
+                        <exclude>**/adapter/process/Errors.java</exclude>
+                        <exclude>**/adapter/process/Escalations.java</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>pmd-check</id>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

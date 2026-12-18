@@ -43,7 +43,7 @@ class LeasingProcessAdapterTest {
 
     @BeforeEach
     fun startWorker() {
-        env.newWorker(BIKE_LEASING_TASK_QUEUE).addWorkflowImplementationFactory(BikeLeasingWorkflow::class.java) { workflow }
+        env.newWorker(BIKE_LEASING_TASK_QUEUE).registerWorkflowImplementationFactory(BikeLeasingWorkflow::class.java) { workflow }
         env.start()
     }
 

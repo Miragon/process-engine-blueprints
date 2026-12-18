@@ -104,6 +104,23 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Every source here is generated: its warnings (such as Spring API deprecated for removal or `this` escaping a
+                 constructor) and its complexity come from the generator, not from code of ours. So the compiler
+                 warnings do not fail this module, and PMD does not check it. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs combine.self="override"/>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <configuration>
+                    <skip>true</skip>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

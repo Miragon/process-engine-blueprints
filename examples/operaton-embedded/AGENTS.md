@@ -173,6 +173,7 @@ test), limits on nesting and at most 7 parameters. They live in
 <!-- /variant:kotlin-gradle -->
 <!-- variant:java-maven -->
 - `java-maven/config/checkstyle/checkstyle.xml` (Checkstyle)
+- `java-maven/config/pmd/pmd.xml` (PMD, cognitive complexity)
 <!-- /variant:java-maven -->
 
 When one fires, split the method. Never raise a limit, suppress a finding or weaken a rule to get the build

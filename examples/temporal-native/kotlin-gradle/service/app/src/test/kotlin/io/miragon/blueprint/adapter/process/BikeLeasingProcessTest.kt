@@ -356,7 +356,6 @@ class BikeLeasingProcessTest {
         every { issueInsurancePolicyUseCase.issuePolicy(id) } answers {
             issuing.countDown()
             issuingMayComplete.await(TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
-            Unit
         }
         submit()
         process.correlateContractSigned(id)

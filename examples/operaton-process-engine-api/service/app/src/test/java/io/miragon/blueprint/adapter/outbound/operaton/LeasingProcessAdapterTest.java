@@ -149,7 +149,7 @@ class LeasingProcessAdapterTest {
 
         // given: a pool that is still empty on the first lookup and holds the task on the second
         TaskInformation deliveredTask = clarifyAlternativeTask("task-1");
-        when(userTaskSupport.getAllTasks()).thenReturn(List.of(), List.of(deliveredTask));
+        when(userTaskSupport.getAllTasks()).thenReturn(List.of()).thenReturn(List.of(deliveredTask));
         when(userTaskSupport.getPayload("task-1")).thenReturn(Map.of("applicationId", id.value().toString()));
         when(userTaskCompletionApi.completeTask(any())).thenReturn(CompletableFuture.completedFuture(Empty.INSTANCE));
 

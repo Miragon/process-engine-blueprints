@@ -56,6 +56,11 @@ abstract class CamundaClusterTest {
      */
     @AfterEach
     fun leaveTheClusterReadyForTheNextTest() {
+        cancelTheInstancesWhichStillRun()
+        stepTheClockUntilThePartitionsAreHealthy()
+    }
+
+    private fun cancelTheInstancesWhichStillRun() {
         clusterClient
             .newProcessInstanceSearchRequest()
             .filter { it.state(ProcessInstanceState.ACTIVE) }
@@ -67,10 +72,13 @@ abstract class CamundaClusterTest {
             .forEach { instance ->
                 try {
                     clusterClient.newCancelInstanceCommand(instance.processInstanceKey).send().join()
-                } catch (alreadyGone: RuntimeException) {
+                } catch (_: RuntimeException) {
                     // it ended between the search and the command
                 }
             }
+    }
+
+    private fun stepTheClockUntilThePartitionsAreHealthy() {
         var round = 1
         while (!partitionsAreHealthy()) {
             check(round <= MAX_ROUNDS) { "The partitions of the Camunda cluster stay unhealthy" }
@@ -93,7 +101,7 @@ abstract class CamundaClusterTest {
                 .atMost(timeout)
                 .until { partitionsAreHealthy() }
             true
-        } catch (stillFlagged: ConditionTimeoutException) {
+        } catch (_: ConditionTimeoutException) {
             false
         }
 

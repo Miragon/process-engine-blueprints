@@ -23,6 +23,7 @@ subprojects {
     tasks.withType<KotlinCompile> {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
+            allWarningsAsErrors.set(true)
         }
     }
 

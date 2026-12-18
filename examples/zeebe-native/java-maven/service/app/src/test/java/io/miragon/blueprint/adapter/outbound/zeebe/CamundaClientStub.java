@@ -1,6 +1,5 @@
 package io.miragon.blueprint.adapter.outbound.zeebe;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -8,6 +7,7 @@ import io.camunda.client.CamundaClient;
 import io.camunda.client.api.CamundaFuture;
 import io.camunda.client.api.ProblemDetail;
 import io.camunda.client.api.command.ProblemException;
+import io.camunda.client.api.search.filter.UserTaskFilter;
 import io.camunda.client.api.search.request.UserTaskSearchRequest;
 import io.camunda.client.api.search.request.UserTaskVariableSearchRequest;
 import io.camunda.client.api.search.response.SearchResponse;
@@ -16,6 +16,7 @@ import io.camunda.client.api.search.response.Variable;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.function.Consumer;
+import org.mockito.ArgumentMatchers;
 
 /** A mocked {@link CamundaClient} that answers the user task and variable searches of the Zeebe adapters. */
 public class CamundaClientStub {
@@ -25,7 +26,7 @@ public class CamundaClientStub {
     public void openTasks(UserTask... tasks) {
         UserTaskSearchRequest request = mock(UserTaskSearchRequest.class);
         when(client.newUserTaskSearchRequest()).thenReturn(request);
-        when(request.filter(any(Consumer.class))).thenReturn(request);
+        when(request.filter(ArgumentMatchers.<Consumer<UserTaskFilter>>any())).thenReturn(request);
         CamundaFuture<SearchResponse<UserTask>> future = completedFuture(searchResponse(List.of(tasks)));
         when(request.send()).thenReturn(future);
     }

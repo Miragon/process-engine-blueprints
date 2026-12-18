@@ -343,6 +343,7 @@ differs:
     files:
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/model/ServiceTaskExternalTopicRule.java"
       - "checkstyle.xml"
+      - "config/pmd/pmd.xml"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/actuator/ActuatorEndpointsTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/openapi/OpenApiSpecExportTest.java"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/BikeLeasingProcessTest.java"

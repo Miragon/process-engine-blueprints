@@ -97,6 +97,8 @@ one `h1`, `CardTitle` and `EmptyState` are `h2`.
   schema. The submit form must **not** validate `age>=18` or `income>=1500` — those are DMN decisions.
 - **Copy** lives in the frozen `shared/i18n/de.ts`; components never hard-code German (checked by Oxlint, see above). The tone is a
   fitness function (`de.tone.test.ts`): lowercase starts, no "Sie", proper umlauts, no em-dashes.
+- **A page that throws** shows `pages/route-error` instead of a blank app: it is the router's
+  `defaultErrorComponent` (`app/route-error.tsx`), tested in `app/route-error.test.tsx`.
 - **No auth.** The two seams for a fork that adds it: `app/providers` (route guards) and
   `shared/api/http-client.ts` (header injection).
 

@@ -138,4 +138,10 @@ export const en: Copy = {
     subtitle: "the requested page does not exist.",
     home: "back to overview",
   },
+  routeError: {
+    title: "the chain came off.",
+    subtitle: "it happens. reload the page and you're rolling again.",
+    reload: "reload",
+    home: "back to overview",
+  },
 };

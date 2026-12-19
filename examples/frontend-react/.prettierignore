@@ -6,3 +6,5 @@ playwright-report
 src/app/route-tree.gen.ts
 src/shared/api/generated
 openapi
+.stryker-tmp
+reports

@@ -23,7 +23,7 @@ const TERMINAL_STATUSES: readonly LeasingStatus[] = ["ACTIVE", "REJECTED", "CANC
  * non-terminal, so this predicate is the single definition both the UI and its tests rely on.
  */
 export function isTerminal(status: LeasingStatus | string | undefined | null): boolean {
-  return status != null && TERMINAL_STATUSES.includes(status as LeasingStatus);
+  return TERMINAL_STATUSES.includes(status as LeasingStatus);
 }
 
 /** Localized label for a status; falls back to the raw value for an unknown status. */

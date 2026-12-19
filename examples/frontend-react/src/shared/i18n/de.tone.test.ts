@@ -22,7 +22,7 @@ function leaves(value: unknown, path = ""): Array<{ path: string; text: string }
 /** True when the first letter is uppercase and the text does not start with an allowlisted token. */
 function startsUppercase(text: string): boolean {
   if (ALLOWLIST.some((token) => text.startsWith(token))) return false;
-  const firstLetter = [...text].find((char) => /\p{L}/u.test(char));
+  const firstLetter = text.match(/\p{L}/u)?.[0];
   return firstLetter !== undefined && firstLetter !== firstLetter.toLowerCase();
 }
 

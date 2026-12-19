@@ -52,6 +52,8 @@ Besides the import rules it checks:
 - **No hard-coded copy** (`react/jsx-no-literals`): no plain text as JSX children or in `aria-label`, `alt`,
   `label`, `placeholder` or `title`; it comes from `useCopy()`. A string wrapped as `{"…"}` slips through, so don't.
 - **No import cycles** (`import/no-cycle`), also not inside a slice.
+- **Promises are handled** (type-aware, through `oxlint-tsgolint`): no forgotten `await`, no `async` function where a
+  `void` callback is expected (wrap it: `onSubmit={(event) => void onSubmit(event)}`), no `await` on a non-promise.
 - **Tests that test** (`vitest/*`, tests only): every test asserts, with no `if` around it, none is `.only` or
   `.skip`, and a mock has a type (`vi.fn<() => void>()`). Logic a check needs goes into a named helper. Vitest also
   fails a test that ran no assertion at all (`expect.requireAssertions`).

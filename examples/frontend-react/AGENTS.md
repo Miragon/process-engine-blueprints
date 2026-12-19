@@ -64,7 +64,8 @@ fails on any disable comment, Oxlint bans the TypeScript directives, and an exce
 Every rule we configured has a fixture in `guardrails/fixtures` that must break it, checked by
 `app/lint-rules-fire.test.ts` ([repository ADR-0005](../../docs/adr/0005-every-guardrail-proves-that-it-fires.md)): a new
 rule or exception gets its fixture in the same change. Changing that is the user's decision: Claude Code asks before it edits `.oxlintrc.json`, `steiger.config.ts`,
-`knip.json`, `tsconfig.json` or `package.json`.
+`knip.json`, `tsconfig.json` or `package.json`, and in a pull request the `guardrails` job of `pre-merge.yml` puts a
+warning on every changed guardrail file, so the reason belongs in the description.
 
 ## The generated client
 

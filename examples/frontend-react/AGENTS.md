@@ -109,7 +109,7 @@ one `h1`, `CardTitle` and `EmptyState` are `h2`.
 
 `npm run verify` runs `format:check → lint → lint:fsd → lint:deadcode → typecheck → test`. Other
 scripts: `dev build typecheck test test:mutation api:generate api:check e2e`. `test:mutation` runs StrykerJS on the
-`model` and `lib` segments (gate 80, nightly in CI, about a minute); a surviving mutant means a test is missing.
+`model`, `lib` and `api` segments (gate 80, nightly in CI, about three minutes); a surviving mutant means a test is missing.
 e2e specs are in `e2e/`; they drive the real app against a running backend.
 
 ## E2E against an engine

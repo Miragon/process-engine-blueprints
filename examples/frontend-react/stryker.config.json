@@ -4,7 +4,12 @@
   "vitest": {
     "configFile": "vitest.config.ts"
   },
-  "mutate": ["src/**/{model,lib}/**/*.ts", "!src/**/*.test.ts", "!src/**/index.ts"],
+  "mutate": [
+    "src/**/{model,lib,api}/**/*.ts",
+    "!src/**/*.test.ts",
+    "!src/**/index.ts",
+    "!src/shared/api/generated/**"
+  ],
   "thresholds": {
     "high": 90,
     "low": 80,

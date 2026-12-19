@@ -48,7 +48,7 @@ jobs:
           prefix="$(git rev-parse --show-prefix)"
           changed="$(git diff --relative --name-only HEAD^1 HEAD -- \
             .oxlintrc.json tsconfig.json knip.json steiger.config.ts stryker.config.json vitest.config.ts .npmrc \
-            .claude/settings.json guardrails src/app/lint-rules-fire.test.ts src/app/accessibility.test.tsx \
+            .claude/settings.json .claude/hooks guardrails src/app/lint-rules-fire.test.ts src/app/accessibility.test.tsx \
             src/shared/lib/no-lint-suppressions.test.ts src/shared/ui/ci-guard.test.ts)"
           [ -z "$changed" ] && exit 0
           echo "### Changed guardrails" >> "$GITHUB_STEP_SUMMARY"

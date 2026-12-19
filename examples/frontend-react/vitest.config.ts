@@ -12,5 +12,6 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/shared/testing/setup.ts", "src/shared/testing/vitest.setup.ts"],
     css: true,
+    expect: { requireAssertions: true },
   },
 });

@@ -52,6 +52,9 @@ Besides the import rules it checks:
 - **No hard-coded copy** (`react/jsx-no-literals`): no plain text as JSX children or in `aria-label`, `alt`,
   `label`, `placeholder` or `title`; it comes from `useCopy()`. A string wrapped as `{"…"}` slips through, so don't.
 - **No import cycles** (`import/no-cycle`), also not inside a slice.
+- **Tests that test** (`vitest/*`, tests only): every test asserts, with no `if` around it, none is `.only` or
+  `.skip`, and a mock has a type (`vi.fn<() => void>()`). Logic a check needs goes into a named helper. Vitest also
+  fails a test that ran no assertion at all (`expect.requireAssertions`).
 - **One component per file** (`react/no-multi-comp`), named after it: `OffRampStep` lives in `off-ramp-step.tsx`.
   A helper component gets its own file next to the component that uses it. Exceptions: the compound primitives in
   `shared/ui` (`Card`, `CardHeader`, …) and the route files in `app/routes`.

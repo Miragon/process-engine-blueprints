@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -31,6 +31,7 @@ const EXPECTED_RULE_BY_FIXTURE: Record<string, string> = {
   "src/widgets/fixture/model/cycle-first.ts": "import(no-cycle)",
   "src/widgets/fixture/model/cycle-second.ts": "import(no-cycle)",
   "src/widgets/fixture/model/ban-ts-comment.ts": "typescript(ban-ts-comment)",
+  "src/widgets/fixture/model/no-floating-promises.ts": "typescript(no-floating-promises)",
   "src/widgets/fixture/model/expect-expect.test.ts": "vitest(expect-expect)",
   "src/widgets/fixture/ui/no-multi-comp.tsx": "react(no-multi-comp)",
   "src/widgets/fixture/ui/jsx-no-literals.tsx": "react(jsx-no-literals)",
@@ -52,7 +53,8 @@ function lintFixtures(): Diagnostic[] {
   cpSync(FIXTURES, workDir, { recursive: true });
   cpSync(join(PROJECT_ROOT, ".oxlintrc.json"), join(workDir, ".oxlintrc.json"));
   cpSync(join(PROJECT_ROOT, "tsconfig.json"), join(workDir, "tsconfig.json"));
-  const run = spawnSync(OXLINT, ["-c", ".oxlintrc.json", "--format", "json", "."], {
+  symlinkSync(join(PROJECT_ROOT, "node_modules"), join(workDir, "node_modules"), "dir");
+  const run = spawnSync(OXLINT, ["-c", ".oxlintrc.json", "--format", "json", "src"], {
     cwd: workDir,
     encoding: "utf8",
   });

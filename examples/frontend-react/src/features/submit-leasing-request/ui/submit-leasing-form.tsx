@@ -32,7 +32,11 @@ export function SubmitLeasingForm({ onCreated }: { onCreated: (applicationId: st
   const bikeList: BikeDto[] = bikes.data ?? [];
 
   return (
-    <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-5" noValidate>
+    <form
+      onSubmit={(event) => void onSubmit(event)}
+      className="flex max-w-xl flex-col gap-5"
+      noValidate
+    >
       <Field label={copy.submit.customerName} required error={errors.customerName?.message}>
         <Input {...register("customerName")} autoComplete="name" />
       </Field>

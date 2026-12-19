@@ -1,6 +1,6 @@
 # Guardrails for agent-written code: assessment
 
-- **Status:** Accepted; decisions 1 to 6, 8, 10 and 11 are implemented
+- **Status:** Accepted; decisions 1 to 6, 8, 10, 11 and 16 are implemented
 - **Date:** 2026-12-18
 - **Issue:** #213
 
@@ -107,6 +107,7 @@ speed is not a reason to change tools.
 | 13  | Other test types                                 | **Drop**    | property-based tests, visual regression.                                                                                                                                                                                                                                                     | The logic works on small closed sets (seven statuses, an action matrix) that example tests cover completely. Screenshot baselines depend on OS and fonts ([Playwright][pw-visual]) and would mostly test the design system, which the CI-colour guard already covers.                                                                                                                                                       |
 | 14  | Contracts                                        | **Keep**    | `api:check` and the root `npm run contract`.                                                                                                                                                                                                                                                 | The frontend consumes a committed copy of the contract; a breaking-change check belongs where the contract changes, in the backends (#219).                                                                                                                                                                                                                                                                                 |
 | 15  | Formatting                                       | **Keep**    | Prettier.                                                                                                                                                                                                                                                                                    | Not a guardrail gap.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 16  | Copy in components                               | **Add**     | `react/jsx-no-literals`: no plain text as JSX children or in `aria-label`, `aria-description`, `alt`, `label`, `placeholder` and `title`; tests exempt. Allowed: `*`, `·` and an empty `alt`.                                                                                                | `AGENTS.md` says components never hard-code copy, but nothing checked it. It found a German `aria-label` in the dialog's close button; a German default label in `Spinner` was fixed alongside. `noStrings` would also flag every `className`, so a string wrapped as `{"…"}` is not caught.                                                                                                                                |
 
 ### Order of the pull requests
 
@@ -116,8 +117,9 @@ Each one refers to this issue. Cleanup and rule may share a pull request when th
    headings were fixed (decisions 1 to 5, 10). TypeScript moved from 6 to 7 in the same change: `tsc`, knip and steiger each still report a planted mistake, and `api:check` and the Vite build pass unchanged.
 2. Done: the 4 axe findings fixed, then `app/accessibility.test.tsx` (decision 11). It also runs axe's best-practice rules, because heading order and empty table headers are not WCAG-tagged in axe. The `Select` finding was a real bug: `Field` wired its label and error onto Radix's root, which renders no element.
 3. Done: the 5 index accesses in `e2e/` now check the value before using it, then `noUncheckedIndexedAccess` (decision 6).
-4. Tests for the surviving mutants, then Stryker in `nightly.yml` (decision 12).
-5. Claude Code hooks (decision 9).
+4. Done: `react/jsx-no-literals`, after the dialog and spinner labels moved into the copy (decision 16).
+5. Tests for the surviving mutants, then Stryker in `nightly.yml` (decision 12).
+6. Claude Code hooks (decision 9).
 
 ## Sources
 

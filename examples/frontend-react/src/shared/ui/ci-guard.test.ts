@@ -30,15 +30,12 @@ describe("design-system CI guard", () => {
     const files = collectTsxFiles(SRC_DIR);
     expect(files.length).toBeGreaterThan(0);
 
-    const violations: string[] = [];
-    for (const file of files) {
+    const violations = files.flatMap((file) => {
       const content = readFileSync(file, "utf8");
-      for (const token of FORBIDDEN) {
-        if (content.includes(token)) {
-          violations.push(`${file} contains forbidden token "${token}"`);
-        }
-      }
-    }
+      return FORBIDDEN.filter((token) => content.includes(token)).map(
+        (token) => `${file} contains forbidden token "${token}"`,
+      );
+    });
 
     expect(violations, violations.join("\n")).toEqual([]);
   });

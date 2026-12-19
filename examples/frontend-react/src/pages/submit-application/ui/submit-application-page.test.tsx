@@ -21,7 +21,7 @@ describe("SubmitApplicationPage", () => {
       }),
     );
 
-    const onCreated = vi.fn();
+    const onCreated = vi.fn<(applicationId: string) => void>();
     renderWithProviders(<SubmitApplicationPage onCreated={onCreated} />);
 
     await user.type(screen.getByLabelText(/name/i), "Alice Rider");

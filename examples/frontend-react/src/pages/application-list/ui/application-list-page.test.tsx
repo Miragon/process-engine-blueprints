@@ -48,7 +48,7 @@ describe("ApplicationListPage", () => {
         HttpResponse.json({ items: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
       ),
     );
-    const onNew = vi.fn();
+    const onNew = vi.fn<() => void>();
     renderWithProviders(page({ onNew }));
     const cta = await screen.findByRole("button", { name: /ersten antrag/i });
     cta.click();

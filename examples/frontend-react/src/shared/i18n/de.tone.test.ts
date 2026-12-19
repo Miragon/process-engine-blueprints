@@ -19,6 +19,13 @@ function leaves(value: unknown, path = ""): Array<{ path: string; text: string }
   return [];
 }
 
+/** True when the first letter is uppercase and the text does not start with an allowlisted token. */
+function startsUppercase(text: string): boolean {
+  if (ALLOWLIST.some((token) => text.startsWith(token))) return false;
+  const firstLetter = [...text].find((char) => /\p{L}/u.test(char));
+  return firstLetter !== undefined && firstLetter !== firstLetter.toLowerCase();
+}
+
 const allLeaves = leaves(de);
 
 describe("de copy tone of voice", () => {
@@ -27,11 +34,7 @@ describe("de copy tone of voice", () => {
   });
 
   it("starts every string lowercase (allowlisted tokens excepted)", () => {
-    const offenders = allLeaves.filter(({ text }) => {
-      if (ALLOWLIST.some((token) => text.startsWith(token))) return false;
-      const firstLetter = [...text].find((char) => /\p{L}/u.test(char));
-      return firstLetter !== undefined && firstLetter !== firstLetter.toLowerCase();
-    });
+    const offenders = allLeaves.filter(({ text }) => startsUppercase(text));
     expect(offenders, `uppercase starts: ${offenders.map((o) => o.path).join(", ")}`).toEqual([]);
   });
 

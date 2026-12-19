@@ -85,8 +85,8 @@
     - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/BasicCodingGuidelinesRulesFireTest.java
     - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/CheckstyleRulesFireTest.java
     - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/EngineBoundaryRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/FixtureFindings.java
     - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/PmdRulesFireTest.java
-    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/ReportedFindings.java
     - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/TransactionBoundaryRulesFireTest.java
     - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/engine/EngineExecution.java
     - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/HexagonApplication.java
@@ -145,23 +145,12 @@
   files:
     - docs/adr/0007-two-architecture-test-tools-archunit-and-konsist.md
     - kotlin-gradle/config/detekt/detekt.yml
-    - kotlin-gradle/config/detekt/fixtures/src/main/CognitiveComplexMethod.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/CyclomaticComplexMethod.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/FunctionNaming.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/FunctionNamingOfATest.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/LongMethod.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/NestedBlockDepth.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/TooManyFunctionsOverridden.kt
+    - kotlin-gradle/config/detekt/fixtures/src/main/Complexity.kt
+    - kotlin-gradle/config/detekt/fixtures/src/main/Naming.kt
+    - kotlin-gradle/config/detekt/fixtures/src/main/TooManyFunctions.kt
     - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/EngineConfiguration.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/Errors.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/Escalations.kt
     - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/FixtureProcessApi.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/Messages.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/ProcessVariables.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/ServiceTasks.kt
-    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/Signals.kt
-    - kotlin-gradle/config/detekt/fixtures/src/test/LongMethodInATest.kt
-    - kotlin-gradle/config/detekt/fixtures/src/test/LongMethodOfATest.kt
+    - kotlin-gradle/config/detekt/fixtures/src/test/InATest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/EngineBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/KotlinSourceGuidelinesTest.kt
@@ -241,51 +230,20 @@
     - .gitignore
     - java-maven/.mvn/maven.config
     - java-maven/config/checkstyle/checkstyle.xml
-    - java-maven/config/checkstyle/fixtures/src/main/AvoidStarImport.java
-    - java-maven/config/checkstyle/fixtures/src/main/AvoidStarImportOfJavaUtil.java
     - java-maven/config/checkstyle/fixtures/src/main/BikeEntity.java
-    - java-maven/config/checkstyle/fixtures/src/main/CyclomaticComplexity.java
-    - java-maven/config/checkstyle/fixtures/src/main/EmptyBlock.java
-    - java-maven/config/checkstyle/fixtures/src/main/EmptyCatchBlock.java
-    - java-maven/config/checkstyle/fixtures/src/main/EmptyStatement.java
-    - java-maven/config/checkstyle/fixtures/src/main/EqualsHashCode.java
-    - java-maven/config/checkstyle/fixtures/src/main/FinalClass.java
-    - java-maven/config/checkstyle/fixtures/src/main/HideUtilityClassConstructor.java
-    - java-maven/config/checkstyle/fixtures/src/main/HideUtilityClassConstructorOfAConfiguration.java
-    - java-maven/config/checkstyle/fixtures/src/main/MagicNumber.java
-    - java-maven/config/checkstyle/fixtures/src/main/MethodLength.java
-    - java-maven/config/checkstyle/fixtures/src/main/MissingSwitchDefault.java
-    - java-maven/config/checkstyle/fixtures/src/main/ModifierOrder.java
-    - java-maven/config/checkstyle/fixtures/src/main/MultipleVariableDeclarations.java
-    - java-maven/config/checkstyle/fixtures/src/main/NPathComplexity.java
-    - java-maven/config/checkstyle/fixtures/src/main/NeedBraces.java
-    - java-maven/config/checkstyle/fixtures/src/main/NestedForDepth.java
-    - java-maven/config/checkstyle/fixtures/src/main/NestedIfDepth.java
-    - java-maven/config/checkstyle/fixtures/src/main/NestedTryDepth.java
+    - java-maven/config/checkstyle/fixtures/src/main/Classes.java
+    - java-maven/config/checkstyle/fixtures/src/main/Complexity.java
+    - java-maven/config/checkstyle/fixtures/src/main/Imports.java
     - java-maven/config/checkstyle/fixtures/src/main/NewlineAtEndOfFile.java
-    - java-maven/config/checkstyle/fixtures/src/main/OneStatementPerLine.java
     - java-maven/config/checkstyle/fixtures/src/main/OneTopLevelClass.java
-    - java-maven/config/checkstyle/fixtures/src/main/ParameterNumber.java
-    - java-maven/config/checkstyle/fixtures/src/main/RedundantImport.java
-    - java-maven/config/checkstyle/fixtures/src/main/RedundantModifier.java
-    - java-maven/config/checkstyle/fixtures/src/main/ReturnCount.java
-    - java-maven/config/checkstyle/fixtures/src/main/SimplifyBooleanExpression.java
-    - java-maven/config/checkstyle/fixtures/src/main/SimplifyBooleanReturn.java
-    - java-maven/config/checkstyle/fixtures/src/main/UnnecessaryParentheses.java
-    - java-maven/config/checkstyle/fixtures/src/main/UnusedImports.java
+    - java-maven/config/checkstyle/fixtures/src/main/Statements.java
+    - java-maven/config/checkstyle/fixtures/src/main/UtilityClass.java
+    - java-maven/config/checkstyle/fixtures/src/main/UtilityConfiguration.java
     - java-maven/config/checkstyle/fixtures/src/main/adapter/process/FixtureProcessApi.java
-    - java-maven/config/checkstyle/fixtures/src/test/MagicNumberInATest.java
-    - java-maven/config/checkstyle/fixtures/src/test/MethodLengthInATest.java
-    - java-maven/config/checkstyle/fixtures/src/test/MethodLengthOfATest.java
+    - java-maven/config/checkstyle/fixtures/src/test/InATest.java
     - java-maven/config/pmd/fixtures/src/main/CognitiveComplexity.java
     - java-maven/config/pmd/fixtures/src/main/adapter/process/EngineConfiguration.java
-    - java-maven/config/pmd/fixtures/src/main/adapter/process/Errors.java
-    - java-maven/config/pmd/fixtures/src/main/adapter/process/Escalations.java
     - java-maven/config/pmd/fixtures/src/main/adapter/process/FixtureProcessApi.java
-    - java-maven/config/pmd/fixtures/src/main/adapter/process/Messages.java
-    - java-maven/config/pmd/fixtures/src/main/adapter/process/ProcessVariables.java
-    - java-maven/config/pmd/fixtures/src/main/adapter/process/ServiceTasks.java
-    - java-maven/config/pmd/fixtures/src/main/adapter/process/Signals.java
     - java-maven/config/pmd/pmd.xml
     - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalProcessApi.kt
     - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/process/EngineConfiguration.kt

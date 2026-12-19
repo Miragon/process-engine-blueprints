@@ -38,5 +38,5 @@ val detektGuardrailFixtures by tasks.registering(Detekt::class) {
 
 tasks.test {
     useJUnitPlatform()
-    dependsOn(detektGuardrailFixtures)
+    inputs.files(detektGuardrailFixtures)
 }

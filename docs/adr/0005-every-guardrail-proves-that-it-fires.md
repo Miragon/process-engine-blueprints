@@ -37,7 +37,8 @@ Where it stands:
   `fixture.violation.<suite>` package, where a class of its own breaks each rule and must be named. The fixtures
   compile with the tests, so the suites take what counts as production code as a parameter (`productionCode`). The
   same module runs detekt (Kotlin) or Checkstyle and PMD (Java) with the real configuration over
-  `config/<tool>/fixtures` and compares what each fixture reports with what it must report. Each example's own
+  `config/<tool>/fixtures`: a fixture marks each finding it expects with `// expect: <rule>` on the line before, and
+  the tool must report exactly those. Each example's own
   bpmn-to-code model rule is proven next to it on a model in the test resources, in the package of its test; the
   engine deploys only from `bpmn/` and `dmn/`, so it never sees the fixture. `.bpmnlintrc` only extends tool presets, so bpmnlint needs no proof.
 - **Gaps the backends have no proof for yet:** detekt 2 runs the rules that need type resolution (LongParameterList

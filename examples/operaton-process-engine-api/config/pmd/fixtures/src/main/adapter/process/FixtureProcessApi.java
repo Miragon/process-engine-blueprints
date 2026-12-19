@@ -1,6 +1,6 @@
 package adapter.process;
 
-/** Allowed: bpmn-to-code generates this file, so PMD skips it, complexity and all. */
+/** Allowed: the build excludes the files bpmn-to-code generates, so PMD skips this one, complexity and all. */
 public class FixtureProcessApi {
 
     public int countRentable(java.util.List<String> bikes) {

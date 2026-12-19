@@ -738,7 +738,7 @@ languageOnly:
       - service/common-architecture-tests/src/test/io/miragon/common/architecture/DetektRulesFireTest
       - service/common-architecture-tests/src/test/io/miragon/common/architecture/CheckstyleRulesFireTest
       - service/common-architecture-tests/src/test/io/miragon/common/architecture/PmdRulesFireTest
-      - service/common-architecture-tests/src/test/io/miragon/common/architecture/ReportedFindings
+      - service/common-architecture-tests/src/test/io/miragon/common/architecture/FixtureFindings
     reason: "Each variant proves its own static-analysis tools fire: detekt in Kotlin, Checkstyle and PMD in Java."
   - examples: [cibseven-embedded, cibseven-process-engine-api, cibseven-remote, fluxnova-embedded, operaton-embedded, operaton-remote, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
     sources: [service/common-architecture-tests/src/main/io/miragon/common/architecture/KotlinSourceGuidelinesTest]

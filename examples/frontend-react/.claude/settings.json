@@ -7,6 +7,7 @@
       "Edit(/knip.json)",
       "Edit(/tsconfig.json)",
       "Edit(/package.json)",
+      "Edit(/.size-limit.json)",
       "Edit(/.claude/**)"
     ]
   },

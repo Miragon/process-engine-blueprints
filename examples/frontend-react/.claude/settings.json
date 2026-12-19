@@ -6,7 +6,33 @@
       "Edit(/steiger.config.ts)",
       "Edit(/knip.json)",
       "Edit(/tsconfig.json)",
-      "Edit(/package.json)"
+      "Edit(/package.json)",
+      "Edit(/.claude/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-edited-file.sh",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify-before-stop.sh",
+            "timeout": 300
+          }
+        ]
+      }
     ]
   }
 }

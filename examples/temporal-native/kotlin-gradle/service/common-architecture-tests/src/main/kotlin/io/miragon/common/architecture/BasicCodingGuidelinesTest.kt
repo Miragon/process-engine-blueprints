@@ -2,31 +2,48 @@ package io.miragon.common.architecture
 
 import com.tngtech.archunit.base.DescribedPredicate
 import com.tngtech.archunit.core.domain.JavaAnnotation
+import com.tngtech.archunit.core.domain.JavaCall.Predicates.target
+import com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo
+import com.tngtech.archunit.core.domain.properties.HasName.Predicates.name
+import com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner
 import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.core.importer.ImportOption.OnlyIncludeTests
+import com.tngtech.archunit.core.importer.Location
+import com.tngtech.archunit.core.importer.Locations
 import com.tngtech.archunit.lang.CompositeArchRule
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import java.io.PrintStream
+import java.net.URI
 
 /**
  * ArchUnit half of the combined suite: general coding guidelines that rely on the resolved bytecode
  * graph (package structure, freedom of cycles, no `println`, no disabled tests).
+ *
+ * [productionCode] decides which classes count as production code. The guardrail proofs widen it to their
+ * fixtures, which compile with the tests.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class BasicCodingGuidelinesTest(
     val pathFromRoot: String,
+    productionCode: ImportOption = DoNotIncludeTests(),
 ) {
 
-    private var allClasses =
+    /**
+     * Every class of the class folders and jars that hold the root package, whatever its package: a class outside
+     * the root package, or in none at all, is imported too.
+     */
+    private val classesBesideTheRootPackage =
         ClassFileImporter()
-            .importPackages(pathFromRoot)
+            .importLocations(locationsOfTheRootPackage())
 
     private val productionClasses =
         ClassFileImporter()
-            .withImportOption(DoNotIncludeTests())
+            .withImportOption(productionCode)
             .importPackages(pathFromRoot)
 
     private val testClasses =
@@ -49,7 +66,7 @@ abstract class BasicCodingGuidelinesTest(
             .should()
             .resideInAnyPackage("$pathFromRoot..")
             .because("every class lives below the root package: move it there")
-            .check(allClasses)
+            .check(classesBesideTheRootPackage)
     }
 
     @Test
@@ -86,7 +103,7 @@ abstract class BasicCodingGuidelinesTest(
         ArchRuleDefinition
             .noClasses()
             .should()
-            .callMethod(java.io.PrintStream::class.java, "println", Any::class.java)
+            .callMethodWhere(target(name("println")).and(target(owner(assignableTo(PrintStream::class.java)))))
             .because("diagnostics go through a logger: log through SLF4J instead of println or System.out")
             .check(productionClasses)
     }
@@ -98,6 +115,14 @@ abstract class BasicCodingGuidelinesTest(
             .and(ArchRuleDefinition.noMethods().should().beAnnotatedWith(junitAnnotationThatSkipsTheTest))
             .because("tests are not disabled: fix the behaviour or delete the test; a skipped test hides a broken behaviour")
             .check(testClasses)
+    }
+
+    private fun locationsOfTheRootPackage(): Set<Location> {
+        val rootPackagePath = pathFromRoot.replace('.', '/') + "/"
+        return Locations
+            .ofPackage(pathFromRoot)
+            .map { Location.of(URI(it.asURI().toString().removeSuffix(rootPackagePath))) }
+            .toSet()
     }
 
     private companion object {

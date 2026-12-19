@@ -1,3 +1,4 @@
+import dev.detekt.gradle.Detekt
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 
 plugins {
@@ -26,4 +27,16 @@ java {
 
 tasks.getByName<BootJar>("bootJar") {
     enabled = false
+}
+
+// The proof that the detekt rules fire (DetektRulesFireTest): detekt runs with the real configuration over fixtures
+// that break it on purpose, and the test reads what it reports.
+val detektGuardrailFixtures by tasks.registering(Detekt::class) {
+    setSource(rootProject.file("config/detekt/fixtures"))
+    ignoreFailures = true
+}
+
+tasks.test {
+    useJUnitPlatform()
+    dependsOn(detektGuardrailFixtures)
 }

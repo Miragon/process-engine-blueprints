@@ -32,8 +32,18 @@ Where it stands:
 - **`frontend-react`:** `src/app/lint-rules-fire.test.ts` lints `guardrails/fixtures/lint` with the real
   `.oxlintrc.json`, one fixture per configured Oxlint rule and exception; the colour guard and the lint suppression
   guard each run once on a fixture of their own.
-- **Backends:** to do. The shared architecture tests (`common-architecture-tests`), the detekt and Checkstyle configs
-  and the bpmnlint rules have no proof yet.
+- **Backends:** `service/common-architecture-tests/src/test` runs every rule of the shared ArchUnit suites on
+  `fixture.hexagon`, a small service that holds a case of each exception and must stay clean, and on one
+  `fixture.violation.<suite>` package, where a class of its own breaks each rule and must be named. The fixtures
+  compile with the tests, so the suites take what counts as production code as a parameter (`productionCode`). The
+  same module runs detekt (Kotlin) or Checkstyle and PMD (Java) with the real configuration over
+  `config/<tool>/fixtures` and compares what each fixture reports with what it must report. Each example's own
+  bpmn-to-code model rule is proven next to it on a model in the test resources, in the package of its test; the
+  engine deploys only from `bpmn/` and `dmn/`, so it never sees the fixture. `.bpmnlintrc` only extends tool presets, so bpmnlint needs no proof.
+- **Gaps the backends have no proof for yet:** detekt 2 runs the rules that need type resolution (LongParameterList
+  among them) only in `detektMain`/`detektTest`, and `check` runs the plain `detekt` task, so they never fire; a
+  follow-up moves `check` to type resolution. The compiler's warnings-as-errors, the process test coverage gate and the
+  mutation threshold have no proof either.
 
 ## Consequences
 

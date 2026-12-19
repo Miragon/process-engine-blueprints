@@ -57,8 +57,8 @@ fluxnova:
       id: admin
       password: admin
     deployment-resource-pattern:
-      - classpath*:**/*.bpmn
-      - classpath*:**/*.dmn
+      - classpath*:bpmn/**/*.bpmn
+      - classpath*:dmn/**/*.dmn
     webapp:
       application-path: /fluxnova
     database:

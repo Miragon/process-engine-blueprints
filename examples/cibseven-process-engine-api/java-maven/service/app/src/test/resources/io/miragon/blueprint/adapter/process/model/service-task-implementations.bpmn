@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_serviceTaskImplementations"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="serviceTaskImplementations" name="Service task implementations" isExecutable="true">
+    <bpmn:startEvent id="startEvent_started" />
+    <bpmn:serviceTask id="serviceTask_delegateExpression" camunda:delegateExpression="#{rentBikeDelegate}" />
+    <bpmn:serviceTask id="serviceTask_javaClass" camunda:class="io.miragon.fixture.RentBikeDelegate" />
+    <bpmn:serviceTask id="serviceTask_expression" camunda:expression="${rentBikeService.rent(execution)}" />
+    <bpmn:serviceTask id="serviceTask_externalTopic" camunda:type="external" camunda:topic="rentBike" />
+    <bpmn:serviceTask id="serviceTask_notImplemented" />
+    <bpmn:endEvent id="endEvent_finished" />
+    <bpmn:sequenceFlow id="flow_1" sourceRef="startEvent_started" targetRef="serviceTask_delegateExpression" />
+    <bpmn:sequenceFlow id="flow_2" sourceRef="serviceTask_delegateExpression" targetRef="serviceTask_javaClass" />
+    <bpmn:sequenceFlow id="flow_3" sourceRef="serviceTask_javaClass" targetRef="serviceTask_expression" />
+    <bpmn:sequenceFlow id="flow_4" sourceRef="serviceTask_expression" targetRef="serviceTask_externalTopic" />
+    <bpmn:sequenceFlow id="flow_5" sourceRef="serviceTask_externalTopic" targetRef="serviceTask_notImplemented" />
+    <bpmn:sequenceFlow id="flow_6" sourceRef="serviceTask_notImplemented" targetRef="endEvent_finished" />
+  </bpmn:process>
+</bpmn:definitions>

@@ -3,6 +3,7 @@ package io.miragon.common.architecture
 import com.tngtech.archunit.base.DescribedPredicate
 import com.tngtech.archunit.core.domain.JavaAnnotation
 import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods
@@ -17,16 +18,20 @@ import org.junit.jupiter.api.TestInstance
  *
  * [ServiceArchitectureTest] runs it with the application services as the only transactional package. A service whose
  * integration needs a transaction elsewhere names that package as well, and says why.
+ *
+ * [productionCode] decides which classes count as production code. The guardrail proofs widen it to their
+ * fixtures, which compile with the tests.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class TransactionBoundaryArchitectureTest(
     rootPackage: String,
     private val transactionalPackages: List<String>,
+    productionCode: ImportOption = DoNotIncludeTests(),
 ) {
 
     private val productionClasses =
         ClassFileImporter()
-            .withImportOption(DoNotIncludeTests())
+            .withImportOption(productionCode)
             .importPackages(rootPackage)
 
     @Test

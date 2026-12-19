@@ -5,6 +5,7 @@ import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage
 import com.tngtech.archunit.core.domain.properties.HasName.Predicates.name
 import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
 import com.tngtech.archunit.library.Architectures
@@ -23,10 +24,14 @@ import org.junit.jupiter.api.TestInstance
  * process-engine configuration (in this remote blueprint the worker owns the contract, generated under
  * `..process..`). They are a technical seam that does not fit the inbound/outbound split, so they are
  * excluded from the adapter-location rule and ignored by the layered-architecture completeness check.
+ *
+ * [productionCode] decides which classes count as production code. The guardrail proofs widen it to their
+ * fixtures, which compile with the tests.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class HexagonalArchitectureTest(
     val rootPackage: String,
+    productionCode: ImportOption = DoNotIncludeTests(),
 ) {
 
     private var allClasses =
@@ -35,7 +40,7 @@ abstract class HexagonalArchitectureTest(
 
     private val productionClasses =
         ClassFileImporter()
-            .withImportOption(DoNotIncludeTests())
+            .withImportOption(productionCode)
             .importPackages(rootPackage)
 
     /** The domain, the application layer itself, the language and Spring's `@Service` and `@Transactional`. */

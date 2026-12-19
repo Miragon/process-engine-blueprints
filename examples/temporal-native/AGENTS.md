@@ -136,6 +136,11 @@ weaken a rule to get the build green: that is the user's decision, and Claude Co
 files or the architecture tests (see
 [ADR-0015](docs/adr/0015-complexity-and-size-limits-as-a-regression-guard.md)).
 
+Every rule proves that it fires (repository ADR-0005): `service/common-architecture-tests/src/test` breaks each
+architecture rule with a fixture class and runs detekt with the real configuration over `config/<tool>/fixtures`. A
+new or changed rule changes its fixture and proof in the same pull request. A failing proof means a rule stopped
+firing, not that the fixture is wrong.
+
 ## Changing a workflow
 
 A running case replays its history against the current code. Reordering, adding or removing an activity

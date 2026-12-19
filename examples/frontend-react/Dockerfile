@@ -5,7 +5,7 @@
 FROM node:26-alpine AS build
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 ARG VITE_ENGINE_LINKS=""

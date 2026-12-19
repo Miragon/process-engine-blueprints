@@ -140,4 +140,10 @@ export const de = {
     subtitle: "die angefragte seite gibt es nicht.",
     home: "zur übersicht",
   },
+  routeError: {
+    title: "die kette ist abgesprungen.",
+    subtitle: "das passiert. lade die seite neu, dann rollt es wieder.",
+    reload: "neu laden",
+    home: "zur übersicht",
+  },
 } as const;

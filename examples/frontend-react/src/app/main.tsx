@@ -4,9 +4,10 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LocaleProvider } from "@/shared/i18n";
 import { routeTree } from "./route-tree.gen";
+import { RouteError } from "./route-error";
 import "./styles/index.css";
 
-const router = createRouter({ routeTree });
+const router = createRouter({ routeTree, defaultErrorComponent: RouteError });
 
 declare module "@tanstack/react-router" {
   interface Register {

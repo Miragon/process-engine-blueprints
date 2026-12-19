@@ -9,6 +9,7 @@ import { ApplicationDetailPage } from "@/pages/application-detail";
 import { ApplicationListPage } from "@/pages/application-list";
 import { SubmitApplicationPage } from "@/pages/submit-application";
 import { TaskInboxPage } from "@/pages/task-inbox";
+import { RouteErrorPage } from "@/pages/route-error";
 
 /**
  * Accessibility guard: every page, rendered with data, has no violation axe-core can find of WCAG 2.1 A/AA or of
@@ -72,6 +73,11 @@ describe("accessibility", () => {
 
     await userEvent.click(screen.getByRole("button", { name: de.submit.submit }));
     await screen.findAllByRole("alert");
+    expect(await violationsIn(container)).toEqual([]);
+  });
+
+  it("the route error page has no violations", async () => {
+    const container = await renderSettled(<RouteErrorPage onReload={noop} onHome={noop} />);
     expect(await violationsIn(container)).toEqual([]);
   });
 

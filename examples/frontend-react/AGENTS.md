@@ -125,5 +125,6 @@ it backwards leaves the broker's schedulers (exporter flush) waiting in the futu
 forward and re-pins it every second to keep it ticking. The clock stays ahead after a run, and the offset is kept
 in a file in the temp folder so the next run on the same stack continues from it: recreate the stack
 (`docker compose down -v`) to get a real clock back. Temporal is not
-covered yet. The nightly workflow runs one example per family; locally start a backend and run
+covered yet. The nightly workflow runs one example per family, in a random file order (`--shuffle`, seeded with the run id: replay a
+failing order with `npm run e2e -- --shuffle <run id>`); locally start a backend and run
 `ENGINE_FAMILY=zeebe npm run e2e`.

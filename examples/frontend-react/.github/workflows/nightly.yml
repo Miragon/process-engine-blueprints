@@ -113,7 +113,7 @@ jobs:
         env:
           ENGINE_FAMILY: ${{ matrix.family }}
           ENGINE_URL: ${{ matrix.engine-url }}
-        run: npm run e2e
+        run: npm run e2e -- --shuffle ${{ github.run_id }}
 
       - name: Upload Playwright report on failure
         if: failure()

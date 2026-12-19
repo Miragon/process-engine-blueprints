@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "typescript", "react", "jsx-a11y"],
+  "plugins": ["eslint", "typescript", "react", "jsx-a11y", "import"],
   "categories": {
     "correctness": "error"
   },
@@ -61,6 +61,9 @@
     ],
     // Not in jsx-a11y's recommended set: role="status" on an icon and role="group" on a toggle are valid ARIA.
     "jsx-a11y/prefer-tag-over-role": "off",
+
+    // steiger checks the direction between layers; this also catches a cycle inside a slice.
+    "import/no-cycle": "error",
 
     "complexity": ["error", 10],
     "max-depth": ["error", 3],

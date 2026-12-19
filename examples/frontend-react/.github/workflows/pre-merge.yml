@@ -35,6 +35,29 @@ jobs:
       - name: Build
         run: npm run build
 
+  guardrails:
+    name: Point out changed guardrails
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Annotate every changed guardrail file
+        run: |
+          prefix="$(git rev-parse --show-prefix)"
+          changed="$(git diff --name-only HEAD^1 HEAD -- \
+            .oxlintrc.json tsconfig.json knip.json steiger.config.ts stryker.config.json vitest.config.ts .npmrc \
+            .claude/settings.json guardrails src/app/lint-rules-fire.test.ts src/app/accessibility.test.tsx \
+            src/shared/lib/no-lint-suppressions.test.ts src/shared/ui/ci-guard.test.ts)"
+          [ -z "$changed" ] && exit 0
+          echo "### Changed guardrails" >> "$GITHUB_STEP_SUMMARY"
+          for file in $changed; do
+            echo "::warning file=${file},title=Guardrail changed::${file#"$prefix"} is a guardrail. Say in the pull request why it changes."
+            echo "- \`${file#"$prefix"}\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
   e2e:
     name: Playwright end-to-end against cibseven-embedded
     runs-on: ubuntu-latest

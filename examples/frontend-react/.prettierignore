@@ -8,3 +8,4 @@ src/shared/api/generated
 openapi
 .stryker-tmp
 reports
+guardrails/fixtures

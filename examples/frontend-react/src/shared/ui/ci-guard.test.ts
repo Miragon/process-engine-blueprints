@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
  * fails if either forbidden substring is found.
  */
 const SRC_DIR = join(__dirname, "..", "..");
+const FIXTURE_DIR = join(SRC_DIR, "..", "guardrails", "fixtures", "guards", "colour");
 const FORBIDDEN = ["text-gruen", "text-accent"];
 
 function collectTsxFiles(dir: string): string[] {
@@ -25,18 +26,23 @@ function collectTsxFiles(dir: string): string[] {
   return results;
 }
 
+function greenTextIn(dir: string): string[] {
+  return collectTsxFiles(dir).flatMap((file) => {
+    const content = readFileSync(file, "utf8");
+    return FORBIDDEN.filter((token) => content.includes(token)).map(
+      (token) => `${file} contains forbidden token "${token}"`,
+    );
+  });
+}
+
 describe("design-system CI guard", () => {
   it("never uses green as a text color in any .tsx file", () => {
-    const files = collectTsxFiles(SRC_DIR);
-    expect(files.length).toBeGreaterThan(0);
-
-    const violations = files.flatMap((file) => {
-      const content = readFileSync(file, "utf8");
-      return FORBIDDEN.filter((token) => content.includes(token)).map(
-        (token) => `${file} contains forbidden token "${token}"`,
-      );
-    });
-
+    expect(collectTsxFiles(SRC_DIR).length).toBeGreaterThan(0);
+    const violations = greenTextIn(SRC_DIR);
     expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("fires on its fixture (repository ADR-0005)", () => {
+    expect(greenTextIn(FIXTURE_DIR)).toHaveLength(1);
   });
 });

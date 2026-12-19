@@ -61,7 +61,9 @@ Besides the import rules it checks:
 
 Never raise a limit, add a disable comment or `@ts-expect-error`, or weaken a rule to get green: a vitest guard
 fails on any disable comment, Oxlint bans the TypeScript directives, and an exception belongs in `.oxlintrc.json`.
-Changing that is the user's decision: Claude Code asks before it edits `.oxlintrc.json`, `steiger.config.ts`,
+Every rule we configured has a fixture in `guardrails/fixtures` that must break it, checked by
+`app/lint-rules-fire.test.ts` ([repository ADR-0005](../../docs/adr/0005-every-guardrail-proves-that-it-fires.md)): a new
+rule or exception gets its fixture in the same change. Changing that is the user's decision: Claude Code asks before it edits `.oxlintrc.json`, `steiger.config.ts`,
 `knip.json`, `tsconfig.json` or `package.json`.
 
 ## The generated client

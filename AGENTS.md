@@ -33,6 +33,8 @@ any backend over HTTP, is no starter and is not compared by drift
 - **Migrations are the starter's baseline, not a deployed history.** No database keeps an example's schema, so a schema
   change edits or consolidates the existing `db/migration/V*__*.sql` instead of appending a new one; a starter should begin
   clean. Forward-only (ADR-0010 in each example) applies to the projects created from a starter.
+- **Every guardrail proves that it fires** ([ADR-0005](docs/adr/0005-every-guardrail-proves-that-it-fires.md)): a new
+  lint rule, architecture test or guard comes with a fixture that breaks it and a test that expects the finding.
 - **Ask before deciding business logic** (gateways, deadlines, error paths, copy users read), in every example.
 
 ## Commands

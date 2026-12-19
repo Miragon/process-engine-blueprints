@@ -13,7 +13,7 @@ ESLint 9 at most, and a custom rule with `@eslint-react/kit` would be beta code 
 Oxlint ships the ESLint core, typescript-eslint, React, react-hooks (with the React Compiler checks) and jsx-a11y
 rules natively. Run on this code, the converted configuration reports exactly what ESLint reported, catches every
 planted mistake of the React rules, and flags several components per file only in the two places the guideline
-already exempts. The measurements are in [the guardrails assessment](../guardrails-assessment.md).
+already exempts. The measurements are in issue #213.
 
 ## Decision
 

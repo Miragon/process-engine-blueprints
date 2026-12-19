@@ -18,7 +18,9 @@ Switching the engine is changing these two values: nothing else in the app knows
 
 React 19 · TypeScript 7 · TanStack Router (file routes) + Query · Tailwind v4 (`@theme`, CSS-first) ·
 radix-ui + cva shadcn-style primitives · react-hook-form + zod · orval-generated client · vitest + MSW ·
-Playwright · Oxlint. npm only, every version pinned exact (`.npmrc` `save-exact=true`), Node ≥22.12.
+Playwright · Oxlint. npm only, every version pinned exact (`.npmrc` `save-exact=true`), Node ≥22.12. npm installs no
+version younger than 7 days (`min-release-age`) and runs a dependency's install script only if `package.json`
+`allowScripts` names it: when `npm ci` stops on a new one, that is the user's decision (approve or deny).
 
 ## Feature-Sliced Design — enforced
 

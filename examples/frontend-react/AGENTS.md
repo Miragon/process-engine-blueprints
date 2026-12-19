@@ -112,7 +112,8 @@ run the checks for you: after every edit of a `.ts`/`.tsx` file Oxlint lints it 
 and before Claude finishes with changed files `npm run verify` runs (`.claude/hooks/verify-before-stop.sh`); a red
 result goes back to Claude, a second stop in the same turn is let through. Other
 scripts: `dev build typecheck test test:mutation api:generate api:check e2e`. `test:mutation` runs StrykerJS on the
-`model`, `lib` and `api` segments (gate 80, nightly in CI, about three minutes); a surviving mutant means a test is missing.
+`model`, `lib` and `api` segments (gate 80; nightly over all of them, about three minutes, and in a pull request over the
+files it changes); a surviving mutant means a test is missing.
 e2e specs are in `e2e/`; they drive the real app against a running backend.
 
 ## E2E against an engine

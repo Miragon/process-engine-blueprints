@@ -58,6 +58,43 @@ jobs:
             echo "- \`${file#"$prefix"}\`" >> "$GITHUB_STEP_SUMMARY"
           done
 
+  mutation:
+    name: Mutation testing of the changed files (StrykerJS, gate 80)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: List the changed files in model, lib and api
+        id: select
+        run: |
+          files="$(git diff --name-only --relative --diff-filter=AMR HEAD^1 HEAD -- src \
+            | { grep -E '/(model|lib|api)/.*\.ts$' || true; } \
+            | { grep -vE '\.test\.ts$|/index\.ts$|^src/shared/api/generated/' || true; } \
+            | paste -sd, -)"
+          echo "Changed files: ${files:-none}"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: steps.select.outputs.files != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        if: steps.select.outputs.files != ''
+        run: npm ci
+
+      - name: Run StrykerJS on the changed files
+        if: steps.select.outputs.files != ''
+        run: npx stryker run --mutate "$FILES"
+        env:
+          FILES: ${{ steps.select.outputs.files }}
+
   e2e:
     name: Playwright end-to-end against cibseven-embedded
     runs-on: ubuntu-latest

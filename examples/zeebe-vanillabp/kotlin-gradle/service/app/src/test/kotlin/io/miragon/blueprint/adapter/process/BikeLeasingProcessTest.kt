@@ -165,7 +165,6 @@ class BikeLeasingProcessTest : CamundaClusterTest() {
         reportHandoverAndLetWithdrawalPeriodElapse(id, instance)
 
         CamundaAssert.assertThatProcessInstance(instance).isCompleted()
-        CamundaAssert.assertThatProcessInstance(instance)
             .hasCompletedElementsInOrder(
                 ProcessPath.from(FlowNodes.StartEventLeasingRequestReceived)
                     .then { it.businessRuleTaskCheckCreditRating }

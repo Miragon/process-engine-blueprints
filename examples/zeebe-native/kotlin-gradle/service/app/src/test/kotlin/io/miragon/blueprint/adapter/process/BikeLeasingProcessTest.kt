@@ -241,7 +241,7 @@ class BikeLeasingProcessTest {
             rejectApplicationUseCase.reject(id, any())
         }
         // the 14-day jump also passes the 7-day reminder: its mail goes out unless the deadline interrupts it first
-        verify(atMost = 1) { sendSignatureReminderUseCase.sendSignatureReminder(id) }
+        verify(atMost = 1) { sendSignatureReminderUseCase.sendSignatureReminder(id, any()) }
         confirmVerified(*useCases)
     }
 

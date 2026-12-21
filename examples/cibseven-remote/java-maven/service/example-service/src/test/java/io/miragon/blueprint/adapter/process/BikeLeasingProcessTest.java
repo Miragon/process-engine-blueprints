@@ -3,8 +3,8 @@ package io.miragon.blueprint.adapter.process;
 import static org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.assertThat;
 import static org.cibseven.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -33,7 +33,6 @@ import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmatio
 import io.miragon.blueprint.application.port.inbound.SendContractUseCase;
 import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase;
 import io.miragon.blueprint.domain.bike.BikeId;
-import io.miragon.blueprint.domain.bike.BikeUnavailableException;
 import io.miragon.blueprint.domain.bike.OrderId;
 import io.miragon.blueprint.domain.leasing.ApplicationId;
 import io.miragon.bpmn.runtime.path.PathWalk;
@@ -41,6 +40,7 @@ import org.assertj.core.api.Assertions;
 import org.cibseven.bpm.engine.ProcessEngine;
 import org.cibseven.bpm.engine.delegate.ExecutionListener;
 import org.cibseven.bpm.engine.delegate.TaskListener;
+import org.cibseven.bpm.engine.externaltask.ExternalTask;
 import org.cibseven.bpm.engine.runtime.ProcessInstance;
 import org.cibseven.bpm.engine.test.Deployment;
 import org.cibseven.bpm.engine.test.mock.MockExpressionManager;
@@ -125,7 +125,7 @@ class BikeLeasingProcessTest {
         init(engine);
         driver = new BikeLeasingProcessDriver(engine);
 
-        doReturn(new OrderId("ORDER-1")).when(orderBike).orderBike(any(), any());
+        doReturn(new OrderBikeUseCase.Response.Ordered(new OrderId("ORDER-1"))).when(orderBike).orderBike(any(), any());
         workers = new ExternalTaskWorkers(engine, List.of(
                 new SendContractWorker(sendContract),
                 new SendReminderMailWorker(sendReminder),
@@ -149,18 +149,13 @@ class BikeLeasingProcessTest {
     @DisplayName("happy path - contract signed, bike available, leasing becomes active")
     void happyPathContractSignedBikeAvailableLeasingBecomesActive() {
         // given
-        String businessKey = submit(35, 3500.0);
+        String businessKey = submitUntilBikeOrder(); // signed and insured: the bike order waits for its worker
         ProcessInstance instance = driver.findInstance(businessKey);
         ApplicationId application = ApplicationId.of(businessKey);
 
         // when
-        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT); // -> signature wait state
-        driver.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey); // forks into insurance + bike order
-        workers.handle(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
         workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE); // -> handover wait state
-        driver.correlateMessage(Messages.MIRAVELO_HANDOVER_REPORTED, businessKey); // -> withdrawal-period timer
-        driver.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        workers.handle(ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING); // -> end
+        reportHandoverAndActivate(businessKey); // -> end
 
         // then
         assertThat(instance)
@@ -204,10 +199,10 @@ class BikeLeasingProcessTest {
                         FlowNodes.EndEventApplicationCancelled.ELEMENT_ID,
                         FlowNodes.EndEventContractCancelled.ELEMENT_ID);
 
-        verify(sendContract).sendContract(application);
-        verify(issuePolicy).issuePolicy(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(issuePolicy).issuePolicy(eq(application), any());
         verify(orderBike).orderBike(application, new BikeId("BIKE-TEST"));
-        verify(activateLeasing).activate(application);
+        verify(activateLeasing).activate(eq(application), any());
         verifyNoMoreInteractions(useCases());
     }
 
@@ -246,8 +241,8 @@ class BikeLeasingProcessTest {
                         .getIds())
                 .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID);
 
-        verify(sendContract).sendContract(application);
-        verify(reject).reject(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(reject).reject(eq(application), any());
         verifyNoMoreInteractions(useCases());
     }
 
@@ -277,7 +272,7 @@ class BikeLeasingProcessTest {
                         FlowNodes.SubProcessConcludeContract.ELEMENT_ID,
                         FlowNodes.EndEventLeasingActive.ELEMENT_ID);
 
-        verify(reject).reject(application);
+        verify(reject).reject(eq(application), any());
         verifyNoMoreInteractions(useCases());
     }
 
@@ -311,9 +306,9 @@ class BikeLeasingProcessTest {
                         .getIds())
                 .hasPassed(FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
 
-        verify(sendContract).sendContract(application);
-        verify(sendReminder).sendSignatureReminder(application);
-        verify(reject).reject(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(sendReminder).sendSignatureReminder(eq(application), any());
+        verify(reject).reject(eq(application), any());
         verifyNoMoreInteractions(useCases());
     }
 
@@ -321,14 +316,11 @@ class BikeLeasingProcessTest {
     @DisplayName("abort - withdrawing the application compensates the completed steps")
     void abortWithdrawingTheApplicationCompensatesTheCompletedSteps() {
         // given
-        String businessKey = submit(35, 3500.0);
+        String businessKey = submitUntilBikeOrder(); // signed and insured: the bike order waits for its worker
         ProcessInstance instance = driver.findInstance(businessKey);
         ApplicationId application = ApplicationId.of(businessKey);
 
         // when
-        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT); // -> signature wait state
-        driver.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey); // forks into insurance + bike order
-        workers.handle(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
         workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE); // -> handover wait state
         driver.correlateMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, businessKey); // -> compensation
         workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_POLICY);
@@ -374,14 +366,14 @@ class BikeLeasingProcessTest {
                         .getDistinctIds())
                 .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID);
 
-        verify(sendContract).sendContract(application);
-        verify(issuePolicy).issuePolicy(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(issuePolicy).issuePolicy(eq(application), any());
         verify(orderBike).orderBike(application, new BikeId("BIKE-TEST"));
-        verify(cancelPolicy).cancelPolicy(application);
-        verify(cancelContract).cancelContract(application);
+        verify(cancelPolicy).cancelPolicy(eq(application), any());
+        verify(cancelContract).cancelContract(eq(application), any());
         verify(requestCancellation).requestCancellation(new OrderId("ORDER-1"));
-        verify(bookCosts).bookCosts(new OrderId("ORDER-1"));
-        verify(sendCancellationConfirmation).sendCancellationConfirmation(application);
+        verify(bookCosts).bookCosts(eq(new OrderId("ORDER-1")), any());
+        verify(sendCancellationConfirmation).sendCancellationConfirmation(eq(application), any());
         verifyNoMoreInteractions(useCases());
     }
 
@@ -389,20 +381,15 @@ class BikeLeasingProcessTest {
     @DisplayName("bike unavailable - clarifying an alternative re-orders and leasing becomes active")
     void bikeUnavailableClarifyingAnAlternativeReOrdersAndLeasingBecomesActive() {
         // given
-        String businessKey = submit(35, 3500.0);
+        String businessKey = submitUntilBikeOrder(); // signed and insured: the bike order waits for its worker
         ProcessInstance instance = driver.findInstance(businessKey);
         ApplicationId application = ApplicationId.of(businessKey);
 
         // when
-        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT); // -> signature wait state
-        driver.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey); // forks into insurance + bike order
-        workers.handle(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
         orderBikeWhileTheDealerHasNone(); // -> parks on the clarify-alternative task
         acceptAlternative();
         workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE); // the re-order succeeds
-        driver.correlateMessage(Messages.MIRAVELO_HANDOVER_REPORTED, businessKey); // -> withdrawal-period timer
-        driver.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
-        workers.handle(ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING); // -> end
+        reportHandoverAndActivate(businessKey); // -> end
 
         // then
         assertThat(instance)
@@ -435,11 +422,35 @@ class BikeLeasingProcessTest {
                         FlowNodes.EndEventContractCancelled.ELEMENT_ID,
                         FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
 
-        verify(sendContract).sendContract(application);
-        verify(issuePolicy).issuePolicy(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(issuePolicy).issuePolicy(eq(application), any());
         verify(orderBike).orderBike(application, new BikeId("BIKE-TEST"));
         verify(orderBike).orderBike(application, new BikeId("BIKE-ALT"));
-        verify(activateLeasing).activate(application);
+        verify(activateLeasing).activate(eq(application), any());
+        verifyNoMoreInteractions(useCases());
+    }
+
+    @Test
+    @DisplayName("operation id - a redelivered external task keeps its activity instance, a new execution gets a new one")
+    void operationIdARedeliveredExternalTaskKeepsItsActivityInstanceANewExecutionGetsANewOne() {
+        // given: the order of the bike is waiting for a worker
+        String businessKey = submitUntilBikeOrder();
+        ApplicationId application = ApplicationId.of(businessKey);
+
+        // when: a worker locks the order and its lock expires, then the order fails and is re-ordered
+        ExternalTask delivered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
+        ExternalTask redelivered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
+        orderBikeWhileTheDealerHasNone(); // -> parks on the clarify-alternative task
+        acceptAlternative();
+        ExternalTask reordered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
+
+        // then
+        Assertions.assertThat(redelivered.getActivityInstanceId()).isEqualTo(delivered.getActivityInstanceId());
+        Assertions.assertThat(reordered.getActivityInstanceId()).isNotEqualTo(delivered.getActivityInstanceId());
+
+        verify(sendContract).sendContract(eq(application), any());
+        verify(issuePolicy).issuePolicy(eq(application), any());
+        verify(orderBike).orderBike(application, new BikeId("BIKE-TEST"));
         verifyNoMoreInteractions(useCases());
     }
 
@@ -494,12 +505,12 @@ class BikeLeasingProcessTest {
                         FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
                         FlowNodes.EndEventLeasingActive.ELEMENT_ID);
 
-        verify(sendContract).sendContract(application);
-        verify(issuePolicy).issuePolicy(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(issuePolicy).issuePolicy(eq(application), any());
         verify(orderBike).orderBike(application, new BikeId("BIKE-TEST"));
-        verify(cancelPolicy).cancelPolicy(application);
-        verify(cancelContract).cancelContract(application);
-        verify(sendCancellationConfirmation).sendCancellationConfirmation(application);
+        verify(cancelPolicy).cancelPolicy(eq(application), any());
+        verify(cancelContract).cancelContract(eq(application), any());
+        verify(sendCancellationConfirmation).sendCancellationConfirmation(eq(application), any());
         verifyNoMoreInteractions(useCases());
     }
 
@@ -552,12 +563,12 @@ class BikeLeasingProcessTest {
                         .getDistinctIds())
                 .hasNotPassed(FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID);
 
-        verify(sendContract).sendContract(application);
-        verify(issuePolicy).issuePolicy(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(issuePolicy).issuePolicy(eq(application), any());
         verify(orderBike).orderBike(application, new BikeId("BIKE-TEST"));
-        verify(cancelPolicy).cancelPolicy(application);
-        verify(cancelContract).cancelContract(application);
-        verify(sendCancellationConfirmation).sendCancellationConfirmation(application);
+        verify(cancelPolicy).cancelPolicy(eq(application), any());
+        verify(cancelContract).cancelContract(eq(application), any());
+        verify(sendCancellationConfirmation).sendCancellationConfirmation(eq(application), any());
         verifyNoMoreInteractions(useCases());
     }
 
@@ -587,33 +598,53 @@ class BikeLeasingProcessTest {
                 .count();
         Assertions.assertThat(orderCancellations).isEqualTo(1);
 
-        verify(sendContract).sendContract(application);
-        verify(issuePolicy).issuePolicy(application);
+        verify(sendContract).sendContract(eq(application), any());
+        verify(issuePolicy).issuePolicy(eq(application), any());
         verify(orderBike).orderBike(application, new BikeId("BIKE-TEST"));
         verify(orderBike).orderBike(application, new BikeId("BIKE-ALT"));
-        verify(cancelPolicy).cancelPolicy(application);
-        verify(cancelContract).cancelContract(application);
+        verify(cancelPolicy).cancelPolicy(eq(application), any());
+        verify(cancelContract).cancelContract(eq(application), any());
         verify(requestCancellation).requestCancellation(new OrderId("ORDER-1"));
-        verify(sendCancellationConfirmation).sendCancellationConfirmation(application);
+        verify(sendCancellationConfirmation).sendCancellationConfirmation(eq(application), any());
         verifyNoMoreInteractions(useCases());
+    }
+
+    /** Drives a submitted application through the signed contract and the issued policy: the bike order waits for its worker. */
+    private String submitUntilBikeOrder() {
+        String businessKey = submit(35, 3500.0);
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT); // -> signature wait state
+        driver.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey); // forks into insurance + bike order
+        workers.handle(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
+        return businessKey;
+    }
+
+    /** Reports the handover and lets the withdrawal period elapse: the leasing becomes active. */
+    private void reportHandoverAndActivate(String businessKey) {
+        driver.correlateMessage(Messages.MIRAVELO_HANDOVER_REPORTED, businessKey); // -> withdrawal-period timer
+        driver.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed.INSTANCE);
+        workers.handle(ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING);
     }
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private String submitUntilBikeUnavailable() {
-        String businessKey = submit(35, 3500.0);
-        ProcessInstance instance = driver.findInstance(businessKey);
-        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT); // -> signature wait state
-        driver.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey); // forks into insurance + bike order
-        workers.handle(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY);
+        String businessKey = submitUntilBikeOrder();
         orderBikeWhileTheDealerHasNone(); // -> parks on the clarify-alternative task
         return businessKey;
     }
 
+    /** Locks the waiting external task of the topic and lets the lock lapse, as when a worker's completion is lost. */
+    private ExternalTask lockExternalTaskOnce(String topicName) {
+        ExternalTask task = engine.getExternalTaskService().createExternalTaskQuery().topicName(topicName).notLocked().singleResult();
+        engine.getExternalTaskService().lock(task.getId(), "lost-worker", 60_000L);
+        engine.getExternalTaskService().unlock(task.getId());
+        return task;
+    }
+
     /** The dealer reports the bike as unavailable, so the order worker raises the BPMN error; a later re-order succeeds. */
     private void orderBikeWhileTheDealerHasNone() {
-        doThrow(new BikeUnavailableException(new BikeId("BIKE-TEST"))).when(orderBike).orderBike(any(), any());
+        doReturn(new OrderBikeUseCase.Response.Unavailable()).when(orderBike).orderBike(any(), any());
         workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE);
-        doReturn(new OrderId("ORDER-1")).when(orderBike).orderBike(any(), any());
+        doReturn(new OrderBikeUseCase.Response.Ordered(new OrderId("ORDER-1"))).when(orderBike).orderBike(any(), any());
     }
 
     /** The dealer answers whether the placed order can still be cancelled. */

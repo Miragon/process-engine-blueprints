@@ -29,9 +29,9 @@ import io.miragon.bpmn.runtime.path.interruptedBy
 import io.miragon.bpmn.runtime.path.onto
 import io.miragon.bpmn.runtime.path.then
 import io.miragon.bpmn.runtime.path.throwingCompensation
+import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.verify
-import io.mockk.verifyOrder
 import org.assertj.core.api.Assertions
 import org.operaton.bpm.engine.HistoryService
 import org.operaton.bpm.engine.ProcessEngine
@@ -98,6 +98,22 @@ class BikeLeasingProcessTest {
     @MockkBean(relaxed = true)
     private lateinit var activateLeasingUseCase: ActivateLeasingUseCase
 
+    /** Every use case behind the process, so a scenario can confirm that no other one was called. */
+    private val useCases: Array<Any>
+        get() = arrayOf(
+            rejectApplicationUseCase,
+            sendContractUseCase,
+            cancelContractUseCase,
+            issueInsurancePolicyUseCase,
+            cancelInsurancePolicyUseCase,
+            sendSignatureReminderUseCase,
+            sendCancellationConfirmationUseCase,
+            requestOrderCancellationUseCase,
+            bookCancellationCostsUseCase,
+            orderBikeUseCase,
+            activateLeasingUseCase,
+        )
+
     @BeforeEach
     fun setUp() {
         init(processEngine)
@@ -162,9 +178,13 @@ class BikeLeasingProcessTest {
                 FlowNodes.EndEventContractCancelled.ELEMENT_ID,
             )
 
-        verify(exactly = 1) { sendContractUseCase.sendContract(id) }
-        verify(exactly = 1) { issueInsurancePolicyUseCase.issuePolicy(id) }
-        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST"))
+            activateLeasingUseCase.activate(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -202,7 +222,11 @@ class BikeLeasingProcessTest {
             )
             .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID)
 
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            rejectApplicationUseCase.reject(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -231,8 +255,10 @@ class BikeLeasingProcessTest {
             )
             .hasNotPassed(FlowNodes.SubProcessConcludeContract.ELEMENT_ID)
 
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
-        verify(exactly = 0) { sendContractUseCase.sendContract(any()) }
+        verify(exactly = 1) {
+            rejectApplicationUseCase.reject(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -267,8 +293,12 @@ class BikeLeasingProcessTest {
             )
             .hasPassed(FlowNodes.EndEventApplicationRejected.ELEMENT_ID)
 
-        verify(exactly = 1) { sendSignatureReminderUseCase.sendSignatureReminder(id) }
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            sendSignatureReminderUseCase.sendSignatureReminder(id)
+            rejectApplicationUseCase.reject(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -316,10 +346,17 @@ class BikeLeasingProcessTest {
             )
             .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID)
 
-        verify(exactly = 1) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 1) { bookCancellationCostsUseCase.bookCosts(OrderId("ORDER-1")) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST"))
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            requestOrderCancellationUseCase.requestCancellation(OrderId("ORDER-1"))
+            bookCancellationCostsUseCase.bookCosts(OrderId("ORDER-1"))
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -374,11 +411,14 @@ class BikeLeasingProcessTest {
                 FlowNodes.EndEventApplicationRejected.ELEMENT_ID,
             )
 
-        verifyOrder {
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
             orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST"))
             orderBikeUseCase.orderBike(id, BikeId("BIKE-ALT"))
+            activateLeasingUseCase.activate(id)
         }
-        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -425,10 +465,15 @@ class BikeLeasingProcessTest {
                 FlowNodes.EndEventLeasingActive.ELEMENT_ID,
             )
 
-        verify(exactly = 1) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { requestOrderCancellationUseCase.requestCancellation(any()) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST"))
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -472,8 +517,15 @@ class BikeLeasingProcessTest {
             )
             .hasNotPassed(FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID)
 
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { requestOrderCancellationUseCase.requestCancellation(any()) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST"))
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -506,7 +558,18 @@ class BikeLeasingProcessTest {
                 .superProcessInstanceId(instance.id)
                 .count()
         Assertions.assertThat(orderCancellations).isEqualTo(1)
-        verify(exactly = 0) { bookCancellationCostsUseCase.bookCosts(any()) }
+
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            orderBikeUseCase.orderBike(id, BikeId("BIKE-TEST"))
+            orderBikeUseCase.orderBike(id, BikeId("BIKE-ALT"))
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            requestOrderCancellationUseCase.requestCancellation(OrderId("ORDER-2"))
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     /** Drives a submitted application through the signed contract and the issued insurance policy. */
@@ -553,9 +616,6 @@ class BikeLeasingProcessTest {
         execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance)) // unavailable -> parks on the clarify-alternative user task
         return id
     }
-
-
-
 
     private fun submit(age: Int, income: Double, bikeId: String = "BIKE-TEST"): ApplicationId {
         val application =

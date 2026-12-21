@@ -10,10 +10,8 @@ import static org.finos.fluxnova.bpm.engine.test.assertions.bpmn.BpmnAwareTests.
 import static org.finos.fluxnova.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init;
 import static org.finos.fluxnova.bpm.engine.test.assertions.bpmn.BpmnAwareTests.job;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes;
@@ -46,7 +44,6 @@ import org.finos.fluxnova.bpm.engine.RuntimeService;
 import org.finos.fluxnova.bpm.engine.runtime.ProcessInstance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -100,6 +97,23 @@ class BikeLeasingProcessTest {
 
     @MockitoBean
     private ActivateLeasingUseCase activateLeasingUseCase;
+
+    /** Every use case behind the process, so a scenario can confirm that no other one was called. */
+    private Object[] useCases() {
+        return new Object[] {
+            rejectApplicationUseCase,
+            sendContractUseCase,
+            cancelContractUseCase,
+            issueInsurancePolicyUseCase,
+            cancelInsurancePolicyUseCase,
+            sendSignatureReminderUseCase,
+            sendCancellationConfirmationUseCase,
+            requestOrderCancellationUseCase,
+            bookCancellationCostsUseCase,
+            orderBikeUseCase,
+            activateLeasingUseCase,
+        };
+    }
 
     @BeforeEach
     void setUp() {
@@ -160,9 +174,11 @@ class BikeLeasingProcessTest {
                         FlowNodes.EndEventApplicationCancelled.ELEMENT_ID,
                         FlowNodes.EndEventContractCancelled.ELEMENT_ID);
 
-        verify(sendContractUseCase, times(1)).sendContract(id);
-        verify(issueInsurancePolicyUseCase, times(1)).issuePolicy(id);
-        verify(activateLeasingUseCase, times(1)).activate(id);
+        verify(sendContractUseCase).sendContract(id);
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
+        verify(activateLeasingUseCase).activate(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -202,7 +218,9 @@ class BikeLeasingProcessTest {
                                 .end(next -> next.endEventApplicationRejected())))
                 .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID);
 
-        verify(rejectApplicationUseCase, times(1)).reject(id);
+        verify(sendContractUseCase).sendContract(id);
+        verify(rejectApplicationUseCase).reject(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -230,8 +248,8 @@ class BikeLeasingProcessTest {
                                 .end(next -> next.endEventApplicationRejected())))
                 .hasNotPassed(FlowNodes.SubProcessConcludeContract.ELEMENT_ID);
 
-        verify(rejectApplicationUseCase, times(1)).reject(id);
-        verify(sendContractUseCase, never()).sendContract(any());
+        verify(rejectApplicationUseCase).reject(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -267,8 +285,10 @@ class BikeLeasingProcessTest {
                                 .end(next -> next.endEventProspectReminded())))
                 .hasPassed(FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
 
-        verify(sendSignatureReminderUseCase, times(1)).sendSignatureReminder(id);
-        verify(rejectApplicationUseCase, times(1)).reject(id);
+        verify(sendContractUseCase).sendContract(id);
+        verify(sendSignatureReminderUseCase).sendSignatureReminder(id);
+        verify(rejectApplicationUseCase).reject(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -320,10 +340,15 @@ class BikeLeasingProcessTest {
                                 .end(next -> next.endEventApplicationCancelled())))
                 .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID);
 
-        verify(cancelContractUseCase, times(1)).cancelContract(id);
-        verify(cancelInsurancePolicyUseCase, times(1)).cancelPolicy(id);
-        verify(sendCancellationConfirmationUseCase, times(1)).sendCancellationConfirmation(id);
-        verify(bookCancellationCostsUseCase, times(1)).bookCosts(new OrderId("ORDER-1"));
+        verify(sendContractUseCase).sendContract(id);
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(id);
+        verify(requestOrderCancellationUseCase).requestCancellation(new OrderId("ORDER-1"));
+        verify(bookCancellationCostsUseCase).bookCosts(new OrderId("ORDER-1"));
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -378,10 +403,12 @@ class BikeLeasingProcessTest {
                         FlowNodes.EndEventContractCancelled.ELEMENT_ID,
                         FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
 
-        InOrder orders = inOrder(orderBikeUseCase);
-        orders.verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
-        orders.verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-ALT"));
-        verify(activateLeasingUseCase, times(1)).activate(id);
+        verify(sendContractUseCase).sendContract(id);
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-ALT"));
+        verify(activateLeasingUseCase).activate(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -429,10 +456,13 @@ class BikeLeasingProcessTest {
                         FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
                         FlowNodes.EndEventLeasingActive.ELEMENT_ID);
 
-        verify(cancelContractUseCase, times(1)).cancelContract(id);
-        verify(cancelInsurancePolicyUseCase, times(1)).cancelPolicy(id);
-        verify(sendCancellationConfirmationUseCase, times(1)).sendCancellationConfirmation(id);
-        verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
+        verify(sendContractUseCase).sendContract(id);
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(id);
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -478,8 +508,13 @@ class BikeLeasingProcessTest {
                                 .end(next -> next.endEventApplicationCancelled())))
                 .hasNotPassed(FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID);
 
-        verify(sendCancellationConfirmationUseCase, times(1)).sendCancellationConfirmation(id);
-        verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
+        verify(sendContractUseCase).sendContract(id);
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(id);
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -511,7 +546,16 @@ class BikeLeasingProcessTest {
                 .superProcessInstanceId(instance.getId())
                 .count();
         Assertions.assertThat(orderCancellations).isEqualTo(1);
-        verify(bookCancellationCostsUseCase, never()).bookCosts(any());
+
+        verify(sendContractUseCase).sendContract(id);
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-TEST"));
+        verify(orderBikeUseCase).orderBike(id, new BikeId("BIKE-ALT"));
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(id);
+        verify(requestOrderCancellationUseCase).requestCancellation(new OrderId("ORDER-2"));
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(id);
+        verifyNoMoreInteractions(useCases());
     }
 
     /** Drives a submitted application through the signed contract and the issued insurance policy. */

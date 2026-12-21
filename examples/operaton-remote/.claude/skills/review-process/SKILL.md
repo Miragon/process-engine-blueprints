@@ -76,9 +76,10 @@ the clarify-return branch of `bruno/03-abort`.
 
 ### 6. Tests
 The process tests sit in the test tree under `adapter/process/` and run the models on an in-memory
-engine. Confirm they drive the external tasks through `ProcessDriveUtils` (`completeExternalTask`,
-`raiseBpmnErrorOnExternalTask`, `fireTimer`, …) and run each async continuation with its own
-`execute(job(...))`, one job per call, assert each walked path as a typed path from the
+engine. Confirm they let the real workers handle the external tasks through `ExternalTaskWorkers`
+(use cases mocked, every use-case call verified and no other one allowed), drive messages, user tasks
+and timers through `BikeLeasingProcessDriver`, leave the async continuations to `TestJobExecutor`,
+assert each walked path as a typed path from the
 generated API (`ProcessPath` with `ProcessPathAssertions` in Kotlin, `PathWalk` in Java; not
 hand-written element-id lists), and that every gateway outcome, boundary event (error, escalation,
 timer, compensation) and event subprocess has a path, in `bikeLeasingProcess` **and** in the called

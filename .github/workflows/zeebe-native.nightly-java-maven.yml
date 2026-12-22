@@ -24,6 +24,13 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: |
+            examples/zeebe-native/**/pom.xml
+            examples/zeebe-native/**/maven-wrapper.properties
+          cache-path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          cache-read-only: true
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

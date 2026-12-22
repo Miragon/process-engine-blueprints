@@ -9,6 +9,7 @@ const workspacePathInputs = ['cache-dependency-path', 'node-version-file', 'java
 const actionsWithWorkspacePath = ['actions/upload-artifact', 'actions/download-artifact', 'actions/cache'];
 const callerWorkflows = { 'pre-merge': 'ci', nightly: 'nightly' };
 const setupGradle = 'gradle/actions/setup-gradle';
+const setupJava = 'actions/setup-java';
 
 export function exampleWorkflows(example) {
   const workflowsDir = join(example.dir, '.github', 'workflows');
@@ -52,6 +53,7 @@ export function reusableWorkflow(example, workflow) {
     relocateJob(example, exampleRoot, job);
     if (!isFrontend(example)) {
       keyGradleCachePerExample(example, workflow.kind === 'called' ? key.value : null, job);
+      readMavenCacheOfStarter(exampleRoot, job);
     }
   }
   return doc;
@@ -106,16 +108,36 @@ function summarizeOnlyFailedGradleBuilds(step) {
   }
 }
 
+// Gradle derives them locally from the cached dependencies, so leaving them out saves space and costs no download.
+const gradleTransforms = 'caches/*/transforms';
+
 // setup-gradle keys its cache by job id, which every example shares: one example would save the cache for all of them.
 // A called workflow (PIT) keeps a cache of its own; every other job only reads the cache of the example's starter
 // build (`starter` in _blueprint.yml), which holds its dependencies, so the cache fits into GitHub's 10 GB.
 function keyGradleCachePerExample(example, ownCacheJobId, job) {
-  for (const step of (job.get('steps')?.items ?? []).filter((step) => step.get('uses')?.startsWith(`${setupGradle}@`))) {
+  for (const step of stepsUsing(setupGradle, job)) {
     step.setIn(['env', 'GRADLE_BUILD_ACTION_CACHE_KEY_JOB'], `${ownCacheJobId ?? 'starter'}-${example.name}`);
-    if (!ownCacheJobId) {
+    if (ownCacheJobId) {
+      step.get('with').set('gradle-home-cache-excludes', gradleTransforms);
+    } else {
       step.get('with').set('cache-read-only', true);
     }
   }
+}
+
+// setup-java hashes the build files of every example into one key, so one example would save the cache for all of them.
+// Every job only reads the cache its example's starter build saves, so these inputs match `starter` in _blueprint.yml.
+function readMavenCacheOfStarter(exampleRoot, job) {
+  for (const step of stepsUsing(setupJava, job).filter((step) => step.getIn(['with', 'cache']) === 'maven')) {
+    const inputs = step.get('with');
+    inputs.set('cache-dependency-path', `${exampleRoot}/**/pom.xml\n${exampleRoot}/**/maven-wrapper.properties\n`);
+    inputs.set('cache-path', '~/.m2/repository\n~/.m2/wrapper\n');
+    inputs.set('cache-read-only', true);
+  }
+}
+
+function stepsUsing(action, job) {
+  return (job.get('steps')?.items ?? []).filter((step) => step.get('uses')?.startsWith(`${action}@`));
 }
 
 function relocateInputs(example, exampleRoot, action, inputs) {

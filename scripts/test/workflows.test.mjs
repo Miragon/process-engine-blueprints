@@ -136,6 +136,7 @@ test('gives the mutation tests a Gradle cache per example and lets the other job
   assert.equal(bruno.with['cache-read-only'], true);
   assert.deepEqual(pit.env, { GRADLE_BUILD_ACTION_CACHE_KEY_JOB: 'pit-demo-embedded' });
   assert.equal(pit.with['cache-read-only'], undefined);
+  assert.equal(pit.with['gradle-home-cache-excludes'], 'caches/*/transforms');
   assert.equal(pitest.env, undefined);
 });
 

@@ -108,13 +108,18 @@ function summarizeOnlyFailedGradleBuilds(step) {
   }
 }
 
+// Gradle derives them locally from the cached dependencies, so leaving them out saves space and costs no download.
+const gradleTransforms = 'caches/*/transforms';
+
 // setup-gradle keys its cache by job id, which every example shares: one example would save the cache for all of them.
 // A called workflow (PIT) keeps a cache of its own; every other job only reads the cache of the example's starter
 // build (`starter` in _blueprint.yml), which holds its dependencies, so the cache fits into GitHub's 10 GB.
 function keyGradleCachePerExample(example, ownCacheJobId, job) {
   for (const step of stepsUsing(setupGradle, job)) {
     step.setIn(['env', 'GRADLE_BUILD_ACTION_CACHE_KEY_JOB'], `${ownCacheJobId ?? 'starter'}-${example.name}`);
-    if (!ownCacheJobId) {
+    if (ownCacheJobId) {
+      step.get('with').set('gradle-home-cache-excludes', gradleTransforms);
+    } else {
       step.get('with').set('cache-read-only', true);
     }
   }

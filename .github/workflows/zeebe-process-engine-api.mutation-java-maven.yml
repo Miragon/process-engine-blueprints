@@ -29,6 +29,13 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: |
+            examples/zeebe-process-engine-api/**/pom.xml
+            examples/zeebe-process-engine-api/**/maven-wrapper.properties
+          cache-path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          cache-read-only: true
 
       - name: Run PIT on the domain, or on the given classes
         working-directory: examples/zeebe-process-engine-api/java-maven

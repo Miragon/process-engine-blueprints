@@ -48,6 +48,16 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+          # The one Maven cache of the example: its Bruno and PIT jobs only read it, with the same key and paths
+          # (scripts/lib/workflows.mjs). Only main saves it, so pull requests do not fill GitHub's 10 GB.
+          cache: ${{ matrix.variant == 'java-maven' && 'maven' || '' }}
+          cache-dependency-path: |
+            examples/${{ inputs.example }}/**/pom.xml
+            examples/${{ inputs.example }}/**/maven-wrapper.properties
+          cache-path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Set up Gradle
         if: matrix.variant == 'kotlin-gradle'
@@ -80,6 +90,10 @@ jobs:
             sleep $((attempt * 20))
           done
           exit 1
+
+      - name: Add the plugins only the PIT and Bruno jobs run to the Maven cache
+        if: matrix.variant == 'java-maven'
+        run: ./mvnw -B -ntp -N org.pitest:pitest-maven:help org.apache.maven.plugins:maven-install-plugin:help
 
       - name: Verify the starter still produces the committed OpenAPI contract and process API
         run: |

@@ -29,6 +29,13 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: |
+            examples/operaton-process-engine-api/**/pom.xml
+            examples/operaton-process-engine-api/**/maven-wrapper.properties
+          cache-path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          cache-read-only: true
 
       - name: Build the reactor (skip tests)
         run: ./mvnw -B -ntp -DskipTests install

@@ -40,5 +40,5 @@ agent is visible rather than impossible.
 ## Implementation notes
 
 - detekt is applied once, in the root `build.gradle.kts`, to every Kotlin module, so a new module cannot go unanalysed. It runs in `check` on top of detekt's default rules; its `style` rules are off for now (turning them back on, closer to detekt's defaults, is the next step), and so are `SwallowedException` and `TooGenericExceptionCaught`, which the translation of domain exceptions into engine errors would trip.
-- detekt 2 is still an alpha (`2.0.0-alpha.7`), the first line that runs with Kotlin 2.4. It embeds its own Kotlin compiler, so the root build exempts detekt's classpath from the Kotlin version the Spring dependency management pins.
+- detekt 2 is still an alpha (`2.0.0-alpha.8`), built with Kotlin 2.5.0. It embeds its own Kotlin compiler, while the Spring dependency management pins the Kotlin libraries on its classpath to the project's Kotlin version, so a Kotlin update needs a detekt release built with the same version.
 - The generated process API is excluded: it is fixed in the generator, not by hand.

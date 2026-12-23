@@ -48,17 +48,4 @@ subprojects {
             )
         }
     }
-
-    // The Spring dependency management pins every org.jetbrains.kotlin artifact to the project's Kotlin version.
-    // detekt embeds the Kotlin compiler it was built with and fails on any other, so its classpath keeps the
-    // versions it asks for. Registered once that plugin is applied, so this rule runs after its pin.
-    pluginManager.withPlugin("io.spring.dependency-management") {
-        configurations.matching { it.name.startsWith("detekt") }.configureEach {
-            resolutionStrategy.eachDependency {
-                if (requested.group == "org.jetbrains.kotlin") {
-                    requested.version?.let { useVersion(it) }
-                }
-            }
-        }
-    }
 }

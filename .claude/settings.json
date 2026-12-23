@@ -22,7 +22,8 @@
       "Edit(/examples/frontend-react/steiger.config.ts)",
       "Edit(/examples/frontend-react/knip.json)",
       "Edit(/examples/frontend-react/tsconfig.json)",
-      "Edit(/examples/frontend-react/package.json)"
+      "Edit(/examples/frontend-react/package.json)",
+      "Edit(/examples/frontend-react/.size-limit.json)"
     ],
     "deny": [
       "Edit(/.github/workflows/ci.yml)",

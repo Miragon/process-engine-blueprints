@@ -35,6 +35,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check the bundle stays within its budget
+        run: npm run size
+
   guardrails:
     name: Point out changed guardrails
     runs-on: ubuntu-latest
@@ -49,7 +52,7 @@ jobs:
           prefix="$(git rev-parse --show-prefix)"
           changed="$(git diff --name-only HEAD^1 HEAD -- \
             .oxlintrc.json tsconfig.json knip.json steiger.config.ts stryker.config.json vitest.config.ts .npmrc \
-            .claude/settings.json guardrails src/app/lint-rules-fire.test.ts src/app/accessibility.test.tsx \
+            .claude/settings.json .claude/hooks .size-limit.json guardrails src/app/lint-rules-fire.test.ts src/app/accessibility.test.tsx \
             src/shared/lib/no-lint-suppressions.test.ts src/shared/ui/ci-guard.test.ts)"
           [ -z "$changed" ] && exit 0
           echo "### Changed guardrails" >> "$GITHUB_STEP_SUMMARY"
@@ -57,6 +60,43 @@ jobs:
             echo "::warning file=${file},title=Guardrail changed::${file#"$prefix"} is a guardrail. Say in the pull request why it changes."
             echo "- \`${file#"$prefix"}\`" >> "$GITHUB_STEP_SUMMARY"
           done
+
+  mutation:
+    name: Mutation testing of the changed files (StrykerJS, gate 80)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: List the changed files in model, lib and api
+        id: select
+        run: |
+          files="$(git diff --name-only --relative --diff-filter=AMR HEAD^1 HEAD -- src \
+            | { grep -E '/(model|lib|api)/.*\.ts$' || true; } \
+            | { grep -vE '\.test\.ts$|/index\.ts$|^src/shared/api/generated/' || true; } \
+            | paste -sd, -)"
+          echo "Changed files: ${files:-none}"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: steps.select.outputs.files != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        if: steps.select.outputs.files != ''
+        run: npm ci
+
+      - name: Run StrykerJS on the changed files
+        if: steps.select.outputs.files != ''
+        run: npx stryker run --mutate "$FILES"
+        env:
+          FILES: ${{ steps.select.outputs.files }}
 
   e2e:
     name: Playwright end-to-end against cibseven-embedded

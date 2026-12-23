@@ -1,6 +1,35 @@
 package io.miragon.blueprint.adapter.process
 
+import io.miragon.blueprint.adapter.inbound.operaton.ActivateLeasingWorker
+import io.miragon.blueprint.adapter.inbound.operaton.BookCostsWorker
+import io.miragon.blueprint.adapter.inbound.operaton.CancelContractWorker
+import io.miragon.blueprint.adapter.inbound.operaton.CancelPolicyWorker
+import io.miragon.blueprint.adapter.inbound.operaton.IssueInsurancePolicyWorker
+import io.miragon.blueprint.adapter.inbound.operaton.OrderBikeWorker
+import io.miragon.blueprint.adapter.inbound.operaton.RequestCancellationWorker
+import io.miragon.blueprint.adapter.inbound.operaton.SendCancellationConfirmationWorker
+import io.miragon.blueprint.adapter.inbound.operaton.SendContractWorker
+import io.miragon.blueprint.adapter.inbound.operaton.SendRejectionWorker
+import io.miragon.blueprint.adapter.inbound.operaton.SendReminderMailWorker
 import io.miragon.blueprint.adapter.process.BikeLeasingProcessProcessApi.FlowNodes
+import io.miragon.blueprint.application.port.inbound.ActivateLeasingUseCase
+import io.miragon.blueprint.application.port.inbound.BookCancellationCostsUseCase
+import io.miragon.blueprint.application.port.inbound.CancelContractUseCase
+import io.miragon.blueprint.application.port.inbound.CancelInsurancePolicyUseCase
+import io.miragon.blueprint.application.port.inbound.IssueInsurancePolicyUseCase
+import io.miragon.blueprint.application.port.inbound.OrderBikeUseCase
+import io.miragon.blueprint.application.port.inbound.RejectApplicationUseCase
+import io.miragon.blueprint.application.port.inbound.RequestOrderCancellationUseCase
+import io.miragon.blueprint.application.port.inbound.SendCancellationConfirmationUseCase
+import io.miragon.blueprint.application.port.inbound.SendContractUseCase
+import io.miragon.blueprint.application.port.inbound.SendSignatureReminderUseCase
+import io.miragon.blueprint.domain.bike.BikeId
+import io.miragon.blueprint.domain.bike.OrderId
+import io.miragon.blueprint.domain.leasing.ApplicationId
+import io.mockk.confirmVerified
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import io.miragon.bpmn.runtime.path.ProcessPath
 import io.miragon.bpmn.runtime.path.enter
 import io.miragon.bpmn.runtime.path.inside
@@ -11,15 +40,12 @@ import io.miragon.bpmn.runtime.path.throwingCompensation
 import org.assertj.core.api.Assertions
 import org.operaton.bpm.engine.ProcessEngine
 import org.operaton.bpm.engine.delegate.ExecutionListener
-import org.operaton.bpm.engine.externaltask.ExternalTask
 import org.operaton.bpm.engine.delegate.TaskListener
+import org.operaton.bpm.engine.externaltask.ExternalTask
 import org.operaton.bpm.engine.impl.cfg.StandaloneInMemProcessEngineConfiguration
-import org.operaton.bpm.engine.runtime.ProcessInstance
 import org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.assertThat
 import org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.calledProcessInstance
-import org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.execute
 import org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.init
-import org.operaton.bpm.engine.test.assertions.bpmn.BpmnAwareTests.job
 import org.operaton.bpm.engine.impl.mock.MockExpressionManager
 import org.operaton.bpm.engine.impl.mock.Mocks
 import org.junit.jupiter.api.AfterEach
@@ -33,23 +59,45 @@ import java.util.UUID
  * spins up a fresh **standalone in-memory engine** per test and deploys the model from this service's
  * own resources.
  *
- * The service tasks are **external tasks**, so the test completes each one explicitly by topic via
- * [completeExternalTask] (supplying the output variables a real worker would return); user tasks,
- * messages and timers are released explicitly, and each async continuation runs with its own
- * `execute(job(...))`, one job per call. It therefore verifies the *topology* — routing, gateways,
- * compensation, the event sub-process, the DMN and the timers — independent of what the workers
- * actually do with each task.
+ * The service tasks are **external tasks**, and this service's **real workers** handle them: the test
+ * hands each waiting task by topic to its worker via [ExternalTaskWorkers.handle], without the HTTP
+ * transport, and mocks only the use cases behind the workers. User tasks, messages and timers are
+ * released explicitly through [BikeLeasingProcessDriver]; after each step the process follows its async
+ * continuations until it waits again, as the job executor does in production ([TestJobExecutor]), so a
+ * scenario lists only what happens from outside. It therefore verifies the topology (routing, gateways, compensation, the event sub-process,
+ * the DMN and the timers) together with the glue code: the variables each worker reads, the output
+ * it returns and the BPMN error it raises.
  */
 class BikeLeasingProcessTest {
 
     private lateinit var engine: ProcessEngine
 
-    /** Output of the `orderBike` external task once the dealer accepted the order. */
-    private val orderPlaced = mapOf(FlowNodes.ServiceTaskOrderBike.Variables.ORDER_ID.value to "ORDER-1")
+    private lateinit var driver: BikeLeasingProcessDriver
+
+    private lateinit var workers: ExternalTaskWorkers
+
+    private val sendContract = mockk<SendContractUseCase>(relaxed = true)
+    private val sendReminder = mockk<SendSignatureReminderUseCase>(relaxed = true)
+    private val reject = mockk<RejectApplicationUseCase>(relaxed = true)
+    private val issuePolicy = mockk<IssueInsurancePolicyUseCase>(relaxed = true)
+    private val orderBike = mockk<OrderBikeUseCase>()
+    private val activateLeasing = mockk<ActivateLeasingUseCase>(relaxed = true)
+    private val cancelPolicy = mockk<CancelInsurancePolicyUseCase>(relaxed = true)
+    private val cancelContract = mockk<CancelContractUseCase>(relaxed = true)
+    private val sendCancellationConfirmation = mockk<SendCancellationConfirmationUseCase>(relaxed = true)
+    private val requestCancellation = mockk<RequestOrderCancellationUseCase>()
+    private val bookCosts = mockk<BookCancellationCostsUseCase>(relaxed = true)
+
+    /** Every use case behind a worker, so a scenario can confirm that no other one was called. */
+    private val useCases: Array<Any>
+        get() = arrayOf(
+            sendContract, sendReminder, reject, issuePolicy, orderBike, activateLeasing,
+            cancelPolicy, cancelContract, sendCancellationConfirmation, requestCancellation, bookCosts,
+        )
 
     @BeforeEach
     fun setUp() {
-        // The job executor stays off by default, so the test drives async continuations by hand.
+        // The job executor stays off by default; the TestJobExecutor runs the async continuations in the test thread.
         // The model references two listeners by expression (`#{bikeOrderAuditListener}`,
         // `#{clarifyAlternativeTaskListener}`) whose real beans live in the `engine-service` — listeners
         // run inside the engine and have no external-task equivalent, so they cannot be worker beans.
@@ -72,6 +120,25 @@ class BikeLeasingProcessTest {
             .deploy()
 
         init(engine)
+        driver = BikeLeasingProcessDriver(engine)
+
+        every { orderBike.orderBike(any(), any()) } returns OrderBikeUseCase.Response.Ordered(OrderId("ORDER-1"))
+        workers = ExternalTaskWorkers(
+            engine,
+            listOf(
+                SendContractWorker(sendContract),
+                SendReminderMailWorker(sendReminder),
+                SendRejectionWorker(reject),
+                IssueInsurancePolicyWorker(issuePolicy),
+                OrderBikeWorker(orderBike),
+                ActivateLeasingWorker(activateLeasing),
+                CancelPolicyWorker(cancelPolicy),
+                CancelContractWorker(cancelContract),
+                SendCancellationConfirmationWorker(sendCancellationConfirmation),
+                RequestCancellationWorker(requestCancellation),
+                BookCostsWorker(bookCosts),
+            ),
+        )
     }
 
     @AfterEach
@@ -83,15 +150,13 @@ class BikeLeasingProcessTest {
     @Test
     fun `happy path - contract signed, bike available, leasing becomes active`() {
         // given
-        val businessKey = submit(age = 35, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
+        val businessKey = submitUntilBikeOrder() // signed and insured: the bike order waits for its worker
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        signContractAndIssuePolicy(businessKey, instance)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, orderPlaced)
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)) // -> handover wait state
-        reportHandoverAndActivate(businessKey, instance)
+        workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE) // -> handover wait state
+        reportHandoverAndActivate(businessKey) // -> end
 
         // then
         assertThat(instance)
@@ -139,22 +204,27 @@ class BikeLeasingProcessTest {
                 FlowNodes.EndEventApplicationCancelled.ELEMENT_ID,
                 FlowNodes.EndEventContractCancelled.ELEMENT_ID,
             )
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            issuePolicy.issuePolicy(application, any())
+            orderBike.orderBike(application, BikeId("BIKE-TEST"))
+            activateLeasing.activate(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `escalation - contract not signed in time is escalated and rejected`() {
         // given
         val businessKey = submit(age = 35, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CONTRACT)
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)) // -> signature wait state
-        engine.fireTimer(FlowNodes.EventSignatureDeadline) // deadline -> escalation -> boundary -> rejection
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_REJECTION)
-        execute(job(FlowNodes.ServiceTaskSendRejection.ELEMENT_ID, instance)) // -> end
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT) // -> signature wait state
+        driver.fireTimer(FlowNodes.EventSignatureDeadline) // deadline -> escalation -> boundary -> rejection
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_REJECTION) // -> end
 
         // then
         assertThat(instance)
@@ -175,6 +245,12 @@ class BikeLeasingProcessTest {
                     .then { it.endEventApplicationRejected },
             )
             .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID)
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            reject.reject(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -182,13 +258,11 @@ class BikeLeasingProcessTest {
         // given
         // age below 18 cannot sign a leasing contract, so the DMN returns solvent = false
         val businessKey = submit(age = 15, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance)) // the DMN (not solvent) parks on the rejection
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_REJECTION)
-        execute(job(FlowNodes.ServiceTaskSendRejection.ELEMENT_ID, instance)) // -> end
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_REJECTION) // -> end
 
         // then
         assertThat(instance)
@@ -205,25 +279,26 @@ class BikeLeasingProcessTest {
                 FlowNodes.ServiceTaskSendContract.ELEMENT_ID,
                 FlowNodes.EndEventLeasingActive.ELEMENT_ID,
             )
+
+        verify(exactly = 1) {
+            reject.reject(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `reminder - an unsigned contract gets one reminder before the deadline rejects it`() {
         // given
         val businessKey = submit(age = 35, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CONTRACT)
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)) // -> signature wait state
-        engine.fireTimer(FlowNodes.EventSignatureReminder) // non-interrupting -> reminder mail
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_REMINDER_MAIL)
-        execute(job(FlowNodes.ServiceTaskSendReminderMail.ELEMENT_ID, instance))
-        engine.fireTimer(FlowNodes.EventSignatureDeadline) // deadline -> escalation -> boundary -> rejection
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_REJECTION)
-        execute(job(FlowNodes.ServiceTaskSendRejection.ELEMENT_ID, instance)) // -> end
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT) // -> signature wait state
+        driver.fireTimer(FlowNodes.EventSignatureReminder) // non-interrupting -> reminder mail
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_REMINDER_MAIL)
+        driver.fireTimer(FlowNodes.EventSignatureDeadline) // deadline -> escalation -> boundary -> rejection
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_REJECTION) // -> end
 
         // then
         assertThat(instance)
@@ -238,27 +313,31 @@ class BikeLeasingProcessTest {
                     .then { it.endEventProspectReminded },
             )
             .hasPassed(FlowNodes.EndEventApplicationRejected.ELEMENT_ID)
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            sendReminder.sendSignatureReminder(application, any())
+            reject.reject(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `abort - withdrawing the application compensates the completed steps`() {
         // given
-        val businessKey = submit(age = 35, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
+        val businessKey = submitUntilBikeOrder() // signed and insured: the bike order waits for its worker
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        signContractAndIssuePolicy(businessKey, instance)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, orderPlaced)
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)) // -> handover wait state
-        engine.correlateMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, businessKey)
-        execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)) // -> compensation
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
-        returnBikeAndBookCosts(instance)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION)
-        execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance)) // -> end cancelled
+        workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE) // -> handover wait state
+        driver.correlateMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, businessKey) // -> compensation
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
+        dealerCanCancelOrder(false) // the dealer refuses to cancel the order
+        driver.completeUserTask(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID)
+        workers.handle(ServiceTasks.BIKE_LEASING_BOOK_COSTS)
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION) // -> end cancelled
 
         // then
         assertThat(instance)
@@ -288,24 +367,32 @@ class BikeLeasingProcessTest {
                     .then { it.endEventApplicationCancelled },
             )
             .hasNotPassed(FlowNodes.EndEventLeasingActive.ELEMENT_ID)
-        Assertions.assertThat(engine.cancellationCostBookings(instance)).isEqualTo(1)
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            issuePolicy.issuePolicy(application, any())
+            orderBike.orderBike(application, BikeId("BIKE-TEST"))
+            cancelPolicy.cancelPolicy(application, any())
+            cancelContract.cancelContract(application, any())
+            requestCancellation.requestCancellation(OrderId("ORDER-1"))
+            bookCosts.bookCosts(OrderId("ORDER-1"), any())
+            sendCancellationConfirmation.sendCancellationConfirmation(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `bike unavailable - clarifying an alternative re-orders and leasing becomes active`() {
         // given
-        val businessKey = submit(age = 35, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
+        val businessKey = submitUntilBikeOrder() // signed and insured: the bike order waits for its worker
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        signContractAndIssuePolicy(businessKey, instance)
-        engine.raiseBpmnErrorOnExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE) // -> parks on the clarify-alternative task
-        engine.acceptAlternative()
-        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, orderPlaced) // the re-order succeeds
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)) // -> handover wait state
-        reportHandoverAndActivate(businessKey, instance)
+        orderBikeWhileTheDealerHasNone() // -> parks on the clarify-alternative task
+        acceptAlternative()
+        workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE) // the re-order succeeds
+        reportHandoverAndActivate(businessKey) // -> end
 
         // then
         assertThat(instance)
@@ -340,45 +427,57 @@ class BikeLeasingProcessTest {
                 FlowNodes.EndEventContractCancelled.ELEMENT_ID,
                 FlowNodes.EndEventApplicationRejected.ELEMENT_ID,
             )
-        Assertions.assertThat(engine.bikeOrderedBy(instance)).isEqualTo("BIKE-ALT")
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            issuePolicy.issuePolicy(application, any())
+            orderBike.orderBike(application, BikeId("BIKE-TEST"))
+            orderBike.orderBike(application, BikeId("BIKE-ALT"))
+            activateLeasing.activate(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `operation id - a redelivered external task keeps its activity instance, a new execution gets a new one`() {
         // given: the order of the bike is waiting for a worker
-        val businessKey = submit(age = 35, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
-        signContractAndIssuePolicy(businessKey, instance)
+        val businessKey = submitUntilBikeOrder()
+        val application = ApplicationId.of(businessKey)
 
         // when: a worker locks the order and its lock expires, then the order fails and is re-ordered
-        val delivered = engine.lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
-        val redelivered = engine.lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
-        engine.raiseBpmnErrorOnExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE)
-        engine.acceptAlternative()
-        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance))
-        val reordered = engine.lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
+        val delivered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
+        val redelivered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
+        orderBikeWhileTheDealerHasNone() // -> parks on the clarify-alternative task
+        acceptAlternative()
+        val reordered = lockExternalTaskOnce(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
 
         // then
         Assertions.assertThat(redelivered.activityInstanceId).isEqualTo(delivered.activityInstanceId)
         Assertions.assertThat(reordered.activityInstanceId).isNotEqualTo(delivered.activityInstanceId)
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            issuePolicy.issuePolicy(application, any())
+            orderBike.orderBike(application, BikeId("BIKE-TEST"))
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `bike unavailable - declining the alternative reverses contract and policy without cancelling an order`() {
         // given
         val businessKey = submitUntilBikeUnavailable()
-        val instance = engine.findInstance(businessKey)
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        engine.completeUserTask(
+        driver.completeUserTask(
             FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID,
             mapOf(FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value to false),
-        )
-        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance)) // -> compensation
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION)
-        execute(job(FlowNodes.ServiceTaskConfirmContractCancellation.ELEMENT_ID, instance)) // -> end cancelled
+        ) // -> compensation
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION) // -> end cancelled
 
         // then
         assertThat(instance)
@@ -411,21 +510,30 @@ class BikeLeasingProcessTest {
                 FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
                 FlowNodes.EndEventLeasingActive.ELEMENT_ID,
             )
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            issuePolicy.issuePolicy(application, any())
+            orderBike.orderBike(application, BikeId("BIKE-TEST"))
+            cancelPolicy.cancelPolicy(application, any())
+            cancelContract.cancelContract(application, any())
+            sendCancellationConfirmation.sendCancellationConfirmation(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `abort while clarifying an alternative - compensates contract and policy without cancelling an order`() {
         // given
         val businessKey = submitUntilBikeUnavailable()
-        val instance = engine.findInstance(businessKey)
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        engine.correlateMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, businessKey)
-        execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)) // -> compensation
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION)
-        execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance)) // -> end cancelled
+        driver.correlateMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, businessKey) // -> compensation
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION) // -> end cancelled
 
         // then
         assertThat(instance)
@@ -455,30 +563,33 @@ class BikeLeasingProcessTest {
                     .then { it.endEventApplicationCancelled },
             )
             .hasNotPassed(FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID)
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            issuePolicy.issuePolicy(application, any())
+            orderBike.orderBike(application, BikeId("BIKE-TEST"))
+            cancelPolicy.cancelPolicy(application, any())
+            cancelContract.cancelContract(application, any())
+            sendCancellationConfirmation.sendCancellationConfirmation(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
     fun `abort after an accepted alternative - cancels the one placed order exactly once`() {
         // given
         val businessKey = submitUntilBikeUnavailable()
-        val instance = engine.findInstance(businessKey)
+        val instance = driver.findInstance(businessKey)
+        val application = ApplicationId.of(businessKey)
 
         // when
-        engine.acceptAlternative()
-        execute(job(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instance))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, orderPlaced) // the re-order succeeds
-        execute(job(FlowNodes.ServiceTaskOrderBike.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance)) // -> handover wait state
-        engine.correlateMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, businessKey)
-        execute(job(FlowNodes.StartEventApplicationWithdrawn.ELEMENT_ID, instance)) // -> compensation
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.StartEventCancellationRequired.ELEMENT_ID, calledProcessInstance(instance)))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_REQUEST_CANCELLATION, mapOf(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.Variables.CANCELLATION_POSSIBLE.value to true)) // the dealer cancels the order
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance)))
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance))) // -> order reversed without a return to clarify
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION)
-        execute(job(FlowNodes.ServiceTaskSendCancellationConfirmation.ELEMENT_ID, instance)) // -> end cancelled
+        acceptAlternative()
+        workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE) // the re-order succeeds
+        driver.correlateMessage(Messages.MIRAVELO_APPLICATION_WITHDRAWN, businessKey) // -> compensation
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_POLICY)
+        workers.handle(ServiceTasks.BIKE_LEASING_CANCEL_CONTRACT)
+        dealerCanCancelOrder(true) // the dealer cancels the order
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CANCELLATION_CONFIRMATION) // -> end cancelled
 
         // then
         assertThat(instance).isEnded.hasPassed(FlowNodes.EndEventApplicationCancelled.ELEMENT_ID)
@@ -486,61 +597,66 @@ class BikeLeasingProcessTest {
             .processDefinitionKey(CancelBikeOrderProcessApi.PROCESS_ID.value)
             .count()
         Assertions.assertThat(orderCancellations).isEqualTo(1)
-        Assertions.assertThat(engine.cancellationCostBookings(instance)).isZero()
+
+        verify(exactly = 1) {
+            sendContract.sendContract(application, any())
+            issuePolicy.issuePolicy(application, any())
+            orderBike.orderBike(application, BikeId("BIKE-TEST"))
+            orderBike.orderBike(application, BikeId("BIKE-ALT"))
+            cancelPolicy.cancelPolicy(application, any())
+            cancelContract.cancelContract(application, any())
+            requestCancellation.requestCancellation(OrderId("ORDER-1"))
+            sendCancellationConfirmation.sendCancellationConfirmation(application, any())
+        }
+        confirmVerified(*useCases)
     }
 
-    /** Drives a submitted application through the signed contract and the issued insurance policy. */
-    private fun signContractAndIssuePolicy(businessKey: String, instance: ProcessInstance) {
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        execute(job(FlowNodes.StartEventLeasingRequestReceived.ELEMENT_ID, instance))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_SEND_CONTRACT)
-        execute(job(FlowNodes.ServiceTaskSendContract.ELEMENT_ID, instance)) // -> signature wait state
-        engine.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey)
-        execute(job(FlowNodes.EventContractSigned.ELEMENT_ID, instance)) // forks into insurance + bike order
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY)
-        execute(job(FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID, instance))
-        execute(job(FlowNodes.GatewayJoin.ELEMENT_ID, instance))
+    /** Drives a submitted application through the signed contract and the issued policy: the bike order waits for its worker. */
+    private fun submitUntilBikeOrder(): String {
+        val businessKey = submit(age = 35, income = 3500.0)
+        workers.handle(ServiceTasks.BIKE_LEASING_SEND_CONTRACT) // -> signature wait state
+        driver.correlateMessage(Messages.MIRAVELO_CONTRACT_SIGNED, businessKey) // forks into insurance + bike order
+        workers.handle(ServiceTasks.BIKE_LEASING_ISSUE_INSURANCE_POLICY)
+        return businessKey
     }
 
-    /** Drives an ordered bike from its handover through the withdrawal period: the leasing becomes active. */
-    private fun reportHandoverAndActivate(businessKey: String, instance: ProcessInstance) {
-        engine.correlateMessage(Messages.MIRAVELO_HANDOVER_REPORTED, businessKey)
-        execute(job(FlowNodes.EventHandoverReported.ELEMENT_ID, instance)) // -> withdrawal-period timer
-        engine.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed)
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING)
-        execute(job(FlowNodes.ServiceTaskActivateLeasing.ELEMENT_ID, instance)) // -> end
-    }
-
-    /** Drives the order cancellation the dealer refuses: the customer returns the bike and the costs are booked. */
-    private fun returnBikeAndBookCosts(instance: ProcessInstance) {
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_REQUEST_CANCELLATION, mapOf(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.Variables.CANCELLATION_POSSIBLE.value to false)) // the dealer refuses to cancel the order
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskRequestCancellation.ELEMENT_ID, calledProcessInstance(instance))) // -> parks on the clarify-return task
-        engine.completeUserTask(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID)
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, calledProcessInstance(instance)))
-        engine.completeExternalTask(ServiceTasks.BIKE_LEASING_BOOK_COSTS)
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID, calledProcessInstance(instance)))
-        execute(job(CancelBikeOrderProcessApi.FlowNodes.GatewayJoin.ELEMENT_ID, calledProcessInstance(instance)))
+    /** Reports the handover and lets the withdrawal period elapse: the leasing becomes active. */
+    private fun reportHandoverAndActivate(businessKey: String) {
+        driver.correlateMessage(Messages.MIRAVELO_HANDOVER_REPORTED, businessKey) // -> withdrawal-period timer
+        driver.fireTimer(FlowNodes.EventWithdrawalPeriodElapsed)
+        workers.handle(ServiceTasks.BIKE_LEASING_ACTIVATE_LEASING)
     }
 
     /** Drives a signed, insured application to the clarify-alternative task: the dealer has no bike. */
     private fun submitUntilBikeUnavailable(): String {
-        val businessKey = submit(age = 35, income = 3500.0)
-        val instance = engine.findInstance(businessKey)
-        signContractAndIssuePolicy(businessKey, instance)
-        engine.raiseBpmnErrorOnExternalTask(ServiceTasks.BIKE_LEASING_ORDER_BIKE, Errors.BIKE_UNAVAILABLE) // -> parks on the clarify-alternative task
+        val businessKey = submitUntilBikeOrder()
+        orderBikeWhileTheDealerHasNone() // -> parks on the clarify-alternative task
         return businessKey
     }
 
     /** Locks the waiting external task of [topicName] and lets the lock lapse, as when a worker's completion is lost. */
-    private fun ProcessEngine.lockExternalTaskOnce(topicName: String): ExternalTask {
-        val task = checkNotNull(externalTaskService.createExternalTaskQuery().topicName(topicName).notLocked().singleResult())
-        externalTaskService.lock(task.id, "lost-worker", 60_000L)
-        externalTaskService.unlock(task.id)
+    private fun lockExternalTaskOnce(topicName: String): ExternalTask {
+        val task = checkNotNull(engine.externalTaskService.createExternalTaskQuery().topicName(topicName).notLocked().singleResult())
+        engine.externalTaskService.lock(task.id, "lost-worker", 60_000L)
+        engine.externalTaskService.unlock(task.id)
         return task
     }
 
-    private fun ProcessEngine.acceptAlternative() =
-        completeUserTask(
+    /** The dealer reports the bike as unavailable, so the order worker raises the BPMN error; a later re-order succeeds. */
+    private fun orderBikeWhileTheDealerHasNone() {
+        every { orderBike.orderBike(any(), any()) } returns OrderBikeUseCase.Response.Unavailable
+        workers.handle(ServiceTasks.BIKE_LEASING_ORDER_BIKE)
+        every { orderBike.orderBike(any(), any()) } returns OrderBikeUseCase.Response.Ordered(OrderId("ORDER-1"))
+    }
+
+    /** The dealer answers whether the placed order can still be cancelled. */
+    private fun dealerCanCancelOrder(possible: Boolean) {
+        every { requestCancellation.requestCancellation(OrderId("ORDER-1")) } returns possible
+        workers.handle(ServiceTasks.BIKE_LEASING_REQUEST_CANCELLATION)
+    }
+
+    private fun acceptAlternative() =
+        driver.completeUserTask(
             FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID,
             mapOf(
                 FlowNodes.UserTaskClarifyAlternative.Variables.ALTERNATIVE_FOUND.value to true,
@@ -548,30 +664,10 @@ class BikeLeasingProcessTest {
             ),
         )
 
-    /** How often the order cancellations called by [instance] booked the dealer's cancellation costs. */
-    private fun ProcessEngine.cancellationCostBookings(instance: ProcessInstance): Long =
-        historyService.createHistoricProcessInstanceQuery()
-            .superProcessInstanceId(instance.id)
-            .list()
-            .sumOf { orderCancellation ->
-                historyService.createHistoricActivityInstanceQuery()
-                    .processInstanceId(orderCancellation.id)
-                    .activityId(CancelBikeOrderProcessApi.FlowNodes.ServiceTaskBookCosts.ELEMENT_ID)
-                    .count()
-            }
-
-    /** The bike [instance] carried when it ended — the one its last `orderBike` external task handed to the worker. */
-    private fun ProcessEngine.bikeOrderedBy(instance: ProcessInstance): Any? =
-        historyService.createHistoricVariableInstanceQuery()
-            .processInstanceId(instance.id)
-            .variableName(FlowNodes.ServiceTaskOrderBike.Variables.BIKE_ID.value)
-            .singleResult()!!
-            .value
-
     /** Starts the process through its message start event, keyed by a fresh application business key. */
     private fun submit(age: Int, income: Double, bikeId: String = "BIKE-TEST"): String {
         val businessKey = UUID.randomUUID().toString()
-        engine.startLeasing(businessKey, age = age, income = income, bikeId = bikeId)
+        driver.startLeasing(businessKey, age = age, income = income, bikeId = bikeId)
         return businessKey
     }
 }

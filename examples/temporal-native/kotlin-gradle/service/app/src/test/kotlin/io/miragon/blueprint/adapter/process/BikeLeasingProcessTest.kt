@@ -23,6 +23,7 @@ import io.miragon.blueprint.domain.leasing.Email
 import io.miragon.blueprint.domain.leasing.LeasingApplication
 import io.miragon.common.test.temporal.awaitActivitySettled
 import io.miragon.common.test.temporal.awaitCancelRequested
+import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.verify
 import io.mockk.verifyOrder
@@ -96,6 +97,22 @@ class BikeLeasingProcessTest {
     @MockkBean(relaxed = true)
     private lateinit var bookCancellationCostsUseCase: BookCancellationCostsUseCase
 
+    /** Every use case behind the workflow, so a scenario can confirm that no other one was called. */
+    private val useCases: Array<Any>
+        get() = arrayOf(
+            rejectApplicationUseCase,
+            sendContractUseCase,
+            sendSignatureReminderUseCase,
+            orderBikeUseCase,
+            issueInsurancePolicyUseCase,
+            activateLeasingUseCase,
+            cancelContractUseCase,
+            cancelInsurancePolicyUseCase,
+            sendCancellationConfirmationUseCase,
+            requestOrderCancellationUseCase,
+            bookCancellationCostsUseCase,
+        )
+
     private val id = ApplicationId.new()
     private val workflowId = id.value.toString()
     private val orderId = OrderId("ORDER-${UUID.randomUUID()}")
@@ -120,9 +137,13 @@ class BikeLeasingProcessTest {
             orderBikeUseCase.orderBike(id, BIKE)
             activateLeasingUseCase.activate(id)
         }
-        verify(exactly = 1) { issueInsurancePolicyUseCase.issuePolicy(id) }
-        verify(exactly = 0) { sendSignatureReminderUseCase.sendSignatureReminder(id) }
-        verify(exactly = 0) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            activateLeasingUseCase.activate(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -135,7 +156,12 @@ class BikeLeasingProcessTest {
 
         env.sleep(Duration.ofDays(13))
 
-        verify(exactly = 0) { activateLeasingUseCase.activate(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -144,8 +170,10 @@ class BikeLeasingProcessTest {
 
         awaitCompletion()
 
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
-        verify(exactly = 0) { sendContractUseCase.sendContract(id) }
+        verify(exactly = 1) {
+            rejectApplicationUseCase.reject(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -154,9 +182,12 @@ class BikeLeasingProcessTest {
 
         awaitCompletion()
 
-        verify(exactly = 1) { rejectApplicationUseCase.reject(id) }
-        verify(exactly = 0) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 0) { orderBikeUseCase.orderBike(id, any()) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            sendSignatureReminderUseCase.sendSignatureReminder(id)
+            rejectApplicationUseCase.reject(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -172,8 +203,14 @@ class BikeLeasingProcessTest {
         process.correlateHandoverReported(id)
         awaitCompletion()
 
-        verify(exactly = 1) { sendSignatureReminderUseCase.sendSignatureReminder(id) }
-        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            sendSignatureReminderUseCase.sendSignatureReminder(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            activateLeasingUseCase.activate(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -186,8 +223,12 @@ class BikeLeasingProcessTest {
             sendSignatureReminderUseCase.sendSignatureReminder(id)
             rejectApplicationUseCase.reject(id)
         }
-        verify(exactly = 1) { sendSignatureReminderUseCase.sendSignatureReminder(id) }
-        verify(exactly = 0) { orderBikeUseCase.orderBike(id, any()) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            sendSignatureReminderUseCase.sendSignatureReminder(id)
+            rejectApplicationUseCase.reject(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -201,8 +242,14 @@ class BikeLeasingProcessTest {
         clarify(alternativeFound = true, ALTERNATIVE_BIKE)
         awaitCompletion()
 
-        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
-        verify(exactly = 0) { cancelContractUseCase.cancelContract(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            activateLeasingUseCase.activate(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -219,7 +266,15 @@ class BikeLeasingProcessTest {
         clarify(alternativeFound = true, secondAlternative)
         awaitCompletion()
 
-        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE)
+            orderBikeUseCase.orderBike(id, secondAlternative)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            activateLeasingUseCase.activate(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -231,11 +286,15 @@ class BikeLeasingProcessTest {
         clarify(alternativeFound = false)
         awaitCompletion()
 
-        verify(exactly = 1) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { requestOrderCancellationUseCase.requestCancellation(orderId) }
-        verify(exactly = 0) { activateLeasingUseCase.activate(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -244,6 +303,12 @@ class BikeLeasingProcessTest {
 
         assertThatThrownBy { process.completeAlternativeClarification(id, alternativeFound = false) }
             .isInstanceOf(NoSuchElementException::class.java)
+
+        // the workflow runs on, so wait for the one activity it starts on its own
+        verify(exactly = 1, timeout = TIMEOUT_MILLIS) {
+            sendContractUseCase.sendContract(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -255,9 +320,11 @@ class BikeLeasingProcessTest {
         process.correlateApplicationWithdrawn(id)
         awaitCompletion()
 
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 0) { rejectApplicationUseCase.reject(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -270,11 +337,16 @@ class BikeLeasingProcessTest {
         process.correlateApplicationWithdrawn(id)
         awaitCompletion()
 
-        verify(exactly = 1) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
-        verify(exactly = 1) { requestOrderCancellationUseCase.requestCancellation(orderId) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { activateLeasingUseCase.activate(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            requestOrderCancellationUseCase.requestCancellation(orderId)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -289,8 +361,16 @@ class BikeLeasingProcessTest {
         process.correlateApplicationWithdrawn(id)
         awaitCompletion()
 
-        verify(exactly = 1) { requestOrderCancellationUseCase.requestCancellation(orderId) }
-        verify(exactly = 0) { activateLeasingUseCase.activate(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            requestOrderCancellationUseCase.requestCancellation(orderId)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -304,9 +384,15 @@ class BikeLeasingProcessTest {
         process.correlateApplicationWithdrawn(id)
         awaitCompletion()
 
-        verify(exactly = 1) { cancelContractUseCase.cancelContract(id) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { requestOrderCancellationUseCase.requestCancellation(orderId) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -322,9 +408,17 @@ class BikeLeasingProcessTest {
         process.correlateApplicationWithdrawn(id)
         awaitCompletion()
 
-        verify(exactly = 1) { requestOrderCancellationUseCase.requestCancellation(orderId) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { bookCancellationCostsUseCase.bookCosts(any()) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            orderBikeUseCase.orderBike(id, ALTERNATIVE_BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            requestOrderCancellationUseCase.requestCancellation(orderId)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -346,7 +440,16 @@ class BikeLeasingProcessTest {
         orderMayComplete.countDown()
         awaitCompletion()
 
-        verify(exactly = 1) { requestOrderCancellationUseCase.requestCancellation(orderId) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            requestOrderCancellationUseCase.requestCancellation(orderId)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -368,7 +471,16 @@ class BikeLeasingProcessTest {
         issuingMayComplete.countDown()
         awaitCompletion()
 
-        verify(exactly = 1) { cancelInsurancePolicyUseCase.cancelPolicy(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            requestOrderCancellationUseCase.requestCancellation(orderId)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -393,6 +505,17 @@ class BikeLeasingProcessTest {
             bookCancellationCostsUseCase.bookCosts(orderId)
             sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
         }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            requestOrderCancellationUseCase.requestCancellation(orderId)
+            bookCancellationCostsUseCase.bookCosts(orderId)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -405,8 +528,16 @@ class BikeLeasingProcessTest {
         process.correlateApplicationWithdrawn(id)
         awaitCompletion()
 
-        verify(exactly = 0) { bookCancellationCostsUseCase.bookCosts(orderId) }
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            orderBikeUseCase.orderBike(id, BIKE)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            requestOrderCancellationUseCase.requestCancellation(orderId)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -425,7 +556,16 @@ class BikeLeasingProcessTest {
 
         assertThat(attempts).isEqualTo(4)
         assertThat(env.currentTimeMillis() - started).isGreaterThanOrEqualTo(Duration.ofSeconds(30).toMillis())
-        verify(exactly = 1) { activateLeasingUseCase.activate(id) }
+
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            activateLeasingUseCase.activate(id)
+        }
+        verify(exactly = 4) {
+            orderBikeUseCase.orderBike(id, BIKE)
+        }
+        confirmVerified(*useCases)
     }
 
     @Test
@@ -439,8 +579,17 @@ class BikeLeasingProcessTest {
         process.correlateApplicationWithdrawn(id)
         awaitCompletion()
 
-        verify(exactly = 1) { sendCancellationConfirmationUseCase.sendCancellationConfirmation(id) }
-        verify(exactly = 0) { requestOrderCancellationUseCase.requestCancellation(orderId) }
+        verify(exactly = 1) {
+            sendContractUseCase.sendContract(id)
+            issueInsurancePolicyUseCase.issuePolicy(id)
+            cancelContractUseCase.cancelContract(id)
+            cancelInsurancePolicyUseCase.cancelPolicy(id)
+            sendCancellationConfirmationUseCase.sendCancellationConfirmation(id)
+        }
+        verify(atLeast = 1) {
+            orderBikeUseCase.orderBike(id, BIKE)
+        }
+        confirmVerified(*useCases)
     }
 
     private fun submit(age: Int = 35) {

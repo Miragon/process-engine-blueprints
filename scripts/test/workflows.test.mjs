@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -136,7 +136,24 @@ test('gives the mutation tests a Gradle cache per example and lets the other job
   assert.equal(bruno.with['cache-read-only'], true);
   assert.deepEqual(pit.env, { GRADLE_BUILD_ACTION_CACHE_KEY_JOB: 'pit-demo-embedded' });
   assert.equal(pit.with['cache-read-only'], undefined);
+  assert.equal(pit.with['gradle-home-cache-excludes'], 'caches/*/transforms');
   assert.equal(pitest.env, undefined);
+});
+
+test('lets the Maven jobs only read the cache of the starter build of their example', () => {
+  const mavenSetup = "      - uses: actions/setup-java@abc # v6\n        with:\n          java-version: '21'\n          cache: maven\n";
+  const example = exampleWith('nightly-java-maven.yml', `${nightlyCallingMutation}  bruno:\n    steps:\n${mavenSetup}`);
+  writeFileSync(join(example.dir, '.github/workflows', 'mutation-java-maven.yml'), calledMutation.replace('    steps:\n', `    steps:\n${mavenSetup}`));
+  const [nightly, mutation] = exampleWorkflows(example).map((workflow) => parse(renderWorkflow('# generated', reusableWorkflow(example, workflow))));
+  const starterSetup = parse(readFileSync(new URL('../../.github/workflows/_blueprint.yml', import.meta.url), 'utf8')).jobs.starter.steps.find((step) =>
+    step.uses?.startsWith('actions/setup-java@'),
+  );
+
+  for (const step of [nightly.jobs.bruno.steps[0], mutation.jobs.pit.steps[0]]) {
+    assert.equal(step.with['cache-read-only'], true);
+    assert.equal(step.with['cache-path'], starterSetup.with['cache-path']);
+    assert.equal(step.with['cache-dependency-path'], starterSetup.with['cache-dependency-path'].replaceAll('${{ inputs.example }}', 'demo-embedded'));
+  }
 });
 
 test('leaves the backend job of a pre-merge workflow to the starter build', () => {

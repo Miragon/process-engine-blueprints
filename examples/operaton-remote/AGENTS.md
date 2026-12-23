@@ -225,7 +225,7 @@ TDD. Match the test style to the layer:
 | `adapter.inbound.operaton` (external-task workers) | direct unit tests with the use case mocked |
 | `adapter.outbound.db` | `@DataJpaTest` |
 | `adapter.outbound.engine` (remote client) | against the wire format or the mocked generated client |
-| process end-to-end | Operaton process tests (`operaton-bpm-assert`, in-memory engine) |
+| process end-to-end | Operaton process tests (`operaton-bpm-assert`, in-memory engine) with the real external-task workers and mocked use cases |
 
 **Mutation testing gates the domain at 80**: a test that executes without asserting fails the pull request that changes the domain class, and the nightly run. Coverage
 says a line ran; mutation says a test would have noticed. It mutates `io.miragon.blueprint.domain.*` only: in a pull request the classes it changes, nightly all of them. See

@@ -936,6 +936,7 @@
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/ServiceTasks.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/ArchitectureTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapterTest.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeUnavailableTransactionTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskDelegateExpressionRule.kt
@@ -1006,7 +1007,6 @@
     - docs/adr/0012-polling-for-eventual-consistency-in-e2e-tests.md
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/TaskInboxAdapter.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/{engine}/LeasingProcessAdapterTest.kt
-    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessTest.kt
 - examples:
     - cibseven-embedded
     - operaton-embedded
@@ -1195,6 +1195,11 @@
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/engine/NamastackOutboxSchemaTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapterTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapterTest.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/process/BikeLeasingProcessDriver.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/process/EngineLockedTask.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/process/EngineTaskService.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/process/ExternalTaskWorkers.java
+    - java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/process/TestJobExecutor.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/application/service/BookCancellationCostsServiceTest.java
     - java-maven/service/example-service/src/test/java/io/miragon/blueprint/application/service/CancelContractServiceTest.java
@@ -1384,7 +1389,12 @@
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/engine/TaskInboxAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/insurance/LoggingInsuranceAdapterTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/outbound/notification/LoggingNotificationAdapterTest.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessDriver.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/EngineLockedTask.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/EngineTaskService.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/ExternalTaskWorkers.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessPathAssertions.kt
+    - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/TestJobExecutor.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/application/service/ActivateLeasingServiceTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/application/service/BookCancellationCostsServiceTest.kt
     - kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/application/service/CancelContractServiceTest.kt

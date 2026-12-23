@@ -56,8 +56,11 @@ squashed or signed.
   GitHub's default notifications.
 - Gradle cache: `setup-gradle` keys its cache by job id, which is the same in every example, so the generator gives
   each example its own. The starter build (`starter-<example>`) and the mutation tests (`pit-<example>`) save one;
-  Bruno only reads the starter's, which it needs from an earlier nightly. Together they stay under GitHub's 10 GB,
-  an entry per job would not.
+  Bruno only reads the starter's, which it needs from an earlier nightly. The caches leave out Gradle's `transforms`,
+  which it derives locally. Together with the Maven caches they stay under GitHub's 10 GB, an entry per job would not.
+- Maven cache: one per example, keyed on its `pom.xml` files and Maven wrapper, with the dependencies and the Maven
+  distribution. Only the starter build on `main` saves it; Bruno and the mutation tests read it. After a dependency
+  update an example's Maven jobs download everything until the next nightly has saved the new cache.
 
 ## REST contract
 

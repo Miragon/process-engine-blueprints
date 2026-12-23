@@ -3,16 +3,16 @@ package io.miragon.blueprint.adapter.process;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.atMost;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import io.camunda.client.CamundaClient;
-import io.camunda.client.api.search.enums.UserTaskState;
 import io.camunda.process.test.api.CamundaAssert;
 import io.camunda.process.test.api.CamundaProcessTestContext;
 import io.camunda.process.test.api.CamundaSpringProcessTest;
@@ -46,8 +46,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,6 +75,8 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
 
     @Autowired
     private CamundaClient camundaClient;
+
+    private ClusterSearch cluster;
 
     @Autowired
     private CamundaProcessTestContext processTestContext;
@@ -123,8 +123,26 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
     @MockitoBean
     private ActivateLeasingUseCase activateLeasingUseCase;
 
+    /** Every use case behind the process, so a scenario can confirm that no other one was called. */
+    private Object[] useCases() {
+        return new Object[] {
+            rejectApplicationUseCase,
+            sendContractUseCase,
+            cancelContractUseCase,
+            issueInsurancePolicyUseCase,
+            cancelInsurancePolicyUseCase,
+            sendSignatureReminderUseCase,
+            sendCancellationConfirmationUseCase,
+            requestOrderCancellationUseCase,
+            bookCancellationCostsUseCase,
+            orderBikeUseCase,
+            activateLeasingUseCase,
+        };
+    }
+
     @BeforeEach
     void setUp() {
+        cluster = new ClusterSearch(camundaClient);
         when(sendContractUseCase.sendContract(any()))
                 .thenAnswer(call -> application(call.getArgument(0)).withContract(new ContractId("CONTRACT-1")));
         when(orderBikeUseCase.orderBike(any()))
@@ -140,7 +158,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
     @Test
     void happyPathContractSignedBikeAvailableLeasingBecomesActive() {
         ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         // wait until the contract was sent and the process parks on the await-signature gateway
@@ -193,21 +211,24 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                                 .then(next -> next.gatewayJoin())
                                 .getIds())
                 .hasNotActivatedElements(FlowNodes.EventBikeUnavailable.ELEMENT_ID);
-        verify(sendContractUseCase, times(1)).sendContract(argThat(application -> application.id().equals(id)));
-        verify(issueInsurancePolicyUseCase, times(1)).issuePolicy(id);
-        verify(activateLeasingUseCase, times(1)).activate(argThat(application -> application.id().equals(id)));
 
         // the workflow aggregate, reloaded from the database, carries everything the tasks changed
         LeasingApplicationAggregate aggregate = aggregateOf(id);
         assertThat(aggregate.getStatus()).isEqualTo(LeasingStatus.ACTIVE);
         assertThat(aggregate.getOrderId()).isEqualTo("ORDER-1");
         assertThat(aggregate.getContractId()).isEqualTo("CONTRACT-1");
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(argThat(application -> application.id().equals(id)));
+        verify(activateLeasingUseCase).activate(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
     void theEngineOnlyEverSeesTheRoutingValuesTheWorkflowAggregateReleases() {
         ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         CamundaAssert.assertThatProcessInstance(instance)
@@ -217,18 +238,23 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
 
         // the id, the four values @SyncWithBPMS names on the aggregate, and what the DMN added: no name, e-mail, bike,
         // order, contract or status
-        List<Map.Entry<String, String>> variables = awaitVariable(instanceKey, "solvent", "true");
+        List<Map.Entry<String, String>> variables = cluster.awaitVariable(instanceKey, "solvent", "true");
         assertThat(variables)
                 .extracting(Map.Entry::getKey)
                 .containsOnly(
                         "applicationId", "age", "monthlyNetIncome", "alternativeFound", "cancellationPossible", "solvent");
         assertThat(variables).contains(Map.entry("applicationId", "\"" + id.value() + "\""));
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
     void escalationContractNotSignedInTimeIsEscalatedAndRejected() {
         ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         // park on the await-signature gateway, then let the 14-day signature deadline elapse
@@ -257,15 +283,21 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                 .hasTerminatedElements(
                         FlowNodes.EndEventNotSigned.ELEMENT_ID,
                         FlowNodes.SubProcessConcludeContract.ELEMENT_ID);
-        verify(rejectApplicationUseCase, times(1)).reject(argThat(application -> application.id().equals(id)));
         assertThat(aggregateOf(id).getStatus()).isEqualTo(LeasingStatus.REJECTED);
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(rejectApplicationUseCase).reject(argThat(application -> application.id().equals(id)));
+        // the 14-day jump also passes the 7-day reminder: its mail goes out unless the deadline interrupts it first
+        verify(sendSignatureReminderUseCase, atMost(1))
+                .sendSignatureReminder(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
     void notSolventTheDmnRoutesTheApplicationStraightToRejection() {
         // age below 18 cannot sign a leasing contract, so the DMN returns solvent = false
         ApplicationId id = submit(15, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         CamundaAssert.assertThatProcessInstance(instance).isCompleted();
@@ -277,14 +309,15 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                         .then(next -> next.serviceTaskSendRejection())
                         .end(next -> next.endEventApplicationRejected())
                         .getIds());
-        verify(rejectApplicationUseCase, times(1)).reject(argThat(application -> application.id().equals(id)));
-        verify(sendContractUseCase, never()).sendContract(any());
+
+        verify(rejectApplicationUseCase).reject(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
     void reminderAnUnsignedContractGetsOneReminderBeforeTheDeadlineRejectsIt() {
         ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         // park on the await-signature gateway, then let the 7-day reminder elapse
@@ -312,9 +345,11 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                                 .end(next -> next.endEventProspectReminded())
                                 .getIds())
                 .hasCompletedElements(FlowNodes.EndEventApplicationRejected.ELEMENT_ID);
-        verify(sendSignatureReminderUseCase, times(1))
-                .sendSignatureReminder(argThat(application -> application.id().equals(id)));
-        verify(rejectApplicationUseCase, times(1)).reject(argThat(application -> application.id().equals(id)));
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(sendSignatureReminderUseCase).sendSignatureReminder(argThat(application -> application.id().equals(id)));
+        verify(rejectApplicationUseCase).reject(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -322,7 +357,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         when(requestOrderCancellationUseCase.requestCancellation(any())).thenReturn(false);
 
         ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         // drive to the handover wait state (contract signed, bike ordered, insured)
@@ -334,8 +369,8 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         // withdraw -> compensation. The cancelBikeOrder call activity runs in its own (child)
         // process instance and parks on its clarify-return task.
         inTransaction(() -> process.correlateApplicationWithdrawn(id));
-        awaitUserTaskCreated(
-                CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, awaitOrderCancellation(instanceKey));
+        cluster.awaitUserTaskCreated(
+                CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID, cluster.awaitOrderCancellation(instanceKey));
         assertThat(aggregateOf(id).getClarifyReturnTaskId()).isNotNull();
         inTransaction(() -> process.completeReturnClarification(id));
 
@@ -367,18 +402,22 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                         .then(next -> next.serviceTaskSendCancellationConfirmation())
                         .end(next -> next.endEventApplicationCancelled())
                         .getDistinctIds());
-        verify(cancelContractUseCase, times(1)).cancelContract(argThat(application -> application.id().equals(id)));
-        verify(cancelInsurancePolicyUseCase, times(1)).cancelPolicy(id);
-        verify(requestOrderCancellationUseCase, times(1)).requestCancellation(new OrderId("ORDER-1"));
-        verify(bookCancellationCostsUseCase, times(1)).bookCosts(new OrderId("ORDER-1"));
-        verify(sendCancellationConfirmationUseCase, times(1))
-                .sendCancellationConfirmation(argThat(application -> application.id().equals(id)));
 
         // the tasks of the called process worked on the very same workflow aggregate
         LeasingApplicationAggregate aggregate = aggregateOf(id);
         assertThat(aggregate.getStatus()).isEqualTo(LeasingStatus.CANCELLED);
         assertThat(aggregate.getCancellationPossible()).isFalse();
         assertThat(aggregate.getClarifyReturnTaskId()).isNull();
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(argThat(application -> application.id().equals(id)));
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(argThat(application -> application.id().equals(id)));
+        verify(requestOrderCancellationUseCase).requestCancellation(new OrderId("ORDER-1"));
+        verify(bookCancellationCostsUseCase).bookCosts(new OrderId("ORDER-1"));
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -386,7 +425,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         // the first order finds nothing -> parks on the clarify-alternative user task, which
         // VanillaBP reports to the workflow aggregate
         ApplicationId id = submitUntilBikeUnavailable();
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
         LeasingApplicationAggregate parked = aggregateOf(id);
         assertThat(parked.getClarifyAlternativeTaskId()).isNotNull();
@@ -429,7 +468,6 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                                 .then(next -> next.serviceTaskActivateLeasing())
                                 .end(next -> next.endEventLeasingActive())
                                 .getIds());
-        verify(orderBikeUseCase, times(2)).orderBike(argThat(application -> application.id().equals(id)));
 
         // the clarification is closed on the reloaded workflow aggregate and the re-order is recorded
         LeasingApplicationAggregate aggregate = aggregateOf(id);
@@ -437,12 +475,18 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         assertThat(aggregate.getAlternativeFound()).isTrue();
         assertThat(aggregate.getOrderId()).isEqualTo("ORDER-2");
         assertThat(aggregate.getStatus()).isEqualTo(LeasingStatus.ACTIVE);
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(activateLeasingUseCase).activate(argThat(application -> application.id().equals(id)));
+        verify(orderBikeUseCase, times(2)).orderBike(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
     void bikeUnavailableDecliningTheAlternativeReversesContractAndPolicyWithoutCancellingAnOrder() {
         ApplicationId id = submitUntilBikeUnavailable();
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         inTransaction(() -> process.completeAlternativeClarification(id, false));
@@ -479,25 +523,28 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                         FlowNodes.EventCompensateOrder.ELEMENT_ID,
                         FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID,
                         FlowNodes.EndEventLeasingActive.ELEMENT_ID);
-        assertThat(orderCancellationsOf(instanceKey)).isZero();
-        assertThat(incidentsOf(instanceKey)).isZero();
-        verify(cancelContractUseCase, times(1)).cancelContract(argThat(application -> application.id().equals(id)));
-        verify(cancelInsurancePolicyUseCase, times(1)).cancelPolicy(id);
-        verify(sendCancellationConfirmationUseCase, times(1))
-                .sendCancellationConfirmation(argThat(application -> application.id().equals(id)));
-        verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
+        assertThat(cluster.orderCancellationsOf(instanceKey)).isZero();
+        assertThat(cluster.incidentsOf(instanceKey)).isZero();
 
         // the declined path leaves the workflow aggregate in a terminal status without an order
         LeasingApplicationAggregate aggregate = aggregateOf(id);
         assertThat(aggregate.getStatus()).isEqualTo(LeasingStatus.CANCELLED);
         assertThat(aggregate.getAlternativeFound()).isFalse();
         assertThat(aggregate.getOrderId()).isNull();
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(argThat(application -> application.id().equals(id)));
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(argThat(application -> application.id().equals(id)));
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
     void abortWhileClarifyingAnAlternativeCompensatesContractAndPolicyWithoutCancellingAnOrder() {
         ApplicationId id = submitUntilBikeUnavailable();
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         inTransaction(() -> process.correlateApplicationWithdrawn(id));
@@ -531,12 +578,17 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                 .hasNotActivatedElements(
                         FlowNodes.EventCompensateOrder.ELEMENT_ID,
                         FlowNodes.CallActivityCancelBikeOrder.ELEMENT_ID);
-        assertThat(orderCancellationsOf(instanceKey)).isZero();
-        assertThat(incidentsOf(instanceKey)).isZero();
-        verify(sendCancellationConfirmationUseCase, times(1))
-                .sendCancellationConfirmation(argThat(application -> application.id().equals(id)));
-        verify(requestOrderCancellationUseCase, never()).requestCancellation(any());
+        assertThat(cluster.orderCancellationsOf(instanceKey)).isZero();
+        assertThat(cluster.incidentsOf(instanceKey)).isZero();
         assertThat(aggregateOf(id).getStatus()).isEqualTo(LeasingStatus.CANCELLED);
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase).orderBike(argThat(application -> application.id().equals(id)));
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(argThat(application -> application.id().equals(id)));
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -544,7 +596,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         when(requestOrderCancellationUseCase.requestCancellation(any())).thenReturn(true);
 
         ApplicationId id = submitUntilBikeUnavailable();
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         // the re-order succeeds -> handover wait state
@@ -562,10 +614,17 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         CamundaAssert.assertThatProcessInstance(ProcessInstanceSelectors.byParentProcessInstanceKey(instanceKey))
                 .hasCompletedElements(CancelBikeOrderProcessApi.FlowNodes.EndEventOrderReversed.ELEMENT_ID)
                 .hasNotActivatedElements(CancelBikeOrderProcessApi.FlowNodes.UserTaskClarifyReturn.ELEMENT_ID);
-        assertThat(orderCancellationsOf(instanceKey)).isEqualTo(1);
-        verify(requestOrderCancellationUseCase, times(1)).requestCancellation(new OrderId("ORDER-2"));
-        verify(bookCancellationCostsUseCase, never()).bookCosts(any());
+        assertThat(cluster.orderCancellationsOf(instanceKey)).isEqualTo(1);
         assertThat(aggregateOf(id).getStatus()).isEqualTo(LeasingStatus.CANCELLED);
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(cancelInsurancePolicyUseCase).cancelPolicy(id);
+        verify(cancelContractUseCase).cancelContract(argThat(application -> application.id().equals(id)));
+        verify(requestOrderCancellationUseCase).requestCancellation(new OrderId("ORDER-2"));
+        verify(sendCancellationConfirmationUseCase).sendCancellationConfirmation(argThat(application -> application.id().equals(id)));
+        verify(orderBikeUseCase, times(2)).orderBike(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     @Test
@@ -573,7 +632,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         doThrow(new IllegalStateException("Bike dealer API unavailable")).when(orderBikeUseCase).orderBike(any());
 
         ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         CamundaAssert.assertThatProcessInstance(instance)
@@ -594,9 +653,13 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                             .items()).isNotEmpty();
                 });
 
-        verify(orderBikeUseCase, times(3)).orderBike(argThat(application -> application.id().equals(id)));
         CamundaAssert.assertThatProcessInstance(instance).isActive();
         assertThat(aggregateOf(id).getOrderId()).isNull();
+
+        verify(sendContractUseCase).sendContract(argThat(application -> application.id().equals(id)));
+        verify(issueInsurancePolicyUseCase).issuePolicy(id);
+        verify(orderBikeUseCase, times(3)).orderBike(argThat(application -> application.id().equals(id)));
+        verifyNoMoreInteractions(useCases());
     }
 
     /** Waits until the fork has issued the policy and ordered the bike: the process parks on the handover message. */
@@ -620,7 +683,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         doReturn(new Response.Unavailable()).when(orderBikeUseCase).orderBike(any());
 
         ApplicationId id = submit(35, 3500.0);
-        long instanceKey = awaitProcessInstance(id);
+        long instanceKey = cluster.awaitProcessInstance(id);
         ProcessInstanceSelector instance = ProcessInstanceSelectors.byKey(instanceKey);
 
         CamundaAssert.assertThatProcessInstance(instance)
@@ -630,7 +693,7 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
                 .hasCompletedElements(
                         FlowNodes.ServiceTaskIssueInsurancePolicy.ELEMENT_ID,
                         FlowNodes.EventBikeUnavailable.ELEMENT_ID);
-        awaitUserTaskCreated(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instanceKey);
+        cluster.awaitUserTaskCreated(FlowNodes.UserTaskClarifyAlternative.ELEMENT_ID, instanceKey);
         return id;
     }
 
@@ -639,27 +702,6 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
         doAnswer(call -> new Response.Ordered(application(call.getArgument(0)).documentOrder(new OrderId("ORDER-2"))))
                 .when(orderBikeUseCase).orderBike(any());
         inTransaction(() -> process.completeAlternativeClarification(id, true));
-    }
-
-    private int orderCancellationsOf(long processInstanceKey) {
-        return camundaClient.newProcessInstanceSearchRequest()
-                .filter(filter -> {
-                    filter.processDefinitionId(CancelBikeOrderProcessApi.PROCESS_ID.getValue());
-                    filter.parentProcessInstanceKey(processInstanceKey);
-                })
-                .send()
-                .join()
-                .items()
-                .size();
-    }
-
-    private int incidentsOf(long processInstanceKey) {
-        return camundaClient.newIncidentSearchRequest()
-                .filter(filter -> filter.processInstanceKey(processInstanceKey))
-                .send()
-                .join()
-                .items()
-                .size();
     }
 
     private ApplicationId submit(int age, double income) {
@@ -688,91 +730,5 @@ class BikeLeasingProcessTest extends CamundaClusterTest {
 
     private static LeasingApplication application(Object argument) {
         return (LeasingApplication) argument;
-    }
-
-    private List<Map.Entry<String, String>> awaitVariable(long processInstanceKey, String name, String value) {
-        AtomicReference<List<Map.Entry<String, String>>> variables = new AtomicReference<>(List.of());
-        Awaitility.await()
-                .atMost(Duration.ofSeconds(30))
-                .pollInterval(Duration.ofMillis(200))
-                .untilAsserted(() -> {
-                    variables.set(camundaClient.newVariableSearchRequest()
-                            .filter(filter -> filter.processInstanceKey(processInstanceKey))
-                            .send()
-                            .join()
-                            .items()
-                            .stream()
-                            .map(variable -> Map.entry(variable.getName(), variable.getValue()))
-                            .toList());
-                    assertThat(variables.get()).contains(Map.entry(name, value));
-                });
-        return variables.get();
-    }
-
-    /**
-     * The instance the application started. The start leaves through the outbox, so it takes a moment, and the cluster
-     * keeps the instances of earlier tests: the instance is selected by the id of the application this test submitted,
-     * which VanillaBP hands to the engine as the variable {@code applicationId}.
-     */
-    private long awaitProcessInstance(ApplicationId id) {
-        AtomicLong instanceKey = new AtomicLong();
-        Awaitility.await()
-                .atMost(Duration.ofSeconds(30))
-                .pollInterval(Duration.ofMillis(200))
-                .untilAsserted(() -> {
-                    var instances = camundaClient.newProcessInstanceSearchRequest()
-                            .filter(filter -> {
-                                filter.processDefinitionId(BikeLeasingProcessProcessApi.PROCESS_ID.getValue());
-                                // the engine keeps a text variable as JSON, and the filter compares that spelling
-                                filter.variables(Map.of("applicationId", "\"" + id.value() + "\""));
-                            })
-                            .send()
-                            .join()
-                            .items();
-                    assertThat(instances).as("no bike-leasing process instance was started for " + id.value()).hasSize(1);
-                    instanceKey.set(instances.getFirst().getProcessInstanceKey());
-                });
-        return instanceKey.get();
-    }
-
-    /** The instance of the cancel-order process: the call activity starts it as a child of the application's instance. */
-    private long awaitOrderCancellation(long processInstanceKey) {
-        AtomicLong instanceKey = new AtomicLong();
-        Awaitility.await()
-                .atMost(Duration.ofSeconds(30))
-                .pollInterval(Duration.ofMillis(200))
-                .untilAsserted(() -> {
-                    var instances = camundaClient.newProcessInstanceSearchRequest()
-                            .filter(filter -> {
-                                filter.processDefinitionId(CancelBikeOrderProcessApi.PROCESS_ID.getValue());
-                                filter.parentProcessInstanceKey(processInstanceKey);
-                            })
-                            .send()
-                            .join()
-                            .items();
-                    assertThat(instances).as("the order cancellation was not started").hasSize(1);
-                    instanceKey.set(instances.getFirst().getProcessInstanceKey());
-                });
-        return instanceKey.get();
-    }
-
-    private void awaitUserTaskCreated(String elementId, Long processInstanceKey) {
-        Awaitility.await()
-                .atMost(Duration.ofSeconds(30))
-                .pollInterval(Duration.ofMillis(200))
-                .untilAsserted(() -> {
-                    var tasks = camundaClient.newUserTaskSearchRequest()
-                            .filter(filter -> {
-                                filter.elementId(elementId);
-                                filter.state(UserTaskState.CREATED);
-                                if (processInstanceKey != null) {
-                                    filter.processInstanceKey(processInstanceKey);
-                                }
-                            })
-                            .send()
-                            .join()
-                            .items();
-                    assertThat(tasks).as("user task '" + elementId + "' was not created").isNotEmpty();
-                });
     }
 }

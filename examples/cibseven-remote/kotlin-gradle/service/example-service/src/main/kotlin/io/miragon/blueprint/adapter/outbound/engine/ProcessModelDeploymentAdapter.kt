@@ -79,6 +79,6 @@ class ProcessModelDeploymentAdapter(
 
     private companion object {
         const val DEPLOYMENT_NAME = "bike-leasing"
-        val MODEL_PATTERNS = listOf("classpath*:**/*.bpmn", "classpath*:**/*.dmn")
+        val MODEL_PATTERNS = listOf("classpath*:bpmn/**/*.bpmn", "classpath*:dmn/**/*.dmn")
     }
 }

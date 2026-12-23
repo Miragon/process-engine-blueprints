@@ -10,10 +10,15 @@ import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.core.importer.Location;
+import com.tngtech.archunit.core.importer.Locations;
 import com.tngtech.archunit.lang.CompositeArchRule;
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition;
 import java.io.PrintStream;
+import java.net.URI;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -37,21 +42,42 @@ public abstract class BasicCodingGuidelinesTest {
 
     protected abstract String rootPackage();
 
-    private JavaClasses allClasses;
+    /**
+     * Which classes count as production code. The guardrail proofs widen it to their fixtures, which compile with the
+     * tests.
+     */
+    protected ImportOption productionCode() {
+        return new ImportOption.DoNotIncludeTests();
+    }
+
+    private JavaClasses classesBesideTheRootPackage;
     private JavaClasses productionClasses;
     private JavaClasses testClasses;
 
-    private JavaClasses allClasses() {
-        if (allClasses == null) {
-            allClasses = new ClassFileImporter().importPackages(rootPackage());
+    /**
+     * Every class of the class folders and jars that hold the root package, whatever its package: a class outside the
+     * root package, or in none at all, is imported too.
+     */
+    private JavaClasses classesBesideTheRootPackage() {
+        if (classesBesideTheRootPackage == null) {
+            classesBesideTheRootPackage = new ClassFileImporter().importLocations(locationsOfTheRootPackage());
         }
-        return allClasses;
+        return classesBesideTheRootPackage;
+    }
+
+    private Set<Location> locationsOfTheRootPackage() {
+        String rootPackagePath = rootPackage().replace('.', '/') + "/";
+        return Locations.ofPackage(rootPackage()).stream()
+                .map(location -> location.asURI().toString())
+                .map(uri -> uri.endsWith(rootPackagePath) ? uri.substring(0, uri.length() - rootPackagePath.length()) : uri)
+                .map(uri -> Location.of(URI.create(uri)))
+                .collect(Collectors.toSet());
     }
 
     private JavaClasses productionClasses() {
         if (productionClasses == null) {
             productionClasses = new ClassFileImporter()
-                    .withImportOption(new ImportOption.DoNotIncludeTests())
+                    .withImportOption(productionCode())
                     .importPackages(rootPackage());
         }
         return productionClasses;
@@ -71,7 +97,7 @@ public abstract class BasicCodingGuidelinesTest {
         ArchRuleDefinition.classes()
                 .should().resideInAnyPackage(rootPackage() + "..")
                 .because("every class lives below the root package: move it there")
-                .check(allClasses());
+                .check(classesBesideTheRootPackage());
     }
 
     @Test

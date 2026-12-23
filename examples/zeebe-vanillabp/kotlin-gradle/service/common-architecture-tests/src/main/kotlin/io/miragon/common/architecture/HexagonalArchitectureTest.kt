@@ -5,6 +5,7 @@ import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage
 import com.tngtech.archunit.core.domain.properties.HasName.Predicates.name
 import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
 import com.tngtech.archunit.library.Architectures
@@ -26,10 +27,14 @@ import org.junit.jupiter.api.TestInstance
  * adapter-location rule and ignored by the layered-architecture completeness check. It is also the one
  * place besides the workflow adapters which may use the VanillaBP SPI: the aggregate declares what the BPMS
  * gets to see with `@SyncWithBPMS` and `@NoSyncWithBPMS`.
+ *
+ * [productionCode] decides which classes count as production code. The guardrail proofs widen it to their
+ * fixtures, which compile with the tests.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class HexagonalArchitectureTest(
     val rootPackage: String,
+    productionCode: ImportOption = DoNotIncludeTests(),
 ) {
 
     private var allClasses =
@@ -38,7 +43,7 @@ abstract class HexagonalArchitectureTest(
 
     private val productionClasses =
         ClassFileImporter()
-            .withImportOption(DoNotIncludeTests())
+            .withImportOption(productionCode)
             .importPackages(rootPackage)
 
     /** The domain, the application layer itself, the language and Spring's `@Service` and `@Transactional`. */

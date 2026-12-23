@@ -84,8 +84,8 @@ camunda:
       password: admin
     # Deploy BPMN and DMN from the classpath.
     deployment-resource-pattern:
-      - classpath*:**/*.bpmn
-      - classpath*:**/*.dmn
+      - classpath*:bpmn/**/*.bpmn
+      - classpath*:dmn/**/*.dmn
     webapp:
       application-path: /webapp
     database:

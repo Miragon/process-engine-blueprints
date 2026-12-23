@@ -54,7 +54,7 @@ public class ProcessModelDeploymentAdapter implements SmartInitializingSingleton
 
     private static final String DEPLOYMENT_NAME = "bike-leasing";
     private static final List<String> MODEL_PATTERNS =
-            List.of("classpath*:**/*.bpmn", "classpath*:**/*.dmn");
+            List.of("classpath*:bpmn/**/*.bpmn", "classpath*:dmn/**/*.dmn");
 
     private final RestClient engineRestClient;
     private final PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();

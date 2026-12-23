@@ -185,6 +185,13 @@ When one fires, split the method. Never raise a limit, suppress a finding or wea
 green: that is the user's decision, and Claude Code asks before it edits these files or the architecture tests
 (see [ADR-0015](docs/adr/0015-complexity-and-size-limits-as-a-regression-guard.md)).
 
+Every rule proves that it fires (repository ADR-0005): `service/common-architecture-tests/src/test` breaks each
+architecture rule with a fixture class and runs the build's static analysis (detekt, or Checkstyle and PMD) with the
+real configuration over `config/<tool>/fixtures`; the model rule is proven on a model in the test resources, in the
+package of its test, which the engine never deploys: it deploys only from `bpmn/` and `dmn/`. A new or changed rule
+changes its fixture and proof in the same pull request. A failing proof means a rule stopped firing, not that the
+fixture is wrong.
+
 ## BPMN Quality Gates
 
 - `bpmn-to-code` generates typed process constants from the models at build time; a custom model

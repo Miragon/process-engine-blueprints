@@ -342,6 +342,9 @@ differs:
   - examples: [operaton-process-engine-api]
     files:
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/model/ServiceTaskExternalTopicRule.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/process/model/ServiceTaskExternalTopicRuleTest.java"
+      - "config/checkstyle/fixtures/**"
+      - "config/pmd/fixtures/**"
       - "checkstyle.xml"
       - "config/pmd/pmd.xml"
       - "java-maven/service/app/src/test/java/io/miragon/blueprint/actuator/ActuatorEndpointsTest.java"
@@ -688,7 +691,55 @@ differs:
       - "docs/adr/0017-external-task-workers-run-their-work-once-per-operation.md"
       - "docs/adr/0018-engine-commands-through-a-transactional-outbox.md"
     reason: "The remote examples record their operation log and outbox (#29) under the next free ADR number, which differs between them, and name their engine."
+  - files:
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/Fixtures.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/NamingConventionRulesFireTest.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/HexagonalArchitectureRulesFireTest.kt"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/Fixtures.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/NamingConventionRulesFireTest.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/HexagonalArchitectureRulesFireTest.java"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/temporal/RentBikeActivity.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalWorkflow.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/adapter/process/BikeStatusMapper.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/temporal/RentBikeHandler.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/camunda/fixture/CamundaClient.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/vanillabp/fixture/WorkflowService.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/workflow/RentBikeTask.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/outbound/workflow/BikeRentalWorkflowAdapter.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalAggregate.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalAggregateRepository.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/service/EngineClientService.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/service/WorkflowAwareService.kt"
+      - "kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/workflow/RentBikeHandler.kt"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/camunda/fixture/CamundaClient.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/vanillabp/fixture/WorkflowService.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/workflow/RentBikeTask.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/outbound/workflow/BikeRentalWorkflowAdapter.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalAggregate.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalAggregateRepository.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/service/EngineClientService.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/service/WorkflowAwareService.java"
+      - "java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/workflow/RentBikeHandler.java"
+      - "java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/ServiceTaskExternalTopicRuleTest.java"
+      - "kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskExternalTopicRuleTest.kt"
+      - "java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/process/ServiceTaskExternalTopicRuleTest.java"
+      - "kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/ServiceTaskExternalTopicRuleTest.kt"
+      - "java-maven/service/example-service/src/test/java/io/miragon/blueprint/adapter/process/model/ServiceTaskExternalTopicRuleTest.java"
+      - "kotlin-gradle/service/example-service/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskExternalTopicRuleTest.kt"
+      - "java-maven/service/example-service/src/test/resources/io/miragon/blueprint/adapter/process/service-task-implementations.bpmn"
+      - "kotlin-gradle/service/example-service/src/test/resources/io/miragon/blueprint/adapter/process/service-task-implementations.bpmn"
+      - "java-maven/service/example-service/src/test/resources/io/miragon/blueprint/adapter/process/model/service-task-implementations.bpmn"
+      - "kotlin-gradle/service/example-service/src/test/resources/io/miragon/blueprint/adapter/process/model/service-task-implementations.bpmn"
+      - "java-maven/service/app/src/test/resources/io/miragon/blueprint/process/model/service-task-implementations.bpmn"
+    reason: "The guardrail proofs (ADR-0005) name each example's engine adapter package and suffix (Delegate, Worker, Task, Activity) and prove the rules only some examples have: the VanillaBP and Temporal process rules, and the model rule next to which its proof and its model live."
 languageOnly:
+  - examples: [cibseven-embedded, cibseven-process-engine-api, cibseven-remote, fluxnova-embedded, operaton-embedded, operaton-remote, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
+    sources:
+      - service/common-architecture-tests/src/test/io/miragon/common/architecture/DetektRulesFireTest
+      - service/common-architecture-tests/src/test/io/miragon/common/architecture/CheckstyleRulesFireTest
+      - service/common-architecture-tests/src/test/io/miragon/common/architecture/PmdRulesFireTest
+      - service/common-architecture-tests/src/test/io/miragon/common/architecture/FixtureFindings
+    reason: "Each variant proves its own static-analysis tools fire: detekt in Kotlin, Checkstyle and PMD in Java."
   - examples: [cibseven-embedded, cibseven-process-engine-api, cibseven-remote, fluxnova-embedded, operaton-embedded, operaton-remote, zeebe-native, zeebe-process-engine-api, zeebe-vanillabp]
     sources: [service/common-architecture-tests/src/main/io/miragon/common/architecture/KotlinSourceGuidelinesTest]
     reason: "Konsist rules for Kotlin sources; Java has no counterpart."

@@ -1,6 +1,7 @@
 package io.miragon.common.architecture
 
 import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.conditions.ArchConditions.haveSimpleNameEndingWith
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition
@@ -17,15 +18,19 @@ import org.junit.jupiter.api.TestInstance
  * have simply match no classes (`allowEmptyShould(true)`), so the same rule set fits every service.
  * The `adapter.process` package names its workflows and activities after the process, so it is
  * intentionally left unchecked.
+ *
+ * [productionCode] decides which classes count as production code. The guardrail proofs widen it to their
+ * fixtures, which compile with the tests.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class NamingConventionArchitectureTest(
     val rootPackage: String,
+    productionCode: ImportOption = DoNotIncludeTests(),
 ) {
 
     private val productionClasses =
         ClassFileImporter()
-            .withImportOption(DoNotIncludeTests())
+            .withImportOption(productionCode)
             .importPackages(rootPackage)
 
     @Nested

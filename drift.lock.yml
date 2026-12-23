@@ -81,6 +81,56 @@
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/TransactionBoundaryArchitectureTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/condition/InterfaceImplementationConditions.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/condition/UseCaseDependencyConditions.java
+    - java-maven/service/common-architecture-tests/src/test/java/DefaultPackageClass.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/BasicCodingGuidelinesRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/CheckstyleRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/EngineBoundaryRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/FixtureFindings.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/PmdRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/TransactionBoundaryRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/engine/EngineExecution.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/HexagonApplication.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/rest/RentBikeController.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/outbound/db/BikePersistenceAdapter.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalProcessApi.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/process/EngineConfiguration.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/application/port/inbound/FindBikeQuery.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/application/port/inbound/RentBikeUseCase.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/application/port/outbound/BikeRepository.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/application/service/RentBikeService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/domain/Bike.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/coding/DisabledTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/coding/RootHelper.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/coding/invoice/Invoice.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/coding/rental/Rental.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/coding/report/ConsoleReport.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/engine/application/service/EngineAwareService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/adapter/inbound/rest/BikeStockController.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/adapter/inbound/rest/RentAndFindBikeController.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/adapter/outbound/db/RentalPersistenceAdapter.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/adapter/outbound/mail/RentalMailAdapter.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/adapter/process/BikeStatusMapper.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/adapter/web/BikePage.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/port/inbound/RentBikeCommand.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/port/outbound/BikeRentalRegistry.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/pricing/PriceCalculator.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/service/BikeEventService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/service/RentAndFindBikeService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/service/ReturnBikeService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/application/service/SwapBikeService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/config/CorsSettings.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/domain/BikeRanking.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/hexagon/domain/Rental.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/rest/BikeResource.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/adapter/outbound/db/BikeDao.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/application/port/inbound/BikeRental.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/application/port/outbound/BikeStore.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/application/service/BikeRentalManager.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/transactions/adapter/outbound/db/TransactionalAdapter.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/transactions/adapter/outbound/db/TransactionalMethodAdapter.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/transactions/application/service/DontRollbackOnService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/transactions/application/service/NoRollbackMethodService.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/transactions/application/service/NoRollbackService.java
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -95,6 +145,12 @@
   files:
     - docs/adr/0007-two-architecture-test-tools-archunit-and-konsist.md
     - kotlin-gradle/config/detekt/detekt.yml
+    - kotlin-gradle/config/detekt/fixtures/src/main/Complexity.kt
+    - kotlin-gradle/config/detekt/fixtures/src/main/Naming.kt
+    - kotlin-gradle/config/detekt/fixtures/src/main/TooManyFunctions.kt
+    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/EngineConfiguration.kt
+    - kotlin-gradle/config/detekt/fixtures/src/main/adapter/process/FixtureProcessApi.kt
+    - kotlin-gradle/config/detekt/fixtures/src/test/InATest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/EngineBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/KotlinSourceGuidelinesTest.kt
@@ -102,6 +158,63 @@
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/TransactionBoundaryArchitectureTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/condition/InterfaceImplementationConditions.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/condition/UseCaseDependencyConditions.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/DefaultPackageClass.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/BasicCodingGuidelinesRulesFireTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/DetektRulesFireTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/EngineBoundaryRulesFireTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/TransactionBoundaryRulesFireTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/engine/EngineExecution.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/HexagonApplication.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/rest/RentBikeController.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/outbound/db/BikePersistenceAdapter.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/application/port/inbound/FindBikeQuery.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/application/port/inbound/RentBikeUseCase.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/application/port/outbound/BikeRepository.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/application/service/RentBikeService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/domain/Bike.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/coding/DisabledTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/coding/RootHelper.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/coding/invoice/Invoice.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/coding/rental/Rental.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/coding/report/ConsoleReport.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/engine/application/service/EngineAwareService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/adapter/inbound/rest/BikeStockController.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/adapter/inbound/rest/RentAndFindBikeController.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/adapter/outbound/db/RentalPersistenceAdapter.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/adapter/outbound/mail/RentalMailAdapter.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/adapter/web/BikePage.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/port/inbound/RentBikeCommand.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/port/outbound/BikeRentalRegistry.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/pricing/PriceCalculator.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/service/BikeEventService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/service/RentAndFindBikeService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/service/ReturnBikeService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/application/service/SwapBikeService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/config/CorsSettings.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/domain/BikeRanking.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/domain/Rental.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/rest/BikeResource.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/adapter/outbound/db/BikeDao.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/application/port/inbound/BikeRental.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/application/port/outbound/BikeStore.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/application/service/BikeRentalManager.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/transactions/adapter/outbound/db/TransactionalAdapter.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/transactions/adapter/outbound/db/TransactionalMethodAdapter.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/transactions/application/service/DontRollbackOnService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/transactions/application/service/NoRollbackMethodService.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/transactions/application/service/NoRollbackService.kt
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - cibseven-remote
+    - fluxnova-embedded
+    - operaton-embedded
+    - operaton-process-engine-api
+    - operaton-remote
+    - zeebe-native
+    - zeebe-process-engine-api
+  files:
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/HexagonalArchitectureRulesFireTest.java
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -117,7 +230,24 @@
     - .gitignore
     - java-maven/.mvn/maven.config
     - java-maven/config/checkstyle/checkstyle.xml
+    - java-maven/config/checkstyle/fixtures/src/main/BikeEntity.java
+    - java-maven/config/checkstyle/fixtures/src/main/Classes.java
+    - java-maven/config/checkstyle/fixtures/src/main/Complexity.java
+    - java-maven/config/checkstyle/fixtures/src/main/Imports.java
+    - java-maven/config/checkstyle/fixtures/src/main/NewlineAtEndOfFile.java
+    - java-maven/config/checkstyle/fixtures/src/main/OneTopLevelClass.java
+    - java-maven/config/checkstyle/fixtures/src/main/Statements.java
+    - java-maven/config/checkstyle/fixtures/src/main/UtilityClass.java
+    - java-maven/config/checkstyle/fixtures/src/main/UtilityConfiguration.java
+    - java-maven/config/checkstyle/fixtures/src/main/adapter/process/FixtureProcessApi.java
+    - java-maven/config/checkstyle/fixtures/src/test/InATest.java
+    - java-maven/config/pmd/fixtures/src/main/CognitiveComplexity.java
+    - java-maven/config/pmd/fixtures/src/main/adapter/process/EngineConfiguration.java
+    - java-maven/config/pmd/fixtures/src/main/adapter/process/FixtureProcessApi.java
     - java-maven/config/pmd/pmd.xml
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/process/BikeRentalProcessApi.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/process/EngineConfiguration.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/hexagon/adapter/process/BikeStatusMapper.kt
 - examples:
     - cibseven-embedded
     - cibseven-remote
@@ -152,6 +282,7 @@
     - zeebe-process-engine-api
   files:
     - .claude/skills/create-persistence-adapter/SKILL.md
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/HexagonalArchitectureRulesFireTest.kt
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -436,6 +567,10 @@
     - bruno/11-abort-order-cancelled/05-assert-cancelled.bru
     - bruno/11-abort-order-cancelled/06-assert-no-return-to-clarify.bru
     - bruno/bruno.json
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/Fixtures.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/NamingConventionRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/{engine}/RentBikeDelegate.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/{engine}/RentBikeHandler.java
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -535,6 +670,18 @@
     - cibseven-remote
     - fluxnova-embedded
     - operaton-embedded
+    - operaton-remote
+  files:
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/Fixtures.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/NamingConventionRulesFireTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/{engine}/RentBikeDelegate.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/{engine}/RentBikeHandler.kt
+- examples:
+    - cibseven-embedded
+    - cibseven-process-engine-api
+    - cibseven-remote
+    - fluxnova-embedded
+    - operaton-embedded
     - zeebe-native
   files:
     - docs/adr/0015-complexity-and-size-limits-as-a-regression-guard.md
@@ -627,6 +774,7 @@
     - docs/adr/0009-actuator-probes-and-prometheus-metrics.md
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/ActuatorEndpointsTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.java
+    - java-maven/service/app/src/test/resources/io/miragon/blueprint/adapter/process/model/service-task-implementations.bpmn
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiConfiguration.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/{engine}BikeLeasingApplication.kt
     - kotlin-gradle/service/app/src/main/resources/db/migration/V1__init.sql
@@ -634,6 +782,7 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/inbound/rest/OpenApiSpecExportTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/ProcessPathAssertions.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/TimerUtils.kt
+    - kotlin-gradle/service/app/src/test/resources/io/miragon/blueprint/adapter/process/model/service-task-implementations.bpmn
 - examples:
     - cibseven-embedded
     - cibseven-process-engine-api
@@ -763,6 +912,7 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/TimerUtils.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.java
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/ServiceTaskDelegateExpressionRule.java
+    - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/ServiceTaskDelegateExpressionRuleTest.java
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/NamingConventionArchitectureTest.java
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/ActivateLeasingDelegate.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/inbound/{engine}/BaseDelegate.kt
@@ -790,6 +940,7 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/BikeUnavailableTransactionTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.kt
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskDelegateExpressionRule.kt
+    - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/process/model/ServiceTaskDelegateExpressionRuleTest.kt
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/NamingConventionArchitectureTest.kt
 - examples:
     - cibseven-process-engine-api
@@ -911,6 +1062,7 @@
     - java-maven/run/engine-service.run.xml
     - java-maven/run/example-service.run.xml
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/HexagonalArchitectureTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/process/BikeRentalContract.java
     - java-maven/service/engine-service/src/main/java/io/miragon/blueprint/listener/BikeOrderAuditListener.java
     - java-maven/service/engine-service/src/main/java/io/miragon/blueprint/listener/ClarifyAlternativeTaskListener.java
     - java-maven/service/example-service/src/main/java/io/miragon/blueprint/adapter/inbound/rest/ClarifyReturnController.java
@@ -1084,6 +1236,7 @@
     - kotlin-gradle/run/engine-service.run.xml
     - kotlin-gradle/run/example-service.run.xml
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/HexagonalArchitectureTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/process/BikeRentalContract.kt
     - kotlin-gradle/service/engine-service/src/main/kotlin/io/miragon/blueprint/listener/BikeOrderAuditListener.kt
     - kotlin-gradle/service/engine-service/src/main/kotlin/io/miragon/blueprint/listener/ClarifyAlternativeTaskListener.kt
     - kotlin-gradle/service/example-service/src/main/kotlin/io/miragon/blueprint/ExampleServiceApplication.kt
@@ -1323,6 +1476,10 @@
     - java-maven/service/app/src/test/java/io/miragon/blueprint/adapter/process/model/BikeLeasingModelValidationTest.java
     - java-maven/service/app/src/test/resources/namastack/outbox-tables.postgres.sql
     - java-maven/service/common-architecture-tests/src/main/java/io/miragon/common/architecture/NamingConventionArchitectureTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/Fixtures.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/NamingConventionRulesFireTest.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/zeebe/RentBikeWorker.java
+    - java-maven/service/common-architecture-tests/src/test/java/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/zeebe/RentBikeHandler.java
     - java-maven/service/common-zeebe/src/main/java/io/miragon/common/zeebe/config/ZeebeEnvironmentConfiguration.java
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/BikeLeasingProcessProcessApi.kt
     - kotlin-gradle/service/app/src/main/kotlin/io/miragon/blueprint/adapter/process/CancelBikeOrderProcessApi.kt
@@ -1335,6 +1492,10 @@
     - kotlin-gradle/service/app/src/test/kotlin/io/miragon/blueprint/adapter/outbound/zeebe/NamastackOutboxSchemaTest.kt
     - kotlin-gradle/service/app/src/test/resources/namastack/outbox-tables.postgres.sql
     - kotlin-gradle/service/common-architecture-tests/src/main/kotlin/io/miragon/common/architecture/NamingConventionArchitectureTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/Fixtures.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/NamingConventionRulesFireTest.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/hexagon/adapter/inbound/zeebe/RentBikeWorker.kt
+    - kotlin-gradle/service/common-architecture-tests/src/test/kotlin/io/miragon/common/architecture/fixture/violation/naming/adapter/inbound/zeebe/RentBikeHandler.kt
 - examples:
     - zeebe-native
     - zeebe-vanillabp

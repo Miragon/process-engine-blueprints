@@ -57,8 +57,8 @@ camunda:
       id: admin
       password: admin
     deployment-resource-pattern:
-      - classpath*:**/*.bpmn
-      - classpath*:**/*.dmn
+      - classpath*:bpmn/**/*.bpmn
+      - classpath*:dmn/**/*.dmn
     webapp:
       # Pins the starter default for the CIB seven webclient (Cockpit, Tasklist, Admin).
       application-path: /webapp

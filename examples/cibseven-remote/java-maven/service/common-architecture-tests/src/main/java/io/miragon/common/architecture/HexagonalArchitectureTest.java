@@ -63,6 +63,14 @@ public abstract class HexagonalArchitectureTest {
 
     protected abstract String rootPackage();
 
+    /**
+     * Which classes count as production code. The guardrail proofs widen it to their fixtures, which compile with the
+     * tests.
+     */
+    protected ImportOption productionCode() {
+        return new ImportOption.DoNotIncludeTests();
+    }
+
     private JavaClasses allClasses;
     private JavaClasses productionClasses;
 
@@ -83,7 +91,7 @@ public abstract class HexagonalArchitectureTest {
     private JavaClasses productionClasses() {
         if (productionClasses == null) {
             productionClasses = new ClassFileImporter()
-                    .withImportOption(new ImportOption.DoNotIncludeTests())
+                    .withImportOption(productionCode())
                     .importPackages(rootPackage());
         }
         return productionClasses;

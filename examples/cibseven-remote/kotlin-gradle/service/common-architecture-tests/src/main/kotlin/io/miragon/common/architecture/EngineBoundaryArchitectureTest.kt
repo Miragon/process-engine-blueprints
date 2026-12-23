@@ -1,6 +1,7 @@
 package io.miragon.common.architecture
 
 import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import org.junit.jupiter.api.Test
@@ -22,17 +23,21 @@ import org.junit.jupiter.api.TestInstance
  *     engineAdapterPackages = listOf("..adapter.inbound.cibseven..", "..adapter.outbound.cibseven.."),
  * )
  * ```
+ *
+ * [productionCode] decides which classes count as production code. The guardrail proofs widen it to their
+ * fixtures, which compile with the tests.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class EngineBoundaryArchitectureTest(
     rootPackage: String,
     private val enginePackages: List<String>,
     private val engineAdapterPackages: List<String>,
+    productionCode: ImportOption = DoNotIncludeTests(),
 ) {
 
     private val productionClasses =
         ClassFileImporter()
-            .withImportOption(DoNotIncludeTests())
+            .withImportOption(productionCode)
             .importPackages(rootPackage)
 
     @Test

@@ -119,7 +119,7 @@ The ports are fixed
 | Area (run in `java-maven/`) | Command |
 |---|---|
 | Backend (arch + Checkstyle + unit + process + model validation + spec export + engine guard) | `./mvnw verify` |
-| Mutation testing (gate 80) | `./mvnw -pl service/app -am test-compile org.pitest:pitest-maven:mutationCoverage` |
+| Mutation testing (gate 80) | `./mvnw -pl service/app -am process-test-classes org.pitest:pitest-maven:mutationCoverage` |
 | Regenerate the typed BPMN process API (after editing a `.bpmn`) | `./mvnw -pl service/app generate-sources` |
 | Regenerate the OpenAPI contract | `./mvnw -pl service/app -am test -Dtest=OpenApiSpecExportTest -Dsurefire.failIfNoSpecifiedTests=false` |
 | Backend OCI image (`miravelo/fluxnova-embedded-example`) | `./mvnw -pl service/app -am -DskipTests spring-boot:build-image` |

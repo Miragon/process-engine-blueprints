@@ -136,7 +136,7 @@ The ports are fixed
 | Area (run in `java-maven/`) | Command |
 |---|---|
 | Everything (arch + Checkstyle + unit + process + model validation + spec export, all modules) | `./mvnw verify` |
-| Worker mutation testing (gate 80) | `./mvnw -pl service/example-service -am test-compile org.pitest:pitest-maven:mutationCoverage` |
+| Worker mutation testing (gate 80) | `./mvnw -pl service/example-service -am process-test-classes org.pitest:pitest-maven:mutationCoverage` |
 | Regenerate the typed BPMN process API (after editing a `.bpmn`) | `./mvnw -pl service/example-service generate-sources` |
 | Regenerate the worker's OpenAPI contract | `./mvnw -pl service/example-service -am test -Dtest=OpenApiSpecExportTest -Dsurefire.failIfNoSpecifiedTests=false` |
 | Worker OCI image (`miravelo/example-service`) | `./mvnw -pl service/example-service -am -DskipTests spring-boot:build-image` |

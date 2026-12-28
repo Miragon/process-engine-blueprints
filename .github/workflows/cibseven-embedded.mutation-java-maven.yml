@@ -44,7 +44,7 @@ jobs:
           if [[ -n "$TARGET_CLASSES" ]]; then
             narrowing=(-Dpitest.targetClasses="$TARGET_CLASSES" -Dpitest.failWhenNoMutations=false)
           fi
-          ./mvnw -B -ntp -pl service/app -am test-compile org.pitest:pitest-maven:mutationCoverage "${narrowing[@]}"
+          ./mvnw -B -ntp -pl service/app -am process-test-classes org.pitest:pitest-maven:mutationCoverage "${narrowing[@]}"
         env:
           TARGET_CLASSES: ${{ inputs.target-classes }}
 

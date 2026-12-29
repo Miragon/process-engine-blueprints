@@ -1,5 +1,5 @@
 import { test } from "./test";
-import { expectStatus, submitCustomBuildThroughApi } from "./helpers/ui";
+import { expectStatus, signContract, submitCustomBuildThroughApi } from "./helpers/ui";
 import { engine } from "./engines";
 
 // Mirrors bruno/03-abort: submit a custom build (not in the bike picker of every backend) -> sign -> withdraw -> the dealer cannot cancel the order
@@ -12,7 +12,7 @@ test("abort: withdrawing after signing cancels the leasing", async ({ page, requ
     income: 3200,
   });
 
-  await page.getByRole("button", { name: /vertrag unterschreiben/i }).click();
+  await signContract(page);
   // Wait for the order to complete so the withdrawal saga has something to compensate.
   await expectStatus(page, "bestellt");
   // The "bestellt" badge is driven by an async projection and can race ahead of the engine actually

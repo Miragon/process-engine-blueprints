@@ -196,6 +196,7 @@ const actionPins = {
   'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1': 'v7.0.1',
   'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1': 'v7.1.0',
   'actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec': 'v5.0.1',
+  'Miragon/actions/validate-agents-md@d6fa23c44e9ec42a949d73646c963928ccd88229': 'v2.1.0',
 };
 const checkout = { name: 'Checkout code', uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' };
 const setupNode = {
@@ -256,7 +257,7 @@ export function ciWorkflow(examples) {
         'runs-on': 'ubuntu-latest',
         steps: [
           checkout,
-          { name: 'Verify the agent instructions live in AGENTS.md and are read', uses: 'Miragon/actions/validate-agent-instructions@b595feac7c2bdb7c40684f9780b41bbc950a3827' },
+          { name: 'Verify the agent instructions live in AGENTS.md and are read', uses: 'Miragon/actions/validate-agents-md@d6fa23c44e9ec42a949d73646c963928ccd88229' },
           setupNode,
           { name: 'Install the maintainer tooling', run: 'npm ci' },
           { name: 'Verify the generated files are in sync with examples/*/blueprint.yaml', run: 'npm run generate:check' },

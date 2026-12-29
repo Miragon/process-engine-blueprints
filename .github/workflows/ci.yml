@@ -44,7 +44,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify the agent instructions live in AGENTS.md and are read
-        uses: Miragon/actions/validate-agent-instructions@b595feac7c2bdb7c40684f9780b41bbc950a3827
+        uses: Miragon/actions/validate-agents-md@d6fa23c44e9ec42a949d73646c963928ccd88229 # v2.1.0
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

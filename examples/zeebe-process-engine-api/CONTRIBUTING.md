@@ -11,7 +11,7 @@ cd process-engine-blueprints/examples/zeebe-process-engine-api
 npm ci && npm run hooks:install   # bpmnlint, bpmn-cli + git hooks
 ```
 
-You need **JDK 21**, **Node ≥ 22**, and **Docker (or Podman)** for the local Camunda 8 stack and
+You need **JDK 21**, **Node 26** (version in `.nvmrc`), and **Docker (or Podman)** for the local Camunda 8 stack and
 Postgres.
 
 <!-- variant:blueprint -->
@@ -188,7 +188,7 @@ bumps those versions but not the refs: bump each ref by hand together with its v
 git diff --exit-code openapi/openapi.json    # the API contract must not drift
 ```
 
-All of these run in CI on every pull request (JDK 21 / Node ≥ 22). Before opening a PR, sanity-check
+All of these run in CI on every pull request (JDK 21 / Node 26). Before opening a PR, sanity-check
 that a feature is wired end to end across the backend — BPMN element → outbound port → service →
 inbound port → REST controller → `openapi.json` → Bruno scenario. The skill `review-vertical-slice` walks this chain for you.
 

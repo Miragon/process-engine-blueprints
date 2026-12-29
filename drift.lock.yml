@@ -16,6 +16,7 @@
     - .claude/skills/create-adr/SKILL.md
     - .github/workflows/dependabot-automerge.yml
     - .npmrc
+    - .nvmrc
     - CLAUDE.md
     - LICENSE
     - bruno/00-demo-data/01-awaiting-signature/01-submit.bru

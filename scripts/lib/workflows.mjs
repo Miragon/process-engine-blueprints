@@ -201,7 +201,7 @@ const checkout = { name: 'Checkout code', uses: 'actions/checkout@3d3c42e5aac5ba
 const setupNode = {
   name: 'Set up Node',
   uses: 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1',
-  with: { 'node-version': '22', cache: 'npm', 'cache-dependency-path': 'package-lock.json' },
+  with: { 'node-version-file': '.nvmrc', cache: 'npm', 'cache-dependency-path': 'package-lock.json' },
 };
 
 function blueprintChecks(example) {

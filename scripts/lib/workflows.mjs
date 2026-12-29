@@ -256,7 +256,7 @@ export function ciWorkflow(examples) {
         'runs-on': 'ubuntu-latest',
         steps: [
           checkout,
-          { name: 'Verify AGENTS.md is the only source of agent instructions', uses: 'Miragon/actions/validate-agent-instructions@f6e488bd66377016df0aee036419b459a3eef993' },
+          { name: 'Verify the agent instructions live in AGENTS.md and are read', uses: 'Miragon/actions/validate-agent-instructions@b595feac7c2bdb7c40684f9780b41bbc950a3827' },
           setupNode,
           { name: 'Install the maintainer tooling', run: 'npm ci' },
           { name: 'Verify the generated files are in sync with examples/*/blueprint.yaml', run: 'npm run generate:check' },

@@ -11,7 +11,7 @@ cd process-engine-blueprints/examples/operaton-process-engine-api
 npm ci && npm run hooks:install   # bpmnlint, bpmn-cli, pulse-cli + git hooks
 ```
 
-You need **JDK 21**, **Node ≥ 22.12** (for the BPMN lint tooling), and **Docker (or Podman)** for
+You need **JDK 21**, **Node 26** (version in `.nvmrc`) (for the BPMN lint tooling), and **Docker (or Podman)** for
 Postgres.
 
 Run the app locally:
@@ -161,7 +161,7 @@ git diff --exit-code openapi/openapi.json    # the API contract must not drift
 npm ci && npm run lint:bpmn                   # the BPMN models lint clean
 ```
 
-All of these run in CI on every pull request (JDK 21 / Node ≥ 22.12). Before opening a PR,
+All of these run in CI on every pull request (JDK 21 / Node 26). Before opening a PR,
 sanity-check that a feature is wired end to end across the backend — BPMN element → outbound port →
 service → inbound port → REST controller or worker → `openapi.json` → Bruno scenario. The skill
 `review-vertical-slice` walks this chain for you.

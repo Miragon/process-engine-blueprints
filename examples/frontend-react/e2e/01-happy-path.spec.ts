@@ -1,5 +1,5 @@
 import { test } from "./test";
-import { expectStatus, submitApplication } from "./helpers/ui";
+import { expectStatus, signContract, submitApplication } from "./helpers/ui";
 import { engine } from "./engines";
 
 // Mirrors bruno/01-happy-path: submit -> sign -> report handover -> fire withdrawal timer -> aktiv.
@@ -15,7 +15,7 @@ test("happy path: the leasing goes active after the withdrawal period", async ({
     bikeModel: "Gravel Explorer 900",
   });
 
-  await page.getByRole("button", { name: /vertrag unterschreiben/i }).click();
+  await signContract(page);
   // The engine advances asynchronously; wait for the order (ORDERED) before the next action.
   await expectStatus(page, "bestellt");
   await page.getByRole("button", { name: /übergabe melden/i }).click();

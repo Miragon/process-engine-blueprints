@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 
 export interface ApplicationInput {
   name: string;
@@ -7,6 +8,11 @@ export interface ApplicationInput {
   income: number;
   /** The bike model label shown in the picker, e.g. "Gravel Explorer 900" or "Mountain Trail 600". */
   bikeModel: string;
+}
+
+/** The inbox shows only the customer name, so a retry must not reuse the name of the attempt before. */
+export function uniqueCustomerName(name: string): string {
+  return `${name} ${randomUUID()}`;
 }
 
 /**
@@ -52,8 +58,35 @@ export async function submitCustomBuildThroughApi(
   return applicationId;
 }
 
-/** Waits for the detail page's status badge to show the expected German status label. */
+/** Signs once the contract is issued: the button is there earlier, but the backend answers 409 until then. */
+export async function signContract(page: Page): Promise<void> {
+  await expect(page.getByRole("term").filter({ hasText: "vertragsnummer" })).toBeVisible({
+    timeout: 15_000,
+  });
+  await page.getByRole("button", { name: /vertrag unterschreiben/i }).click();
+}
+
+export async function openClarification(page: Page, customerName: string): Promise<void> {
+  await page.goto("/aufgaben");
+  await page
+    .getByRole("row")
+    .filter({ hasText: customerName })
+    .getByRole("button", { name: /klären/i })
+    .click();
+}
+
+/** Waits until the backend took the decision, so leaving the inbox cannot cancel the request. */
+export async function expectClarificationAccepted(page: Page): Promise<void> {
+  await expect(page.getByText("die klärung wurde übernommen.")).toBeVisible();
+}
+
+/**
+ * Waits for the detail page's status badge to show the expected German status label.
+ * The progress rail lists every milestone from the start, so a label inside it proves nothing.
+ */
 export async function expectStatus(page: Page, label: string): Promise<void> {
-  // The label can appear in both the status badge and the progress rail; the badge comes first.
-  await expect(page.getByText(label, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  const outsideProgressRail = page.locator(":not(li *)");
+  await expect(page.getByText(label, { exact: true }).and(outsideProgressRail)).toBeVisible({
+    timeout: 20_000,
+  });
 }

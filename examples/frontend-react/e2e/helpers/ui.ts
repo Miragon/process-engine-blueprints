@@ -80,9 +80,11 @@ export async function expectClarificationAccepted(page: Page): Promise<void> {
   await expect(page.getByText("die klärung wurde übernommen.")).toBeVisible();
 }
 
-/** Waits for the detail page's status badge to show the expected German status label. */
+/**
+ * Waits for the detail page's status badge to show the expected German status label.
+ * The progress rail lists every milestone from the start, so a label inside it proves nothing.
+ */
 export async function expectStatus(page: Page, label: string): Promise<void> {
-  // The progress rail lists every milestone from the start, so a label inside it proves nothing.
   const outsideProgressRail = page.locator(":not(li *)");
   await expect(page.getByText(label, { exact: true }).and(outsideProgressRail)).toBeVisible({
     timeout: 20_000,

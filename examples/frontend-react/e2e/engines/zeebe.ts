@@ -50,8 +50,8 @@ const applicationVariable = (applicationId: string) => ({
 });
 
 /**
- * Reads the variables from the task's scope, like the backend's inbox and task completion do. A search with
- * `processInstanceVariables` finds the task up to a second before they can read them.
+ * Reads the variables from the task's scope, like the backend's inbox and task completion do.
+ * A search with `processInstanceVariables` finds the task up to a second before they can read them.
  */
 async function belongsToApplication(
   request: APIRequestContext,

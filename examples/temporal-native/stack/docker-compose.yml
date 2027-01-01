@@ -15,7 +15,7 @@ services:
 
   # In-memory dev server with the Web UI: its state is gone with the container.
   temporal:
-    image: temporalio/temporal:1.10.1
+    image: temporalio/temporal:1.11.0
     command:
       - server
       - start-dev

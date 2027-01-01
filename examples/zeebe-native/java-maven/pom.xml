@@ -13,7 +13,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
@@ -36,16 +36,16 @@
         <java.version>21</java.version>
 
         <!-- Camunda 8 / Zeebe -->
-        <camunda.version>8.10.13</camunda.version>
+        <camunda.version>8.10.15</camunda.version>
 
         <!-- Transactional outbox for the engine commands -->
-        <namastack-outbox.version>2.0.0</namastack-outbox.version>
+        <namastack-outbox.version>2.1.0</namastack-outbox.version>
 
         <!-- BPMN-to-code (typed process API generation, runtime and model validation) -->
         <bpmn-to-code.version>7.3.0</bpmn-to-code.version>
 
         <!-- OpenAPI — 3.x is the Spring Boot 4 line -->
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.3.1</springdoc.version>
 
         <!-- Architecture tests: ArchUnit (bytecode) + Checkstyle (source) -->
         <archunit.version>1.5.1</archunit.version>
@@ -61,7 +61,7 @@
         <spring-boot.build-image.skip>true</spring-boot.build-image.skip>
 
         <!-- Mutation testing (PIT). Skipped everywhere except the module that opts in (service/app). -->
-        <pitest.version>1.30.2</pitest.version>
+        <pitest.version>1.31.1</pitest.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
         <skipPitest>true</skipPitest>
     </properties>
@@ -142,7 +142,7 @@
             <dependency>
                 <groupId>com.h2database</groupId>
                 <artifactId>h2</artifactId>
-                <version>2.5.252</version>
+                <version>2.6.260</version>
             </dependency>
 
             <!-- Architecture tests -->

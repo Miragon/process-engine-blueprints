@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
@@ -32,24 +32,24 @@
 
         <!-- Third-party versions not managed by the Spring Boot BOM -->
         <!-- VanillaBP 2: the BOM manages the platform artifacts (spi-for-java, vanillabp-schema, the BPMS double, ...) -->
-        <vanillabp.version>2.0.0</vanillabp.version>
+        <vanillabp.version>2.0.1</vanillabp.version>
         <!-- An adapter is not in the BOM; the suffix of its version is the Camunda minor of the cluster it needs -->
-        <vanillabp-camunda8-adapter.version>2.0.0-8.10</vanillabp-camunda8-adapter.version>
+        <vanillabp-camunda8-adapter.version>2.0.1-8.10</vanillabp-camunda8-adapter.version>
         <!-- The Camunda client the adapter line 2.0.0-8.10 is built against; Camunda Process Test (test scope) follows it.
              The cluster itself (stack/docker-compose.yml, CamundaCluster) may run a newer 8.10 patch. -->
-        <camunda.version>8.10.13</camunda.version>
-        <springdoc.version>3.2.1</springdoc.version>
+        <camunda.version>8.10.15</camunda.version>
+        <springdoc.version>3.3.1</springdoc.version>
         <bpmn-to-code.version>7.3.0</bpmn-to-code.version>
         <archunit.version>1.5.1</archunit.version>
         <testcontainers.version>2.0.5</testcontainers.version>
         <postgresql.version>42.7.15</postgresql.version>
-        <h2.version>2.5.252</h2.version>
+        <h2.version>2.6.260</h2.version>
 
         <!-- Build plugins -->
         <checkstyle.version>14.5.0</checkstyle.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
-        <pitest-maven.version>1.30.2</pitest-maven.version>
+        <pitest-maven.version>1.31.1</pitest-maven.version>
         <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
     </properties>
 
